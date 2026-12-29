@@ -1,0 +1,41 @@
+{
+  "schema": "xunjing.v21_lean_fix.build_info/1",
+  "version": "21.0.0",
+  "version_code": 30,
+  "base": "v20.0.0/code29",
+  "task": "task-78",
+  "builds": {
+    "arm64": {
+      "file": "xunjing\\android\\build-logs\\slam-21.0.0-lean-fix\\release-arm64.apk",
+      "bytes": 162706610,
+      "sha256": "4f5801a7145cb7a21a867528c1958424db685c7784b39db758e1ce2390c0d716",
+      "note": "clean :app:assembleRelease; NOT run on arm64/real device"
+    },
+    "bench": {
+      "file": "xunjing\\android\\build-logs\\slam-21.0.0-lean-fix\\bench-x86_64.apk",
+      "bytes": 197029611,
+      "sha256": "819845a0952cc9639127dd87c0ce0a24ce9e6609f0ed029d7caf9da4f5139416",
+      "device": "API35 AVD xj_api35_x; ON_CREATE v21.0.0-x86_64-bench code=30"
+    }
+  },
+  "delivery": {
+    "dir": "视觉仓储_手机采集APK/v21.0.0-lean-fix",
+    "files": [
+      "xunjing-v21-arm64-v8a.apk",
+      "xunjing-v21-x86_64.apk",
+      "xunjing-v21.0.0-arm64.zip",
+      "README_V21_LEAN_FIX.md",
+      "SHA256SUMS.txt",
+      "v21_preview_01_main_lean.png",
+      "v21_preview_02_more_lean.png",
+      "v21_preview_03_more_yolo_scroll.png",
+      "v21_preview_04_main_dense_V29076_T50778.png",
+      "v21_preview_05_stream_lean.png",
+      "v21_preview_06_stream_replay_done.png",
+      "v21_preview_07_stream_dense_V21543_T35503.png",
+      "v21_preview_08_stream_live_camera_disconnected.png"
+    ],
+    "zip_bytes": 147631096
+  },
+  "notes": "v20 backup at build-logs/slam-21.0.0-lean-fix/source-v20-backup; old artifacts frozen; not pushed to git"
+}

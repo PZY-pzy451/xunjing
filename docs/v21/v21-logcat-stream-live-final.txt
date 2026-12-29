@@ -1,0 +1,475 @@
+--------- beginning of main
+12-29 11:07:35.776  6496  6496 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-29 11:07:35.779  6496  6496 I AppLog  : STREAM stop requested active=false
+12-29 11:07:35.780   426   910 D audioserver: logFgsApiBegin: FGS Logger Transaction failed, -129
+12-29 11:07:35.780  6496  6496 D CompatChangeReporter: Compat change id reported: 312399441; UID 10209; state: ENABLED
+12-29 11:07:35.780  6496  6496 I DenseCapture: DENSE_CAPTURE_BEGIN source=live stride=6 staging=/data/user/0/com.xunjing.slam/cache/dense_capture
+12-29 11:07:35.780  6496  6496 I AppLog  : STREAM start live semantic=off kfBegin=true
+12-29 11:07:35.782   561   661 W AS.PlaybackActivityMon: No piid assigned for invalid/internal port id 15
+12-29 11:07:35.789  6496  6652 I XunjingCalib: CALIB evaluate camera=1 state=NONE matched=0 scanned=0 reason=calibration/ 目录暂无档案；仅显示 Camera2 出厂焦距估算（非标定）
+12-29 11:07:35.792   371  3219 E EmulatedRequestProcessor: onEvent: unexpected event received type: 33
+12-29 11:07:35.792   371  3219 E EmulatedRequestProcessor: onEvent: unexpected event received type: 33
+12-29 11:07:35.792   371  3219 E EmulatedRequestProcessor: onEvent: unexpected event received type: 33
+12-29 11:07:35.793  6496  6652 I MonoSlamNative: ENGINE_CREATED w=640 h=480 fx=660.000 fy=495.000 cx=320.000 cy=240.000 dist_n=0 preset=0 slamFlags=19 (ba=1 reloc=1)
+12-29 11:07:35.794  6496  6652 I MonoSlamNative: SLAMV2_CONFIG ba=1 (w16/e4/i3) reloc=1 (orb600/try5/db20/every8) mono_vo=xunjing_mono_vo 2.1.0 (pure monocular, no IMU, OpenCV-only; BA + ORB reloc + map persistence)
+12-29 11:07:35.794  6496  6652 I MonoSlamEngine: ENGINE_CREATED {"engine":"xunjing_mono_vo 2.1.0 (pure monocular, no IMU, OpenCV-only; BA + ORB reloc + map persistence)","api":"2.1.0","width":640,"height":480,"fx":660.000000,"fy":495.000000,"cx":320.000000,"cy":240.000000,"dist_n":0,"pose_convention":"T_wc camera->world: p_world=R_wc*p_cam+t_wc","world_frame":"first initialized camera frame; scale arbitrary (first two-view baseline=1 relative unit)","imu_used":false,"threading":"single-threaded synchronous","preset_mode":0,"target_features":300,"klt_win":21,"klt_levels":3,"max_new_features":120,"pnp_ransac_iterations":150,"init_min_median_disparity_px":9.0,"init_min_points":30,"max_lost_frames":5,"max_output_features":600,"max_output_map_points":12000}
+12-29 11:07:35.794  6496  6652 I XJ21    : LIVE v21 size=640x480 realtimeClock=true pair=true full=false td=0.0 semantic=off
+12-29 11:07:35.794  6496  6652 I AppLog  : STREAM camera open size=640x480 pair=true full=false semantic=off
+12-29 11:07:35.795   475   475 D Camera3-Utils: Set real time priority for thread (tid 475)
+12-29 11:07:35.796   475   475 I CameraService: CameraService::connect call (PID 6496 "com.xunjing.slam", camera ID 1) and Camera API version 2
+12-29 11:07:35.796   475   475 E CameraService: CameraService::connect evicting conflicting client for camera ID 1
+12-29 11:07:35.796   475   475 D Camera2ClientBase: Camera 1: start to disconnect
+12-29 11:07:35.796   475   475 D Camera2ClientBase: Camera 1: serializationLock acquired
+12-29 11:07:35.796   475   475 D Camera2ClientBase: Camera 1: Shutting down
+12-29 11:07:35.796   475   475 D Camera2ClientBase: Camera 1: start to cacheDump
+12-29 11:07:35.810  6496  6510 D EGL_emulation: app_time_stats: avg=237.97ms min=4.94ms max=3940.52ms count=17
+12-29 11:07:35.918   475   475 I Camera3-Device: disconnectImpl: E
+12-29 11:07:35.918   475   475 I CameraLatencyHistogram: ProcessCaptureRequest latency histogram (131) samples:
+12-29 11:07:35.918   475   475 I CameraLatencyHistogram:        40     80    120    160    200    240    280    320    360    inf (max ms)
+12-29 11:07:35.918   475   475 I CameraLatencyHistogram:      30.53   68.70   0.76   0.00   0.00   0.00   0.00   0.00   0.00   0.00 (%)
+12-29 11:07:35.920   432   432 I RefreshRateSelector: Display 4619827259835644672 policy changed
+12-29 11:07:35.920   432   432 I RefreshRateSelector: Previous: {defaultModeId=0, allowGroupSwitching=false, primaryRanges={physical=[60.00 Hz, inf Hz], render=[60.00 Hz, 60.00 Hz]}, appRequestRanges={physical=[60.00 Hz, inf Hz], render=[60.00 Hz, 60.00 Hz]} idleScreenConfig=nullptr}
+12-29 11:07:35.920   432   432 I RefreshRateSelector: Current:  DisplayManagerPolicy{defaultModeId=0, allowGroupSwitching=false, primaryRanges={physical=[0.00 Hz, inf Hz], render=[0.00 Hz, 60.00 Hz]}, appRequestRanges={physical=[0.00 Hz, inf Hz], render=[0.00 Hz, inf Hz]} idleScreenConfig=nullptr}
+12-29 11:07:35.920   432   432 I RefreshRateSelector: 0 mode changes were performed under the previous policy
+12-29 11:07:35.920   432   432 D DisplayModeController: setDesiredMode 4619827259835644672 {mode={fps=60.00 Hz, modePtr={id=0, vsyncRate=60.00 Hz, peakRefreshRate=60.00 Hz}}, emitEvent=true, force=false}
+12-29 11:07:35.956   426   533 D audioserver: logFgsApiEnd: FGS Logger Transaction failed, -129
+12-29 11:07:36.003   475   475 I CameraProviderManager: Camera device device@1.1/internal/1 torch status is now AVAILABLE_OFF
+12-29 11:07:36.003   475   475 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=1
+12-29 11:07:36.003   475   475 W IPCThreadState: Sending oneway calls to frozen process.
+12-29 11:07:36.003   820  1015 D FlashlightController: dispatchAvailabilityChanged(true)
+12-29 11:07:36.004   371   424 I StreamBufferCacheManager: ~StreamBufferCacheManager: Destroying stream buffer cache manager.
+12-29 11:07:36.004   371  6618 I StreamBufferCacheManager: WorkloadThreadLoop: Exiting stream buffer cache manager workload thread.
+12-29 11:07:36.006  1235  2277 I AiAiEcho: Settings changed for uri: content://settings/secure/flashlight_available
+12-29 11:07:36.006  1235  1507 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-29 11:07:36.006  1235  1507 I AiAiEcho: EchoTargets: 
+12-29 11:07:36.006  1235  1507 I AiAiEcho: Filtered by AiAi flag check: 
+12-29 11:07:36.006  1235  1507 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:07:36.006  1235  1507 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:07:36.006  1235  1507 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-29 11:07:36.006  1235  1507 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-29 11:07:36.006  1235  1507 I AiAiEcho: EchoTargets: 
+12-29 11:07:36.006  1235  1507 I AiAiEcho: Filtered by AiAi flag check: 
+12-29 11:07:36.006  1235  1507 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:07:36.006  1235  1507 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:07:36.006  1235  1507 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-29 11:07:36.006  1235  1507 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-29 11:07:36.006  1235  1507 I AiAiEcho: EchoTargets: 
+12-29 11:07:36.006  1235  1507 I AiAiEcho: Filtered by AiAi flag check: 
+12-29 11:07:36.006  1235  1507 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:07:36.006  1235  1507 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:07:36.006  1235  1507 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-29 11:07:36.007   475   475 I CameraLatencyHistogram: Stream 0 dequeueBuffer latency histogram (131) samples:
+12-29 11:07:36.007   475   475 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-29 11:07:36.007   475   475 I CameraLatencyHistogram:      97.71   1.53   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.76 (%)
+12-29 11:07:36.008  1235  1507 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface media_data_manager with targets# 0 (types=[])
+12-29 11:07:36.008  1235  1507 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-29 11:07:36.008  1235  1507 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-29 11:07:36.009   820   820 D SsMediaDataProvider: Forwarding Smartspace updates []
+12-29 11:07:36.009   475   475 I CameraLatencyHistogram: Stream 1 dequeueBuffer latency histogram (131) samples:
+12-29 11:07:36.009   475   475 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-29 11:07:36.009   475   475 I CameraLatencyHistogram:      97.71   0.76   0.00   0.00   0.76   0.00   0.00   0.00   0.00   0.76 (%)
+12-29 11:07:36.009  1092  1092 D SsBaseTemplateCard: No text view can be set up
+12-29 11:07:36.009   475   475 I Camera3-Device: disconnectImpl: X
+12-29 11:07:36.009  1092  1092 D SsBaseTemplateCard: Passed-in item info is null
+12-29 11:07:36.009  1092  1092 D SsBaseTemplateCard: Passed-in item info is null
+12-29 11:07:36.009  1092  1092 D SsBaseTemplateCard: Passed-in item info is null
+12-29 11:07:36.009  1092  1092 I SsBaseTemplateCard: Secondary card pane is null
+12-29 11:07:36.009   475   475 W IPCThreadState: Sending oneway calls to frozen process.
+12-29 11:07:36.009   475   475 W IPCThreadState: Sending oneway calls to frozen process.
+12-29 11:07:36.009   475   475 I CameraService: disconnect: Disconnected client for camera 1 for PID 6496
+12-29 11:07:36.009   475   475 D cameraserver: logFgsApiEnd: FGS Logger Transaction failed, -129
+12-29 11:07:36.009   475   475 I Camera2ClientBase: Camera 1: Opened. Client: com.xunjing.slam (PID 6496, UID 10209)
+12-29 11:07:36.009   475   475 I CameraDeviceClient: CameraDeviceClient 1: Opened
+12-29 11:07:36.009   475   475 I CameraService: makeClient: Camera2 API, rotationOverride 1
+--------- beginning of system
+12-29 11:07:36.009   561   939 W ForegroundServiceTypeLoggerModule: API event end called before start!
+12-29 11:07:36.010   475  1637 E Camera3-Device: Camera 1: clearStreamingRequest: Device not initialized
+12-29 11:07:36.010   820  1091 E ScreenDecorations: CutoutView not initialized hideCameraProtection
+12-29 11:07:36.010   820   820 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-29 11:07:36.010  6496  6616 E CameraCaptureSession: Session 0: Exception while stopping repeating: 
+12-29 11:07:36.010  6496  6616 E CameraCaptureSession: android.hardware.camera2.CameraAccessException: CAMERA_ERROR (3): cancelRequest:634: Camera 1: Error clearing streaming request: Function not implemented (-38)
+12-29 11:07:36.010  6496  6616 E CameraCaptureSession: 	at android.hardware.camera2.utils.ExceptionUtils.throwAsPublicException(ExceptionUtils.java:75)
+12-29 11:07:36.010  6496  6616 E CameraCaptureSession: 	at android.hardware.camera2.impl.ICameraDeviceUserWrapper.cancelRequest(ICameraDeviceUserWrapper.java:93)
+12-29 11:07:36.010  6496  6616 E CameraCaptureSession: 	at android.hardware.camera2.impl.CameraDeviceImpl.stopRepeating(CameraDeviceImpl.java:1448)
+12-29 11:07:36.010  6496  6616 E CameraCaptureSession: 	at android.hardware.camera2.impl.CameraCaptureSessionImpl.close(CameraCaptureSessionImpl.java:579)
+12-29 11:07:36.010  6496  6616 E CameraCaptureSession: 	at android.hardware.camera2.impl.CameraCaptureSessionImpl$2.onDisconnected(CameraCaptureSessionImpl.java:805)
+12-29 11:07:36.010  6496  6616 E CameraCaptureSession: 	at android.hardware.camera2.impl.CameraDeviceImpl$7.run(CameraDeviceImpl.java:289)
+12-29 11:07:36.010  6496  6616 E CameraCaptureSession: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-29 11:07:36.010  6496  6616 E CameraCaptureSession: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-29 11:07:36.010  6496  6616 E CameraCaptureSession: 	at java.lang.Thread.run(Thread.java:1012)
+12-29 11:07:36.010  6496  6616 E CameraCaptureSession: Caused by: android.os.ServiceSpecificException: cancelRequest:634: Camera 1: Error clearing streaming request: Function not implemented (-38) (code 10)
+12-29 11:07:36.010  6496  6616 E CameraCaptureSession: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3256)
+12-29 11:07:36.010  6496  6616 E CameraCaptureSession: 	at android.os.Parcel.createException(Parcel.java:3226)
+12-29 11:07:36.010  6496  6616 E CameraCaptureSession: 	at android.os.Parcel.readException(Parcel.java:3209)
+12-29 11:07:36.010  6496  6616 E CameraCaptureSession: 	at android.os.Parcel.readException(Parcel.java:3151)
+12-29 11:07:36.010  6496  6616 E CameraCaptureSession: 	at android.hardware.camera2.ICameraDeviceUser$Stub$Proxy.cancelRequest(ICameraDeviceUser.java:646)
+12-29 11:07:36.010  6496  6616 E CameraCaptureSession: 	at android.hardware.camera2.impl.ICameraDeviceUserWrapper.cancelRequest(ICameraDeviceUserWrapper.java:91)
+12-29 11:07:36.010  6496  6616 E CameraCaptureSession: 	... 7 more
+12-29 11:07:36.010   475  1637 D Camera2ClientBase: Camera 1: start to disconnect
+12-29 11:07:36.010   475  1637 D Camera2ClientBase: Camera 1: serializationLock acquired
+12-29 11:07:36.010   475   475 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+12-29 11:07:36.010   475   475 W IPCThreadState: Sending oneway calls to frozen process.
+12-29 11:07:36.010   475   475 W IPCThreadState: Sending oneway calls to frozen process.
+12-29 11:07:36.010   475   475 W IPCThreadState: Sending oneway calls to frozen process.
+12-29 11:07:36.011   371   424 W EmulatedCameraDeviceInfo: InitializeControlDefaults: No available post RAW boost! Setting default!
+12-29 11:07:36.011   371   424 W StreamConfigurationMap: StreamConfigurationMap: ANDROID_SCALER_AVAILABLE_STREAM_CONFIGURATIONS missing, maxResolution ? true!
+12-29 11:07:36.011   371   424 W StreamConfigurationMap: StreamConfigurationMap: ANDROID_SCALER_AVAILABLE_MIN_FRAME_DURATIONS missing!, max resolution ? true
+12-29 11:07:36.011   371   424 W StreamConfigurationMap: StreamConfigurationMap: ANDROID_SCALER_AVAILABLE_STALL_DURATIONS missing! maxResolution ? true
+12-29 11:07:36.011  6496  6496 E MonoSlam: CAMERA_FAIL 相机断开 onDisconnected
+12-29 11:07:36.011   820  1015 D FlashlightController: dispatchAvailabilityChanged(false)
+12-29 11:07:36.012   820  1091 E ScreenDecorationsLog: CutoutView not initialized showCameraProtection
+12-29 11:07:36.012   371   424 W EmulatedCameraDeviceInfo: InitializeControlDefaults: No available post RAW boost! Setting default!
+12-29 11:07:36.012   371  3217 E EmulatedRequestProcessor: onEvent: unexpected event received type: 33
+12-29 11:07:36.012   371  3232 E EmulatedRequestProcessor: onEvent: unexpected event received type: 33
+12-29 11:07:36.012   371  3232 E EmulatedRequestProcessor: onEvent: unexpected event received type: 33
+12-29 11:07:36.015   475   475 I CameraProviderManager: Camera device device@1.1/internal/1 torch status is now NOT_AVAILABLE
+12-29 11:07:36.015   475   475 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+12-29 11:07:36.015   371   424 I GCH_CameraDeviceSession: Initialize: measure buffer allocation time: 0 
+12-29 11:07:36.015   371   424 I GCH_CameraDeviceSession: Create: Created a device session for camera 1 with 0 physical cameras
+12-29 11:07:36.017  1235  1848 I AiAiEcho: Settings changed for uri: content://settings/secure/flashlight_available
+12-29 11:07:36.018   371   424 W ServiceManagerCppClient: Failed to get isDeclared for android.hardware.thermal.IThermal/default: Status(-1, EX_SECURITY): 'SELinux denied.'
+12-29 11:07:36.018   371   424 W GCH_AidlCameraDeviceSession: Thermal AIDL service is not declared
+12-29 11:07:36.018   371   424 E GCH_AidlCameraDeviceSession: RegisterThermalChangedCallback: thermal was not initialized.
+12-29 11:07:36.018   371   424 W GCH_CameraDeviceSession: SetSessionCallback: Registering thermal callback failed: No such device(-19)
+12-29 11:07:36.019   561   661 V CameraService_proxy: Disable Rotate and Crop to avoid conflicts with WM force rotation treatment.
+12-29 11:07:36.020  1235  1507 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-29 11:07:36.020  1235  1507 I AiAiEcho: EchoTargets: 
+12-29 11:07:36.020  1235  1507 I AiAiEcho: Filtered by AiAi flag check: 
+12-29 11:07:36.020  1235  1507 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:07:36.020  1235  1507 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:07:36.021  1235  1507 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-29 11:07:36.021  1235  1507 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-29 11:07:36.021  1235  1507 I AiAiEcho: EchoTargets: 
+12-29 11:07:36.021  1235  1507 I AiAiEcho: Filtered by AiAi flag check: 
+12-29 11:07:36.021  1235  1507 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:07:36.021  1235  1507 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:07:36.021  1235  1507 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-29 11:07:36.021  1235  1507 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-29 11:07:36.021  1235  1507 I AiAiEcho: EchoTargets: 
+12-29 11:07:36.021  1235  1507 I AiAiEcho: Filtered by AiAi flag check: 
+12-29 11:07:36.021  1235  1507 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:07:36.021  1235  1507 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:07:36.021  1235  1507 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-29 11:07:36.021  1235  1507 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface media_data_manager with targets# 0 (types=[])
+12-29 11:07:36.021  1235  1507 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-29 11:07:36.021  1235  1507 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+--------- beginning of kernel
+12-29 11:07:35.998     0     0 E SELinux : avc:  denied  { find } for pid=371 uid=1000 name=android.hardware.thermal.IThermal/default scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:hal_thermal_service:s0 tclass=service_manager permissive=0
+12-29 11:07:36.039   475   475 D cameraserver: logFgsApiBegin: FGS Logger Transaction failed, -129
+12-29 11:07:36.039   475   475 D Camera3-Utils: Set regular priority for thread (tid 475)
+12-29 11:07:36.039  1092  1092 D SsBaseTemplateCard: No text view can be set up
+12-29 11:07:36.039  1092  1092 D SsBaseTemplateCard: Passed-in item info is null
+12-29 11:07:36.039  1092  1092 D SsBaseTemplateCard: Passed-in item info is null
+12-29 11:07:36.039  1092  1092 D SsBaseTemplateCard: Passed-in item info is null
+12-29 11:07:36.040  1092  1092 I SsBaseTemplateCard: Secondary card pane is null
+12-29 11:07:36.053   820   820 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-29 11:07:36.055   820   820 D SsMediaDataProvider: Forwarding Smartspace updates []
+12-29 11:07:36.056   820  1034 D EGL_emulation: app_time_stats: avg=439.51ms min=6.21ms max=2563.75ms count=6
+12-29 11:07:36.059   475  1637 D Camera3-Utils: Set real time priority for thread (tid 1637)
+12-29 11:07:36.061   371  3222 I GCH_HalUtils: ======== App stream configuration ========
+12-29 11:07:36.061   371  3222 I GCH_HalUtils: == stream num: 1, operation_mode:0
+12-29 11:07:36.061   371  3222 I GCH_HalUtils: ==== [0]stream_id 0, type 0, format 35, res 640x480, usage 3, is_phy 0, phy_cam_id 0, group_id -1
+12-29 11:07:36.061   371  3222 I GCH_HalUtils: ======== App stream configuration ========
+12-29 11:07:36.062   371  3222 I GCH_ZslSnapshotCaptureSession: IsStreamConfigurationSupported: Software denoised not enabled
+12-29 11:07:36.062   371  3222 W GCH_HalUtils: IsStreamHdrplusCompatible: Getting kHdrplusPayloadFrames failed or number <= 0
+12-29 11:07:36.062   371  3222 D GCH_RgbirdCaptureSession: IsStreamConfigurationSupported: RgbirdCaptureSession doesn't support 0 physical cameras
+12-29 11:07:36.062   371  3222 D GCH_DualIrCaptureSession: IsStreamConfigurationSupported: Only support two IR cameras but there are 0 cameras.
+12-29 11:07:36.062   371  3222 D GCH_BasicCaptureSession: IsStreamConfigurationSupported: BasicCaptureSession supports the stream config
+12-29 11:07:36.062   371  3222 D GCH_BasicCaptureSession: IsStreamConfigurationSupported: BasicCaptureSession supports the stream config
+12-29 11:07:36.062   371  3222 I GCH_ResultDispatcher: [Cam1_ResultDispatcher] ResultDispatcher: SetRealtimeThread OK
+12-29 11:07:36.062   371  3222 I StreamBufferCacheManager: Create: Created StreamBufferCacheManager.
+12-29 11:07:36.064   475  1637 D Camera3-Device: Set real time priority for request queue thread (tid 6662)
+12-29 11:07:36.064   475  1637 D Camera3-Utils: Set regular priority for thread (tid 1637)
+12-29 11:07:36.077   432   432 I RefreshRateSelector: Display 4619827259835644672 policy changed
+12-29 11:07:36.077   432   432 I RefreshRateSelector: Previous: {defaultModeId=0, allowGroupSwitching=false, primaryRanges={physical=[0.00 Hz, inf Hz], render=[0.00 Hz, 60.00 Hz]}, appRequestRanges={physical=[0.00 Hz, inf Hz], render=[0.00 Hz, inf Hz]} idleScreenConfig=nullptr}
+12-29 11:07:36.077   432   432 I RefreshRateSelector: Current:  DisplayManagerPolicy{defaultModeId=0, allowGroupSwitching=false, primaryRanges={physical=[60.00 Hz, inf Hz], render=[60.00 Hz, 60.00 Hz]}, appRequestRanges={physical=[60.00 Hz, inf Hz], render=[60.00 Hz, 60.00 Hz]} idleScreenConfig=nullptr}
+12-29 11:07:36.077   432   432 I RefreshRateSelector: 0 mode changes were performed under the previous policy
+12-29 11:07:36.077   432   432 D DisplayModeController: setDesiredMode 4619827259835644672 {mode={fps=60.00 Hz, modePtr={id=0, vsyncRate=60.00 Hz, peakRefreshRate=60.00 Hz}}, emitEvent=true, force=false}
+12-29 11:07:36.123   371  6666 I GCH_AidlCameraDeviceSession: ProcessBatchCaptureResult: First frame done
+12-29 11:07:36.202     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-29 11:07:37.123  6496  6510 D EGL_emulation: app_time_stats: avg=328.07ms min=63.43ms max=520.90ms count=4
+12-29 11:07:38.423   820  1034 D EGL_emulation: app_time_stats: avg=121.87ms min=1.77ms max=2029.50ms count=18
+12-29 11:07:38.506  6496  6652 I XJ21    : CAMERA frames=30 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=26 grid=0 freeMax=0 occMax=0 semantic=0 gyro=270 accel=272 elapsedMs=2712 kfReq=0 kfSkip=0
+12-29 11:07:38.509  6496  6652 I AppLog  : STREAM CAMERA frames=30 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=26 grid=0 freeMax=0 occMax=0 semantic=0 gyro=270 accel=272 elapsedMs=2712 kfReq=0 kfSkip=0
+12-29 11:07:38.543  6496  6510 D EGL_emulation: app_time_stats: avg=473.36ms min=464.50ms max=486.04ms count=3
+12-29 11:07:38.647   561   939 W InputManager-JNI: Input channel object '8c99b40 Toast (client)' was disposed without first being removed with the input manager!
+12-29 11:07:38.650   561   939 W NotificationService: Toast already killed. pkg=com.xunjing.slam token=android.os.BinderProxy@c332b3b
+12-29 11:07:38.852   364  3541 D android.hardware.audio@7.1-impl.ranchu: threadLoop: entering standby, frames: 3488128
+12-29 11:07:40.065  6496  6510 D EGL_emulation: app_time_stats: avg=507.14ms min=458.52ms max=544.65ms count=3
+12-29 11:07:40.916  6670  6670 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-29 11:07:40.917  6670  6670 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-29 11:07:40.934   153   153 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-29 11:07:40.934  6670  6672 I Gralloc4: mapper 4.x is not supported
+12-29 11:07:40.913     0     0 I servicemanager: Caller(pid=6670,uid=2000,sid=u:r:shell:s0) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+12-29 11:07:40.970  6496  6652 I XJ21    : CAMERA frames=60 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=51 grid=0 freeMax=0 occMax=0 semantic=0 gyro=515 accel=516 elapsedMs=5176 kfReq=0 kfSkip=0
+12-29 11:07:40.972  6496  6652 I AppLog  : STREAM CAMERA frames=60 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=51 grid=0 freeMax=0 occMax=0 semantic=0 gyro=515 accel=516 elapsedMs=5176 kfReq=0 kfSkip=0
+12-29 11:07:41.066   561  4070 I ActivityManager: Broadcasting: Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x400000 }
+12-29 11:07:41.067   561  4070 I ActivityManager: Enqueued broadcast Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x400000 }: 0
+12-29 11:07:41.067   561   939 W JobInfo : Job 'com.google.android.providers.media.module/com.android.providers.media.MediaService#-300' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-29 11:07:41.069   561   605 I ActivityManager: Broadcast completed: result=0
+12-29 11:07:41.071  1241  1862 I MediaProvider: Begin Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x1400010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-29 11:07:41.081  1241  1862 I MediaProvider: End Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x1400010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-29 11:07:41.106  1052  6020 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 1574 [CONTEXT service_id=218 ]
+12-29 11:07:41.111  1052  6570 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 9 uptime_millis: 9 exec_start_elapsed_seconds: 1574 [CONTEXT service_id=218 ]
+12-29 11:07:41.420  6496  6510 D EGL_emulation: app_time_stats: avg=451.75ms min=412.04ms max=528.64ms count=3
+12-29 11:07:41.640  1340  6678 I GmscoreIpa: Starting mediastore instant index [CONTEXT service_id=255 ]
+12-29 11:07:41.921   475  1637 D Camera2ClientBase: Camera 1: start to disconnect
+12-29 11:07:41.921   475  1637 D Camera2ClientBase: Camera 1: serializationLock acquired
+12-29 11:07:41.921   475  1637 D Camera2ClientBase: Camera 1: Shutting down
+12-29 11:07:41.921   475  1637 I Camera3-Device: disconnectImpl: E
+12-29 11:07:41.921   475  1637 I Camera2ClientBase: ~Camera2ClientBase: Client object's dtor for Camera Id 1 completed. Client was: com.xunjing.slam (PID 6496, UID 10209)
+12-29 11:07:41.922   475  1637 I Camera3-Device: disconnectImpl: E
+12-29 11:07:41.922   475  1637 I Camera3DeviceInjectionMethods: injectionDisconnectImpl: Injection camera disconnect
+12-29 11:07:41.922   475  1637 D Camera2ClientBase: Camera 1: start to disconnect
+12-29 11:07:41.922   475  1637 D Camera2ClientBase: Camera 1: serializationLock acquired
+12-29 11:07:41.922   475  1637 D Camera2ClientBase: Camera 1: Shutting down
+12-29 11:07:41.922   475  1637 I Camera3-Device: disconnectImpl: E
+12-29 11:07:41.922   475  1637 I Camera2ClientBase: ~Camera2ClientBase: Client object's dtor for Camera Id 1 completed. Client was: com.xunjing.slam (PID 6496, UID 10209)
+12-29 11:07:41.922   475  1637 I Camera3-Device: disconnectImpl: E
+12-29 11:07:41.922   475  1637 I Camera3DeviceInjectionMethods: injectionDisconnectImpl: Injection camera disconnect
+12-29 11:07:42.893  6496  6510 D EGL_emulation: app_time_stats: avg=490.88ms min=428.84ms max=530.23ms count=3
+12-29 11:07:43.374  6496  6652 I XJ21    : CAMERA frames=90 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=76 grid=0 freeMax=0 occMax=0 semantic=0 gyro=757 accel=758 elapsedMs=7580 kfReq=0 kfSkip=0
+12-29 11:07:43.375  6496  6652 I AppLog  : STREAM CAMERA frames=90 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=76 grid=0 freeMax=0 occMax=0 semantic=0 gyro=757 accel=758 elapsedMs=7580 kfReq=0 kfSkip=0
+12-29 11:07:43.934  6496  6510 D EGL_emulation: app_time_stats: avg=520.82ms min=518.17ms max=523.47ms count=2
+12-29 11:07:45.333  6496  6510 D EGL_emulation: app_time_stats: avg=466.19ms min=427.54ms max=518.82ms count=3
+12-29 11:07:45.825  6496  6652 I XJ21    : CAMERA frames=120 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=101 grid=0 freeMax=0 occMax=0 semantic=0 gyro=1002 accel=1004 elapsedMs=10031 kfReq=0 kfSkip=0
+12-29 11:07:45.825  6496  6652 I AppLog  : STREAM CAMERA frames=120 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=101 grid=0 freeMax=0 occMax=0 semantic=0 gyro=1002 accel=1004 elapsedMs=10031 kfReq=0 kfSkip=0
+12-29 11:07:46.833  6496  6510 D EGL_emulation: app_time_stats: avg=499.84ms min=467.11ms max=527.71ms count=3
+12-29 11:07:47.865  6496  6510 D EGL_emulation: app_time_stats: avg=516.30ms min=499.33ms max=533.28ms count=2
+12-29 11:07:48.274  6496  6652 I XJ21    : CAMERA frames=150 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=124 grid=0 freeMax=0 occMax=0 semantic=0 gyro=1247 accel=1248 elapsedMs=12480 kfReq=0 kfSkip=0
+12-29 11:07:48.275  6496  6652 I AppLog  : STREAM CAMERA frames=150 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=124 grid=0 freeMax=0 occMax=0 semantic=0 gyro=1247 accel=1248 elapsedMs=12480 kfReq=0 kfSkip=0
+12-29 11:07:49.282  6680  6680 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-29 11:07:49.283  6680  6680 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-29 11:07:49.297   153   153 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-29 11:07:49.297  6680  6682 I Gralloc4: mapper 4.x is not supported
+12-29 11:07:49.302  6496  6510 D EGL_emulation: app_time_stats: avg=478.69ms min=442.26ms max=550.66ms count=3
+12-29 11:07:49.274     0     0 I servicemanager: Caller(pid=6680,uid=2000,sid=u:r:shell:s0) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+12-29 11:07:49.391   561   674 W CpuMonitorService: Current CPU frequency (4382383) is greater than maximum CPU frequency (2) for policy ID (0). Skipping CPU frequency policy
+12-29 11:07:49.391   561   674 W CpuMonitorService: Current CPU frequency (4381481) is greater than maximum CPU frequency (2) for policy ID (1). Skipping CPU frequency policy
+12-29 11:07:49.432   561   939 I ActivityManager: Broadcasting: Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x400000 }
+12-29 11:07:49.433   561   939 I ActivityManager: Enqueued broadcast Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x400000 }: 0
+12-29 11:07:49.433   561  4070 W JobInfo : Job 'com.google.android.providers.media.module/com.android.providers.media.MediaService#-300' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-29 11:07:49.436   561   605 I ActivityManager: Broadcast completed: result=0
+12-29 11:07:49.436  1241  1862 I MediaProvider: Begin Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x1400010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-29 11:07:49.449  1241  1862 I MediaProvider: End Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x1400010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-29 11:07:49.473  1052  6234 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 1583 [CONTEXT service_id=218 ]
+12-29 11:07:49.475  1052  6020 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 9 uptime_millis: 9 exec_start_elapsed_seconds: 1583 [CONTEXT service_id=218 ]
+12-29 11:07:50.717  6496  6652 I XJ21    : CAMERA frames=180 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=149 grid=0 freeMax=0 occMax=0 semantic=0 gyro=1491 accel=1493 elapsedMs=14922 kfReq=0 kfSkip=0
+12-29 11:07:50.719  6496  6652 I AppLog  : STREAM CAMERA frames=180 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=149 grid=0 freeMax=0 occMax=0 semantic=0 gyro=1491 accel=1493 elapsedMs=14922 kfReq=0 kfSkip=0
+12-29 11:07:50.752  6496  6510 D EGL_emulation: app_time_stats: avg=483.52ms min=451.30ms max=539.52ms count=3
+12-29 11:07:51.763  6496  6510 D EGL_emulation: app_time_stats: avg=505.21ms min=482.52ms max=527.89ms count=2
+12-29 11:07:53.130  6496  6652 I XJ21    : CAMERA frames=210 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=172 grid=0 freeMax=0 occMax=0 semantic=0 gyro=1733 accel=1734 elapsedMs=17335 kfReq=0 kfSkip=0
+12-29 11:07:53.130  6496  6652 I AppLog  : STREAM CAMERA frames=210 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=172 grid=0 freeMax=0 occMax=0 semantic=0 gyro=1733 accel=1734 elapsedMs=17335 kfReq=0 kfSkip=0
+12-29 11:07:53.161  6496  6510 D EGL_emulation: app_time_stats: avg=466.10ms min=388.05ms max=553.84ms count=3
+12-29 11:07:54.083  6496  6500 I om.xunjing.slam: Background concurrent mark compact GC freed 369KB AllocSpace bytes, 5(6020KB) LOS objects, 49% free, 5969KB/11MB, paused 99us,6.120ms total 39.488ms
+12-29 11:07:54.453  6496  6510 D EGL_emulation: app_time_stats: avg=430.27ms min=369.84ms max=480.93ms count=3
+12-29 11:07:55.434  6496  6652 I XJ21    : CAMERA frames=240 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=193 grid=0 freeMax=0 occMax=0 semantic=0 gyro=1963 accel=1965 elapsedMs=19640 kfReq=0 kfSkip=0
+12-29 11:07:55.434  6496  6652 I AppLog  : STREAM CAMERA frames=240 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=193 grid=0 freeMax=0 occMax=0 semantic=0 gyro=1963 accel=1965 elapsedMs=19640 kfReq=0 kfSkip=0
+12-29 11:07:55.473  6496  6510 D EGL_emulation: app_time_stats: avg=339.83ms min=70.18ms max=541.99ms count=3
+12-29 11:07:56.975  6496  6510 D EGL_emulation: app_time_stats: avg=500.88ms min=433.18ms max=542.14ms count=3
+12-29 11:07:57.969  6496  6652 I XJ21    : CAMERA frames=270 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=219 grid=0 freeMax=0 occMax=0 semantic=0 gyro=2216 accel=2217 elapsedMs=22175 kfReq=0 kfSkip=0
+12-29 11:07:57.970  6496  6652 I AppLog  : STREAM CAMERA frames=270 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=219 grid=0 freeMax=0 occMax=0 semantic=0 gyro=2216 accel=2217 elapsedMs=22175 kfReq=0 kfSkip=0
+12-29 11:07:58.012  6496  6510 D EGL_emulation: app_time_stats: avg=518.19ms min=495.26ms max=541.11ms count=2
+12-29 11:07:59.064  6496  6510 D EGL_emulation: app_time_stats: avg=526.29ms min=524.31ms max=528.26ms count=2
+12-29 11:07:59.533   561   677 D ActivityManager: freezing 1340 com.google.android.gms
+12-29 11:08:00.011  1235  1507 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-29 11:08:00.011  1235  1507 I AiAiEcho: EchoTargets: 
+12-29 11:08:00.011  1235  1507 I AiAiEcho: Filtered by AiAi flag check: 
+12-29 11:08:00.011  1235  1507 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:08:00.011  1235  1507 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:08:00.011  1235  1507 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-29 11:08:00.011  1235  1507 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-29 11:08:00.011  1235  1507 I AiAiEcho: EchoTargets: 
+12-29 11:08:00.011  1235  1507 I AiAiEcho: Filtered by AiAi flag check: 
+12-29 11:08:00.011  1235  1507 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:08:00.011  1235  1507 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:08:00.011  1235  1507 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-29 11:08:00.012  1235  1507 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-29 11:08:00.014  1235  1507 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-29 11:08:00.017  1092  1092 D SsBaseTemplateCard: No text view can be set up
+12-29 11:08:00.017  1092  1092 D SsBaseTemplateCard: Passed-in item info is null
+12-29 11:08:00.017  1092  1092 D SsBaseTemplateCard: Passed-in item info is null
+12-29 11:08:00.017  1092  1092 D SsBaseTemplateCard: Passed-in item info is null
+12-29 11:08:00.017  1092  1092 I SsBaseTemplateCard: Secondary card pane is null
+12-29 11:08:00.049   820   820 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-29 11:08:00.054   820  1034 D EGL_emulation: app_time_stats: avg=25769.38ms min=25769.38ms max=25769.38ms count=1
+12-29 11:08:00.086  6496  6510 D EGL_emulation: app_time_stats: avg=510.54ms min=468.43ms max=552.66ms count=2
+12-29 11:08:00.490  6496  6652 I XJ21    : CAMERA frames=300 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=246 grid=0 freeMax=0 occMax=0 semantic=0 gyro=2469 accel=2470 elapsedMs=24695 kfReq=0 kfSkip=0
+12-29 11:08:00.491  6496  6652 I AppLog  : STREAM CAMERA frames=300 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=246 grid=0 freeMax=0 occMax=0 semantic=0 gyro=2469 accel=2470 elapsedMs=24695 kfReq=0 kfSkip=0
+12-29 11:08:00.623  6688  6688 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-29 11:08:00.623  6688  6688 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-29 11:08:00.635   153   153 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-29 11:08:00.635  6688  6690 I Gralloc4: mapper 4.x is not supported
+12-29 11:08:00.613     0     0 I servicemanager: Caller(pid=6688,uid=2000,sid=u:r:shell:s0) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+12-29 11:08:00.763   561   661 I ActivityManager: Broadcasting: Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x400000 }
+12-29 11:08:00.763   561   661 I ActivityManager: Enqueued broadcast Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x400000 }: 0
+12-29 11:08:00.767   561  4070 W JobInfo : Job 'com.google.android.providers.media.module/com.android.providers.media.MediaService#-300' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-29 11:08:00.775  1241  1862 I MediaProvider: Begin Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x1400010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-29 11:08:00.777   561   605 I ActivityManager: Broadcast completed: result=0
+12-29 11:08:00.779  1241  1862 W ExifInterface: Invalid image: ExifInterface got an unsupported image format file(ExifInterface supports JPEG and some RAW image formats only) or a corrupted JPEG file to ExifInterface.
+12-29 11:08:00.779  1241  1862 W ExifInterface: java.io.EOFException
+12-29 11:08:00.779  1241  1862 W ExifInterface: 	at android.media.ExifInterface$ByteOrderedDataInputStream.readShort(ExifInterface.java:5044)
+12-29 11:08:00.779  1241  1862 W ExifInterface: 	at android.media.ExifInterface.readByteOrder(ExifInterface.java:3995)
+12-29 11:08:00.779  1241  1862 W ExifInterface: 	at android.media.ExifInterface.parseTiffHeaders(ExifInterface.java:4015)
+12-29 11:08:00.779  1241  1862 W ExifInterface: 	at android.media.ExifInterface.getRawAttributes(ExifInterface.java:2974)
+12-29 11:08:00.779  1241  1862 W ExifInterface: 	at android.media.ExifInterface.loadAttributes(ExifInterface.java:2023)
+12-29 11:08:00.779  1241  1862 W ExifInterface: 	at android.media.ExifInterface.<init>(ExifInterface.java:1640)
+12-29 11:08:00.779  1241  1862 W ExifInterface: 	at android.media.ExifInterface.<init>(ExifInterface.java:1591)
+12-29 11:08:00.779  1241  1862 W ExifInterface: 	at com.android.providers.media.scan.ModernMediaScanner.scanItemImage(ModernMediaScanner.java:1392)
+12-29 11:08:00.779  1241  1862 W ExifInterface: 	at com.android.providers.media.scan.ModernMediaScanner.scanItem(ModernMediaScanner.java:1054)
+12-29 11:08:00.779  1241  1862 W ExifInterface: 	at com.android.providers.media.scan.ModernMediaScanner.-$$Nest$smscanItem(ModernMediaScanner.java:0)
+12-29 11:08:00.779  1241  1862 W ExifInterface: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.visitFile(ModernMediaScanner.java:854)
+12-29 11:08:00.779  1241  1862 W ExifInterface: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.visitFile(ModernMediaScanner.java:351)
+12-29 11:08:00.779  1241  1862 W ExifInterface: 	at java.nio.file.Files.walkFileTree(Files.java:2670)
+12-29 11:08:00.779  1241  1862 W ExifInterface: 	at java.nio.file.Files.walkFileTree(Files.java:2742)
+12-29 11:08:00.779  1241  1862 W ExifInterface: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.walkFileTree(ModernMediaScanner.java:467)
+12-29 11:08:00.779  1241  1862 W ExifInterface: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.runInternal(ModernMediaScanner.java:430)
+12-29 11:08:00.779  1241  1862 W ExifInterface: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.run(ModernMediaScanner.java:419)
+12-29 11:08:00.779  1241  1862 W ExifInterface: 	at com.android.providers.media.scan.ModernMediaScanner.scanFile(ModernMediaScanner.java:285)
+12-29 11:08:00.779  1241  1862 W ExifInterface: 	at com.android.providers.media.MediaProvider.scanFile(MediaProvider.java:2154)
+12-29 11:08:00.779  1241  1862 W ExifInterface: 	at com.android.providers.media.MediaService.onScanFile(MediaService.java:225)
+12-29 11:08:00.779  1241  1862 W ExifInterface: 	at com.android.providers.media.MediaService.onHandleWork(MediaService.java:85)
+12-29 11:08:00.779  1241  1862 W ExifInterface: 	at androidx.core.app.JobIntentService$CommandProcessor.doInBackground(JobIntentService.java:396)
+12-29 11:08:00.779  1241  1862 W ExifInterface: 	at androidx.core.app.JobIntentService$CommandProcessor.doInBackground(JobIntentService.java:387)
+12-29 11:08:00.779  1241  1862 W ExifInterface: 	at android.os.AsyncTask$3.call(AsyncTask.java:394)
+12-29 11:08:00.779  1241  1862 W ExifInterface: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-29 11:08:00.779  1241  1862 W ExifInterface: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-29 11:08:00.779  1241  1862 W ExifInterface: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-29 11:08:00.779  1241  1862 W ExifInterface: 	at java.lang.Thread.run(Thread.java:1012)
+12-29 11:08:00.779  1241  1862 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-29 11:08:00.779  1241  1862 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-29 11:08:00.787  1241  1862 I MediaProvider: End Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x1400010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-29 11:08:00.827   561   939 D ActivityManager: sync unfroze 1340 com.google.android.gms for 6
+12-29 11:08:00.834  1052  6020 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 1594 [CONTEXT service_id=218 ]
+12-29 11:08:00.840  1052  6234 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 19 uptime_millis: 19 exec_start_elapsed_seconds: 1594 [CONTEXT service_id=218 ]
+12-29 11:08:01.399  6496  6510 D EGL_emulation: app_time_stats: avg=437.47ms min=390.07ms max=480.95ms count=3
+12-29 11:08:02.814  6496  6652 I XJ21    : CAMERA frames=330 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=268 grid=0 freeMax=0 occMax=0 semantic=0 gyro=2701 accel=2702 elapsedMs=27020 kfReq=0 kfSkip=0
+12-29 11:08:02.816  6496  6652 I AppLog  : STREAM CAMERA frames=330 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=268 grid=0 freeMax=0 occMax=0 semantic=0 gyro=2701 accel=2702 elapsedMs=27020 kfReq=0 kfSkip=0
+12-29 11:08:02.834  6496  6510 D EGL_emulation: app_time_stats: avg=477.92ms min=400.33ms max=547.62ms count=3
+12-29 11:08:02.916  6496  6496 I AppLog  : STREAM stop requested active=true
+12-29 11:08:02.917   426   910 D audioserver: logFgsApiBegin: FGS Logger Transaction failed, -129
+12-29 11:08:02.917   561  1024 W AS.PlaybackActivityMon: No piid assigned for invalid/internal port id 15
+12-29 11:08:02.921   426   533 D AudioFlinger: mixer(0x7a7259e078e0) throttle end: throttle time(44)
+12-29 11:08:02.942   475  3234 D Camera2ClientBase: Camera 1: start to disconnect
+12-29 11:08:02.942   475  3234 D Camera2ClientBase: Camera 1: serializationLock acquired
+12-29 11:08:02.942   475  3234 D Camera2ClientBase: Camera 1: Shutting down
+12-29 11:08:02.942   475  3234 D Camera2ClientBase: Camera 1: start to cacheDump
+12-29 11:08:03.076   475  3234 I Camera3-Device: disconnectImpl: E
+12-29 11:08:03.076   475  3234 I CameraLatencyHistogram: ProcessCaptureRequest latency histogram (607) samples:
+12-29 11:08:03.076   475  3234 I CameraLatencyHistogram:        40     80    120    160    200    240    280    320    360    inf (max ms)
+12-29 11:08:03.076   475  3234 I CameraLatencyHistogram:      22.41   77.59   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00 (%)
+12-29 11:08:03.078   432   432 I RefreshRateSelector: Display 4619827259835644672 policy changed
+12-29 11:08:03.078   432   432 I RefreshRateSelector: Previous: {defaultModeId=0, allowGroupSwitching=false, primaryRanges={physical=[60.00 Hz, inf Hz], render=[60.00 Hz, 60.00 Hz]}, appRequestRanges={physical=[60.00 Hz, inf Hz], render=[60.00 Hz, 60.00 Hz]} idleScreenConfig=nullptr}
+12-29 11:08:03.078   432   432 I RefreshRateSelector: Current:  DisplayManagerPolicy{defaultModeId=0, allowGroupSwitching=false, primaryRanges={physical=[0.00 Hz, inf Hz], render=[0.00 Hz, 60.00 Hz]}, appRequestRanges={physical=[0.00 Hz, inf Hz], render=[0.00 Hz, inf Hz]} idleScreenConfig=nullptr}
+12-29 11:08:03.078   432   432 I RefreshRateSelector: 0 mode changes were performed under the previous policy
+12-29 11:08:03.078   432   432 D DisplayModeController: setDesiredMode 4619827259835644672 {mode={fps=60.00 Hz, modePtr={id=0, vsyncRate=60.00 Hz, peakRefreshRate=60.00 Hz}}, emitEvent=true, force=false}
+12-29 11:08:03.086   426   533 D audioserver: logFgsApiEnd: FGS Logger Transaction failed, -129
+12-29 11:08:03.165   475  3234 I CameraProviderManager: Camera device device@1.1/internal/1 torch status is now AVAILABLE_OFF
+12-29 11:08:03.165   475  3234 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=1
+12-29 11:08:03.165   475  3234 W IPCThreadState: Sending oneway calls to frozen process.
+12-29 11:08:03.165   371  3222 I StreamBufferCacheManager: ~StreamBufferCacheManager: Destroying stream buffer cache manager.
+12-29 11:08:03.166   371  6667 I StreamBufferCacheManager: WorkloadThreadLoop: Exiting stream buffer cache manager workload thread.
+12-29 11:08:03.166   820  1015 D FlashlightController: dispatchAvailabilityChanged(true)
+12-29 11:08:03.168   475  3234 I CameraLatencyHistogram: Stream 0 dequeueBuffer latency histogram (607) samples:
+12-29 11:08:03.168   475  3234 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-29 11:08:03.168   475  3234 I CameraLatencyHistogram:      98.19   1.48   0.33   0.00   0.00   0.00   0.00   0.00   0.00   0.00 (%)
+12-29 11:08:03.168   475  3234 I Camera3-Device: disconnectImpl: X
+12-29 11:08:03.168  1235  1848 I AiAiEcho: Settings changed for uri: content://settings/secure/flashlight_available
+12-29 11:08:03.168   475  3234 W IPCThreadState: Sending oneway calls to frozen process.
+12-29 11:08:03.169  1235  1507 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-29 11:08:03.169  1235  1507 I AiAiEcho: EchoTargets: 
+12-29 11:08:03.169  1235  1507 I AiAiEcho: Filtered by AiAi flag check: 
+12-29 11:08:03.169  1235  1507 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:08:03.169  1235  1507 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:08:03.169   475  3234 W IPCThreadState: Sending oneway calls to frozen process.
+12-29 11:08:03.169  1235  1507 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-29 11:08:03.169   475  3234 I CameraService: disconnect: Disconnected client for camera 1 for PID 6496
+12-29 11:08:03.169  1235  1507 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-29 11:08:03.169  1235  1507 I AiAiEcho: EchoTargets: 
+12-29 11:08:03.169  1235  1507 I AiAiEcho: Filtered by AiAi flag check: 
+12-29 11:08:03.169  1235  1507 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:08:03.169  1235  1507 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:08:03.169  1235  1507 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-29 11:08:03.169   475  3234 D cameraserver: logFgsApiEnd: FGS Logger Transaction failed, -129
+12-29 11:08:03.169  1235  1507 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-29 11:08:03.169  1235  1507 I AiAiEcho: EchoTargets: 
+12-29 11:08:03.169  1235  1507 I AiAiEcho: Filtered by AiAi flag check: 
+12-29 11:08:03.169  1235  1507 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:08:03.170  6496  6541 W om.xunjing.slam: Long monitor contention with owner pool-10-thread-1 (6652) at void android.hardware.camera2.impl.CameraDeviceImpl.close()(CameraDeviceImpl.java:1549) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl$CameraDeviceCallbacks.onCaptureStarted(android.hardware.camera2.impl.CaptureResultExtras, long) for 192ms
+12-29 11:08:03.171   820  1091 E ScreenDecorations: CutoutView not initialized hideCameraProtection
+12-29 11:08:03.171  1235  1507 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:08:03.171  6496  6652 I XJ21    : STATS {"ok":true,"frame":331,"local_ba_ran":false,"ba_iterations":0,"ba_poses":0,"ba_landmarks":0,"ba_observations":0,"ba_cost_before":0.000000,"ba_cost_after":0.000000,"ba_ms":0.000,"local_ba_runs_total":0,"local_ba_ms_total":0.000,"reloc_attempted":false,"relocalized":false,"reloc_matches":0,"reloc_inliers":0,"reloc_keyframes_checked":0,"reloc_ms":0.000,"reloc_attempts_total":0,"reloc_successes_total":0,"reloc_ms_total":0.000,"keyframes_stored":0,"map_loaded":false,"map_loaded_landmarks":0,"map_loaded_keyframes":0,"prior_reloc_attempted":false,"prior_relocalized":false,"prior_reloc_matches":0,"prior_reloc_inliers":0,"prior_reloc_kfs":0,"prior_reloc_ms":0.000,"prior_reloc_attempts_total":0,"prior_reloc_successes_total":0,"prior_reloc_ms_total":0.000,"map_recoveries_total":0}
+12-29 11:08:03.171  6496  6652 I MonoSlamNative: ENGINE_DESTROY frames=332 resets=0
+12-29 11:08:03.171  6496  6652 I XJ21    : STOP frames=332 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=268 grid=0 freeMax=0 occMax=0 semantic=0 gyro=2712 accel=2713 elapsedMs=27377 kfReq=0 kfSkip=0
+12-29 11:08:03.173  1235  1507 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-29 11:08:03.173  1235  1507 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface media_data_manager with targets# 0 (types=[])
+12-29 11:08:03.174  1235  1507 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-29 11:08:03.174  1235  1507 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-29 11:08:03.174  6496  6652 I AppLog  : STREAM STOP frames=332 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=268 grid=0 freeMax=0 occMax=0 semantic=0 gyro=2712 accel=2713 elapsedMs=27377 kfReq=0 kfSkip=0
+12-29 11:08:03.174  1092  1092 D SsBaseTemplateCard: No text view can be set up
+12-29 11:08:03.174   820   820 D SsMediaDataProvider: Forwarding Smartspace updates []
+12-29 11:08:03.174   820   820 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-29 11:08:03.175  6496  6665 W MessageQueue: Handler (android.os.Handler) {11bcf0b} sending message to a Handler on a dead thread
+12-29 11:08:03.175  6496  6665 W MessageQueue: java.lang.IllegalStateException: Handler (android.os.Handler) {11bcf0b} sending message to a Handler on a dead thread
+12-29 11:08:03.175  6496  6665 W MessageQueue: 	at android.os.MessageQueue.enqueueMessage(MessageQueue.java:600)
+12-29 11:08:03.175  6496  6665 W MessageQueue: 	at android.os.Handler.enqueueMessage(Handler.java:787)
+12-29 11:08:03.175  6496  6665 W MessageQueue: 	at android.os.Handler.sendMessageAtTime(Handler.java:736)
+12-29 11:08:03.175  6496  6665 W MessageQueue: 	at android.os.Handler.sendMessageDelayed(Handler.java:706)
+12-29 11:08:03.175  6496  6665 W MessageQueue: 	at android.os.Handler.post(Handler.java:436)
+12-29 11:08:03.175  6496  6665 W MessageQueue: 	at android.hardware.camera2.impl.CameraDeviceImpl$CameraHandlerExecutor.execute(CameraDeviceImpl.java:2501)
+12-29 11:08:03.175  6496  6665 W MessageQueue: 	at android.hardware.camera2.impl.CameraDeviceImpl$ClientStateCallback.onClosed(CameraDeviceImpl.java:306)
+12-29 11:08:03.175  6496  6665 W MessageQueue: 	at android.hardware.camera2.impl.CameraDeviceImpl$5.run(CameraDeviceImpl.java:259)
+12-29 11:08:03.175  6496  6665 W MessageQueue: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-29 11:08:03.175  6496  6665 W MessageQueue: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-29 11:08:03.175  6496  6665 W MessageQueue: 	at java.lang.Thread.run(Thread.java:1012)
+12-29 11:08:03.176  1092  1092 D SsBaseTemplateCard: Passed-in item info is null
+12-29 11:08:03.176  1092  1092 D SsBaseTemplateCard: Passed-in item info is null
+12-29 11:08:03.176  1092  1092 D SsBaseTemplateCard: Passed-in item info is null
+12-29 11:08:03.177  1092  1092 I SsBaseTemplateCard: Secondary card pane is null
+12-29 11:08:03.216   820  1034 D EGL_emulation: app_time_stats: avg=3348.39ms min=2.38ms max=26671.76ms count=8
+12-29 11:08:05.022  6706  6706 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-29 11:08:05.022  6706  6706 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-29 11:08:05.015     0     0 I servicemanager: Caller(pid=6706,uid=2000,sid=u:r:shell:s0) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+12-29 11:08:05.039   153   153 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-29 11:08:05.039  6706  6708 I Gralloc4: mapper 4.x is not supported
+12-29 11:08:05.149   561   661 I ActivityManager: Broadcasting: Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x400000 }
+12-29 11:08:05.149   561   661 I ActivityManager: Enqueued broadcast Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x400000 }: 0
+12-29 11:08:05.150   561   939 W JobInfo : Job 'com.google.android.providers.media.module/com.android.providers.media.MediaService#-300' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-29 11:08:05.152   561   605 I ActivityManager: Broadcast completed: result=0
+12-29 11:08:05.154  1241  1862 I MediaProvider: Begin Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x1400010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-29 11:08:05.155  1241  1862 W ExifInterface: Invalid image: ExifInterface got an unsupported image format file(ExifInterface supports JPEG and some RAW image formats only) or a corrupted JPEG file to ExifInterface.
+12-29 11:08:05.155  1241  1862 W ExifInterface: java.io.EOFException
+12-29 11:08:05.155  1241  1862 W ExifInterface: 	at android.media.ExifInterface$ByteOrderedDataInputStream.readShort(ExifInterface.java:5044)
+12-29 11:08:05.155  1241  1862 W ExifInterface: 	at android.media.ExifInterface.readByteOrder(ExifInterface.java:3995)
+12-29 11:08:05.155  1241  1862 W ExifInterface: 	at android.media.ExifInterface.parseTiffHeaders(ExifInterface.java:4015)
+12-29 11:08:05.155  1241  1862 W ExifInterface: 	at android.media.ExifInterface.getRawAttributes(ExifInterface.java:2974)
+12-29 11:08:05.155  1241  1862 W ExifInterface: 	at android.media.ExifInterface.loadAttributes(ExifInterface.java:2023)
+12-29 11:08:05.155  1241  1862 W ExifInterface: 	at android.media.ExifInterface.<init>(ExifInterface.java:1640)
+12-29 11:08:05.155  1241  1862 W ExifInterface: 	at android.media.ExifInterface.<init>(ExifInterface.java:1591)
+12-29 11:08:05.155  1241  1862 W ExifInterface: 	at com.android.providers.media.scan.ModernMediaScanner.scanItemImage(ModernMediaScanner.java:1392)
+12-29 11:08:05.155  1241  1862 W ExifInterface: 	at com.android.providers.media.scan.ModernMediaScanner.scanItem(ModernMediaScanner.java:1054)
+12-29 11:08:05.155  1241  1862 W ExifInterface: 	at com.android.providers.media.scan.ModernMediaScanner.-$$Nest$smscanItem(ModernMediaScanner.java:0)
+12-29 11:08:05.155  1241  1862 W ExifInterface: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.visitFile(ModernMediaScanner.java:854)
+12-29 11:08:05.155  1241  1862 W ExifInterface: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.visitFile(ModernMediaScanner.java:351)
+12-29 11:08:05.155  1241  1862 W ExifInterface: 	at java.nio.file.Files.walkFileTree(Files.java:2670)
+12-29 11:08:05.155  1241  1862 W ExifInterface: 	at java.nio.file.Files.walkFileTree(Files.java:2742)
+12-29 11:08:05.155  1241  1862 W ExifInterface: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.walkFileTree(ModernMediaScanner.java:467)
+12-29 11:08:05.155  1241  1862 W ExifInterface: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.runInternal(ModernMediaScanner.java:430)
+12-29 11:08:05.155  1241  1862 W ExifInterface: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.run(ModernMediaScanner.java:419)
+12-29 11:08:05.155  1241  1862 W ExifInterface: 	at com.android.providers.media.scan.ModernMediaScanner.scanFile(ModernMediaScanner.java:285)
+12-29 11:08:05.155  1241  1862 W ExifInterface: 	at com.android.providers.media.MediaProvider.scanFile(MediaProvider.java:2154)
+12-29 11:08:05.155  1241  1862 W ExifInterface: 	at com.android.providers.media.MediaService.onScanFile(MediaService.java:225)
+12-29 11:08:05.155  1241  1862 W ExifInterface: 	at com.android.providers.media.MediaService.onHandleWork(MediaService.java:85)
+12-29 11:08:05.155  1241  1862 W ExifInterface: 	at androidx.core.app.JobIntentService$CommandProcessor.doInBackground(JobIntentService.java:396)
+12-29 11:08:05.155  1241  1862 W ExifInterface: 	at androidx.core.app.JobIntentService$CommandProcessor.doInBackground(JobIntentService.java:387)
+12-29 11:08:05.155  1241  1862 W ExifInterface: 	at android.os.AsyncTask$3.call(AsyncTask.java:394)
+12-29 11:08:05.155  1241  1862 W ExifInterface: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-29 11:08:05.155  1241  1862 W ExifInterface: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-29 11:08:05.155  1241  1862 W ExifInterface: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-29 11:08:05.155  1241  1862 W ExifInterface: 	at java.lang.Thread.run(Thread.java:1012)
+12-29 11:08:05.156  1241  1862 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-29 11:08:05.156  1241  1862 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-29 11:08:05.161  1241  1862 I MediaProvider: End Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x1400010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-29 11:08:05.172   561   608 W OptProp : Cannot read opt property android.window.PROPERTY_CAMERA_COMPAT_ALLOW_FORCE_ROTATION
+12-29 11:08:05.198  1052  6696 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 1598 [CONTEXT service_id=218 ]
+12-29 11:08:05.202  1052  6020 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 13 uptime_millis: 13 exec_start_elapsed_seconds: 1598 [CONTEXT service_id=218 ]

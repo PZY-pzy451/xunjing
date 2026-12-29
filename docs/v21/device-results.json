@@ -1,0 +1,173 @@
+{
+  "schema": "xunjing.v21_lean_fix.device_results/1",
+  "task": "task-78",
+  "device": "xj_api35_x Android 15 / API 35 / x86_64 / 2048MB / 1080x2340",
+  "bench": {
+    "file": "xunjing-mono-slam-21.0.0-x86_64-bench.apk",
+    "bytes": 197029611,
+    "sha256": "819845a0952cc9639127dd87c0ce0a24ce9e6609f0ed029d7caf9da4f5139416"
+  },
+  "on_create": "onCreate v21.0.0-x86_64-bench code=30 first_run=false perm=true device=Google sdk_gphone64_x86_64 Android 15 API 35",
+  "more": {
+    "visible_nodes": 70,
+    "long_text_visible_gt70": 0
+  },
+  "main_replay_auto_dense": {
+    "replay_done": "REPLAY_DONE processed=120 poses=120 trackingFrames=120 elapsedMs=5339 replayFps=22.47 firstTrack=0 resets=0 initAttempt=0 initRestarts=0 objects=0 yoloRuns=0 yoloDets=0 lowConfRejected=0 cal=euroc_mh01_cam0 mode=speed yolo=off",
+    "map_saved": "MAP_SAVED_OK id=map_20261229_110651 bytes=307188 objects=0 poses=120 points=1565 keyframes=40 name=EuRoC MH01 离线回放 · 12-29 11:06",
+    "kf_saved": "DENSE_KF_SAVED map=map_20261229_110651 keyframes=40 images_moved=40 failed=0 skipped=0 pending_left=0 waited_ms=12 dir=/storage/emulated/0/Android/data/com.xunjing.slam/files/mono_maps/map_20261229_110651/keyframes",
+    "dense_kf_events": {
+      "written": 40,
+      "backpressure": 0
+    },
+    "auto_trigger": "ONDEVICE auto trigger after save map=map_20261229_110651 keyframes=40 images_ok skipped=0",
+    "dense_done": "ONDEVICE done map=map_20261229_110651 entry=ondevice_map_20261229_110651 keyframes=40/40 V=29076 T=50778 P=29076 ms=14914 depth_ms=11317 align_ms=486 tsdf_ms=1897 mc_ms=45 files=6 cancelled=false dir=/storage/emulated/0/Android/data/com.xunjing.slam/files/dense_maps/ondevice_map_20261229_110651",
+    "dense_3d_open": "DENSE_3D_OPEN id=ondevice_map_20261229_110651 name=本机稠密 · EuRoC MH01 离线回放 · 12-29 11 builtin=false metaV=29076 metaT=50778 metaP=29076"
+  },
+  "stream_replay": {
+    "forward": "FORWARD frames=120 tracked=116 ready=81 fused=80 depth=11 loops=4 imu=1193 drops=0 grid=24 freeMax=181 occMax=553 semantic=0 gyro=0 accel=0 elapsedMs=5819 kfReq=38 kfSkip=0",
+    "return": "RETURN frames=239 tracked=235 ready=200 fused=199 depth=30 loops=11 imu=2383 drops=0 grid=51 freeMax=181 occMax=553 semantic=0 gyro=0 accel=0 elapsedMs=12019 kfReq=38 kfSkip=0",
+    "f_log_lines": 56,
+    "sem_log_lines": 0,
+    "yolo_log_lines": 0,
+    "kf_capture_events": 38,
+    "stream_save_dense": "STREAM_SAVE_DENSE map=map_20261229_110517 poses=235 kfSaved=38 skipped=0 bytes=613262",
+    "map_saved": null,
+    "kf_saved": "DENSE_KF_SAVED map=map_20261229_110517 keyframes=38 images_moved=38 failed=0 skipped=0 pending_left=0 waited_ms=14 dir=/storage/emulated/0/Android/data/com.xunjing.slam/files/mono_maps/map_20261229_110517/keyframes",
+    "stream_saved_event": "STREAM save_dense saved map=map_20261229_110517 poses=235 kfSaved=38 skipped=0 bytes=613262",
+    "auto_trigger": "ONDEVICE auto trigger after Stream save map=map_20261229_110517 keyframes=38 skipped=0",
+    "dense_done": "ONDEVICE done map=map_20261229_110517 entry=ondevice_map_20261229_110517 keyframes=38/38 V=21543 T=35503 P=21543 ms=14332 depth_ms=11090 align_ms=730 tsdf_ms=1220 mc_ms=35 files=6 cancelled=false dir=/storage/emulated/0/Android/data/com.xunjing.slam/files/dense_maps/ondevice_map_20261229_110517",
+    "dense_3d_open": "DENSE_3D_OPEN id=ondevice_map_20261229_110517 name=本机稠密 · 实时VIO 回放 12-29 11:05 builtin=false metaV=21543 metaT=35503 metaP=21543"
+  },
+  "stream_live": {
+    "live": "LIVE v21 size=640x480 realtimeClock=true pair=true full=false td=0.0 semantic=off",
+    "camera_fail": "CAMERA_FAIL 相机断开 onDisconnected",
+    "camera_last": "CAMERA frames=30 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=26 grid=0 freeMax=0 occMax=0 semantic=0 gyro=270 accel=272 elapsedMs=2712 kfReq=0 kfSkip=0",
+    "stop": "STOP frames=332 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=268 grid=0 freeMax=0 occMax=0 semantic=0 gyro=2712 accel=2713 elapsedMs=27377 kfReq=0 kfSkip=0",
+    "f_log_lines": 0,
+    "camera_fail_source": "E/MonoSlam (OLD MonoSlamActivity.java:1433) prior camera disconnected on page switch — NOT StreamActivity failure; XJ21 has no FAIL and keeps streaming frames/IMU/UI for 27s",
+    "interpretation": "Stream live image stream + IMU + UI VERIFIED on API35: XJ21 CAMERA frames=30..330, STOP frames=332, gyro=2712, accel=2713, drops=268 over 27.377s; preview visible (grayscale virtual scene), UI title 实时相机 · 跳过 246, status 跟踪0/融合0/深度0/回环0/丢帧246, path 无可用地图; tracked=0 (static virtual scene). VIO tracking NOT verified; live F logs none (tracked0); live JPEG keyframe fallback not triggered (tracked0). v20 API35 live: 341 frames/24.6s, drops=345 (~14.0/s), gyro2437; v21: 332/27.4s, drops=268 (~9.8/s) => drops/s ~ -30% (single AVD run)."
+  },
+  "yolo_off_evidence": {
+    "replay_yolo_off": true,
+    "yolo_runs_zero": true,
+    "more_dynamic_mask": true
+  },
+  "screenshots": [
+    "v21-01-main.png",
+    "v21-02-more.png",
+    "v21-10-main-lean.png",
+    "v21-11-more-lean.png",
+    "v21-11b-more-scrolled.png",
+    "v21-12-main-replay-running.png",
+    "v21-13-dense-running.png",
+    "v21-14-after-dense.png",
+    "v21-20-main.png",
+    "v21-21-stream-idle.png",
+    "v21-22-stream-replay-running.png",
+    "v21-23-stream-replay-done.png",
+    "v21-24-stream-save-running.png",
+    "v21-25-stream-save-done.png",
+    "v21-30-stream-idle-final.png",
+    "v21-31-stream-replay-running-final.png",
+    "v21-32-stream-replay-done-final.png",
+    "v21-33-stream-save-running-final.png",
+    "v21-34-stream-save-done-final.png",
+    "v21-35-stream-relaunch.png",
+    "v21-35-stream-return.png",
+    "v21-36-stream-live-5s.png",
+    "v21-37-stream-live-13s.png",
+    "v21-38-stream-live-24s.png",
+    "v21-39-stream-live-stopped.png",
+    "v21-40-stream-final-idle.png",
+    "v21-41-stream-final-running.png",
+    "v21-42-stream-final-done.png",
+    "v21-43-stream-final-saving.png",
+    "v21-44-stream-final-dense.png",
+    "v21-50-main-final.png",
+    "v21-51-more-final.png",
+    "v21-51b-more-yolo.png",
+    "v21-52-main-replay-running.png",
+    "v21-53-main-dense-final.png",
+    "v21-54-stream-final-idle.png",
+    "v21-55-stream-live-5s.png",
+    "v21-56-stream-live-13s.png",
+    "v21-57-stream-live-24s.png",
+    "v21-58-stream-live-stopped.png",
+    "v21-current.png"
+  ],
+  "memory_final": {
+    "pss_kb": 112798,
+    "total_rss_kb": 210516,
+    "swap_pss_kb": 680,
+    "source": "v21-meminfo-stream-live-final.txt"
+  },
+  "fatal_logs": [],
+  "session_latest": "session_20261229_110716.log",
+  "session_stream_events": [
+    "2026-12-29 11:07:40.972 | EVT STREAM | CAMERA frames=60 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=51 grid=0 freeMax=0 occMax=0 semantic=0 gyro=515 accel=516 elapsedMs=5176 kfReq=0 kfSkip=0",
+    "2026-12-29 11:07:43.375 | EVT STREAM | CAMERA frames=90 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=76 grid=0 freeMax=0 occMax=0 semantic=0 gyro=757 accel=758 elapsedMs=7580 kfReq=0 kfSkip=0",
+    "2026-12-29 11:07:45.825 | EVT STREAM | CAMERA frames=120 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=101 grid=0 freeMax=0 occMax=0 semantic=0 gyro=1002 accel=1004 elapsedMs=10031 kfReq=0 kfSkip=0",
+    "2026-12-29 11:07:48.275 | EVT STREAM | CAMERA frames=150 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=124 grid=0 freeMax=0 occMax=0 semantic=0 gyro=1247 accel=1248 elapsedMs=12480 kfReq=0 kfSkip=0",
+    "2026-12-29 11:07:50.717 | EVT STREAM | CAMERA frames=180 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=149 grid=0 freeMax=0 occMax=0 semantic=0 gyro=1491 accel=1493 elapsedMs=14922 kfReq=0 kfSkip=0",
+    "2026-12-29 11:07:53.130 | EVT STREAM | CAMERA frames=210 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=172 grid=0 freeMax=0 occMax=0 semantic=0 gyro=1733 accel=1734 elapsedMs=17335 kfReq=0 kfSkip=0",
+    "2026-12-29 11:07:55.434 | EVT STREAM | CAMERA frames=240 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=193 grid=0 freeMax=0 occMax=0 semantic=0 gyro=1963 accel=1965 elapsedMs=19640 kfReq=0 kfSkip=0",
+    "2026-12-29 11:07:57.970 | EVT STREAM | CAMERA frames=270 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=219 grid=0 freeMax=0 occMax=0 semantic=0 gyro=2216 accel=2217 elapsedMs=22175 kfReq=0 kfSkip=0",
+    "2026-12-29 11:08:00.491 | EVT STREAM | CAMERA frames=300 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=246 grid=0 freeMax=0 occMax=0 semantic=0 gyro=2469 accel=2470 elapsedMs=24695 kfReq=0 kfSkip=0",
+    "2026-12-29 11:08:02.815 | EVT STREAM | CAMERA frames=330 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=268 grid=0 freeMax=0 occMax=0 semantic=0 gyro=2701 accel=2702 elapsedMs=27020 kfReq=0 kfSkip=0",
+    "2026-12-29 11:08:02.916 | EVT STREAM | stop requested active=true",
+    "2026-12-29 11:08:03.174 | EVT STREAM | STOP frames=332 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=268 grid=0 freeMax=0 occMax=0 semantic=0 gyro=2712 accel=2713 elapsedMs=27377 kfReq=0 kfSkip=0"
+  ],
+  "session_keyframe_events": [],
+  "on_create_source": "session_20261229_110716.log",
+  "api29_quick": {
+    "device": "xj_api29_x Android 10/API29/x86_64/2048MB",
+    "bench_sha256": "819845a0952cc9639127dd87c0ce0a24ce9e6609f0ed029d7caf9da4f5139416",
+    "install": "Success",
+    "on_create": "ON_CREATE v21.0.0-x86_64-bench code=30 first_run=false perm=true emu_calib=false",
+    "main": "screenshot v21api29-01-main.png (launch PASS)",
+    "more": {
+      "nodes": 71,
+      "long_text_visible_gt70": 0,
+      "note": "动态mask标签显示开系旧prefs残留；新YOLO pref默认false由代码/API35验证"
+    },
+    "stream_idle": {
+      "nodes": 20,
+      "texts": [
+        "实时 VIO",
+        "选择输入源：实时相机或双传感回放",
+        "实时相机",
+        "双传感回放",
+        "停止",
+        "等待图像、加速度计和陀螺仪",
+        "路径判定：无有效路径",
+        "保存 + 稠密",
+        "日志",
+        "返回",
+        "仅离线 DEMO/研究模式，不驱动设备；静态场景不保证跟踪。"
+      ],
+      "result": "PASS (lean idle UI)"
+    },
+    "main_replay": {
+      "attempted": true,
+      "saved": null,
+      "done": null,
+      "seconds": 104.1,
+      "result": "TIMEOUT: no MAP_SAVED_OK within 104s; API29 replay/auto-dense NOT verified (timebox)"
+    },
+    "screenshots": [
+      "v21api29-01-main.png",
+      "v21api29-02-more.png",
+      "v21api29-03-stream-idle.png",
+      "v21api29-04-back-more.png",
+      "v21api29-05-replay-running.png",
+      "v21api29-06-replay-done.png"
+    ],
+    "not_tested": [
+      "API29 Stream replay/save+dense",
+      "API29 live camera",
+      "API29 completion of main replay/auto-dense (timed out 104s)"
+    ]
+  },
+  "live_correction_note": "CAMERA_FAIL in live log is old MonoSlamActivity stale-camera log, not StreamActivity; live image stream+IMU+UI verified, VIO tracking not verified (static tracked0)."
+}

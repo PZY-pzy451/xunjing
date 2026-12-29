@@ -256,7 +256,7 @@ public final class DenseMapActivity extends Activity {
         if (OnDeviceDenseJob.isRunning()) { toast("已有本机重建任务进行中，请稍候…"); startActivity(new Intent(this, OnDeviceDenseActivity.class)); return; }
         if (!OnDeviceDense.isAvailable()) { toast("本机重建库不可用：" + OnDeviceDense.loadErrorText()); AppLog.event("ONDEVICE", "start clicked but native unavailable"); return; }
         String mid = OnDeviceDenseJob.latestMapIdWithKeyframes(this);
-        if (mid == null) { toast("还没有带关键帧的地图：请先回放（EuRoC）或扫描并保存地图"); return; }
+        if (mid == null) { toast("还没有带关键帧的地图（v21：请先回放/扫描并保存成功，且关键帧≥2；若保存提示关键帧不足，请重试回放）"); AppLog.event("ONDEVICE","manual start: no map with keyframes (need >=2)"); return; }
         AppLog.event("ONDEVICE", "manual start from dense page map=" + mid);
         try { startActivity(new Intent(this, OnDeviceDenseActivity.class).putExtra(OnDeviceDenseActivity.EXTRA_MAP_ID, mid).putExtra(OnDeviceDenseActivity.EXTRA_AUTO, false)); }
         catch (Throwable t) { toast("打开本机生成失败：" + t); }

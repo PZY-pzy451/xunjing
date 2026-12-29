@@ -103,6 +103,7 @@ public final class MonoSlamActivity extends Activity {
     private static final String P_FIRST = "first_run_done";
     private static final String P_EMU_CAL = "use_emulator_debug_cal";
     private static final String P_YOLO_ENABLED = "yolo_enabled";
+    private static final String P_YOLO_ENABLED_V21 = "yolo_enabled_v21"; // v21: new key, default OFF, old pref intentionally NOT inherited
     private static final String P_DYNAMIC_MASK = "dynamic_mask_enabled"; // v5.1 default ON
     private static final String P_SLAM_BA = "slamv2_local_ba_exp";      // v6.0 experimental, default OFF
     private static final String P_SLAM_RELOC = "slamv2_reloc_exp";      // v6.0 experimental, default OFF
@@ -177,7 +178,7 @@ public final class MonoSlamActivity extends Activity {
 
     // ---- v2.1 performance instrumentation / modes (task-19)
     private final PerfStats mPerf = new PerfStats();
-    private boolean mYoloEnabled = true;
+    private boolean mYoloEnabled = false; // v21 default OFF (was true in v20 -> heavy per-frame YOLO)
     private int mVoPerfMode = 0; // 0 = speed-first (default), 1 = accuracy-first
     private byte[] mGrayBuf, mI420Buf; // reused live buffers (Y gray / colour I420 for YOLO)
     private int[] mReplayPx; private byte[] mReplayGray; // reused replay decode buffers
@@ -263,6 +264,20 @@ public final class MonoSlamActivity extends Activity {
     private LinearLayout mGuideDots;
     private FrameLayout mMorePanel;
     private ScrollView mMoreScroll;
+
+    /** v21 lean UI: recursively hide long non-button TextViews (debug/explanation) while keeping buttons + short status. */
+    private static void hideLongNotes(View v) {
+        if (v == null) return;
+        if (v instanceof Button || v instanceof EditText || v instanceof Spinner) return;
+        if (v instanceof TextView) {
+            CharSequence t = ((TextView) v).getText();
+            if (t != null && t.length() > 70) { v.setVisibility(View.GONE); return; }
+        }
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) hideLongNotes(g.getChildAt(i));
+        }
+    }
     private TextView mMoreYoloInfo, mMoreObjects, mMoreStats, mMoreCamInfo, mMoreDiag, mMoreReplayInfo, mMoreTestInfo, mMorePerf;
     private Button mPerfModeBtn, mYoloToggleBtn;
     private Button[] mYoloModeBtns;
@@ -293,7 +308,7 @@ public final class MonoSlamActivity extends Activity {
         AppLog.installCrashHandler(this);
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         mUseEmuCalib = prefs.getBoolean(P_EMU_CAL, false);
-        mYoloEnabled = prefs.getBoolean(P_YOLO_ENABLED, true);
+        mYoloEnabled = prefs.getBoolean(P_YOLO_ENABLED_V21, false); // v21: default OFF; More button can opt in; old v20 pref not read
         mDynamicMaskEnabled = prefs.getBoolean(P_DYNAMIC_MASK, true); // v5.1: filter walking people default ON
         mSlamBaEnabled = prefs.getBoolean(P_SLAM_BA, false);           // v6.0 experimental: default OFF
         mSlamRelocEnabled = prefs.getBoolean(P_SLAM_RELOC, false);     // v6.0 experimental: default OFF
@@ -316,6 +331,8 @@ public final class MonoSlamActivity extends Activity {
         ioExec = Executors.newSingleThreadExecutor();
         mCal = MonoCalibration.forMi8se(this, 640, 480);
         setContentView(buildUi());
+        // v21 lean: hide long debug/explanation TextViews on main + More (keep Buttons and short statuses).
+        hideLongNotes(mMainRoot); hideLongNotes(mMoreScroll);
         mCamAdapter = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item) {
             @Override public View getView(int position, View convertView, ViewGroup parent) {
                 TextView tv = new TextView(MonoSlamActivity.this);
@@ -798,7 +815,7 @@ public final class MonoSlamActivity extends Activity {
         // --- v4.1 常用（先用户动作，后高级工具/诊断）
         LinearLayout qcard = MonoUi.card(this);
         qcard.addView(sectionTitle("常用"));
-        Button stream = MonoUi.pill(this, "实时 VIO · 近场地图  /  v20", true);
+        Button stream = MonoUi.pill(this, "实时 VIO · 近场地图  /  v21 精简", true);
         stream.setOnClickListener(v -> {closeMore(); startActivity(new Intent(this,StreamActivity.class));});
         MonoUi.addTop(this,qcard,stream,6);
         Button qDense = MonoUi.pill(this, "● 稠密重建 · 查看 3D 网格", true);
@@ -1046,7 +1063,7 @@ public final class MonoSlamActivity extends Activity {
                 mHudView.setPipRect(r);
             }
         }
-        if (mMoreOpen) refreshMore();
+        if (mMoreOpen) { refreshMore(); hideLongNotes(mMoreScroll); }
         long nowMs = SystemClock.elapsedRealtime();
         if (nowMs - mAppLogPerfMs >= 5000 && (mRunning || mReplayRunning || mLastState >= 0)) {
             mAppLogPerfMs = nowMs;
@@ -1940,7 +1957,7 @@ public final class MonoSlamActivity extends Activity {
                 mYoloLastClasses = cls.toString(); mYoloLastError = err;
                 if (res.ok) { mLastBoxes = dets; mLastBoxesAtMs = SystemClock.elapsedRealtime(); mLastBoxesW = res.imgW > 0 ? res.imgW : job.w; mLastBoxesH = res.imgH > 0 ? res.imgH : job.h; if (mShowBoxes && mHudView != null) mHudView.setDetections(dets, mLastBoxesW, mLastBoxesH, mReplayMode ? -1 : mSensorOrient); }
                 updateAllUi();
-                if (mMoreOpen) refreshMore();
+                if (mMoreOpen) { refreshMore(); hideLongNotes(mMoreScroll); }
             }
         });
     }
@@ -2346,14 +2363,32 @@ public final class MonoSlamActivity extends Activity {
                             mLastEvent = "地图已保存 · " + id + " · " + String.format(Locale.US, "%.1f KB", bytes / 1024.0) + " · 对象 " + objs;
                             toast("已保存地图：" + id);
                             refreshMore(); updateAllUi();
-                            // v5.0: after a successful save with captured keyframes, automatically start on-device dense reconstruction (default ON; can be toggled off in 稠密重建页).
-                            if (kfSaved >= 2 && OnDeviceDense.isAvailable() && OnDeviceDenseJob.autoEnabled(MonoSlamActivity.this)) {
-                                AppLog.event("ONDEVICE", "auto trigger after save map=" + id + " keyframes=" + kfSaved);
-                                try {
-                                    startActivity(new Intent(MonoSlamActivity.this, OnDeviceDenseActivity.class).putExtra(OnDeviceDenseActivity.EXTRA_MAP_ID, id).putExtra(OnDeviceDenseActivity.EXTRA_AUTO, true));
-                                } catch (Throwable t) { Log.w(TAG, "auto ondevice start: " + t); }
-                            } else if (kfSaved >= 2 && !OnDeviceDense.isAvailable()) {
-                                AppLog.event("ONDEVICE", "auto skipped: native lib unavailable " + OnDeviceDense.loadErrorText());
+                            // v21: never silently skip dense — every branch gives an explicit toast + AppLog.
+                            final int kfSkipped = DenseKeyframeCapture.skippedCount();
+                            if (kfSaved >= 2) {
+                                if (!OnDeviceDense.isAvailable()) {
+                                    AppLog.event("ONDEVICE", "auto skipped: native lib unavailable map=" + id + " keyframes=" + kfSaved + " err=" + OnDeviceDense.loadErrorText());
+                                    toast("已保存地图；本机稠密库不可用，无法自动生成（" + OnDeviceDense.loadErrorText() + "）");
+                                } else if (!OnDeviceDenseJob.autoEnabled(MonoSlamActivity.this)) {
+                                    AppLog.event("ONDEVICE", "auto skipped: auto-after-save OFF map=" + id + " keyframes=" + kfSaved);
+                                    toast("已保存地图（关键帧 " + kfSaved + "）；自动稠密已关闭，可在「稠密重建」手动生成");
+                                } else {
+                                    AppLog.event("ONDEVICE", "auto trigger after save map=" + id + " keyframes=" + kfSaved + " images_ok skipped=" + kfSkipped);
+                                    try {
+                                        startActivity(new Intent(MonoSlamActivity.this, OnDeviceDenseActivity.class).putExtra(OnDeviceDenseActivity.EXTRA_MAP_ID, id).putExtra(OnDeviceDenseActivity.EXTRA_AUTO, true));
+                                        toast("已保存并启动本机稠密（关键帧 " + kfSaved + "）…");
+                                    } catch (Throwable t) {
+                                        Log.w(TAG, "auto ondevice start: " + t);
+                                        AppLog.event("ONDEVICE", "auto start FAILED map=" + id + " keyframes=" + kfSaved + " err=" + t);
+                                        toast("已保存地图，但自动稠密启动失败：" + t);
+                                    }
+                                }
+                            } else {
+                                String why = "关键帧不足（已捕获 " + kfSaved + " < 2；跳过 " + kfSkipped + "）";
+                                if (kfSkipped > 0) why += "；可稍慢扫描/回放重试";
+                                AppLog.event("ONDEVICE", "auto skipped: keyframes<2 map=" + id + " keyframes=" + kfSaved + " skipped=" + kfSkipped);
+                                AppLog.event("MAP", "saved_but_no_dense map=" + id + " keyframes=" + kfSaved + " skipped=" + kfSkipped);
+                                toast("已保存地图，但无法生成稠密：" + why);
                             }
                         } });
                     } catch (Throwable t) {
@@ -2578,7 +2613,7 @@ public final class MonoSlamActivity extends Activity {
 
     private void toggleYoloEnabled() {
         mYoloEnabled = !mYoloEnabled;
-        prefs.edit().putBoolean(P_YOLO_ENABLED, mYoloEnabled).apply();
+        prefs.edit().putBoolean(P_YOLO_ENABLED_V21, mYoloEnabled).apply();
         Log.i(TAG, "YOLO_ENABLED " + mYoloEnabled);
         toast(mYoloEnabled ? "YOLO 语义检测：开" : "YOLO 语义检测：关（省 CPU；SLAM 继续）");
         refreshMore();
@@ -2616,7 +2651,7 @@ public final class MonoSlamActivity extends Activity {
         applyOverlayVisibility();
         if (mMoreScroll != null) mMoreScroll.scrollTo(0, 0);
         closeCamera();
-        refreshMore();
+        refreshMore(); hideLongNotes(mMoreScroll);
         AppLog.event("UI", "open More");
         Log.i(TAG, "MORE_OPEN");
     }

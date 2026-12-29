@@ -1,0 +1,17 @@
+{
+  "boot": "1",
+  "sdk": "29",
+  "on_create": [
+    "12-29 11:14:29.496  4079  4079 I MonoSlam: ON_CREATE v21.0.0-x86_64-bench code=30 first_run=false perm=true emu_calib=false"
+  ],
+  "more": {
+    "nodes": 0,
+    "long70": 0
+  },
+  "stream_idle_nodes": [],
+  "main_replay": {
+    "saved": null,
+    "done": null,
+    "seconds": 107.8
+  }
+}

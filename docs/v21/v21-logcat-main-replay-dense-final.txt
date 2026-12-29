@@ -1,0 +1,625 @@
+--------- beginning of main
+12-29 11:06:46.346  5628  5630 I AidlLazyServiceRegistrar: Process has 0 (of 1 available) client(s) in use after notification artd has clients: 0
+12-29 11:06:46.347  5628  5630 I AidlLazyServiceRegistrar: Trying to shut down the service. No clients in use for any service in process.
+12-29 11:06:46.353  5628  5630 I AidlLazyServiceRegistrar: Unregistered all clients and exiting
+--------- beginning of kernel
+12-29 11:06:46.325     0     0 I servicemanager: Notifying artd they don't (previously: do) have clients when we now have no record of a client
+12-29 11:06:46.330     0     0 I servicemanager: Caller(pid=5628,uid=1082,sid=u:r:artd:s0) Unregistering artd
+12-29 11:06:46.331     0     0 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-29 11:06:46.339     0     0 I init    : Service 'artd' (pid 5628) exited with status 0 oneshot service took 128.785995 seconds in background
+12-29 11:06:46.343     0     0 I init    : Sending signal 9 to service 'artd' (pid 5628) process group...
+12-29 11:06:46.344     0     0 I libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_1082/pid_5628
+12-29 11:06:46.410   426   426 D audioserver: logFgsApiBegin: FGS Logger Transaction failed, -129
+12-29 11:06:46.410  6163  6163 I MonoSlam: OPEN_REQUEST id=1 preview=1856x1392 yuv=640x480 sensorOrient=90
+12-29 11:06:46.411   561   855 W AS.PlaybackActivityMon: No piid assigned for invalid/internal port id 15
+12-29 11:06:46.417   426   533 D AudioFlinger: mixer(0x7a7259e078e0) throttle end: throttle time(44)
+12-29 11:06:46.417  6163  6163 W MonoMapStore: listMaps skip map_20261228_074532: org.json.JSONException: End of input at character 0 of 
+12-29 11:06:46.418   475  3235 D Camera3-Utils: Set real time priority for thread (tid 3235)
+12-29 11:06:46.418   475  3235 I CameraService: CameraService::connect call (PID 6163 "com.xunjing.slam", camera ID 1) and Camera API version 2
+12-29 11:06:46.420   475  3235 I Camera2ClientBase: Camera 1: Opened. Client: com.xunjing.slam (PID 6163, UID 10209)
+12-29 11:06:46.420   475  3235 I CameraDeviceClient: CameraDeviceClient 1: Opened
+12-29 11:06:46.420   475  3235 I CameraService: makeClient: Camera2 API, rotationOverride 1
+12-29 11:06:46.421   475  3235 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+12-29 11:06:46.421   475  3235 W IPCThreadState: Sending oneway calls to frozen process.
+12-29 11:06:46.421   475  3235 W IPCThreadState: Sending oneway calls to frozen process.
+12-29 11:06:46.421   475  3235 W IPCThreadState: Sending oneway calls to frozen process.
+12-29 11:06:46.422   371   425 W EmulatedCameraDeviceInfo: InitializeControlDefaults: No available post RAW boost! Setting default!
+12-29 11:06:46.422   371   425 W StreamConfigurationMap: StreamConfigurationMap: ANDROID_SCALER_AVAILABLE_STREAM_CONFIGURATIONS missing, maxResolution ? true!
+12-29 11:06:46.422   371   425 W StreamConfigurationMap: StreamConfigurationMap: ANDROID_SCALER_AVAILABLE_MIN_FRAME_DURATIONS missing!, max resolution ? true
+12-29 11:06:46.422   371   425 W StreamConfigurationMap: StreamConfigurationMap: ANDROID_SCALER_AVAILABLE_STALL_DURATIONS missing! maxResolution ? true
+12-29 11:06:46.427   371  3219 E EmulatedRequestProcessor: onEvent: unexpected event received type: 33
+12-29 11:06:46.427   371  3219 E EmulatedRequestProcessor: onEvent: unexpected event received type: 33
+12-29 11:06:46.427   371  3219 E EmulatedRequestProcessor: onEvent: unexpected event received type: 33
+12-29 11:06:46.428   820  1091 E ScreenDecorationsLog: CutoutView not initialized showCameraProtection
+12-29 11:06:46.428   820  1015 D FlashlightController: dispatchAvailabilityChanged(false)
+12-29 11:06:46.430   371   425 W EmulatedCameraDeviceInfo: InitializeControlDefaults: No available post RAW boost! Setting default!
+12-29 11:06:46.430   475  3235 I CameraProviderManager: Camera device device@1.1/internal/1 torch status is now NOT_AVAILABLE
+12-29 11:06:46.430   475  3235 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+12-29 11:06:46.430   371   425 I GCH_CameraDeviceSession: Initialize: measure buffer allocation time: 0 
+12-29 11:06:46.430   371   425 I GCH_CameraDeviceSession: Create: Created a device session for camera 1 with 0 physical cameras
+12-29 11:06:46.432  1235  1612 I AiAiEcho: Settings changed for uri: content://settings/secure/flashlight_available
+12-29 11:06:46.432  1235  1507 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-29 11:06:46.432  1235  1507 I AiAiEcho: EchoTargets: 
+12-29 11:06:46.432  1235  1507 I AiAiEcho: Filtered by AiAi flag check: 
+12-29 11:06:46.432  1235  1507 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:06:46.432  1235  1507 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:06:46.432  1235  1507 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-29 11:06:46.433  1235  1507 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-29 11:06:46.433  1235  1507 I AiAiEcho: EchoTargets: 
+12-29 11:06:46.433  1235  1507 I AiAiEcho: Filtered by AiAi flag check: 
+12-29 11:06:46.433  1235  1507 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:06:46.433  1235  1507 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:06:46.433  1235  1507 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-29 11:06:46.433  1235  1507 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-29 11:06:46.433  1235  1507 I AiAiEcho: EchoTargets: 
+12-29 11:06:46.433  1235  1507 I AiAiEcho: Filtered by AiAi flag check: 
+12-29 11:06:46.433  1235  1507 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:06:46.433  1235  1507 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:06:46.433  1235  1507 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-29 11:06:46.433  1235  1507 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface media_data_manager with targets# 0 (types=[])
+12-29 11:06:46.441   820   820 D SsMediaDataProvider: Forwarding Smartspace updates []
+12-29 11:06:46.444   371   425 W ServiceManagerCppClient: Failed to get isDeclared for android.hardware.thermal.IThermal/default: Status(-1, EX_SECURITY): 'SELinux denied.'
+12-29 11:06:46.444   371   425 W GCH_AidlCameraDeviceSession: Thermal AIDL service is not declared
+12-29 11:06:46.444   371   425 E GCH_AidlCameraDeviceSession: RegisterThermalChangedCallback: thermal was not initialized.
+12-29 11:06:46.444   371   425 W GCH_CameraDeviceSession: SetSessionCallback: Registering thermal callback failed: No such device(-19)
+12-29 11:06:46.445  1235  1507 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-29 11:06:46.445  1235  1507 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-29 11:06:46.446   820   820 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+--------- beginning of system
+12-29 11:06:46.446   561  1484 V CameraService_proxy: Disable Rotate and Crop to avoid conflicts with WM force rotation treatment.
+12-29 11:06:46.446  1092  1092 D SsBaseTemplateCard: No text view can be set up
+12-29 11:06:46.446  1092  1092 D SsBaseTemplateCard: Passed-in item info is null
+12-29 11:06:46.446  1092  1092 D SsBaseTemplateCard: Passed-in item info is null
+12-29 11:06:46.446  1092  1092 D SsBaseTemplateCard: Passed-in item info is null
+12-29 11:06:46.446   475  3235 D cameraserver: logFgsApiBegin: FGS Logger Transaction failed, -129
+12-29 11:06:46.446   475  3235 D Camera3-Utils: Set regular priority for thread (tid 3235)
+12-29 11:06:46.447  6163  6180 I MonoSlam: CAMERA_DEVICE_OPENED id=1 gen=4
+12-29 11:06:46.447  1092  1092 I SsBaseTemplateCard: Secondary card pane is null
+12-29 11:06:46.448   475  3235 W cameraserver: createSurfaceFromGbp: Camera 1 with consumer usage flag: 256: Forcing asynchronous mode forstream
+12-29 11:06:46.448   475  3235 W cameraserver: createSurfaceFromGbp: Camera 1: Overriding format 0x1 to IMPLEMENTATION_DEFINED
+12-29 11:06:46.420     0     0 E SELinux : avc:  denied  { find } for pid=371 uid=1000 name=android.hardware.thermal.IThermal/default scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:hal_thermal_service:s0 tclass=service_manager permissive=0
+12-29 11:06:46.467   475   475 D Camera3-Utils: Set real time priority for thread (tid 475)
+12-29 11:06:46.471   371   425 I GCH_HalUtils: ======== App stream configuration ========
+12-29 11:06:46.471   371   425 I GCH_HalUtils: == stream num: 2, operation_mode:0
+12-29 11:06:46.471   371   425 I GCH_HalUtils: ==== [0]stream_id 0, type 0, format 34, res 1856x1392, usage 256, is_phy 0, phy_cam_id 0, group_id -1
+12-29 11:06:46.471   371   425 I GCH_HalUtils: ==== [1]stream_id 1, type 0, format 35, res 640x480, usage 3, is_phy 0, phy_cam_id 0, group_id -1
+12-29 11:06:46.471   371   425 I GCH_HalUtils: ======== App stream configuration ========
+12-29 11:06:46.471   371   425 I GCH_ZslSnapshotCaptureSession: IsStreamConfigurationSupported: Software denoised not enabled
+12-29 11:06:46.471   371   425 W GCH_HalUtils: IsStreamHdrplusCompatible: Getting kHdrplusPayloadFrames failed or number <= 0
+12-29 11:06:46.471   371   425 D GCH_RgbirdCaptureSession: IsStreamConfigurationSupported: RgbirdCaptureSession doesn't support 0 physical cameras
+12-29 11:06:46.471   371   425 D GCH_DualIrCaptureSession: IsStreamConfigurationSupported: Only support two IR cameras but there are 0 cameras.
+12-29 11:06:46.471   371   425 D GCH_BasicCaptureSession: IsStreamConfigurationSupported: BasicCaptureSession supports the stream config
+12-29 11:06:46.471   371   425 D GCH_BasicCaptureSession: IsStreamConfigurationSupported: BasicCaptureSession supports the stream config
+12-29 11:06:46.471   371   425 I GCH_ResultDispatcher: [Cam1_ResultDispatcher] ResultDispatcher: SetRealtimeThread OK
+12-29 11:06:46.471   371   425 I StreamBufferCacheManager: Create: Created StreamBufferCacheManager.
+12-29 11:06:46.479   475   475 D Camera3-Device: Set real time priority for request queue thread (tid 6374)
+12-29 11:06:46.479   475   475 D Camera3-Utils: Set regular priority for thread (tid 475)
+12-29 11:06:46.491  6163  6180 I MonoSlam: CAMERA_READY id=1 preview=1856x1392 yuv=640x480 sensorOrient=90 targetYUV=YUV_420_888
+12-29 11:06:46.498   475   475 D Camera2ClientBase: Camera 1: start to disconnect
+12-29 11:06:46.499   475   475 D Camera2ClientBase: Camera 1: serializationLock acquired
+12-29 11:06:46.499   475   475 D Camera2ClientBase: Camera 1: Shutting down
+12-29 11:06:46.499   475   475 I Camera3-Device: disconnectImpl: E
+12-29 11:06:46.499   475   475 I Camera2ClientBase: ~Camera2ClientBase: Client object's dtor for Camera Id 1 completed. Client was: com.xunjing.slam (PID 6163, UID 10209)
+12-29 11:06:46.499   475   475 I Camera3-Device: disconnectImpl: E
+12-29 11:06:46.499   475   475 I Camera3DeviceInjectionMethods: injectionDisconnectImpl: Injection camera disconnect
+12-29 11:06:46.502   432   432 I RefreshRateSelector: Display 4619827259835644672 policy changed
+12-29 11:06:46.502   432   432 I RefreshRateSelector: Previous: {defaultModeId=0, allowGroupSwitching=false, primaryRanges={physical=[0.00 Hz, inf Hz], render=[0.00 Hz, 60.00 Hz]}, appRequestRanges={physical=[0.00 Hz, inf Hz], render=[0.00 Hz, inf Hz]} idleScreenConfig=nullptr}
+12-29 11:06:46.502   432   432 I RefreshRateSelector: Current:  DisplayManagerPolicy{defaultModeId=0, allowGroupSwitching=false, primaryRanges={physical=[60.00 Hz, inf Hz], render=[60.00 Hz, 60.00 Hz]}, appRequestRanges={physical=[60.00 Hz, inf Hz], render=[60.00 Hz, 60.00 Hz]} idleScreenConfig=nullptr}
+12-29 11:06:46.502   432   432 I RefreshRateSelector: 0 mode changes were performed under the previous policy
+12-29 11:06:46.502   432   432 D DisplayModeController: setDesiredMode 4619827259835644672 {mode={fps=60.00 Hz, modePtr={id=0, vsyncRate=60.00 Hz, peakRefreshRate=60.00 Hz}}, emitEvent=true, force=false}
+12-29 11:06:46.590   426   533 D audioserver: logFgsApiEnd: FGS Logger Transaction failed, -129
+12-29 11:06:46.604   371  6378 I GCH_AidlCameraDeviceSession: ProcessBatchCaptureResult: First frame done
+12-29 11:06:46.618  6163  6163 W BitmapDrawable: BitmapDrawable created with null Bitmap
+12-29 11:06:46.618  6163  6163 I MonoSlam: REPLAY_START source=EuRoC MH_01_easy cam0 120 frames 752x480 (real grayscale frames) — same JNI mono_vo + YOLO
+12-29 11:06:46.619  6163  6163 D CompatChangeReporter: Compat change id reported: 312399441; UID 10209; state: ENABLED
+12-29 11:06:46.619  6163  6163 I DenseCapture: DENSE_CAPTURE_BEGIN source=replay stride=3 staging=/data/user/0/com.xunjing.slam/cache/dense_capture
+12-29 11:06:46.619  6163  6163 I AppLog  : REPLAY start EuRoC MH01 120 frames 752x480 cal=euroc_mh01_cam0
+12-29 11:06:46.663   820  1034 D EGL_emulation: app_time_stats: avg=776.55ms min=1.86ms max=21483.46ms count=28
+12-29 11:06:46.665   475  3235 D Camera2ClientBase: Camera 1: start to disconnect
+12-29 11:06:46.665   475  3235 D Camera2ClientBase: Camera 1: serializationLock acquired
+12-29 11:06:46.665   475  3235 D Camera2ClientBase: Camera 1: Shutting down
+12-29 11:06:46.665   475  3235 D Camera2ClientBase: Camera 1: start to cacheDump
+12-29 11:06:46.665   475  3235 E camera_metadata: validate_camera_metadata_structure: metadata is null!
+12-29 11:06:46.665   475  3235 E Camera2-Metadata: acquire: Failed to validate metadata structure 0x0
+12-29 11:06:46.775  6163  6163 I AppLog  : PERF state=-1 running=false replay=true/0/0 voHz=0.0 avgMs=0 voFps=0.0 tracked=0 mapPts=0 glFps=0.7 yolo=off/ready=true/runs=0/dets=0 keyframesStaged=0 dynBoxes=0 dynApplied=false kltRejected=0 dynPx=0 segment=-1 yoloLastMs=0
+12-29 11:06:46.778  6163  6176 D EGL_emulation: app_time_stats: avg=121.09ms min=15.56ms max=2908.25ms count=29
+12-29 11:06:46.824   364  6368 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-29 11:06:46.824   364  6368 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-29 11:06:46.929   475  3235 I Camera3-Device: disconnectImpl: E
+12-29 11:06:46.929   475  3235 I CameraLatencyHistogram: ProcessCaptureRequest latency histogram (7) samples:
+12-29 11:06:46.929   475  3235 I CameraLatencyHistogram:        40     80    120    160    200    240    280    320    360    inf (max ms)
+12-29 11:06:46.929   475  3235 I CameraLatencyHistogram:      85.71   0.00   14.29   0.00   0.00   0.00   0.00   0.00   0.00   0.00 (%)
+12-29 11:06:46.931   364  6368 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-29 11:06:46.931   364  6368 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-29 11:06:46.934   432   432 I RefreshRateSelector: Display 4619827259835644672 policy changed
+12-29 11:06:46.934   432   432 I RefreshRateSelector: Previous: {defaultModeId=0, allowGroupSwitching=false, primaryRanges={physical=[60.00 Hz, inf Hz], render=[60.00 Hz, 60.00 Hz]}, appRequestRanges={physical=[60.00 Hz, inf Hz], render=[60.00 Hz, 60.00 Hz]} idleScreenConfig=nullptr}
+12-29 11:06:46.934   432   432 I RefreshRateSelector: Current:  DisplayManagerPolicy{defaultModeId=0, allowGroupSwitching=false, primaryRanges={physical=[0.00 Hz, inf Hz], render=[0.00 Hz, 60.00 Hz]}, appRequestRanges={physical=[0.00 Hz, inf Hz], render=[0.00 Hz, inf Hz]} idleScreenConfig=nullptr}
+12-29 11:06:46.934   432   432 I RefreshRateSelector: 0 mode changes were performed under the previous policy
+12-29 11:06:46.934   432   432 D DisplayModeController: setDesiredMode 4619827259835644672 {mode={fps=60.00 Hz, modePtr={id=0, vsyncRate=60.00 Hz, peakRefreshRate=60.00 Hz}}, emitEvent=true, force=false}
+12-29 11:06:47.000   475  3235 I CameraProviderManager: Camera device device@1.1/internal/1 torch status is now AVAILABLE_OFF
+12-29 11:06:47.001   475  3235 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=1
+12-29 11:06:47.001   475  3235 W IPCThreadState: Sending oneway calls to frozen process.
+12-29 11:06:47.001   820  1015 D FlashlightController: dispatchAvailabilityChanged(true)
+12-29 11:06:47.002   371  3222 I StreamBufferCacheManager: ~StreamBufferCacheManager: Destroying stream buffer cache manager.
+12-29 11:06:47.002   371  6379 I StreamBufferCacheManager: WorkloadThreadLoop: Exiting stream buffer cache manager workload thread.
+12-29 11:06:47.002  1235  1612 I AiAiEcho: Settings changed for uri: content://settings/secure/flashlight_available
+12-29 11:06:47.002  1235  1507 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-29 11:06:47.003  1235  1507 I AiAiEcho: EchoTargets: 
+12-29 11:06:47.003  1235  1507 I AiAiEcho: Filtered by AiAi flag check: 
+12-29 11:06:47.003  1235  1507 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:06:47.004  1235  1507 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:06:47.004  1235  1507 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-29 11:06:47.004   475  3235 I CameraLatencyHistogram: Stream 0 dequeueBuffer latency histogram (7) samples:
+12-29 11:06:47.004   475  3235 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-29 11:06:47.004   475  3235 I CameraLatencyHistogram:      71.43   14.29   0.00   0.00   0.00   0.00   0.00   0.00   0.00   14.29 (%)
+12-29 11:06:47.004  1235  1507 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-29 11:06:47.004  1235  1507 I AiAiEcho: EchoTargets: 
+12-29 11:06:47.004  1235  1507 I AiAiEcho: Filtered by AiAi flag check: 
+12-29 11:06:47.004  1235  1507 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:06:47.004  1235  1507 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:06:47.005   475  3235 I CameraLatencyHistogram: Stream 1 dequeueBuffer latency histogram (7) samples:
+12-29 11:06:47.005   475  3235 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-29 11:06:47.005  1235  1507 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-29 11:06:47.005   475  3235 I CameraLatencyHistogram:      100.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00 (%)
+12-29 11:06:47.005   475  3235 I Camera3-Device: disconnectImpl: X
+12-29 11:06:47.005  1235  1507 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-29 11:06:47.005  1235  1507 I AiAiEcho: EchoTargets: 
+12-29 11:06:47.005  1235  1507 I AiAiEcho: Filtered by AiAi flag check: 
+12-29 11:06:47.005  1235  1507 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:06:47.005  1235  1507 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:06:47.005   475  3235 W IPCThreadState: Sending oneway calls to frozen process.
+12-29 11:06:47.006  1235  1507 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-29 11:06:47.006  1235  1507 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface media_data_manager with targets# 0 (types=[])
+12-29 11:06:47.006   475  3235 W IPCThreadState: Sending oneway calls to frozen process.
+12-29 11:06:47.006   475  3235 I CameraService: disconnect: Disconnected client for camera 1 for PID 6163
+12-29 11:06:47.006   475  3235 D cameraserver: logFgsApiEnd: FGS Logger Transaction failed, -129
+12-29 11:06:47.007  1235  1507 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-29 11:06:47.007   820  1091 E ScreenDecorations: CutoutView not initialized hideCameraProtection
+12-29 11:06:47.009  1235  1507 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-29 11:06:47.009  6163  6219 W om.xunjing.slam: Long monitor contention with owner mono-camera (6180) at void android.hardware.camera2.impl.CameraDeviceImpl.close()(CameraDeviceImpl.java:1549) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl$CameraDeviceCallbacks.onCaptureStarted(android.hardware.camera2.impl.CaptureResultExtras, long) for 388ms
+12-29 11:06:47.010  1092  1092 D SsBaseTemplateCard: No text view can be set up
+12-29 11:06:47.010  1092  1092 D SsBaseTemplateCard: Passed-in item info is null
+12-29 11:06:47.010  1092  1092 D SsBaseTemplateCard: Passed-in item info is null
+12-29 11:06:47.010  1092  1092 D SsBaseTemplateCard: Passed-in item info is null
+12-29 11:06:47.010  1092  1092 I SsBaseTemplateCard: Secondary card pane is null
+12-29 11:06:47.013  6163  6381 I MonoSlam: REPLAY_CALIB EuRoC MH01 cam0 回放内参 · 752×480 · fx 458.7 fy 457.3 D=[-0.28340811, 0.07395907, 1.9359E-4, 1.76187114E-5]
+12-29 11:06:47.015   820   820 D SsMediaDataProvider: Forwarding Smartspace updates []
+12-29 11:06:47.015   820   820 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-29 11:06:47.034   364  6368 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-29 11:06:47.034   364  6368 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-29 11:06:47.044  6163  6381 I MonoSlamNative: ENGINE_CREATED w=752 h=480 fx=458.654 fy=457.296 cx=367.215 cy=248.375 dist_n=4 preset=3 slamFlags=4 (ba=0 reloc=1)
+12-29 11:06:47.044  6163  6381 I MonoSlamNative: SLAMV2_CONFIG ba=0 (w24/e2/i4) reloc=1 (orb1000/try20/db150/every6) mono_vo=xunjing_mono_vo 2.1.0 (pure monocular, no IMU, OpenCV-only; BA + ORB reloc + map persistence)
+12-29 11:06:47.044  6163  6381 I MonoSlamEngine: ENGINE_CREATED {"engine":"xunjing_mono_vo 2.1.0 (pure monocular, no IMU, OpenCV-only; BA + ORB reloc + map persistence)","api":"2.1.0","width":752,"height":480,"fx":458.654000,"fy":457.296000,"cx":367.215000,"cy":248.375000,"dist_n":4,"pose_convention":"T_wc camera->world: p_world=R_wc*p_cam+t_wc","world_frame":"first initialized camera frame; scale arbitrary (first two-view baseline=1 relative unit)","imu_used":false,"threading":"single-threaded synchronous","preset_mode":3,"target_features":240,"klt_win":31,"klt_levels":3,"max_new_features":100,"pnp_ransac_iterations":120,"init_min_median_disparity_px":14.0,"init_min_points":50,"max_lost_frames":4,"max_output_features":600,"max_output_map_points":12000}
+12-29 11:06:47.044  6163  6381 I MonoSlam: ENGINE_READY w=752 h=480 cal=euroc_mh01_cam0 preset=3 mode=speed slamFlags=4 version=xunjing_mono_vo 2.1.0 (pure monocular, no IMU, OpenCV-only; BA + ORB reloc + map persistence) | android libmono_slam 21.0.0 | pure monocular, no IMU (mono_vo 2.1.0 BA/reloc optional OFF + map persistence exp OFF + dynamic mask; warehouse UNet seg old-demo + home 24c zero-shot det JNI; v10 capture + v11 on-device calibration + v12 on-device KLT relative-rotation frontend klt_relrot_jni.cpp; v13 QC-fail diagnostic hand-eye transparency; v14 gyro-magnitude-gated KLT option (nativeSetGyro/gateDeg) + B10 f_scale_rad=0.002 option via existing options JSON + v13 KLT config comparison button + v16 on-device ESDF+A* nearfield planner (pure Java, reads built-in occupancy/states; not a VIO); v15 unpublished angle-norm reverted + v17 offline C++ loop-closure JNI/page (mono_vo_loop_closure 2.2.0-cpp; host600 demo pushed to app files loop_closure_demo/; 27 loops/556 rows; offline post-processing only: NOT current map/online, no map point updates, no VO feedback, no calibration profile writes, no GT/ATE) + v18 interactive goal selection (tap 2D map -> cell; presets default G0 / reachable G1 [60,30] / unsafe [34,22] goal_not_passable / other-comp [20,57] unreachable; start_not_passable priority; out_of_bounds; optional clearance-preserving LOS smoothing toggle, host-verified hashes; pure Java on-device planner v18)
+12-29 11:06:47.044  6163  6381 I AppLog  : SLAMV2 engine create preset=3 slamFlags=4 baExp=false relocExp=false mapBuildExp=false (reloc DB only: minMatch/Inlier=1000, KFmax150/every6/orb1000, BA off) mapLoadExp=true (prior reloc: minMatch30/minInlier25/try20/KFmax150/every6/orb1000, BA off); default OFF -> legacy mono_vo path
+12-29 11:06:47.062  6163  6381 I MonoSlamNative: SLAM_MAP_LOAD ok=1 path=/storage/emulated/0/Android/data/com.xunjing.slam/files/mono_maps/slam_map.bin bytes=1311392 relocEnabled=1 err=
+12-29 11:06:47.062  6163  6381 I MonoSlam: MAP_LOAD_AT_ENGINE {"ok":true,"path":"/storage/emulated/0/Android/data/com.xunjing.slam/files/mono_maps/slam_map.bin","bytes":1311392,"relocEnabled":true,"error":""}
+12-29 11:06:47.062  6163  6381 I AppLog  : MAP LOAD_AT_ENGINE {"ok":true,"path":"/storage/emulated/0/Android/data/com.xunjing.slam/files/mono_maps/slam_map.bin","bytes":1311392,"relocEnabled":true,"error":""} relocEnabled=true
+12-29 11:06:47.150   364  6368 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-29 11:06:47.150   364  6368 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-29 11:06:47.258   364  6368 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-29 11:06:47.258   364  6368 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-29 11:06:47.382   364  6368 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-29 11:06:47.382   364  6368 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-29 11:06:47.495   364  6368 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-29 11:06:47.495   364  6368 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-29 11:06:47.617   364  6368 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-29 11:06:47.617   364  6368 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-29 11:06:47.725   364  6368 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-29 11:06:47.725   364  6368 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-29 11:06:47.727  6163  6181 D EGL_emulation: app_time_stats: avg=33.74ms min=1.39ms max=98.45ms count=25
+12-29 11:06:47.770  6163  6381 I AppLog  : SEGMENT segment=0 startFrame=0 approxAnchorValid=false frame=0 dynBoxes=0
+12-29 11:06:47.770  6163  6381 I AppLog  : SLAMV2 frame=0 baExp=false relocExp=false mapBuild=false mapLoad=true baRan=false runs=0 baMs=0.0 relocTried=false relocalized=false att=0 ok=0 kf=20 mapLoaded=true loadedLm=780 loadedKf=20 priorAtt=true priorOk=true priorMatch=76 priorInl=69 priorKfs=20 priorMs=683.8 priorAttTot=1 priorOkTot=1 priorMsTot=683.8 recoveries=1
+12-29 11:06:47.771  6163  6381 I MonoSlam: MONO_STATE TRACKING frame=0 tracked=169 map=780 inliers=69 ms=706.97 resets=0 initAttempt=0 parallax=0.00 replay=true
+12-29 11:06:47.771  6163  6381 I MonoSlam: MONO_FRAME n=1 frame=0 state=TRACKING poseValid=true tracked=169 mapped=69 map=780 inliers=69 reproj=0.00 ms=706.97 lat=736.3 poseHzWin=0.0 voFpsWin=0.0 t=[-0.019,0.006,0.014] cal=euroc_mh01_cam0 src=replay
+12-29 11:06:47.771  6163  6387 I DenseCapture: DENSE_KF source=replay frame=0 ts=1403636579763555584 file=frame_0000.jpg bytes=76933 written=1 pending=1
+12-29 11:06:47.801  6163  6381 I MonoSlam: MONO_FRAME n=2 frame=1 state=TRACKING poseValid=true tracked=240 mapped=61 map=780 inliers=61 reproj=2.23 ms=27.16 lat=29.0 poseHzWin=0.0 voFpsWin=0.0 t=[0.046,0.069,-0.041] cal=euroc_mh01_cam0 src=replay
+12-29 11:06:47.817  6163  6176 D EGL_emulation: app_time_stats: avg=170.85ms min=31.18ms max=329.97ms count=6
+12-29 11:06:47.832  6163  6381 I MonoSlam: MONO_FRAME n=3 frame=2 state=TRACKING poseValid=true tracked=240 mapped=64 map=784 inliers=60 reproj=2.23 ms=29.96 lat=30.2 poseHzWin=0.0 voFpsWin=0.0 t=[0.052,0.182,0.014] cal=euroc_mh01_cam0 src=replay
+12-29 11:06:47.835   364  6368 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-29 11:06:47.835   364  6368 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-29 11:06:47.848  6163  6163 I AppLog  : STATE display=1 正在扫描 running=false replay=true
+12-29 11:06:47.883  6163  6387 I DenseCapture: DENSE_KF source=replay frame=3 ts=1403636579913555456 file=frame_0003.jpg bytes=66063 written=2 pending=1
+12-29 11:06:47.944   364  6368 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-29 11:06:47.944   364  6368 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-29 11:06:47.956     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6388 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 11:06:47.976  6163  6387 I DenseCapture: DENSE_KF source=replay frame=6 ts=1403636580063555584 file=frame_0006.jpg bytes=67755 written=3 pending=1
+12-29 11:06:48.054   364  6368 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-29 11:06:48.054   364  6368 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-29 11:06:48.056  6163  6387 I DenseCapture: DENSE_KF source=replay frame=9 ts=1403636580213555456 file=frame_0009.jpg bytes=65753 written=4 pending=1
+12-29 11:06:48.143  6163  6387 I DenseCapture: DENSE_KF source=replay frame=12 ts=1403636580363555584 file=frame_0012.jpg bytes=59277 written=5 pending=1
+12-29 11:06:48.166   364  6368 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-29 11:06:48.166   364  6368 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-29 11:06:48.198  6163  6381 I MonoSlam: MONO_FRAME n=15 frame=14 state=TRACKING poseValid=true tracked=240 mapped=107 map=997 inliers=103 reproj=2.17 ms=23.52 lat=24.0 poseHzWin=0.0 voFpsWin=0.0 t=[0.012,1.805,0.371] cal=euroc_mh01_cam0 src=replay
+12-29 11:06:48.231  6163  6381 I AppLog  : SLAMV2 frame=15 baExp=false relocExp=false mapBuild=false mapLoad=true baRan=false runs=0 baMs=0.0 relocTried=false relocalized=false att=0 ok=0 kf=22 mapLoaded=true loadedLm=780 loadedKf=20 priorAtt=false priorOk=false priorMatch=0 priorInl=0 priorKfs=0 priorMs=0.0 priorAttTot=1 priorOkTot=1 priorMsTot=683.8 recoveries=1
+12-29 11:06:48.254  6163  6387 I DenseCapture: DENSE_KF source=replay frame=15 ts=1403636580513555456 file=frame_0015.jpg bytes=63673 written=6 pending=1
+12-29 11:06:48.270   364  6368 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-29 11:06:48.270   364  6368 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-29 11:06:48.351  6163  6387 I DenseCapture: DENSE_KF source=replay frame=18 ts=1403636580663555584 file=frame_0018.jpg bytes=58391 written=7 pending=1
+12-29 11:06:48.385   364  6368 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-29 11:06:48.385   364  6368 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-29 11:06:48.414   475  3235 D Camera2ClientBase: Camera 1: start to disconnect
+12-29 11:06:48.414   475  3235 D Camera2ClientBase: Camera 1: serializationLock acquired
+12-29 11:06:48.414   475  3235 D Camera2ClientBase: Camera 1: Shutting down
+12-29 11:06:48.414   475  3235 I Camera3-Device: disconnectImpl: E
+12-29 11:06:48.414   475  3235 I Camera2ClientBase: ~Camera2ClientBase: Client object's dtor for Camera Id 1 completed. Client was: com.xunjing.slam (PID 6163, UID 10209)
+12-29 11:06:48.414   475  3235 I Camera3-Device: disconnectImpl: E
+12-29 11:06:48.414   475  3235 I Camera3DeviceInjectionMethods: injectionDisconnectImpl: Injection camera disconnect
+12-29 11:06:48.473  6163  6387 I DenseCapture: DENSE_KF source=replay frame=21 ts=1403636580813555456 file=frame_0021.jpg bytes=59138 written=8 pending=1
+12-29 11:06:48.492   364  6368 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-29 11:06:48.492   364  6368 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-29 11:06:48.573  6163  6387 I DenseCapture: DENSE_KF source=replay frame=24 ts=1403636580963555584 file=frame_0024.jpg bytes=62529 written=9 pending=1
+12-29 11:06:48.597   364  6368 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-29 11:06:48.597   364  6368 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-29 11:06:48.688  6163  6387 I DenseCapture: DENSE_KF source=replay frame=27 ts=1403636581113555456 file=frame_0027.jpg bytes=63102 written=10 pending=1
+12-29 11:06:48.714   364  6368 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-29 11:06:48.714   364  6368 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-29 11:06:48.728  6163  6181 D EGL_emulation: app_time_stats: avg=17.00ms min=1.75ms max=91.36ms count=41
+12-29 11:06:48.739  6163  6381 I MonoSlam: MONO_FRAME n=30 frame=29 state=TRACKING poseValid=true tracked=240 mapped=190 map=1157 inliers=183 reproj=1.54 ms=22.29 lat=22.5 poseHzWin=0.0 voFpsWin=0.0 t=[0.060,-0.644,-0.278] cal=euroc_mh01_cam0 src=replay
+12-29 11:06:48.781  6163  6381 I AppLog  : SLAMV2 frame=30 baExp=false relocExp=false mapBuild=false mapLoad=true baRan=false runs=0 baMs=0.0 relocTried=false relocalized=false att=0 ok=0 kf=25 mapLoaded=true loadedLm=780 loadedKf=20 priorAtt=false priorOk=false priorMatch=0 priorInl=0 priorKfs=0 priorMs=0.0 priorAttTot=1 priorOkTot=1 priorMsTot=683.8 recoveries=1
+12-29 11:06:48.782  6163  6387 I DenseCapture: DENSE_KF source=replay frame=30 ts=1403636581263555584 file=frame_0030.jpg bytes=63306 written=11 pending=1
+12-29 11:06:48.814   364  6368 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-29 11:06:48.814   364  6368 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-29 11:06:48.853  6163  6176 D EGL_emulation: app_time_stats: avg=52.29ms min=5.56ms max=92.77ms count=19
+12-29 11:06:48.859  6163  6387 I DenseCapture: DENSE_KF source=replay frame=33 ts=1403636581413555456 file=frame_0033.jpg bytes=74816 written=12 pending=1
+12-29 11:06:48.918   364  6368 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-29 11:06:48.918   364  6368 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-29 11:06:48.961  6163  6387 I DenseCapture: DENSE_KF source=replay frame=36 ts=1403636581563555584 file=frame_0036.jpg bytes=64778 written=13 pending=1
+12-29 11:06:49.022   364  6368 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-29 11:06:49.022   364  6368 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-29 11:06:49.026  6163  6387 I DenseCapture: DENSE_KF source=replay frame=39 ts=1403636581713555456 file=frame_0039.jpg bytes=65036 written=14 pending=1
+12-29 11:06:49.062  6163  6167 I om.xunjing.slam: Background concurrent mark compact GC freed 3628KB AllocSpace bytes, 145(9368KB) LOS objects, 49% free, 9229KB/18MB, paused 55us,361us total 161.744ms
+12-29 11:06:49.127   364  6368 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-29 11:06:49.127   364  6368 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-29 11:06:49.131  6163  6387 I DenseCapture: DENSE_KF source=replay frame=42 ts=1403636581863555584 file=frame_0042.jpg bytes=65956 written=15 pending=1
+12-29 11:06:49.190  6163  6381 I MonoSlam: MONO_FRAME n=45 frame=44 state=TRACKING poseValid=true tracked=240 mapped=202 map=1189 inliers=201 reproj=1.20 ms=35.40 lat=35.8 poseHzWin=30.7 voFpsWin=30.7 t=[0.092,0.983,0.123] cal=euroc_mh01_cam0 src=replay
+12-29 11:06:49.217  6163  6381 I AppLog  : SLAMV2 frame=45 baExp=false relocExp=false mapBuild=false mapLoad=true baRan=false runs=0 baMs=0.0 relocTried=false relocalized=false att=0 ok=0 kf=27 mapLoaded=true loadedLm=780 loadedKf=20 priorAtt=false priorOk=false priorMatch=0 priorInl=0 priorKfs=0 priorMs=0.0 priorAttTot=1 priorOkTot=1 priorMsTot=683.8 recoveries=1
+12-29 11:06:49.217  6163  6387 I DenseCapture: DENSE_KF source=replay frame=45 ts=1403636582013555456 file=frame_0045.jpg bytes=60211 written=16 pending=1
+12-29 11:06:49.233   364  6368 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-29 11:06:49.233   364  6368 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-29 11:06:49.287   561   674 W CpuMonitorService: Current CPU frequency (4384166) is greater than maximum CPU frequency (2) for policy ID (0). Skipping CPU frequency policy
+12-29 11:06:49.288   561   674 W CpuMonitorService: Current CPU frequency (4386053) is greater than maximum CPU frequency (2) for policy ID (1). Skipping CPU frequency policy
+12-29 11:06:49.345   364  6368 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-29 11:06:49.346  6163  6387 I DenseCapture: DENSE_KF source=replay frame=48 ts=1403636582163555584 file=frame_0048.jpg bytes=62408 written=17 pending=1
+12-29 11:06:49.350   364  6368 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-29 11:06:49.426  6163  6387 I DenseCapture: DENSE_KF source=replay frame=51 ts=1403636582313555456 file=frame_0051.jpg bytes=65479 written=18 pending=1
+12-29 11:06:49.437  6163  6167 I om.xunjing.slam: Background concurrent mark compact GC freed 3917KB AllocSpace bytes, 154(9808KB) LOS objects, 49% free, 8775KB/17MB, paused 51us,352us total 119.127ms
+12-29 11:06:49.455   364  6368 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-29 11:06:49.455   364  6368 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-29 11:06:49.479   364  3541 D android.hardware.audio@7.1-impl.ranchu: threadLoop: entering standby, frames: 3049664
+12-29 11:06:49.517     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6391 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 11:06:49.550  6163  6387 I DenseCapture: DENSE_KF source=replay frame=54 ts=1403636582463555584 file=frame_0054.jpg bytes=60183 written=19 pending=1
+12-29 11:06:49.561   364  6368 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-29 11:06:49.561   364  6368 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-29 11:06:49.627  6163  6387 I DenseCapture: DENSE_KF source=replay frame=57 ts=1403636582613555456 file=frame_0057.jpg bytes=66424 written=20 pending=1
+12-29 11:06:49.689  6163  6381 I MonoSlam: MONO_FRAME n=60 frame=59 state=TRACKING poseValid=true tracked=240 mapped=180 map=1275 inliers=151 reproj=1.45 ms=24.62 lat=24.9 poseHzWin=30.7 voFpsWin=30.7 t=[0.040,0.006,-0.183] cal=euroc_mh01_cam0 src=replay
+12-29 11:06:49.736  6163  6381 I AppLog  : SLAMV2 frame=60 baExp=false relocExp=false mapBuild=false mapLoad=true baRan=false runs=0 baMs=0.0 relocTried=false relocalized=false att=0 ok=0 kf=30 mapLoaded=true loadedLm=780 loadedKf=20 priorAtt=false priorOk=false priorMatch=0 priorInl=0 priorKfs=0 priorMs=0.0 priorAttTot=1 priorOkTot=1 priorMsTot=683.8 recoveries=1
+12-29 11:06:49.762  6163  6387 I DenseCapture: DENSE_KF source=replay frame=60 ts=1403636582763555584 file=frame_0060.jpg bytes=66680 written=21 pending=1
+12-29 11:06:49.768  6163  6181 D EGL_emulation: app_time_stats: avg=12.38ms min=2.18ms max=42.81ms count=53
+12-29 11:06:49.769  6163  6167 I om.xunjing.slam: Background concurrent mark compact GC freed 3155KB AllocSpace bytes, 115(7820KB) LOS objects, 49% free, 7700KB/15MB, paused 54us,19.171ms total 46.356ms
+12-29 11:06:49.838  6163  6387 I DenseCapture: DENSE_KF source=replay frame=63 ts=1403636582913555456 file=frame_0063.jpg bytes=61575 written=22 pending=1
+12-29 11:06:49.927  6163  6176 D EGL_emulation: app_time_stats: avg=53.63ms min=12.30ms max=84.08ms count=20
+12-29 11:06:49.929  6163  6387 I DenseCapture: DENSE_KF source=replay frame=66 ts=1403636583063555584 file=frame_0066.jpg bytes=70677 written=23 pending=1
+12-29 11:06:49.996  6163  6387 I DenseCapture: DENSE_KF source=replay frame=69 ts=1403636583213555456 file=frame_0069.jpg bytes=72872 written=24 pending=1
+12-29 11:06:50.088  6163  6387 I DenseCapture: DENSE_KF source=replay frame=72 ts=1403636583363555584 file=frame_0072.jpg bytes=66233 written=25 pending=1
+12-29 11:06:50.153   820  1034 D EGL_emulation: app_time_stats: avg=175.29ms min=1.18ms max=3036.74ms count=19
+12-29 11:06:50.156  6163  6381 I MonoSlam: MONO_FRAME n=75 frame=74 state=TRACKING poseValid=true tracked=240 mapped=199 map=1324 inliers=199 reproj=1.23 ms=34.25 lat=34.7 poseHzWin=31.0 voFpsWin=31.0 t=[0.108,-0.324,-0.182] cal=euroc_mh01_cam0 src=replay
+12-29 11:06:50.189  6163  6381 I AppLog  : SLAMV2 frame=75 baExp=false relocExp=false mapBuild=false mapLoad=true baRan=false runs=0 baMs=0.0 relocTried=false relocalized=false att=0 ok=0 kf=32 mapLoaded=true loadedLm=780 loadedKf=20 priorAtt=false priorOk=false priorMatch=0 priorInl=0 priorKfs=0 priorMs=0.0 priorAttTot=1 priorOkTot=1 priorMsTot=683.8 recoveries=1
+12-29 11:06:50.194  6163  6387 I DenseCapture: DENSE_KF source=replay frame=75 ts=1403636583513555456 file=frame_0075.jpg bytes=65667 written=26 pending=1
+12-29 11:06:50.326  6163  6387 I DenseCapture: DENSE_KF source=replay frame=78 ts=1403636583663555584 file=frame_0078.jpg bytes=60400 written=27 pending=1
+12-29 11:06:50.430  6163  6387 I DenseCapture: DENSE_KF source=replay frame=81 ts=1403636583813555456 file=frame_0081.jpg bytes=58947 written=28 pending=1
+12-29 11:06:50.472  6163  6167 I om.xunjing.slam: Background concurrent mark compact GC freed 1949KB AllocSpace bytes, 90(5620KB) LOS objects, 49% free, 11MB/22MB, paused 68us,444us total 144.134ms
+12-29 11:06:50.581  6163  6387 I DenseCapture: DENSE_KF source=replay frame=84 ts=1403636583963555584 file=frame_0084.jpg bytes=62104 written=29 pending=1
+12-29 11:06:50.683  6163  6387 I DenseCapture: DENSE_KF source=replay frame=87 ts=1403636584113555456 file=frame_0087.jpg bytes=71605 written=30 pending=1
+12-29 11:06:50.749  6163  6381 I MonoSlam: MONO_FRAME n=90 frame=89 state=TRACKING poseValid=true tracked=240 mapped=171 map=1409 inliers=164 reproj=1.52 ms=32.61 lat=38.0 poseHzWin=31.0 voFpsWin=31.0 t=[0.101,1.497,0.220] cal=euroc_mh01_cam0 src=replay
+12-29 11:06:50.779  6163  6181 D EGL_emulation: app_time_stats: avg=13.41ms min=1.75ms max=53.42ms count=50
+12-29 11:06:50.787  6163  6381 I AppLog  : SLAMV2 frame=90 baExp=false relocExp=false mapBuild=false mapLoad=true baRan=false runs=0 baMs=0.0 relocTried=false relocalized=false att=0 ok=0 kf=35 mapLoaded=true loadedLm=780 loadedKf=20 priorAtt=false priorOk=false priorMatch=0 priorInl=0 priorKfs=0 priorMs=0.0 priorAttTot=1 priorOkTot=1 priorMsTot=683.8 recoveries=1
+12-29 11:06:50.788  6163  6387 I DenseCapture: DENSE_KF source=replay frame=90 ts=1403636584263555584 file=frame_0090.jpg bytes=61537 written=31 pending=1
+12-29 11:06:50.917  6163  6387 I DenseCapture: DENSE_KF source=replay frame=93 ts=1403636584413555456 file=frame_0093.jpg bytes=63027 written=32 pending=1
+12-29 11:06:50.948  6163  6176 D EGL_emulation: app_time_stats: avg=67.66ms min=12.02ms max=101.99ms count=15
+12-29 11:06:51.014  6163  6387 I DenseCapture: DENSE_KF source=replay frame=96 ts=1403636584563555584 file=frame_0096.jpg bytes=62276 written=33 pending=1
+12-29 11:06:51.100  6163  6387 I DenseCapture: DENSE_KF source=replay frame=99 ts=1403636584713555456 file=frame_0099.jpg bytes=59532 written=34 pending=1
+12-29 11:06:51.206  6395  6395 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-29 11:06:51.207  6395  6395 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-29 11:06:51.221   153   153 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-29 11:06:51.221  6395  6397 I Gralloc4: mapper 4.x is not supported
+12-29 11:06:51.199     0     0 I servicemanager: Caller(pid=6395,uid=2000,sid=u:r:shell:s0) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+12-29 11:06:51.255  6163  6387 I DenseCapture: DENSE_KF source=replay frame=102 ts=1403636584863555584 file=frame_0102.jpg bytes=66038 written=35 pending=1
+12-29 11:06:51.267  6163  6167 I om.xunjing.slam: Background concurrent mark compact GC freed 2397KB AllocSpace bytes, 104(7132KB) LOS objects, 49% free, 9621KB/18MB, paused 50us,30.422ms total 89.484ms
+12-29 11:06:51.348  6163  6381 I MonoSlam: MONO_FRAME n=105 frame=104 state=TRACKING poseValid=true tracked=240 mapped=197 map=1538 inliers=192 reproj=1.79 ms=37.57 lat=38.0 poseHzWin=28.8 voFpsWin=28.8 t=[0.170,-1.061,-0.357] cal=euroc_mh01_cam0 src=replay
+12-29 11:06:51.374  6163  6381 I AppLog  : SLAMV2 frame=105 baExp=false relocExp=false mapBuild=false mapLoad=true baRan=false runs=0 baMs=0.0 relocTried=false relocalized=false att=0 ok=0 kf=37 mapLoaded=true loadedLm=780 loadedKf=20 priorAtt=false priorOk=false priorMatch=0 priorInl=0 priorKfs=0 priorMs=0.0 priorAttTot=1 priorOkTot=1 priorMsTot=683.8 recoveries=1
+12-29 11:06:51.392  6163  6387 I DenseCapture: DENSE_KF source=replay frame=105 ts=1403636585013555456 file=frame_0105.jpg bytes=77100 written=36 pending=1
+12-29 11:06:51.476  6163  6387 I DenseCapture: DENSE_KF source=replay frame=108 ts=1403636585163555584 file=frame_0108.jpg bytes=70305 written=37 pending=1
+12-29 11:06:51.604  6163  6387 I DenseCapture: DENSE_KF source=replay frame=111 ts=1403636585313555456 file=frame_0111.jpg bytes=66547 written=38 pending=1
+12-29 11:06:51.605   561   855 I ActivityManager: Broadcasting: Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x400000 }
+12-29 11:06:51.605   561   855 I ActivityManager: Enqueued broadcast Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x400000 }: 0
+12-29 11:06:51.611   561   654 W JobInfo : Job 'com.google.android.providers.media.module/com.android.providers.media.MediaService#-300' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-29 11:06:51.617   561   605 I ActivityManager: Broadcast completed: result=0
+12-29 11:06:51.620  1241  1862 I MediaProvider: Begin Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x1400010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-29 11:06:51.645   820  1034 D EGL_emulation: app_time_stats: avg=169.99ms min=5.31ms max=1236.06ms count=8
+12-29 11:06:51.665  1241  1862 I MediaProvider: End Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x1400010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-29 11:06:51.764     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6403 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 11:06:51.800  1052  6020 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 1525 [CONTEXT service_id=218 ]
+12-29 11:06:51.801  6163  6387 I DenseCapture: DENSE_KF source=replay frame=114 ts=1403636585463555584 file=frame_0114.jpg bytes=65814 written=39 pending=1
+12-29 11:06:51.801  6163  6181 D EGL_emulation: app_time_stats: avg=20.88ms min=2.45ms max=55.65ms count=39
+12-29 11:06:51.806  1052  6234 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 45 uptime_millis: 45 exec_start_elapsed_seconds: 1525 [CONTEXT service_id=218 ]
+12-29 11:06:51.904  6163  6163 I AppLog  : PERF state=1 running=false replay=true/117/120 voHz=23.5 avgMs=44 voFps=23.5 tracked=240 mapPts=1559 glFps=40.8 yolo=off/ready=true/runs=0/dets=0 keyframesStaged=39 dynBoxes=0 dynApplied=false kltRejected=0 dynPx=0 segment=0 yoloLastMs=0
+12-29 11:06:51.910  6163  6387 I DenseCapture: DENSE_KF source=replay frame=117 ts=1403636585613555456 file=frame_0117.jpg bytes=64427 written=40 pending=1
+12-29 11:06:51.959  6163  6381 I MonoSlam: MONO_FRAME n=120 frame=119 state=TRACKING poseValid=true tracked=240 mapped=200 map=1565 inliers=197 reproj=1.60 ms=20.96 lat=21.3 poseHzWin=23.5 voFpsWin=23.5 t=[0.181,0.599,0.033] cal=euroc_mh01_cam0 src=replay
+12-29 11:06:51.959  6163  6176 D EGL_emulation: app_time_stats: avg=58.02ms min=13.15ms max=147.90ms count=17
+12-29 11:06:51.960  6163  6381 I MonoSlam: REPLAY_DONE processed=120 poses=120 trackingFrames=120 elapsedMs=5339 replayFps=22.47 firstTrack=0 resets=0 initAttempt=0 initRestarts=0 objects=0 yoloRuns=0 yoloDets=0 lowConfRejected=0 cal=euroc_mh01_cam0 mode=speed yolo=off
+12-29 11:06:51.960  6163  6381 I AppLog  : REPLAY done processed=120 poses=120 trackingFrames=120 elapsedMs=5339 replayFps=22.47 firstTrack=0 resets=0 initAttempt=0 initRestarts=0 objects=0 yoloRuns=0 yoloDets=0 keyframesStaged=40
+12-29 11:06:51.960  6163  6381 I AppLog  : SLAMV2 REPLAY_DONE baExp=false relocExp=false mapBuild=false mapLoad=true baRuns=0 baMs=0.0 relocAtt=0 relocOk=0 relocMs=0.0 kfStored=39 mapLoaded=true loadedLm=780 loadedKf=20 priorAttTotal=1 priorOkTotal=1 priorMsTotal=683.8 recoveries=1 (mono_vo 2.1.0 experimental; no loop closure; NOT SLAM-grade)
+12-29 11:06:51.960  6163  6381 I MonoSlam: PERF_SUMMARY replay vo(mean 39.1 p50 31.1 p95 66.3 ms) frame_total(p50 31.8 p95 67.1 ms) decode(p50 18.2 ms)
+12-29 11:06:51.961  6163  6381 I MonoSlam: PERF_STAGE replay replay_decode    n=120 mean=  22.58 p50=  18.24 p95=  63.57 max=  89.24 ms
+12-29 11:06:51.961  6163  6381 I MonoSlam: PERF_STAGE replay replay_queue_wait n=120 mean=   0.20 p50=   0.01 p95=   0.08 max=  20.22 ms
+12-29 11:06:51.961  6163  6381 I MonoSlam: PERF_STAGE replay replay_preview_ui n= 61 mean=   0.19 p50=   0.14 p95=   0.41 max=   1.33 ms
+12-29 11:06:51.961  6163  6381 I MonoSlam: PERF_STAGE replay jni_total        n=120 mean=  39.49 p50=  31.23 p95=  66.84 max= 707.34 ms
+12-29 11:06:51.961  6163  6381 I MonoSlam: PERF_STAGE replay jni_copy         n=120 mean=   0.41 p50=   0.19 p95=   1.70 max=   6.64 ms
+12-29 11:06:51.961  6163  6381 I MonoSlam: PERF_STAGE replay vo_process       n=120 mean=  39.08 p50=  31.06 p95=  66.30 max= 706.97 ms
+12-29 11:06:51.961  6163  6381 I MonoSlam: PERF_STAGE replay vo_track         n=120 mean=  18.08 p50=  16.73 p95=  32.01 max=  55.28 ms
+12-29 11:06:51.961  6163  6381 I MonoSlam: PERF_STAGE replay vo_pnp           n=120 mean=   1.17 p50=   0.80 p95=   5.05 max=   7.28 ms
+12-29 11:06:51.961  6163  6381 I MonoSlam: PERF_STAGE replay vo_tri           n=120 mean=   9.42 p50=   8.16 p95=  19.79 max=  38.34 ms
+12-29 11:06:51.961  6163  6381 I MonoSlam: PERF_STAGE replay overlay_update   n=120 mean=   0.37 p50=   0.30 p95=   1.22 max=   4.16 ms
+12-29 11:06:51.961  6163  6381 I MonoSlam: PERF_STAGE replay frame_total      n=120 mean=  40.81 p50=  31.82 p95=  67.15 max= 737.33 ms
+12-29 11:06:51.961  6163  6381 I MonoSlam: PERF_STAGE replay replay_loop_frame n=120 mean=  40.82 p50=  31.83 p95=  67.15 max= 737.34 ms
+12-29 11:06:51.961  6163  6381 I MonoSlam: PERF_STAGE replay ui_update        n= 15 mean=   2.88 p50=   0.66 p95=  29.89 max=  29.89 ms
+12-29 11:06:51.961  6163  6381 I MonoSlam: PERF_STAGE replay vo_ms_yolo_idle  n=120 mean=  39.08 p50=  31.06 p95=  66.30 max= 706.97 ms
+12-29 11:06:51.961  6163  6381 I MonoSlam: PERF_STAGE replay — VO mean 39.1 / p50 31.1 / p95 66.3 ms · frame_total p50 31.8 / p95 67.1 ms
+12-29 11:06:51.961  6163  6381 I MonoSlam: PERF_STAGE replay_gl gl_draw          n=180 mean=   1.76 p50=   0.45 p95=   9.07 max=  39.48 ms
+12-29 11:06:51.963  6163  6163 I AppLog  : STATE display=-3 扫描完成 running=false replay=true
+12-29 11:06:51.975  6163  6163 W MonoMapStore: listMaps skip map_20261228_074532: org.json.JSONException: End of input at character 0 of 
+12-29 11:06:52.005  6163  6406 I MonoMapStore: EXPORTS dir=map_20261229_110651 points=1565 ply=64417 csv=68033
+12-29 11:06:52.025  6163  6406 I MonoMapStore: MAP_SAVED id=map_20261229_110651 bytes=307188 objects=0
+12-29 11:06:52.046  6163  6406 I DenseCapture: DENSE_KF_SAVED map=map_20261229_110651 keyframes=40 images_moved=40 failed=0 skipped=0 pending_left=0 waited_ms=12 dir=/storage/emulated/0/Android/data/com.xunjing.slam/files/mono_maps/map_20261229_110651/keyframes
+12-29 11:06:52.047  6163  6406 I AppLog  : KEYFRAME saved map=map_20261229_110651 keyframes=40 images_moved=40 failed=0 skipped=0 pending_left=0
+12-29 11:06:52.048  6163  6406 I MonoSlam: MAP_SAVED_OK id=map_20261229_110651 bytes=307188 objects=0 poses=120 points=1565 keyframes=40 name=EuRoC MH01 离线回放 · 12-29 11:06
+12-29 11:06:52.048  6163  6406 I AppLog  : MAP saved id=map_20261229_110651 bytes=307188 points=1565 poses=120 objects=0 keyframes=40 name=EuRoC MH01 离线回放 · 12-29 11:06
+12-29 11:06:52.153  6163  6163 W MonoMapStore: listMaps skip map_20261228_074532: org.json.JSONException: End of input at character 0 of 
+12-29 11:06:52.221  6163  6167 I om.xunjing.slam: Background concurrent mark compact GC freed 20MB AllocSpace bytes, 30(8992KB) LOS objects, 49% free, 15MB/30MB, paused 645us,6.387ms total 63.521ms
+12-29 11:06:52.327  6163  6163 D nativeloader: Load /data/app/~~SI3ltUEm95u5ZI37PXPCqw==/com.xunjing.slam-2H8t0lDbpQv9apUQwYeaWw==/base.apk!/lib/x86_64/libdense_ondevice.so using ns clns-7 from class loader (caller=/data/app/~~SI3ltUEm95u5ZI37PXPCqw==/com.xunjing.slam-2H8t0lDbpQv9apUQwYeaWw==/base.apk): ok
+12-29 11:06:52.337  6163  6163 I AppLog  : ONDEVICE auto trigger after save map=map_20261229_110651 keyframes=40 images_ok skipped=0
+12-29 11:06:52.340   561   654 D CompatChangeReporter: Compat change id reported: 151861875; UID 10209; state: ENABLED
+12-29 11:06:52.340   561   654 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_USER_ASPECT_RATIO_OVERRIDE
+12-29 11:06:52.340   561   654 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_USER_ASPECT_RATIO_FULLSCREEN_OVERRIDE
+12-29 11:06:52.340   561   654 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_ORIENTATION_OVERRIDE
+12-29 11:06:52.340   561   654 V GrammaticalInflectionUtils: AttributionSource: AttributionSource { uid = 10209, packageName = null, attributionTag = null, token = android.os.Binder@32495ca, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-29 11:06:52.340   561   654 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_RESIZEABLE_ACTIVITY_OVERRIDES
+12-29 11:06:52.340   561   654 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_MIN_ASPECT_RATIO_OVERRIDE
+12-29 11:06:52.343   561   654 I ActivityTaskManager: START u0 {cmp=com.xunjing.slam/.OnDeviceDenseActivity (has extras)} with LAUNCH_MULTIPLE from uid 10209 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 11:06:52.343   820   993 V WindowManagerShell: Transition requested (#35): android.os.BinderProxy@6c32662 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=113 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.xunjing.slam/.MonoSlamActivity } baseActivity=ComponentInfo{com.xunjing.slam/com.xunjing.slam.MonoSlamActivity} topActivity=ComponentInfo{com.xunjing.slam/com.xunjing.slam.OnDeviceDenseActivity} origActivity=null realActivity=ComponentInfo{com.xunjing.slam/com.xunjing.slam.MonoSlamActivity} numActivities=2 lastActiveTime=1525913 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@89563f3} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{d01c8b0 com.xunjing.slam.OnDeviceDenseActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2340 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 35 }
+12-29 11:06:52.355   432   432 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-29 11:06:52.388  6163  6163 I AppLog  : APP onPause running=false replay=false state=1
+12-29 11:06:52.428   561   654 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ENABLE_FAKE_FOCUS
+12-29 11:06:52.429   561   654 D CompatChangeReporter: Compat change id reported: 324203798; UID 10209; state: ENABLED
+12-29 11:06:52.453  6163  6163 I AppLog  : ONDEVICE open generation page map=map_20261229_110651 autoOpen=true native=xunjing-dense-ondevice 0.1.0 (task-29; MiDaS v2.1 small 256 / RANSAC align / TSDF / table-free MC) available=true
+12-29 11:06:52.457  6163  6163 I AppLog  : ONDEVICE start map=map_20261229_110651 autoOpen=true maxDim=128 native=xunjing-dense-ondevice 0.1.0 (task-29; MiDaS v2.1 small 256 / RANSAC align / TSDF / table-free MC) autoAfterSave=true
+12-29 11:06:52.458  6163  6163 I AppLog  : ONDEVICE ui state=PREPARING map=map_20261229_110651 stage=准备中… entry=
+12-29 11:06:52.486  6163  6410 I AppLog  : ONDEVICE native start model=/storage/emulated/0/Android/data/com.xunjing.slam/files/models/midas_v21_small.onnx dataset=/data/user/0/com.xunjing.slam/cache/ondevice_dataset/map_20261229_110651 keyframes=40 maxDim=128
+12-29 11:06:52.495   561  3637 D CoreBackPreview: Window{d4663a2 u0 com.xunjing.slam/com.xunjing.slam.OnDeviceDenseActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@e2e67f0, mPriority=0, mIsAnimationCallback=false}
+12-29 11:06:52.590  6163  6163 I AppLog  : ONDEVICE ui state=RUNNING map=map_20261229_110651 stage=处理中（start） entry=
+12-29 11:06:52.613   820  4740 V WindowManagerShell: onTransitionReady(transaction=2409476655429)
+12-29 11:06:52.614   820   993 V WindowManagerShell: onTransitionReady (#35) android.os.BinderProxy@6c32662: {id=35 t=OPEN f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point(0, 0)] c=[{null m=OPEN f=FILLS_TASK leash=Surface(name=ActivityRecord{ddab5d8 u0 com.xunjing.slam/.OnDeviceDenseActivity)/@0xd084329 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2340) d=-1->0 r=-1->0:-1 bc=ff303030 component=com.xunjing.slam/.OnDeviceDenseActivity},{null m=TO_BACK f=FILLS_TASK leash=Surface(name=ActivityRecord{f069eea u0 com.xunjing.slam/.MonoSlamActivity)/@0xbb146ae sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0 bc=ff303030 component=com.xunjing.slam/.MonoSlamActivity}]}
+12-29 11:06:52.614   820   993 V WindowManagerShell: Playing animation for (#35) android.os.BinderProxy@6c32662@0
+12-29 11:06:52.614   820   993 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@b5e5ede
+12-29 11:06:52.614   820   993 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@5ca38bf
+12-29 11:06:52.614   820   993 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@71e8b8c
+12-29 11:06:52.614   820   993 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@ce42d5
+12-29 11:06:52.614   820   993 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@5ed8aea
+12-29 11:06:52.614   820   993 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+12-29 11:06:52.614   820   993 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@173a1db
+12-29 11:06:52.614   820   993 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@3eed478
+12-29 11:06:52.614   820   993 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=35 t=OPEN f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point(0, 0)] c=[{null m=OPEN f=FILLS_TASK leash=Surface(name=ActivityRecord{ddab5d8 u0 com.xunjing.slam/.OnDeviceDenseActivity)/@0xd084329 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2340) d=-1->0 r=-1->0:-1 bc=ff303030 component=com.xunjing.slam/.OnDeviceDenseActivity},{null m=TO_BACK f=FILLS_TASK leash=Surface(name=ActivityRecord{f069eea u0 com.xunjing.slam/.MonoSlamActivity)/@0xbb146ae sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0 bc=ff303030 component=com.xunjing.slam/.MonoSlamActivity}]}
+12-29 11:06:52.614   820   993 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=undefined independent=true modes=[OPEN,TO_FRONT] flags=IN_TASK_WITH_EMBEDDED_ACTIVITY mustBeTask=false order=ANY topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} launchCookie=null},{atype=undefined independent=true modes=[CLOSE,TO_BACK] flags=IN_TASK_WITH_EMBEDDED_ACTIVITY mustBeTask=false order=ANY topActivity=null launchCookie=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@ccaefd3, appThread = android.app.IApplicationThread$Stub$Proxy@7ac9710, debugName = OverlaySwipeBack }}
+12-29 11:06:52.614   820   993 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@e36209, appThread = android.app.IApplicationThread$Stub$Proxy@4a5ac0e, debugName = LauncherToDream }}
+12-29 11:06:52.614   820   993 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} launchCookie=null},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@5cab62f, appThread = android.app.IApplicationThread$Stub$Proxy@22c143c, debugName = QuickstepLaunchHome }}
+12-29 11:06:52.614   820   993 V WindowManagerShell:  Delegate animation for (#35) to null
+12-29 11:06:52.614   820   993 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@e3d3751
+12-29 11:06:52.614   820   993 V WindowManagerShell: start default transition animation, info = {id=35 t=OPEN f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point(0, 0)] c=[{null m=OPEN f=FILLS_TASK leash=Surface(name=ActivityRecord{ddab5d8 u0 com.xunjing.slam/.OnDeviceDenseActivity)/@0xd084329 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2340) d=-1->0 r=-1->0:-1 bc=ff303030 component=com.xunjing.slam/.OnDeviceDenseActivity},{null m=TO_BACK f=FILLS_TASK leash=Surface(name=ActivityRecord{f069eea u0 com.xunjing.slam/.MonoSlamActivity)/@0xbb146ae sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0 bc=ff303030 component=com.xunjing.slam/.MonoSlamActivity}]}
+12-29 11:06:52.614   820   993 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@375e6b animAttr=0x5 type=OPEN isEntrance=false
+12-29 11:06:52.615   561   605 I ActivityTaskManager: Displayed com.xunjing.slam/.OnDeviceDenseActivity for user 0: +253ms
+12-29 11:06:52.618   561   605 V WindowManager: Sent Transition (#35) createdAt=12-29 11:06:52.340 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=113 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.xunjing.slam/.MonoSlamActivity } baseActivity=ComponentInfo{com.xunjing.slam/com.xunjing.slam.MonoSlamActivity} topActivity=ComponentInfo{com.xunjing.slam/com.xunjing.slam.OnDeviceDenseActivity} origActivity=null realActivity=ComponentInfo{com.xunjing.slam/com.xunjing.slam.MonoSlamActivity} numActivities=2 lastActiveTime=1525913 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{8e5bac1 Task{d3925db #113 type=standard A=10209:com.xunjing.slam}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{7d34508 com.xunjing.slam.OnDeviceDenseActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2340 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 35 }
+12-29 11:06:52.618   561   605 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-29 11:06:52.618   561   605 V WindowManager:     info={id=35 t=OPEN f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point(0, 0)] c=[
+12-29 11:06:52.618   561   605 V WindowManager:         {null m=OPEN f=FILLS_TASK leash=Surface(name=ActivityRecord{ddab5d8 u0 com.xunjing.slam/.OnDeviceDenseActivity)/@0x4d4c4fa sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2340) d=-1->0 r=-1->0:-1 bc=ff303030 component=com.xunjing.slam/.OnDeviceDenseActivity},
+12-29 11:06:52.618   561   605 V WindowManager:         {null m=TO_BACK f=FILLS_TASK leash=Surface(name=ActivityRecord{f069eea u0 com.xunjing.slam/.MonoSlamActivity)/@0x9e4db25 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0 bc=ff303030 component=com.xunjing.slam/.MonoSlamActivity}
+12-29 11:06:52.618   561   605 V WindowManager:     ]}
+12-29 11:06:52.638   561   654 W UserManagerService: Requested status bar icon for non-badged user 0
+12-29 11:06:52.645   820   993 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@7b52e74 animAttr=0x4 type=OPEN isEntrance=true
+12-29 11:06:52.677   820   993 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@e3d3751
+12-29 11:06:52.677   820   993 W Looper  : Slow dispatch took 64ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$ExternalSyntheticLambda0@a30bde0 m=0
+12-29 11:06:52.782   561   696 I ImeTracker: com.xunjing.slam:94f6f42f: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-29 11:06:52.782   561   696 I ImeTracker: com.xunjing.slam:94f6f42f: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-29 11:06:52.783  1180  1180 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3157 
+12-29 11:06:52.784  1180  1180 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2248 repeatCheckTimes = 0, locked = false
+12-29 11:06:52.784  1180  1180 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=com.xunjing.slam, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-29 11:06:52.785  1180  1180 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2248 repeatCheckTimes = 1, locked = false
+12-29 11:06:52.785  1180  1180 I AndroidIME: InputBundleManager.loadActiveInputBundleId():450 loadActiveInputBundleId: und-Latn-x-password, password
+12-29 11:06:52.786   561   654 W PackageConfigPersister: App-specific configuration not found for packageName: com.xunjing.slam and userId: 0
+12-29 11:06:53.150   820   993 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#35) android.os.BinderProxy@6c32662@0
+12-29 11:06:53.152   561   605 V WindowManager: Finish Transition (#35): created at 12-29 11:06:52.340 collect-started=0.021ms request-sent=2.738ms started=3.888ms ready=90.999ms sent=272.8ms finished=811.584ms
+12-29 11:06:53.154  6163  6163 D VRI[MonoSlamActivity]: visibilityChanged oldVisibility=true newVisibility=false
+12-29 11:06:53.155   820   993 V WindowManagerShell: Track 0 became idle
+12-29 11:06:53.155   561   855 W UserManagerService: Requested status bar icon for non-badged user 0
+12-29 11:06:53.155   820   993 V WindowManagerShell: All active transition animations finished
+12-29 11:06:53.156   561   654 W UserManagerService: Requested status bar icon for non-badged user 0
+12-29 11:06:53.343     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6413 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 11:06:53.624  6163  6176 D EGL_emulation: app_time_stats: avg=13.75ms min=3.91ms max=40.04ms count=52
+12-29 11:06:54.287   820  1034 D EGL_emulation: app_time_stats: avg=136.73ms min=1.84ms max=3642.51ms count=29
+12-29 11:06:54.552   820  1034 D EGL_emulation: app_time_stats: avg=109.88ms min=3.05ms max=2019.25ms count=20
+12-29 11:06:54.626  6163  6176 D EGL_emulation: app_time_stats: avg=10.37ms min=3.69ms max=32.36ms count=53
+12-29 11:06:54.765   561   654 W InputManager-JNI: Input channel object 'bbd16ec Toast (client)' was disposed without first being removed with the input manager!
+12-29 11:06:54.769   561   654 W NotificationService: Toast already killed. pkg=com.xunjing.slam token=android.os.BinderProxy@863ad20
+12-29 11:06:54.922     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6417 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 11:06:55.356   561  1333 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-29 11:06:55.636  6163  6176 D EGL_emulation: app_time_stats: avg=14.57ms min=3.57ms max=33.96ms count=51
+12-29 11:06:56.490     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6420 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 11:06:56.654  6163  6176 D EGL_emulation: app_time_stats: avg=9.21ms min=3.64ms max=34.17ms count=54
+12-29 11:06:57.094   820  1034 D EGL_emulation: app_time_stats: avg=109.43ms min=2.06ms max=1894.40ms count=20
+12-29 11:06:57.353   561   654 W InputManager-JNI: Input channel object '923589e Toast (client)' was disposed without first being removed with the input manager!
+12-29 11:06:57.355   561  1484 W NotificationService: Toast already killed. pkg=com.xunjing.slam token=android.os.BinderProxy@702d66f
+12-29 11:06:57.658  6163  6176 D EGL_emulation: app_time_stats: avg=10.12ms min=3.41ms max=31.29ms count=51
+12-29 11:06:58.056     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6423 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 11:06:58.661  6163  6176 D EGL_emulation: app_time_stats: avg=14.32ms min=3.59ms max=43.98ms count=49
+12-29 11:06:59.638     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6427 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 11:06:59.669  6163  6176 D EGL_emulation: app_time_stats: avg=11.14ms min=3.58ms max=33.94ms count=53
+12-29 11:07:00.049  1235  1507 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-29 11:07:00.049  1235  1507 I AiAiEcho: EchoTargets: 
+12-29 11:07:00.049  1235  1507 I AiAiEcho: Filtered by AiAi flag check: 
+12-29 11:07:00.049  1235  1507 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:07:00.049  1235  1507 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:07:00.049  1235  1507 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-29 11:07:00.049  1235  1507 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-29 11:07:00.049  1235  1507 I AiAiEcho: EchoTargets: 
+12-29 11:07:00.049  1235  1507 I AiAiEcho: Filtered by AiAi flag check: 
+12-29 11:07:00.049  1235  1507 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:07:00.049  1235  1507 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+12-29 11:07:00.049  1235  1507 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-29 11:07:00.050  1235  1507 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-29 11:07:00.050  1235  1507 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-29 11:07:00.051   820  1034 D EGL_emulation: app_time_stats: avg=5763.82ms min=5763.82ms max=5763.82ms count=1
+12-29 11:07:00.052  1092  1092 D SsBaseTemplateCard: No text view can be set up
+12-29 11:07:00.052  1092  1092 D SsBaseTemplateCard: Passed-in item info is null
+12-29 11:07:00.052  1092  1092 D SsBaseTemplateCard: Passed-in item info is null
+12-29 11:07:00.052  1092  1092 D SsBaseTemplateCard: Passed-in item info is null
+12-29 11:07:00.052  1092  1092 I SsBaseTemplateCard: Secondary card pane is null
+12-29 11:07:00.071   820   820 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-29 11:07:00.327  1340  6430 I GmscoreIpa: Starting mediastore instant index [CONTEXT service_id=255 ]
+12-29 11:07:00.688  6163  6176 D EGL_emulation: app_time_stats: avg=11.75ms min=3.50ms max=32.41ms count=53
+12-29 11:07:01.216     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6432 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 11:07:01.690  6163  6176 D EGL_emulation: app_time_stats: avg=10.60ms min=3.53ms max=34.31ms count=50
+12-29 11:07:02.695  6163  6176 D EGL_emulation: app_time_stats: avg=14.66ms min=3.66ms max=44.43ms count=46
+12-29 11:07:02.789     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6435 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 11:07:03.727  6163  6176 D EGL_emulation: app_time_stats: avg=12.04ms min=3.62ms max=39.24ms count=52
+12-29 11:07:04.380     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6438 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 11:07:04.731  6163  6176 D EGL_emulation: app_time_stats: avg=12.66ms min=2.90ms max=35.87ms count=52
+12-29 11:07:05.735  6163  6176 D EGL_emulation: app_time_stats: avg=11.76ms min=3.64ms max=40.44ms count=51
+12-29 11:07:05.948     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6441 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 11:07:06.740  6163  6176 D EGL_emulation: app_time_stats: avg=13.11ms min=2.98ms max=29.73ms count=52
+12-29 11:07:07.542     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6444 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 11:07:07.585  6163  6163 I AppLog  : ONDEVICE ui state=REGISTERING map=map_20261229_110651 stage=保存稠密地图并注册… entry=
+12-29 11:07:07.600  6163  6410 I AppLog  : ONDEVICE done map=map_20261229_110651 entry=ondevice_map_20261229_110651 keyframes=40/40 V=29076 T=50778 P=29076 ms=14914 depth_ms=11317 align_ms=486 tsdf_ms=1897 mc_ms=45 files=6 cancelled=false dir=/storage/emulated/0/Android/data/com.xunjing.slam/files/dense_maps/ondevice_map_20261229_110651
+12-29 11:07:07.621  6163  6163 I AppLog  : ONDEVICE auto open 3D viewer entry=ondevice_map_20261229_110651
+12-29 11:07:07.622   561  3637 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_USER_ASPECT_RATIO_OVERRIDE
+12-29 11:07:07.622   561  3637 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_USER_ASPECT_RATIO_FULLSCREEN_OVERRIDE
+12-29 11:07:07.624   561  3637 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_ORIENTATION_OVERRIDE
+12-29 11:07:07.624   561  3637 V GrammaticalInflectionUtils: AttributionSource: AttributionSource { uid = 10209, packageName = null, attributionTag = null, token = android.os.Binder@32495ca, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-29 11:07:07.624   561  3637 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_RESIZEABLE_ACTIVITY_OVERRIDES
+12-29 11:07:07.624   561  3637 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_MIN_ASPECT_RATIO_OVERRIDE
+12-29 11:07:07.634   561  3637 I ActivityTaskManager: START u0 {cmp=com.xunjing.slam/.Dense3DViewActivity (has extras)} with LAUNCH_MULTIPLE from uid 10209 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 11:07:07.635  6163  6163 I AppLog  : ONDEVICE ui state=SUCCESS map=map_20261229_110651 stage=完成：本机生成 29076 顶点 / 50778 三角 / 29076 点 entry=ondevice_map_20261229_110651
+12-29 11:07:07.635   820   993 V WindowManagerShell: Transition requested (#36): android.os.BinderProxy@7445f15 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=113 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.xunjing.slam/.MonoSlamActivity } baseActivity=ComponentInfo{com.xunjing.slam/com.xunjing.slam.MonoSlamActivity} topActivity=ComponentInfo{com.xunjing.slam/com.xunjing.slam.Dense3DViewActivity} origActivity=null realActivity=ComponentInfo{com.xunjing.slam/com.xunjing.slam.MonoSlamActivity} numActivities=3 lastActiveTime=1541203 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@c53122a} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{563b81b com.xunjing.slam.Dense3DViewActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2340 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 36 }
+12-29 11:07:07.652   432   432 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-29 11:07:07.659   561   654 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ENABLE_FAKE_FOCUS
+12-29 11:07:07.685  6163  6163 I Dense3DView: DENSE_3D_OPEN id=ondevice_map_20261229_110651 name=本机稠密 · EuRoC MH01 离线回放 · 12-29 11 builtin=false metaV=29076 metaT=50778 metaP=29076
+12-29 11:07:07.686  6163  6163 I AppLog  : DENSE viewer open id=ondevice_map_20261229_110651 V=29076 T=50778 P=29076 builtin=false ondevice=true
+12-29 11:07:07.711  6163  6449 I DenseMapStore: XMSH parsed V=29076 T=50778 flags=0xf headerBytes=64
+12-29 11:07:07.721   561  1484 D CoreBackPreview: Window{1d188b2 u0 com.xunjing.slam/com.xunjing.slam.Dense3DViewActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@3ac3b80, mPriority=0, mIsAnimationCallback=false}
+12-29 11:07:07.760  6163  6448 I DenseGL : DENSE_GL_INIT meshProg=3 locPos=0 locNrm=1 locCol=2 lineProg=6 pointProg=9 ext=ok
+12-29 11:07:07.773  6163  6449 I DenseMapStore: DENSE_GEOM_LOADED id=ondevice_map_20261229_110651 fmt=xmesh(1)+points.ply V=29076 T=50778 P=29076 bytes=1161844+436387 ms=87 bounds=[-19.711397, -20.398918, 2.9838574]..[34.28636, 13.028267, 38.982365]
+12-29 11:07:07.773  6163  6449 I AppLog  : DENSE geometry loaded id=ondevice_map_20261229_110651 fmt=xmesh(1)+points.ply V=29076 T=50778 P=29076 load_ms=87
+12-29 11:07:07.832  6163  6163 I Dense3DView: DENSE_3D_LOADED id=ondevice_map_20261229_110651 fmt=xmesh(1)+points.ply V=29076 T=50778 P=29076 load_ms=87 bounds_r=36.50 detail=xmesh(1)+points.ply · V=29076 · T=50778 · P=29076 · 解析+VBO 87 ms · bounds [-19.7,-20.4,3.0]..[34.3,13.0,39.0] · 半径 36.5（VO relative_unit）
+12-29 11:07:07.833  6163  6163 I AppLog  : DENSE viewer loaded id=ondevice_map_20261229_110651 fmt=xmesh(1)+points.ply V=29076 T=50778 P=29076 load_ms=87 bounds_r=36.50
+12-29 11:07:07.834   820  1173 V WindowManagerShell: onTransitionReady(transaction=2409476655464)
+12-29 11:07:07.836   820   993 V WindowManagerShell: onTransitionReady (#36) android.os.BinderProxy@7445f15: {id=36 t=OPEN f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point(0, 0)] c=[{null m=OPEN f=FILLS_TASK leash=Surface(name=ActivityRecord{73c9026 u0 com.xunjing.slam/.Dense3DViewActivity)/@0xd6fcdb8 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2340) d=-1->0 r=-1->0:-1 bc=ff303030 component=com.xunjing.slam/.Dense3DViewActivity},{null m=TO_BACK f=FILLS_TASK leash=Surface(name=ActivityRecord{ddab5d8 u0 com.xunjing.slam/.OnDeviceDenseActivity)/@0xd98d791 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0 bc=ff303030 component=com.xunjing.slam/.OnDeviceDenseActivity}]}
+12-29 11:07:07.836   820   993 V WindowManagerShell: Playing animation for (#36) android.os.BinderProxy@7445f15@0
+12-29 11:07:07.836   820   993 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@b5e5ede
+12-29 11:07:07.836   820   993 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@5ca38bf
+12-29 11:07:07.836   820   993 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@71e8b8c
+12-29 11:07:07.836   820   993 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@ce42d5
+12-29 11:07:07.836   820   993 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@5ed8aea
+12-29 11:07:07.836   820   993 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+12-29 11:07:07.836   820   993 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@173a1db
+12-29 11:07:07.836   820   993 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@3eed478
+12-29 11:07:07.836   820   993 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=36 t=OPEN f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point(0, 0)] c=[{null m=OPEN f=FILLS_TASK leash=Surface(name=ActivityRecord{73c9026 u0 com.xunjing.slam/.Dense3DViewActivity)/@0xd6fcdb8 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2340) d=-1->0 r=-1->0:-1 bc=ff303030 component=com.xunjing.slam/.Dense3DViewActivity},{null m=TO_BACK f=FILLS_TASK leash=Surface(name=ActivityRecord{ddab5d8 u0 com.xunjing.slam/.OnDeviceDenseActivity)/@0xd98d791 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0 bc=ff303030 component=com.xunjing.slam/.OnDeviceDenseActivity}]}
+12-29 11:07:07.836   820   993 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=undefined independent=true modes=[OPEN,TO_FRONT] flags=IN_TASK_WITH_EMBEDDED_ACTIVITY mustBeTask=false order=ANY topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} launchCookie=null},{atype=undefined independent=true modes=[CLOSE,TO_BACK] flags=IN_TASK_WITH_EMBEDDED_ACTIVITY mustBeTask=false order=ANY topActivity=null launchCookie=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@ccaefd3, appThread = android.app.IApplicationThread$Stub$Proxy@7ac9710, debugName = OverlaySwipeBack }}
+12-29 11:07:07.836   820   993 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@e36209, appThread = android.app.IApplicationThread$Stub$Proxy@4a5ac0e, debugName = LauncherToDream }}
+12-29 11:07:07.837   820   993 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} launchCookie=null},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@5cab62f, appThread = android.app.IApplicationThread$Stub$Proxy@22c143c, debugName = QuickstepLaunchHome }}
+12-29 11:07:07.837   820   993 V WindowManagerShell:  Delegate animation for (#36) to null
+12-29 11:07:07.837   820   993 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@e3d3751
+12-29 11:07:07.837   820   993 V WindowManagerShell: start default transition animation, info = {id=36 t=OPEN f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point(0, 0)] c=[{null m=OPEN f=FILLS_TASK leash=Surface(name=ActivityRecord{73c9026 u0 com.xunjing.slam/.Dense3DViewActivity)/@0xd6fcdb8 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2340) d=-1->0 r=-1->0:-1 bc=ff303030 component=com.xunjing.slam/.Dense3DViewActivity},{null m=TO_BACK f=FILLS_TASK leash=Surface(name=ActivityRecord{ddab5d8 u0 com.xunjing.slam/.OnDeviceDenseActivity)/@0xd98d791 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0 bc=ff303030 component=com.xunjing.slam/.OnDeviceDenseActivity}]}
+12-29 11:07:07.837   820   993 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@4e7bc82 animAttr=0x5 type=OPEN isEntrance=false
+12-29 11:07:07.837   561   605 I ActivityTaskManager: Displayed com.xunjing.slam/.Dense3DViewActivity for user 0: +209ms
+12-29 11:07:07.838   561   605 V WindowManager: Sent Transition (#36) createdAt=12-29 11:07:07.631 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=113 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.xunjing.slam/.MonoSlamActivity } baseActivity=ComponentInfo{com.xunjing.slam/com.xunjing.slam.MonoSlamActivity} topActivity=ComponentInfo{com.xunjing.slam/com.xunjing.slam.Dense3DViewActivity} origActivity=null realActivity=ComponentInfo{com.xunjing.slam/com.xunjing.slam.MonoSlamActivity} numActivities=3 lastActiveTime=1541203 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{8e5bac1 Task{d3925db #113 type=standard A=10209:com.xunjing.slam}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{9d50c7b com.xunjing.slam.Dense3DViewActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2340 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 36 }
+12-29 11:07:07.838   561   605 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-29 11:07:07.838   561   605 V WindowManager:     info={id=36 t=OPEN f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point(0, 0)] c=[
+12-29 11:07:07.838   561   605 V WindowManager:         {null m=OPEN f=FILLS_TASK leash=Surface(name=ActivityRecord{73c9026 u0 com.xunjing.slam/.Dense3DViewActivity)/@0x9f0c475 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2340) d=-1->0 r=-1->0:-1 bc=ff303030 component=com.xunjing.slam/.Dense3DViewActivity},
+12-29 11:07:07.838   561   605 V WindowManager:         {null m=TO_BACK f=FILLS_TASK leash=Surface(name=ActivityRecord{ddab5d8 u0 com.xunjing.slam/.OnDeviceDenseActivity)/@0x4d4c4fa sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0 bc=ff303030 component=com.xunjing.slam/.OnDeviceDenseActivity}
+12-29 11:07:07.838   561   605 V WindowManager:     ]}
+12-29 11:07:07.841   561  1484 W UserManagerService: Requested status bar icon for non-badged user 0
+12-29 11:07:07.865  6163  6448 I DenseGL : DENSE_VBO_READY indexed VBO: V=29076 T=50778 solidIdx=152334 wireIdx(step=1)=304668 points=29076 (reuse mesh VBO) gpuBytes=2077044 = 1.98 MB
+12-29 11:07:07.892   820   993 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@9a911ef animAttr=0x4 type=OPEN isEntrance=true
+12-29 11:07:07.935   820   993 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@e3d3751
+12-29 11:07:07.936   820   993 W Looper  : Slow dispatch took 99ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$ExternalSyntheticLambda0@81ede0b m=0
+12-29 11:07:08.031   561   696 I ImeTracker: com.xunjing.slam:410cec2e: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-29 11:07:08.032   561   696 I ImeTracker: com.xunjing.slam:410cec2e: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-29 11:07:08.034  1180  1180 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3157 
+12-29 11:07:08.038  1180  1180 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2248 repeatCheckTimes = 0, locked = false
+12-29 11:07:08.038  1180  1180 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=com.xunjing.slam, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-29 11:07:08.039  1180  1180 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2248 repeatCheckTimes = 1, locked = false
+12-29 11:07:08.039  1180  1180 I AndroidIME: InputBundleManager.loadActiveInputBundleId():450 loadActiveInputBundleId: und-Latn-x-password, password
+12-29 11:07:08.039   561   654 W PackageConfigPersister: App-specific configuration not found for packageName: com.xunjing.slam and userId: 0
+12-29 11:07:08.394   820   993 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#36) android.os.BinderProxy@7445f15@0
+12-29 11:07:08.397   561   605 V WindowManager: Finish Transition (#36): created at 12-29 11:07:07.631 collect-started=0.027ms request-sent=2.852ms started=5.266ms ready=31.081ms sent=202.473ms finished=765.34ms
+12-29 11:07:08.397   820   993 V WindowManagerShell: Track 0 became idle
+12-29 11:07:08.397   820   993 V WindowManagerShell: All active transition animations finished
+12-29 11:07:08.398  6163  6163 D VRI[OnDeviceDenseActivity]: visibilityChanged oldVisibility=true newVisibility=false
+12-29 11:07:08.399   561  3637 W UserManagerService: Requested status bar icon for non-badged user 0
+12-29 11:07:08.400   561  3637 W UserManagerService: Requested status bar icon for non-badged user 0
+12-29 11:07:08.840  6163  6448 D EGL_emulation: app_time_stats: avg=10.98ms min=6.04ms max=96.99ms count=54
+12-29 11:07:09.121     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6450 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 11:07:09.169  6163  6176 D EGL_emulation: app_time_stats: avg=222.58ms min=13.01ms max=355.10ms count=6
+12-29 11:07:09.504  6163  6163 I Dense3DView: DENSE_3D_FPS fps=58.1 mode=solid V=29076 T=50778 P=29076 auto=true
+12-29 11:07:09.859  6163  6448 D EGL_emulation: app_time_stats: avg=9.39ms min=6.09ms max=15.65ms count=60
+12-29 11:07:10.242  6163  6176 D EGL_emulation: app_time_stats: avg=357.72ms min=353.53ms max=360.05ms count=3
+12-29 11:07:10.648   561  1333 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-29 11:07:10.886  6163  6448 D EGL_emulation: app_time_stats: avg=9.31ms min=6.14ms max=20.92ms count=60
+12-29 11:07:10.934  1281  1696 I BistoHotwordHelper: (REDACTED) getHotwordActive::active query: %s, watch: %s, devices connected: %s
+12-29 11:07:11.296  6163  6176 D EGL_emulation: app_time_stats: avg=351.26ms min=338.95ms max=358.43ms count=3
+12-29 11:07:11.302  6453  6453 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-29 11:07:11.302  6453  6453 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-29 11:07:11.320   153   153 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-29 11:07:11.321  6453  6455 I Gralloc4: mapper 4.x is not supported
+12-29 11:07:11.298     0     0 I servicemanager: Caller(pid=6453,uid=2000,sid=u:r:shell:s0) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+12-29 11:07:11.521   561  3637 I ActivityManager: Broadcasting: Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x400000 }
+12-29 11:07:11.521   561  3637 I ActivityManager: Enqueued broadcast Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x400000 }: 0
+12-29 11:07:11.522   561   654 W JobInfo : Job 'com.google.android.providers.media.module/com.android.providers.media.MediaService#-300' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-29 11:07:11.525   561   605 I ActivityManager: Broadcast completed: result=0
+12-29 11:07:11.526  1241  1862 I MediaProvider: Begin Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x1400010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-29 11:07:11.528  1241  1862 W ExifInterface: Invalid image: ExifInterface got an unsupported image format file(ExifInterface supports JPEG and some RAW image formats only) or a corrupted JPEG file to ExifInterface.
+12-29 11:07:11.528  1241  1862 W ExifInterface: java.io.EOFException
+12-29 11:07:11.528  1241  1862 W ExifInterface: 	at android.media.ExifInterface$ByteOrderedDataInputStream.readShort(ExifInterface.java:5044)
+12-29 11:07:11.528  1241  1862 W ExifInterface: 	at android.media.ExifInterface.readByteOrder(ExifInterface.java:3995)
+12-29 11:07:11.528  1241  1862 W ExifInterface: 	at android.media.ExifInterface.parseTiffHeaders(ExifInterface.java:4015)
+12-29 11:07:11.528  1241  1862 W ExifInterface: 	at android.media.ExifInterface.getRawAttributes(ExifInterface.java:2974)
+12-29 11:07:11.528  1241  1862 W ExifInterface: 	at android.media.ExifInterface.loadAttributes(ExifInterface.java:2023)
+12-29 11:07:11.528  1241  1862 W ExifInterface: 	at android.media.ExifInterface.<init>(ExifInterface.java:1640)
+12-29 11:07:11.528  1241  1862 W ExifInterface: 	at android.media.ExifInterface.<init>(ExifInterface.java:1591)
+12-29 11:07:11.528  1241  1862 W ExifInterface: 	at com.android.providers.media.scan.ModernMediaScanner.scanItemImage(ModernMediaScanner.java:1392)
+12-29 11:07:11.528  1241  1862 W ExifInterface: 	at com.android.providers.media.scan.ModernMediaScanner.scanItem(ModernMediaScanner.java:1054)
+12-29 11:07:11.528  1241  1862 W ExifInterface: 	at com.android.providers.media.scan.ModernMediaScanner.-$$Nest$smscanItem(ModernMediaScanner.java:0)
+12-29 11:07:11.528  1241  1862 W ExifInterface: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.visitFile(ModernMediaScanner.java:854)
+12-29 11:07:11.528  1241  1862 W ExifInterface: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.visitFile(ModernMediaScanner.java:351)
+12-29 11:07:11.528  1241  1862 W ExifInterface: 	at java.nio.file.Files.walkFileTree(Files.java:2670)
+12-29 11:07:11.528  1241  1862 W ExifInterface: 	at java.nio.file.Files.walkFileTree(Files.java:2742)
+12-29 11:07:11.528  1241  1862 W ExifInterface: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.walkFileTree(ModernMediaScanner.java:467)
+12-29 11:07:11.528  1241  1862 W ExifInterface: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.runInternal(ModernMediaScanner.java:430)
+12-29 11:07:11.528  1241  1862 W ExifInterface: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.run(ModernMediaScanner.java:419)
+12-29 11:07:11.528  1241  1862 W ExifInterface: 	at com.android.providers.media.scan.ModernMediaScanner.scanFile(ModernMediaScanner.java:285)
+12-29 11:07:11.528  1241  1862 W ExifInterface: 	at com.android.providers.media.MediaProvider.scanFile(MediaProvider.java:2154)
+12-29 11:07:11.528  1241  1862 W ExifInterface: 	at com.android.providers.media.MediaService.onScanFile(MediaService.java:225)
+12-29 11:07:11.528  1241  1862 W ExifInterface: 	at com.android.providers.media.MediaService.onHandleWork(MediaService.java:85)
+12-29 11:07:11.528  1241  1862 W ExifInterface: 	at androidx.core.app.JobIntentService$CommandProcessor.doInBackground(JobIntentService.java:396)
+12-29 11:07:11.528  1241  1862 W ExifInterface: 	at androidx.core.app.JobIntentService$CommandProcessor.doInBackground(JobIntentService.java:387)
+12-29 11:07:11.528  1241  1862 W ExifInterface: 	at android.os.AsyncTask$3.call(AsyncTask.java:394)
+12-29 11:07:11.528  1241  1862 W ExifInterface: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-29 11:07:11.528  1241  1862 W ExifInterface: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-29 11:07:11.528  1241  1862 W ExifInterface: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-29 11:07:11.528  1241  1862 W ExifInterface: 	at java.lang.Thread.run(Thread.java:1012)
+12-29 11:07:11.529  1241  1862 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-29 11:07:11.530  1241  1862 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-29 11:07:11.533  1241  1862 I MediaProvider: End Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x1400010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-29 11:07:11.604  1052  6234 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 1545 [CONTEXT service_id=218 ]
+12-29 11:07:11.642  6163  6163 I Dense3DView: DENSE_3D_FPS fps=60.7 mode=solid V=29076 T=50778 P=29076 auto=true
+12-29 11:07:11.649  1052  6020 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 54 uptime_millis: 54 exec_start_elapsed_seconds: 1545 [CONTEXT service_id=218 ]
+12-29 11:07:11.685     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6463 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns

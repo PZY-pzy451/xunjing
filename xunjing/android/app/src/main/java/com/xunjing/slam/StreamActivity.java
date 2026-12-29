@@ -7,32 +7,44 @@ import android.hardware.camera2.*;
 import android.media.*;
 import android.util.Log;
 import android.graphics.*;
+import android.text.TextUtils;
 import android.view.*;
 import android.widget.*;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import org.json.*;
 import java.io.*;
+import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/** All native state belongs to one worker. Camera and IMU callbacks never wait for inference. */
+/**
+ * v21 lean real-time VIO page (based on v20 StreamActivity; camera/IMU/fusion logic unchanged).
+ * v21 changes: semantic YOLO/DeepLab REMOVED from this page (was heavy + observation only); UI <=4Hz, lean (preview + one-line
+ * status + path verdict); no per-frame int[]/Bitmap/color/grid allocations (preview built only on due frames, grid/path only <=4Hz);
+ * F logs throttled to every 5 frames (still parseable); AppLog init/crash/session events + 日志 button; tracked-frame keyframe
+ * capture (DenseKeyframeCapture) + 保存+稠密 (MonoMapStore.saveNewMap -> finalizeToMap -> OnDeviceDenseActivity auto).
+ */
 public final class StreamActivity extends Activity {
     static {System.loadLibrary("mono_slam");}
     static native long createStream(double[] config);
     static native double[] updateStream(long handle,double t,double[] imu,float[] r,float[] p,byte[] gray,int w,int feedback);
     static native void releaseStream(long h);
-    static final String TAG="XJ20",PATH="mono/replay_euroc_mh01/";
+    static final String TAG="XJ21",PATH="mono/replay_euroc_mh01/";
     final Handler ui=new Handler(Looper.getMainLooper());
     final ExecutorService worker=Executors.newSingleThreadExecutor();
-    TextView label,stats,plan,sem;
-    ImageView preview,map;
-    Run active;
+    final ExecutorService io=Executors.newSingleThreadExecutor();
+    TextView label,stats,plan;
+    ImageView preview;
+    Button saveBtn;
+    Run active,lastRun;
     float density;
     int dp(int v){return Math.round(v*density);}
+    void toast(String s){try{Toast.makeText(this,s,Toast.LENGTH_LONG).show();}catch(Throwable ignored){}}
     TextView text(LinearLayout host,String s,int size,int color){
         TextView v=new TextView(this);v.setText(s);v.setTextColor(color);v.setTextSize(size);
-        v.setPadding(0,dp(5),0,dp(5));host.addView(v);return v;
+        v.setPadding(0,dp(4),0,dp(4));host.addView(v);return v;
     }
     void button(LinearLayout row,String s,View.OnClickListener l){
         Button b=MonoUi.small(this,s); b.setOnClickListener(l);
@@ -40,32 +52,37 @@ public final class StreamActivity extends Activity {
     }
     @Override protected void onCreate(Bundle state){
         super.onCreate(state);density=getResources().getDisplayMetrics().density;
+        AppLog.init(this); AppLog.installCrashHandler(this);
+        AppLog.event("STREAM", "open v" + BuildConfig.VERSION_NAME + " code=" + BuildConfig.VERSION_CODE + " semantic=off");
         ScrollView sv=new ScrollView(this);sv.setBackgroundColor(0xff07141d);
         LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(14),dp(34),dp(14),dp(32));sv.addView(root);setContentView(sv);
-        text(root,"实时融合   /   VIO 20",21,0xffeff8f9);
-        label=text(root,"选择输入源。回放不使用相机。",13,0xff58e5c7);
+        root.setPadding(dp(14),dp(30),dp(14),dp(26));sv.addView(root);setContentView(sv);
+        text(root,"实时 VIO",20,0xffeff8f9);
+        label=text(root,"选择输入源：实时相机或双传感回放",12,0xff58e5c7); label.setSingleLine(true);
         LinearLayout row=new LinearLayout(this);root.addView(row);
         button(row,"实时相机",v->start(true));button(row,"双传感回放",v->start(false));button(row,"停止",v->stop());
-        preview=new ImageView(this);preview.setBackgroundColor(0xff102735);
-        root.addView(preview,new LinearLayout.LayoutParams(-1,dp(190)));
-        stats=text(root,"等待图像、加速度计和陀螺仪",13,0xffdfeaf2);
-        stats.setMinLines(4);
-        sem=text(root,"仓库语义仅供观察，不参与避障。",12,0xff99bace);
-        plan=text(root,"未定位 · 禁止导航",14,0xffffc778);
-        map=new ImageView(this);root.addView(map,new LinearLayout.LayoutParams(-1,dp(208)));
-        text(root,"近场 6.4 × 6.4 m   白点为相机，绿色为地面支持，红色为障碍，深色为未知。目标在正前方 1.5 m。",12,0xffa1bdca);
-        text(root,"研究模式。无设备控制。未经验证的外参只做估计，禁止输出路线。回放先跑真实 EuRoC 120 帧，再倒序返回验证旧关键帧反馈。倒序段人为构造。",12,0xffa1bdca);
+        preview=new ImageView(this);preview.setBackgroundColor(0xff102735);preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        root.addView(preview,new LinearLayout.LayoutParams(-1,dp(210)));
+        stats=text(root,"等待图像、加速度计和陀螺仪",12,0xffdfeaf2);
+        stats.setSingleLine(true);stats.setEllipsize(TextUtils.TruncateAt.END);
+        plan=text(root,"路径判定：无有效路径",13,0xffffc778);
+        plan.setSingleLine(true);plan.setEllipsize(TextUtils.TruncateAt.END);
         LinearLayout last=new LinearLayout(this);root.addView(last);
-        button(last,"返回",v->finish());button(last,"动态标定采集",v->startActivity(new android.content.Intent(this,DynamicCalibActivity.class)));
+        saveBtn=MonoUi.small(this,"保存 + 稠密");saveBtn.setOnClickListener(v->saveDense());
+        LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(0,dp(46),1);sp.setMargins(3,3,3,3);last.addView(saveBtn,sp);
+        button(last,"日志",v->{AppLog.event("STREAM","open logs");try{startActivity(new Intent(this,LogDiagActivity.class));}catch(Throwable t){toast("日志页不可用："+t);}});
+        button(last,"返回",v->finish());
+        TextView foot=text(root,"仅离线 DEMO/研究模式，不驱动设备；静态场景不保证跟踪。",10,0xff8fa9b6);foot.setSingleLine(true);
     }
     void start(boolean live){
         if(live && checkSelfPermission(android.Manifest.permission.CAMERA)!=PackageManager.PERMISSION_GRANTED){
             requestPermissions(new String[]{android.Manifest.permission.CAMERA},20);return;
         }
-        stop();Run run=new Run(live);active=run;
-        stats.setText("正在准备数据…");sem.setText(live?"本机拍摄 · 仅处理内存帧":"EuRoC MH01 · 不调用仓库模型");
-        label.setText(live?"Camera2 + IMU":"EuRoC · 前向片段");
+        stop();Run run=new Run(live);active=run;lastRun=run;
+        DenseKeyframeCapture.begin(getApplicationContext(), live?"live":"replay");
+        AppLog.event("STREAM", "start "+(live?"live":"replay")+" semantic=off kfBegin=true");
+        stats.setText("正在准备数据…");plan.setText("路径判定：等待…");
+        label.setText(live?"实时相机 · 准备中":"双传感回放 EuRoC · 准备中");
         worker.execute(()->{try{if(live)run.open();else run.replay();}catch(Exception e){run.fail(e);}});
     }
     @Override public void onRequestPermissionsResult(int c,String[] p,int[] grant){
@@ -74,16 +91,109 @@ public final class StreamActivity extends Activity {
     }
     void stop(){
         Run a=active;active=null;
-        if(a!=null){a.cancel=true;worker.execute(a::close);}
-        label.setText("已停止");plan.setText("无有效路径");map.setImageDrawable(null);preview.setImageDrawable(null);
+        if(a!=null){a.cancel=true;try{worker.execute(a::close);}catch(Throwable ignored){}}
+        label.setText("已停止");plan.setText("路径判定：无有效路径");preview.setImageDrawable(null);
+        AppLog.event("STREAM","stop requested active="+(a!=null));
     }
     @Override protected void onPause(){stop();super.onPause();}
-    @Override protected void onDestroy(){worker.shutdown();super.onDestroy();}
+    @Override protected void onDestroy(){AppLog.event("STREAM","destroy");worker.shutdown();io.shutdown();super.onDestroy();}
     String asset(String f)throws Exception{
         try(BufferedReader r=new BufferedReader(new InputStreamReader(getAssets().open(f)))){
             StringBuilder s=new StringBuilder();for(String l;(l=r.readLine())!=null;)s.append(l);return s.toString();
         }
     }
+
+    // ---------- v21: 保存 + 稠密 (replay/live tracked frames only) ----------
+    void saveDense(){
+        final Run r=lastRun;
+        if(r==null || r.tracked==0 || r.traj.isEmpty()){
+            toast("无跟踪帧，未保存"); AppLog.event("STREAM","save_dense aborted: no tracked frames tracked="+(r==null?0:r.tracked)+" traj="+(r==null?0:r.traj.size())); return;
+        }
+        saveBtn.setEnabled(false); stats.setText("正在保存地图并收尾关键帧…");
+        AppLog.event("STREAM","save_dense requested tracked="+r.tracked+" kfRequested="+r.kfRequested+" traj="+r.traj.size());
+        io.execute(()->{
+            try{
+                JSONObject map=buildStreamMap(r);
+                JSONObject saved=MonoMapStore.saveNewMap(getApplicationContext(),map);
+                final String id=saved.optString("id");
+                final int kfSaved=DenseKeyframeCapture.finalizeToMap(getApplicationContext(),id);
+                final int skipped=DenseKeyframeCapture.skippedCount();
+                final long bytes=MonoMapStore.mapFile(getApplicationContext(),id).length();
+                AppLog.event("STREAM","save_dense saved map="+id+" poses="+r.traj.size()+" kfSaved="+kfSaved+" skipped="+skipped+" bytes="+bytes);
+                Log.i(TAG,"STREAM_SAVE_DENSE map="+id+" poses="+r.traj.size()+" kfSaved="+kfSaved+" skipped="+skipped+" bytes="+bytes);
+                if(kfSaved<2){
+                    AppLog.event("STREAM","save_dense keyframes_insufficient kfSaved="+kfSaved+" skipped="+skipped);
+                    runOnUiThread(()->{saveBtn.setEnabled(true);stats.setText("已保存 · 关键帧不足（"+kfSaved+"）");toast("已保存地图，但关键帧不足（"+kfSaved+" < 2），无法生成稠密；请重新回放并保持跟踪");});
+                    return;
+                }
+                if(!OnDeviceDense.isAvailable()){
+                    AppLog.event("STREAM","save_dense native_unavailable "+OnDeviceDense.loadErrorText());
+                    runOnUiThread(()->{saveBtn.setEnabled(true);stats.setText("已保存 · 本机稠密库不可用");toast("已保存地图；本机稠密库不可用，无法生成");});
+                    return;
+                }
+                AppLog.event("ONDEVICE","auto trigger after Stream save map="+id+" keyframes="+kfSaved+" skipped="+skipped);
+                runOnUiThread(()->{
+                    stats.setText("已保存 · 关键帧 "+kfSaved+" · 启动本机稠密…");toast("已保存地图并启动本机稠密（关键帧 "+kfSaved+"）");
+                    try{startActivity(new Intent(StreamActivity.this,OnDeviceDenseActivity.class).putExtra(OnDeviceDenseActivity.EXTRA_MAP_ID,id).putExtra(OnDeviceDenseActivity.EXTRA_AUTO,true));}
+                    catch(Throwable t){saveBtn.setEnabled(true);toast("稠密启动失败："+t);AppLog.event("ONDEVICE","auto start failed after Stream save map="+id+" err="+t);}
+                });
+            }catch(Throwable t){
+                Log.e(TAG,"STREAM_SAVE_DENSE_FAIL",t);AppLog.event("STREAM","save_dense failed "+t);
+                runOnUiThread(()->{saveBtn.setEnabled(true);stats.setText("保存失败："+t.getMessage());toast("保存失败："+t.getMessage());});
+            }
+        });
+    }
+    JSONObject buildStreamMap(Run r) throws Exception {
+        JSONObject map=new JSONObject(); final long now=System.currentTimeMillis();
+        map.put("schema",MonoMapStore.SCHEMA); map.put("schema_version","1.0");
+        map.put("name","实时VIO "+(r.live?"相机":"回放")+" "+new SimpleDateFormat("MM-dd HH:mm",Locale.US).format(new Date(now)));
+        map.put("created_utc_ms",now); map.put("created_utc_iso",StudioMetadata.isoUtc(now));
+        map.put("app",new JSONObject().put("version",BuildConfig.VERSION_NAME).put("version_code",BuildConfig.VERSION_CODE));
+        map.put("app_version",BuildConfig.VERSION_NAME); map.put("app_version_code",BuildConfig.VERSION_CODE);
+        map.put("device",new JSONObject().put("manufacturer",Build.MANUFACTURER).put("model",Build.MODEL).put("sdk_int",Build.VERSION.SDK_INT).put("release",Build.VERSION.RELEASE).put("abi",Build.SUPPORTED_ABIS.length>0?Build.SUPPORTED_ABIS[0]:""));
+        map.put("calibration_id",r.calibId); map.put("calibration",r.cal.toJson());
+        map.put("scale",new JSONObject().put("unit","relative_unit").put("is_metric",false).put("note","v21 Stream VIO: single-monocular relative scale; not metric; not for navigation"));
+        map.put("camera",new JSONObject().put("camera_id",r.live?"live_camera":"euroc_mh01_cam0(replay)").put("width",r.w).put("height",r.h));
+        map.put("source",r.live?"stream_vio_live":"stream_vio_replay_euroc_mh01");
+        JSONArray tr=new JSONArray(), kf=new JSONArray();
+        for(int i=0;i<r.traj.size();i++){
+            PoseRow p=r.traj.get(i); JSONObject o=new JSONObject();
+            o.put("frame",p.frame); o.put("ts_ns",p.tsNs); o.put("utc_ms",p.utcMs);
+            JSONArray rr=new JSONArray(); for(float v:p.rwc) rr.put(Math.round(v*1e6)/1e6); o.put("Rwc",rr);
+            JSONArray tt=new JSONArray(); for(float v:p.twc) tt.put(Math.round(v*1e6)/1e6); o.put("twc",tt);
+            tr.put(o);
+            if(i==0||i==r.traj.size()-1||i%10==0){JSONObject k=new JSONObject();k.put("trajectory_index",i);k.put("frame",p.frame);k.put("ts_ns",p.tsNs);k.put("Rwc",rr);k.put("twc",tt);kf.put(k);}
+        }
+        // v21: real sparse VO landmarks from MonoSlamEngine.Frame.map3d (n3d*6: x,y,z,id,observations,created_frame) are
+        // required by the on-device dense depth alignment (RANSAC linear z_vo = a*z_rel + b against VO map points).
+        JSONArray pts=new JSONArray();
+        for(float[] mp: r.mapPts.values()){
+            JSONObject o=new JSONObject();
+            o.put("id",(int)mp[3]);
+            o.put("xyz",new JSONArray().put(Math.round(mp[0]*1e6)/1e6).put(Math.round(mp[1]*1e6)/1e6).put(Math.round(mp[2]*1e6)/1e6));
+            o.put("observations",(int)mp[4]); o.put("created_frame",(int)mp[5]);
+            pts.put(o);
+        }
+        if(pts.length()<3 && !r.traj.isEmpty()){
+            // honest fallback for tiny runs (trajectory anchors only; dense alignment may then fail clearly)
+            PoseRow p=r.traj.get(r.traj.size()-1);
+            while(pts.length()<3){ JSONObject o=new JSONObject(); o.put("id",10000+pts.length()); o.put("xyz",new JSONArray().put(Math.round(p.twc[0]*1e6)/1e6).put(Math.round(p.twc[1]*1e6)/1e6).put(Math.round(p.twc[2]*1e6)/1e6)); o.put("observations",1); o.put("created_frame",p.frame); o.put("note","trajectory anchor filler (no VO landmarks collected yet)"); pts.put(o); }
+        }
+        map.put("trajectory",tr); map.put("keyframes",kf);
+        map.put("map_points",pts); map.put("semantic_points",new JSONArray()); map.put("objects",new JSONArray());
+        JSONObject st=new JSONObject();
+        st.put("frames_processed",r.frames); st.put("tracking_frames",r.tracked); st.put("trajectory_poses",tr.length()); st.put("keyframes",kf.length());
+        st.put("dense_keyframes_captured",r.kfRequested); st.put("dense_keyframes_skipped",DenseKeyframeCapture.skippedCount());
+        st.put("imu_samples",r.imuCount); st.put("loops",r.loops); st.put("depth_runs",r.depth); st.put("drops",r.drops); st.put("map_points",pts.length()); st.put("objects",0);
+        st.put("map_points_kind",r.mapPts.isEmpty()?"trajectory anchors fallback":"real VO map3d landmarks from MonoSlamEngine.Frame.map3d");
+        st.put("note","v21 Stream VIO: real trajectory from tracked frames; map_points = real sparse VO landmarks (Frame.map3d x,y,z,id,obs,created_frame) collected from tracked frames, needed by on-device dense alignment; objects empty; dense mesh generated on-device from captured keyframes (dense_maps/ondevice_<id>)");
+        map.put("stats",st);
+        map.put("dense",new JSONObject().put("schema","xunjing.dense_capture.v1").put("keyframes_staged",DenseKeyframeCapture.pendingCount()).put("note","v21 Stream tracked-frame keyframes -> finalizeToMap -> OnDeviceDense auto"));
+        map.put("notes","v21 Stream save+dense; offline DEMO/research; no GT used; not metric; not navigation. semantic=off on this page.");
+        return map;
+    }
+
+    static final class PoseRow { int frame; long tsNs,utcMs; float[] rwc,twc; }
 
     final class Run implements SensorEventListener{
         final boolean live;
@@ -91,24 +201,30 @@ public final class StreamActivity extends Activity {
         final AtomicBoolean busy=new AtomicBoolean();
         final ArrayDeque<double[]> queue=new ArrayDeque<>();
         final ArrayList<double[]> input=new ArrayList<>();
+        final ArrayList<PoseRow> traj=new ArrayList<>();
+        final LinkedHashMap<Integer,float[]> mapPts=new LinkedHashMap<>(); // v21: real VO map landmarks from Frame.map3d (id -> x,y,z,id,obs,created)
         final double[] config=new double[22];
-        int w,h,frames,tracked,segment=-1,drops,loops,updates,depth,imuCount,ready,freeMax,obstacleMax,semanticRuns,gridCalls;
+        int w,h,frames,tracked,segment=-1,drops,loops,updates,depth,imuCount,ready,freeMax,obstacleMax,gridCalls,kfRequested;
         double shift; volatile double lastGyro=-1;
         volatile long accelTime; volatile int gyroEvents,accelEvents;
         float ax,ay,az;
-        long handle,begin,lastSemantic;
-        String quality="无完整标定",semantic="等待双模型";
+        long handle,begin;
+        String quality="无完整标定";
         MonoSlamEngine engine;
+        MonoCalibration cal; String calibId="";
         CameraDevice camera;
         ImageReader reader;
         HandlerThread thread;
         SensorManager sensors;
         int orientation;
         boolean trusted;
+        int[] gridBuf,colorBuf;
+        byte[] yBuf;
         Run(boolean live){this.live=live;}
         void post(Runnable r){ui.post(()->{if(active==this && !cancel)r.run();});}
         void fail(Exception e){
-            Log.e(TAG,"FAIL",e);post(()->{stop();label.setText("停止 · "+e.getMessage());});
+            Log.e(TAG,"FAIL",e);AppLog.event("STREAM","FAIL "+(live?"live":"replay")+" "+e);
+            post(()->{stop();label.setText("已停止 · "+e.getMessage());});
         }
         synchronized void close(){
             if(sensors!=null)sensors.unregisterListener(this);
@@ -120,11 +236,13 @@ public final class StreamActivity extends Activity {
             summary("STOP");
         }
         void summary(String mode){
-            Log.i(TAG,mode+" frames="+frames+" tracked="+tracked+" ready="+ready+" fused="+updates+
+            String s=mode+" frames="+frames+" tracked="+tracked+" ready="+ready+" fused="+updates+
                 " depth="+depth+" loops="+loops+" imu="+imuCount+" drops="+drops+" grid="+gridCalls+
-                " freeMax="+freeMax+" occMax="+obstacleMax+" semantic="+semanticRuns+" gyro="+gyroEvents+" accel="+accelEvents+" elapsedMs="+(SystemClock.elapsedRealtime()-begin));
+                " freeMax="+freeMax+" occMax="+obstacleMax+" semantic=0 gyro="+gyroEvents+" accel="+accelEvents+" elapsedMs="+(SystemClock.elapsedRealtime()-begin)+" kfReq="+kfRequested+" kfSkip="+DenseKeyframeCapture.skippedCount();
+            Log.i(TAG,s); AppLog.event("STREAM",s);
         }
         void configure(MonoCalibration c,double[] r,double[] t){
+            cal=c; calibId=c.calibrationId==null?"":c.calibrationId;
             config[0]=c.fx;config[1]=c.fy;config[2]=c.cx;config[3]=c.cy;
             System.arraycopy(c.dist,0,config,4,Math.min(c.dist.length,5));
             System.arraycopy(r,0,config,9,9);System.arraycopy(t,0,config,18,3);
@@ -156,6 +274,7 @@ public final class StreamActivity extends Activity {
                 for(int k=1;k<4;k++)a[k]*=-1;input.add(a);
             }
             int cursor=0;
+            int[] pixBuf=new int[w*h]; byte[] grayBuf=new byte[w*h];
             for(int i=0;i<239 && !cancel;i++){
                 int source=i<120?i:238-i;
                 JSONObject entry=list.getJSONObject(source);
@@ -164,9 +283,11 @@ public final class StreamActivity extends Activity {
                 while(cursor<input.size() && input.get(cursor)[0]<=stamp+.006)queue.add(input.get(cursor++));
                 Bitmap b;
                 try(InputStream in=getAssets().open(PATH+entry.getString("file"))){b=BitmapFactory.decodeStream(in);}
-                int[] pix=new int[w*h];b.getPixels(pix,0,w,0,0,w,h);
-                byte[] gray=new byte[w*h];for(int k=0;k<gray.length;k++)gray[k]=(byte)pix[k];
-                process(gray,stamp,b);
+                b.getPixels(pixBuf,0,w,0,0,w,h);
+                for(int k=0;k<grayBuf.length;k++)grayBuf[k]=(byte)pixBuf[k];
+                boolean wantPreview=(i<2||(i+1)%6==0||i==119||i==238);
+                process(grayBuf,stamp,wantPreview?b:null,source);
+                if(!wantPreview)b.recycle();
                 if(i==119)summary("FORWARD");
             }
             if(!cancel){summary("RETURN");post(()->label.setText("回放完成 · 末段为人工折返"));}
@@ -188,7 +309,7 @@ public final class StreamActivity extends Activity {
                 if(size==null||Math.abs(z.getWidth()-640)<Math.abs(size.getWidth()-640))size=z;
             }
             if(size==null)throw new IOException("无可用 4:3 YUV 尺寸");
-            w=size.getWidth();h=size.getHeight();
+            w=size.getWidth();h=size.getHeight(); yBuf=new byte[w*h];
             boolean clock=Integer.valueOf(CameraCharacteristics.SENSOR_INFO_TIMESTAMP_SOURCE_REALTIME).equals(cc.get(CameraCharacteristics.SENSOR_INFO_TIMESTAMP_SOURCE));
             CalibrationProfileStore.Profile p=new CalibrationProfileStore(StreamActivity.this).evaluate(id).profile;
             boolean mi="sirius".equalsIgnoreCase(Build.DEVICE)&&"0".equals(id);
@@ -210,7 +331,7 @@ public final class StreamActivity extends Activity {
                 t=p.t.clone();shift=p.timeshiftS;
             }
             sensors=getSystemService(SensorManager.class);
-            thread=new HandlerThread("v20-sensors");thread.start(); Handler callbacks=new Handler(thread.getLooper());
+            thread=new HandlerThread("v21-sensors");thread.start(); Handler callbacks=new Handler(thread.getLooper());
             boolean pair=true;
             for(int type:new int[]{Sensor.TYPE_ACCELEROMETER,Sensor.TYPE_GYROSCOPE}){
                 Sensor s=sensors.getDefaultSensor(type);
@@ -219,38 +340,30 @@ public final class StreamActivity extends Activity {
             trusted=full&&pair&&clock;
             quality=!pair?"缺 IMU":!clock?"时基未知":!full?"R/t/时差未验证":"已导入完整档案";
             configure(cal,r,t);
-            Log.i(TAG,"LIVE size="+w+"x"+h+" realtimeClock="+clock+" pair="+pair+" full="+full+" td="+shift);
+            Log.i(TAG,"LIVE v21 size="+w+"x"+h+" realtimeClock="+clock+" pair="+pair+" full="+full+" td="+shift+" semantic=off");
+            AppLog.event("STREAM","camera open size="+w+"x"+h+" pair="+pair+" full="+full+" semantic=off");
             reader=ImageReader.newInstance(w,h,ImageFormat.YUV_420_888,4);
             reader.setOnImageAvailableListener(src->{
                 if(cancel)return;
                 try(Image im=src.acquireLatestImage()){
                     if(im==null)return;
                     if(!busy.compareAndSet(false,true)){drops++;return;}
-                    byte[] y=plane(im.getPlanes()[0],w,h);
+                    Image.Plane yp=im.getPlanes()[0];
+                    int start=yp.getBuffer().position(),rs=yp.getRowStride(),ps=yp.getPixelStride(),cols=w,rows=h;
+                    byte[] y=yBuf;
+                    for(int yy=0;yy<rows;yy++){
+                        int base=start+yy*rs;
+                        for(int x=0;x<cols;x++)y[yy*cols+x]=yp.getBuffer().get(base+x*ps);
+                    }
                     long stamp=im.getTimestamp();
-                    boolean detect=SystemClock.elapsedRealtime()-lastSemantic>3500;
-                    byte[] u=detect?plane(im.getPlanes()[1],w/2,h/2):null;
-                    byte[] v=detect?plane(im.getPlanes()[2],w/2,h/2):null;
                     worker.execute(()->{
                         try{
                             if(cancel)return;
                             double target=stamp*1e-9+shift;
                             long until=SystemClock.elapsedRealtime()+28;
                             while(!cancel && lastGyro<target+.002 && SystemClock.elapsedRealtime()<until)SystemClock.sleep(2);
-                            int[] pixels=new int[w*h];byte[] rgb=detect?new byte[3*w*h]:null;
-                            for(int i=0;i<y.length;i++){
-                                int g=y[i]&255;
-                                pixels[i]=0xff000000|g*65793;
-                                if(detect){
-                                    int z=(i/w/2)*(w/2)+i%w/2;
-                                    int a=(u[z]&255)-128,b=(v[z]&255)-128;
-                                    rgb[3*i]=clip(g+1.402*b);rgb[3*i+1]=clip(g-.344*a-.714*b);rgb[3*i+2]=clip(g+1.772*a);
-                                }
-                            }
-                            Bitmap raw=Bitmap.createBitmap(pixels,w,h,Bitmap.Config.ARGB_8888);
-                            Matrix matrix=new Matrix();matrix.postRotate(orientation);
-                            process(y,target,Bitmap.createBitmap(raw,0,0,w,h,matrix,true));
-                            if(detect&&!cancel){semantic(rgb);lastSemantic=SystemClock.elapsedRealtime();}
+                            // v21: no semantic, no per-frame int[]/RGB/ARGB bitmap; preview+grid built only on due frames inside process().
+                            process(y,target,null,0);
                         }catch(Exception e){fail(e);}finally{busy.set(false);}
                     });
                 }catch(Exception e){if(!cancel)fail(e);}
@@ -277,31 +390,12 @@ public final class StreamActivity extends Activity {
                 public void onError(CameraDevice c,int code){c.close();fail(new IOException("相机错误 "+code));}
             },callbacks);
         }
-        byte clip(double x){return (byte)Math.min(255,Math.max(0,x));}
-        byte[] plane(Image.Plane p,int cols,int rows){
-            java.nio.ByteBuffer b=p.getBuffer();int start=b.position(),rs=p.getRowStride(),ps=p.getPixelStride();
-            byte[] out=new byte[cols*rows];
-            for(int y=0;y<rows;y++)for(int x=0;x<cols;x++)out[y*cols+x]=b.get(start+y*rs+x*ps);
-            return out;
-        }
-        void semantic(byte[] rgb){
-            try{
-                File model=new File(getCacheDir(),"warehouse4c-c60dfc73.onnx");
-                if(model.length()!=12650019L){
-                    try(InputStream in=getAssets().open("bc19/yolov8n_4c_480.onnx");OutputStream o=new FileOutputStream(model)){
-                        byte[] b=new byte[65536];for(int n;(n=in.read(b))>0;)o.write(b,0,n);
-                    }
-                }
-                JSONObject boxes=new JSONObject(HomeDetector.nativeDetect(model.getPath(),rgb,w,h));
-                byte[] mask=new byte[w*h];
-                JSONObject seg=new JSONObject(WarehouseSegmenter.nativeSegment(WarehouseSegmenter.modelFile(StreamActivity.this).getPath(),rgb,w,h,mask,new float[7]));
-                if(!boxes.optBoolean("ok")||boxes.getInt("nc")!=4||!seg.optBoolean("ok"))throw new IOException("模型输出异常");
-                int floor=0;for(byte k:mask)if(k==0)floor++;
-                semanticRuns++;
-                semantic="合成域模型 · "+boxes.getInt("n")+" 个框，地面 "+(100*floor/mask.length)+"% · 仅观察";
-                Log.i(TAG,"SEM n="+boxes.getInt("n")+" floor="+floor+" pixels="+mask.length);
-            }catch(Exception e){semantic="语义不可用";Log.w(TAG,"SEM failed",e);}
-            post(()->sem.setText(semantic));
+        Bitmap grayBitmap(byte[] g,int w,int h){
+            int[] px=new int[w*h];for(int i=0;i<px.length;i++){int v=g[i]&255;px[i]=0xff000000|(v<<16)|(v<<8)|v;}
+            Bitmap raw=Bitmap.createBitmap(px,w,h,Bitmap.Config.ARGB_8888);
+            if(orientation==0)return raw;
+            Matrix m=new Matrix();m.postRotate(orientation);
+            Bitmap rot=Bitmap.createBitmap(raw,0,0,w,h,m,true); raw.recycle(); return rot;
         }
         public void onAccuracyChanged(Sensor s,int acc){}
         public void onSensorChanged(SensorEvent e){
@@ -315,16 +409,29 @@ public final class StreamActivity extends Activity {
                 }
             }
         }
-        void process(byte[] gray,double time,Bitmap bitmap)throws Exception{
+        void process(byte[] gray,double time,Bitmap previewBitmap,int replayIndex)throws Exception{
             MonoSlamEngine.Frame f=engine.process(gray,Math.round(time*1e9));
             frames++;
             if(f.segmentId!=segment){
                 if(segment!=-1){releaseStream(handle);handle=createStream(config);}
                 segment=f.segmentId;
             }
-            double[] a=new double[4128];String status="等待视觉初始化";
+            double[] a=null; String status="等待视觉初始化";
             if(f.poseValid&&f.state==MonoSlamEngine.STATE_TRACKING){
-                tracked++;double[] batch;
+                tracked++;
+                PoseRow row=new PoseRow();row.frame=frames;row.tsNs=Math.round(time*1e9);row.utcMs=System.currentTimeMillis();row.rwc=f.Rwc;row.twc=f.twc;traj.add(row);
+                // v21: accumulate REAL sparse VO landmarks for the saved map (on-device dense aligns MiDaS depth to these map points).
+                if(f.map3d!=null){ int n3=Math.min(f.n3d,f.map3d.length/6); for(int i=0;i<n3;i++){ float[] m=f.map3d; int pid=(int)m[i*6+3]; mapPts.put(pid,new float[]{m[i*6],m[i*6+1],m[i*6+2],pid,m[i*6+4],m[i*6+5]}); } }
+                // v21: capture REAL keyframes only on tracked+poseValid frames (replay: asset source JPEG; live: gray JPEG fallback on capture IO).
+                int stride=live?DenseKeyframeCapture.STRIDE_LIVE:DenseKeyframeCapture.STRIDE_REPLAY;
+                // v21: replay captures REAL source keyframes of the FORWARD segment only (0,3,…117 -> 40 real EuRoC JPEGs; no duplicate images from the artificial reverse segment).
+                boolean kfDue = live ? (frames%stride==0) : (frames<=120 && (frames-1)%stride==0);
+                if(kfDue){
+                    kfRequested++;
+                    if(live)DenseKeyframeCapture.capture(StreamActivity.this,false,frames,Math.round(time*1e9),f.Rwc,f.twc,gray,null,w,h,cal.fx,cal.fy,cal.cx,cal.cy,cal.dist,calibId,null);
+                    else DenseKeyframeCapture.capture(StreamActivity.this,true,replayIndex,Math.round(time*1e9),f.Rwc,f.twc,null,null,w,h,cal.fx,cal.fy,cal.cx,cal.cy,cal.dist,calibId,null);
+                }
+                double[] batch;
                 synchronized(queue){
                     batch=new double[queue.size()*7];int off=0;
                     while(!queue.isEmpty()){System.arraycopy(queue.remove(),0,batch,off,7);off+=7;}
@@ -337,39 +444,40 @@ public final class StreamActivity extends Activity {
                 updates=(int)a[2];depth=(int)a[11];
                 freeMax=Math.max(freeMax,(int)a[21]);obstacleMax=Math.max(obstacleMax,(int)a[22]);
                 status=a[0]>0?(trusted?"视觉惯性融合":"试算 · 不可导航"):"尺度 / 时间同步待定";
-                Log.i(TAG,String.format(Locale.US,"F %d %.9f %d %d %d %.8f %.7f %.7f %.7f %.5f %.5f %.5f %d %d %d %d %d %d %.3f %.4f %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f",
-                    frames,time,segment,(int)a[0],(int)a[2],a[1],a[4],a[5],a[6],a[7],a[8],a[9],f.feedbackInliers,(int)a[11],(int)a[19],(int)a[21],(int)a[22],(int)a[3],a[14],a[15],a[16],a[17],a[18],a[24],a[25],(double)f.twc[0],(double)f.twc[1],(double)f.twc[2]));
+                // v21: F log throttled to every 5th frame (plus feedback frames); same parseable format as v20.
+                if(frames%5==0 || f.feedbackInliers>0)
+                    Log.i(TAG,String.format(Locale.US,"F %d %.9f %d %d %d %.8f %.7f %.7f %.7f %.5f %.5f %.5f %d %d %d %d %d %d %.3f %.4f %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f",
+                        frames,time,segment,(int)a[0],(int)a[2],a[1],a[4],a[5],a[6],a[7],a[8],a[9],f.feedbackInliers,(int)a[11],(int)a[19],(int)a[21],(int)a[22],(int)a[3],a[14],a[15],a[16],a[17],a[18],a[24],a[25],(double)f.twc[0],(double)f.twc[1],(double)f.twc[2]));
             }
             if(live && frames%30==0)summary("CAMERA");
-            if(frames%3!=0&&frames!=120&&frames!=239&&f.feedbackInliers==0)return;
-            int[] grid=new int[66*66],color=new int[4096];Arrays.fill(grid,2);
-            for(int i=0;i<4096;i++){
-                int s=(int)a[32+i];
-                color[i]=s==2?0xffe76b5c:s==1?0xff27bd99:0xff152b39;
-                if(s==1)grid[(i/64+1)*66+i%64+1]=1;
-            }
+            // v21: all grid/path/UI work at <=4Hz only (6-frame cadence; plus first frames, turns, feedback, final frames).
+            boolean due=(frames<=2)||(frames%6==0)||(frames==120)||(frames==239)||(f.feedbackInliers>0);
+            if(!due)return;
+            if(gridBuf==null)gridBuf=new int[66*66]; if(colorBuf==null)colorBuf=new int[4096];
+            Arrays.fill(gridBuf,2);
             String reason="无可用地图";
-            if(a[0]>0){
-                OnDeviceEsdfPlanner.Result path=OnDeviceEsdfPlanner.plan(66,66,grid,.1,.30+.1*Math.sqrt(2),33,46,33,31,false,false);
+            if(a!=null){
+                for(int i=0;i<4096;i++){
+                    int st=(int)a[32+i];
+                    colorBuf[i]=st==2?0xffe76b5c:st==1?0xff27bd99:0xff152b39;
+                    if(st==1)gridBuf[(i/64+1)*66+i%64+1]=1;
+                }
+                OnDeviceEsdfPlanner.Result path=OnDeviceEsdfPlanner.plan(66,66,gridBuf,.1,.30+.1*Math.sqrt(2),33,46,33,31,false,false);
                 gridCalls++;
                 boolean qc=trusted&&a[18]>.005&&a[17]>=0&&a[17]<.025&&a[15]<2&&Math.abs(a[14])<=4&&a[16]<.08&&a[26]>1e-5&&a[10]<.12;
                 if(!qc)reason="联合标定 / 运动质量不足";
                 else if(a[23]<3)reason="地面支持不足";
                 else if(!path.reached)reason=path.status;
-                else{
-                    reason="仅预览 "+String.format(Locale.US,"%.2f m",path.lengthM);
-                    for(int i=0;i<path.cells;i++)color[(path.pathY[i]-1)*64+path.pathX[i]-1]=Color.YELLOW;
-                }
+                else reason="仅预览 "+String.format(Locale.US,"%.2f m",path.lengthM);
                 if(frames%12==0)Log.i(TAG,"PLAN "+frames+" "+path.status+" qc="+qc+" result="+reason);
             }
-            color[45*64+32]=Color.WHITE;
-            Bitmap gridImage=Bitmap.createScaledBitmap(Bitmap.createBitmap(color,64,64,Bitmap.Config.ARGB_8888),384,384,false);
-            String report=String.format(Locale.US,"%s · %d 帧 · 跟踪 %d · 融合更新 %d\n%s · 尺度 %.3f · 回环反馈 %d\n双视图深度 %d 次 · 滚动点 %d · 地面 %d 格\n%s",
-                status,frames,tracked,updates,quality,a[1],loops,depth,(int)a[19],(int)a[21],
-                a[16]<0||a[27]<36?"正在收集联合标定观测":String.format(Locale.US,"时差候选 %+.0f ms · 旋转差 %.2f° · 杆臂差 %.1f cm",a[14],a[15],100*a[17]));
-            String verdict="近场  /  "+reason;
-            String top=live?"实时相机 · "+w+" × "+h+" · 跳过 "+drops:(frames>120?"人工折返 · 仅检验重访":"EuRoC · 前向片段");
-            post(()->{label.setText(top);stats.setText(report);plan.setText(verdict);preview.setImageBitmap(bitmap);map.setImageBitmap(gridImage);});
+            Bitmap pv=previewBitmap;
+            if(live && pv==null)pv=grayBitmap(gray,w,h); // live preview built only on due frames (<=4Hz)
+            String report=String.format(Locale.US,"跟踪 %d · 融合 %d · 深度 %d · 回环 %d · 丢帧 %d",tracked,updates,depth,loops,drops);
+            String verdict="路径判定："+reason;
+            String top=live?"实时相机 · 跳过 "+drops:(frames>120?"人工折返 · 仅检验重访":"EuRoC 回放");
+            final Bitmap fpv=pv;
+            post(()->{label.setText(top);stats.setText(report);plan.setText(verdict);if(fpv!=null)preview.setImageBitmap(fpv);});
         }
     }
 }

@@ -39,6 +39,8 @@ public final class DenseKeyframeCapture {
     private static final String TAG = "DenseCapture";
     public static final int STRIDE_REPLAY = 3;   // 120 frames -> ~36-38 real keyframes
     public static final int STRIDE_LIVE = 6;
+    public static final int MAX_PENDING = 6;   // v21 IO backpressure: skip new captures when queued IO >= 6
+    private static final AtomicInteger skipped = new AtomicInteger(0);
     private static final Object LOCK = new Object();
     private static final ExecutorService IO = Executors.newSingleThreadExecutor();
     private static boolean active = false;
@@ -59,7 +61,7 @@ public final class DenseKeyframeCapture {
             deleteTree(stagingDir);
             new File(stagingDir, "keyframes").mkdirs();
             records = new JSONArray();
-            seq = 0; pending.set(0); written.set(0); failed.set(0);
+            seq = 0; pending.set(0); written.set(0); failed.set(0); skipped.set(0);
         }
         Log.i(TAG, "DENSE_CAPTURE_BEGIN source=" + source + " stride=" + ("replay".equals(source) ? STRIDE_REPLAY : STRIDE_LIVE) + " staging=" + stagingDir);
     }
@@ -68,6 +70,7 @@ public final class DenseKeyframeCapture {
     public static int pendingCount() { synchronized (LOCK) { return records.length(); } }
     public static int writtenCount() { return written.get(); }
     public static int failedCount() { return failed.get(); }
+    public static int skippedCount() { return skipped.get(); }
 
     /** Called from the VO frame thread (never blocks on JPEG encode/copy — IO is on capture executor). */
     public static void capture(Context ctx, boolean replay, int frameIndex, long tsNs, float[] rwc, float[] twc,
@@ -75,6 +78,12 @@ public final class DenseKeyframeCapture {
                                double fx, double fy, double cx, double cy, double[] dist, String calibId, String replayFilePath) {
         if (rwc == null || twc == null || w <= 0 || h <= 0) return;
         if (!isActive()) begin(ctx, replay ? "replay" : "live");
+        // v21: IO backpressure on the VO thread (before any clone/encode) — bounded queue; skipped captures are counted.
+        if (pending.get() >= MAX_PENDING) {
+            int sk = skipped.incrementAndGet();
+            if (sk == 1 || sk % 25 == 0) Log.i(TAG, "DENSE_KF_BACKPRESSURE skip source=" + (replay ? "replay" : "live") + " frame=" + frameIndex + " pending=" + pending.get() + " skipped=" + sk);
+            return;
+        }
         final int idx;
         synchronized (LOCK) { idx = seq++; }
         final String fileName = String.format(Locale.US, "frame_%04d.jpg", Math.max(0, frameIndex));
@@ -160,9 +169,16 @@ public final class DenseKeyframeCapture {
     public static int finalizeToMap(Context ctx, String mapId) {
         if (mapId == null || mapId.isEmpty()) return 0;
         long t0 = System.currentTimeMillis();
-        while (pending.get() > 0 && System.currentTimeMillis() - t0 < 8000) { try { Thread.sleep(40); } catch (InterruptedException ignored) { break; } }
+        // v21: wait up to 22s for pending keyframe IO to drain (was 8s) so post-capture dense actually gets images.
+        while (pending.get() > 0 && System.currentTimeMillis() - t0 < 22000) { try { Thread.sleep(40); } catch (InterruptedException ignored) { break; } }
+        final int pendingLeft = pending.get();
+        if (pendingLeft > 0) Log.w(TAG, "DENSE_KF_FINALIZE_PENDING pending=" + pendingLeft + " waited_ms=" + (System.currentTimeMillis() - t0));
         synchronized (LOCK) {
-            if (!active || stagingDir == null || !stagingDir.isDirectory() || records.length() == 0) return 0;
+            if (!active || stagingDir == null || !stagingDir.isDirectory() || records.length() == 0) {
+                Log.w(TAG, "DENSE_KF_FINALIZE_EMPTY map=" + mapId + " active=" + active + " records=" + records.length() + " pending=" + pendingLeft + " written=" + written.get() + " skipped=" + skipped.get());
+                AppLog.event("KEYFRAME", "finalize_empty map=" + mapId + " active=" + active + " records=" + records.length() + " pending=" + pendingLeft + " skipped=" + skipped.get());
+                return 0;
+            }
             try {
                 File mapDir = new File(MonoMapStore.mapsDir(ctx), mapId);
                 File dstKf = new File(mapDir, "keyframes"); dstKf.mkdirs();
@@ -185,16 +201,21 @@ public final class DenseKeyframeCapture {
                 meta.put("images_written", copied);
                 meta.put("images_failed", failed.get());
                 meta.put("capture_stride", "replay".equals(source) ? STRIDE_REPLAY : STRIDE_LIVE);
+                meta.put("capture_skipped_backpressure", skipped.get());
+                meta.put("pending_left_at_finalize", pendingLeft);
                 meta.put("note", "Real frames captured from Camera2/EuRoC replay through the VO pipeline. Images under keyframes/, poses Rwc/twc in VO relative_unit world. Host dense reconstruction (task25 depth + task26 TSDF/Marching Cubes) consumes dense_keyframes.json; App v4 does NOT generate dense meshes on-device.");
                 MonoMapStore.writeJsonAtomic(new File(mapDir, "dense_keyframes.json"), meta);
                 JSONObject cm = new JSONObject();
                 cm.put("schema", "xunjing.dense_capture_meta.v1"); cm.put("map_id", mapId); cm.put("source", source);
                 cm.put("keyframes", records.length()); cm.put("images_written", copied); cm.put("images_failed", failed.get());
                 cm.put("stride", "replay".equals(source) ? STRIDE_REPLAY : STRIDE_LIVE);
+                cm.put("skipped_backpressure", skipped.get());
+                cm.put("pending_left_at_finalize", pendingLeft);
                 cm.put("saved_utc_ms", System.currentTimeMillis());
                 MonoMapStore.writeJsonAtomic(new File(mapDir, "dense_capture_meta.json"), cm);
-                Log.i(TAG, "DENSE_KF_SAVED map=" + mapId + " keyframes=" + records.length() + " images_moved=" + copied + " failed=" + failed.get() + " dir=" + dstKf.getAbsolutePath());
-                AppLog.event("KEYFRAME", "saved map=" + mapId + " keyframes=" + records.length() + " images_moved=" + copied + " failed=" + failed.get());
+                Log.i(TAG, "DENSE_KF_SAVED map=" + mapId + " keyframes=" + records.length() + " images_moved=" + copied + " failed=" + failed.get() + " skipped=" + skipped.get() + " pending_left=" + pendingLeft + " waited_ms=" + (System.currentTimeMillis() - t0) + " dir=" + dstKf.getAbsolutePath());
+                AppLog.event("KEYFRAME", "saved map=" + mapId + " keyframes=" + records.length() + " images_moved=" + copied + " failed=" + failed.get() + " skipped=" + skipped.get() + " pending_left=" + pendingLeft);
+                if (copied == 0) { Log.w(TAG, "DENSE_KF_EMPTY_IMAGES map=" + mapId + " records=" + records.length() + " images_moved=0"); AppLog.event("KEYFRAME", "empty_images map=" + mapId + " records=" + records.length() + " images_moved=0"); }
                 deleteTree(stagingDir); active = false; stagingDir = null; records = new JSONArray();
                 return copied;
             } catch (Throwable t) { Log.e(TAG, "DENSE_KF_FINALIZE_FAIL map=" + mapId, t); return 0; }
