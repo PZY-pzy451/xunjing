@@ -61,6 +61,21 @@
             android:screenOrientation="portrait"
             android:theme="@style/Theme.XunjingStudio" />
 
+        <!-- v22 unified World library + detail (one world = sparse/dense/semantics/people/annotations/nav/loop) -->
+        <activity
+            android:name=".WorldMapActivity"
+            android:exported="false"
+            android:label="World Map"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.XunjingStudio" />
+
+        <activity
+            android:name=".WorldDetailActivity"
+            android:exported="false"
+            android:label="World Detail"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.XunjingStudio" />
+
         <activity
             android:name=".MonoMapViewActivity"
             android:exported="false"

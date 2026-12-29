@@ -287,6 +287,8 @@ public final class OnDeviceDenseJob {
             run.put("files", files); run.put("device", Build.MANUFACTURER + " " + Build.MODEL + " / Android " + Build.VERSION.RELEASE + " / " + java.util.Arrays.toString(Build.SUPPORTED_ABIS));
             run.put("note", "Produced on-device by libdense_ondevice.so from the real captured keyframes; not the host task26 asset. No GT accuracy claim.");
             MonoMapStore.writeJsonAtomic(new File(finalDir, "ondevice_run.json"), run);
+            // v22: mark the World dense layer ready (and refresh its sparse snapshot)
+            try { WorldStore.onDenseRegistered(app, mapId, finalId); } catch (Throwable t) { Log.w(TAG, "world dense register: " + t); }
             // remove stale entry if a prior map with same id was selected via old dir? (id derived from dir)
             synchronized (LOCK) {
                 entryId = finalId; result = j; state = SUCCESS; finishedAtMs = SystemClock.elapsedRealtime();

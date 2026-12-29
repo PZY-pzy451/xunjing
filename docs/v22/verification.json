@@ -1,0 +1,123 @@
+{
+  "schema": "xunjing.verification.v22",
+  "version": "22.0.0",
+  "version_code": 31,
+  "date": "2026-12-29",
+  "status": "PASS_WITH_CAVEATS",
+  "pass_count": 20,
+  "fail_count": 0,
+  "passes": [
+    "x86_64 bench release build (Gradle, frozen source)",
+    "arm64-v8a release build (Gradle, frozen source, only arm64 lib)",
+    "host JVM WorldStore tests: 22 PASS / 0 FAIL (final classes)",
+    "API35: app launch v22.0.0-x86_64-bench; main screen shows 地图库",
+    "API35: main 地图库 -> WorldMapActivity; 21 worlds = 18 real + 3 DEMO (auto-discovered old mono/dense + DEMO)",
+    "API35: real world map_20261228_115803 detail loads sparse 13kf/780pts/113poses/1obj + dense 24681V/41935T; 2D dense sampled 4937",
+    "API35: real world map hit-test (sparse point #s475 info card with xyz) and recent-list object info card (人·Person, conf 0.60, hits 2, frames 9-59)",
+    "API35: 设为目标 (position + object) saved; 加备注 shelfA-check saved; annotations.json 3 items; chips 标注3",
+    "API35: back -> library chips 人员2/标注3; reopen detail status 人员2（演示）·标注3; annotations.json/people_tracks.json pulled and parsed",
+    "API35: 演示人员（fixture） added 2 tracks with source=demo_fixture (not real detection); 最近看到 list shows tracks + final position + approx distance; person info card flags DEMO",
+    "API35: DEMO builtin dense detail (final bench 0c2d2aaf): 7 layer toggles visible in two rows; dense 2D 4670/42025; dense points + demo people shown together",
+    "API35: DEMO builtin dense 3D -> Dense3DViewActivity (DENSE_3D_OPEN builtin:euroc_mh01_dense V=42025 T=70735)",
+    "API35: demo_nearfield detail nav layer DEMO; bridge -> SpatialMapActivity nearfield ESDF page; back OK",
+    "API35: demo_loop_host600 detail summary 70 loops · cost 8.9947→4.2199 · 556 行 · GN18 · 候选 2603 / 验证 267 · seg1 .9358/seg2 1.8776; bridge -> LoopClosureActivity; back OK",
+    "API35: legacy MonoMapLibraryActivity opened (已保存 18 张地图) and legacy DenseMapActivity opened",
+    "API35: More top World entry present; More old 地图库（兼容） button present after scroll",
+    "API35: no FATAL EXCEPTION / OutOfMemoryError in collected v22 logcat files (stages 3/4/5/8/9/10)",
+    "host JVM: dense-ready/stale state machine (stale after sparse update, sticky)",
+    "host JVM: old map.json byte-identical after sync (zero-copy); pairing by source_map_id/ondevice id/dense_maps/<mapid>; dense-only orphan; sparse-only unavailable",
+    "host JVM: mergeObservation nearest-neighbour (person-1 hits=2, person-2 hits=1) and no mixing with demo_fixture"
+  ],
+  "host_jvm": {
+    "pass": 22,
+    "fail": 0,
+    "result_file": "scripts/hosttest/hosttest-result.txt",
+    "note": "WorldStoreHostTest on final compiled classes + org.json 20231013 + android.jar stubs"
+  },
+  "api35": {
+    "device": "xj_api35_x",
+    "os": "Android 15 / API35 / x86_64 / 2048MB / 1080x2340",
+    "evidence_dir": "device-run",
+    "previews": "preview",
+    "tested_bench_hashes": [
+      "492c72a69f35430ddb2d1c39d5d82adc0c0197d332d5d1d3f22848da89a933d4",
+      "b4fc83cfa14d9bd73f645836515572943afd82115bd4d057298d30fbf1cafecd",
+      "faab2057f35c981f3739c90b1637d11cbd1d2319e819882a1bdc5a77c98af263",
+      "0c2d2aaf2c9dbb748fdded89e4d022d9179ad83bf35edb7df5ffdfff5b96d3fb",
+      "2c31b267eabf942cf33b957a19c22bc801614c255cbda1ab62275e7fe3976f77"
+    ],
+    "last_installed_bench": "0c2d2aaf2c9dbb748fdded89e4d022d9179ad83bf35edb7df5ffdfff5b96d3fb",
+    "final_bench_installed": false,
+    "final_bench_note": "final bench 2c31b267… differs from last installed 0c2d2aaf… only by the dense-only orphan WorldStore.syncCore fix verified in host JVM test",
+    "worlds_total": 21,
+    "worlds_real": 18,
+    "worlds_demo": 3,
+    "demo_worlds": [
+      "demo_builtin_dense",
+      "demo_nearfield",
+      "demo_loop_host600"
+    ],
+    "persisted_real_world": {
+      "id": "map_20261228_115803",
+      "annotations_items": 3,
+      "goals": 2,
+      "notes": 1,
+      "people_tracks": 2,
+      "people_source": "demo_fixture",
+      "people_hits_each": 6,
+      "note_text": "shelfA-check",
+      "sparse_poses": 113,
+      "sparse_points": 780,
+      "sparse_objects": 1,
+      "dense_vertices": 24681,
+      "dense_triangles": 41935,
+      "dense_2d_sampled": 4937
+    },
+    "demo_builtin_dense": {
+      "vertices": 42025,
+      "triangles": 70735,
+      "points": 42025,
+      "dense_2d_sampled": 4670,
+      "people_fixture_tracks": 2
+    },
+    "demo_loop_summary": "70 loops · cost 8.9947→4.2199 · 556 行 · GN 18 · 候选 2603 / 验证 267 · seg1 0.9358 / seg2 1.8776",
+    "pss_kb": null,
+    "pss_note": "v22 PSS/meminfo 未采集（时间盒；v21 参考 PSS 112,798 kB 非 v22 数据）",
+    "fatal_or_oom_observed": false
+  },
+  "builds": {
+    "x86_bench": {
+      "bytes": 197078862,
+      "sha256": "2c31b267eabf942cf33b957a19c22bc801614c255cbda1ab62275e7fe3976f77",
+      "abis": [
+        "x86_64"
+      ]
+    },
+    "arm64": {
+      "bytes": 162755837,
+      "sha256": "00eae5c4123e67f6122e9efff22a6077f4d3402f8ccc758f3baafabe283887e6",
+      "abis": [
+        "arm64-v8a"
+      ]
+    }
+  },
+  "not_tested": [
+    "API29 (not launched in v22)",
+    "arm64-v8a / physical Mi8SE runtime (arm64 only built and packaged)",
+    "real YOLO person observation capture / people_tracks.json writing from live scan (YOLO default OFF; only logic mergeObservation host test + explicit demo_fixture UI)",
+    "v22 main/Stream scan -> save -> auto OnDeviceDense -> World ready (onMapSaved/onDenseRegistered hooks compiled, not triggered in v22; pairing verified on old data)",
+    "fresh LoopClosureActivity run -> onLoopCompleted hook (loop DEMO summary came from existing v17 export result; hook compiled)",
+    "real-world nav/loop layers (unavailable for real worlds; only offline DEMO worlds)",
+    "PSS / performance measurement for v22",
+    "calibration/scale; GT/ATE; any SLAM/product-grade claim",
+    "full end-to-end API35 rerun on the frozen final bench hash 2c31b267… (last full UI exercise on predecessor 0c2d2aaf… / earlier builds)"
+  ],
+  "known_limitations": [
+    "Only x86_64 AVD was run; not arm64/real device",
+    "WorldStore is a zero-copy unified index over old mono_maps/dense_maps; no physical migration of large files",
+    "2D plane plots world X/Z (Y is camera-down); all coordinates/distances are relative monocular units, not metric",
+    "Goal/note are annotations only: no device control, no safety bypass, no obstacle/nav integration; people layer is observation only",
+    "DEMO nav/loop layers are offline legacy DEMOs; not current map, not online, no ATE",
+    "The final bench 2c31b267… and final arm64 00eae5c4… were built after the final dense-only orphan fix; final binaries not reinstalled on AVD"
+  ]
+}

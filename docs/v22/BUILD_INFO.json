@@ -1,0 +1,39 @@
+{
+  "app": "com.xunjing.slam",
+  "version": "22.0.0",
+  "version_code": 31,
+  "based_on": "v21.0.0 / code30 (git commit 18ea696)",
+  "base_commit": "18ea696",
+  "git_pushed": false,
+  "old_artifacts_modified": false,
+  "builds": {
+    "x86_bench": {
+      "file": "xunjing-v22-x86_64.apk",
+      "bytes": 197078862,
+      "sha256": "2c31b267eabf942cf33b957a19c22bc801614c255cbda1ab62275e7fe3976f77",
+      "versionName": "22.0.0-x86_64-bench",
+      "abis": [
+        "x86_64"
+      ],
+      "note": "build -PbenchX86; API35 tested on predecessor hashes, final hash not reinstalled"
+    },
+    "arm64": {
+      "file": "xunjing-v22.0.0-arm64.apk",
+      "bytes": 162755837,
+      "sha256": "00eae5c4123e67f6122e9efff22a6077f4d3402f8ccc758f3baafabe283887e6",
+      "versionName": "22.0.0",
+      "abis": [
+        "arm64-v8a"
+      ],
+      "note": "clean ABI release build (no bench property); NOT run on arm64/real device"
+    }
+  },
+  "tested_bench_hashes": {
+    "492c72a69f35430ddb2d1c39d5d82adc0c0197d332d5d1d3f22848da89a933d4": "first build: library/detail, selection/goal/note/persistence/people, nav+loop demo, legacy, More",
+    "b4fc83cfa14d9bd73f645836515572943afd82115bd4d057298d30fbf1cafecd": "builtin dense 3D, 7 layer toggles, loop summary fix verified (stage8)",
+    "faab2057f35c981f3739c90b1637d11cbd1d2319e819882a1bdc5a77c98af263": "dense 2D load token fix (stage9)",
+    "0c2d2aaf2c9dbb748fdded89e4d022d9179ad83bf35edb7df5ffdfff5b96d3fb": "last installed: builtin dense 2D 4670 pts + fixture fit + 7 toggles + 3D bridge (stage10)",
+    "2c31b267eabf942cf33b957a19c22bc801614c255cbda1ab62275e7fe3976f77": "FINAL bench: previous + dense-only orphan WorldStore.syncCore fix; JVM host test 22/22; NOT reinstalled on AVD"
+  },
+  "notes": "WorldStore unified index is zero-copy over mono_maps/dense_maps; new data lives under external-files/worlds/. See README for untested items."
+}

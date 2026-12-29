@@ -119,6 +119,7 @@ public final class StreamActivity extends Activity {
                 final int kfSaved=DenseKeyframeCapture.finalizeToMap(getApplicationContext(),id);
                 final int skipped=DenseKeyframeCapture.skippedCount();
                 final long bytes=MonoMapStore.mapFile(getApplicationContext(),id).length();
+                try { WorldStore.onMapSaved(getApplicationContext(), id, saved); } catch (Throwable t) { Log.w(TAG, "world onMapSaved(stream): " + t); }
                 AppLog.event("STREAM","save_dense saved map="+id+" poses="+r.traj.size()+" kfSaved="+kfSaved+" skipped="+skipped+" bytes="+bytes);
                 Log.i(TAG,"STREAM_SAVE_DENSE map="+id+" poses="+r.traj.size()+" kfSaved="+kfSaved+" skipped="+skipped+" bytes="+bytes);
                 if(kfSaved<2){

@@ -237,6 +237,7 @@ public final class LoopClosureActivity extends Activity {
             resultReady = true;
             runBtn.setEnabled(true); runBtn.setAlpha(1f);
             copyExports();
+            try { WorldStore.onLoopCompleted(getApplicationContext(), j); } catch (Throwable t) { Log.w(TAG, "world loop demo: " + t); }
             scroll.post(new Runnable() { @Override public void run() { try { scroll.smoothScrollTo(0, Math.max(0, runCard.getTop() - dp(8))); } catch (Throwable ignored) {} } });
         } catch (Throwable t) {
             statusText.setText("❌ 结果渲染异常：" + t);

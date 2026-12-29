@@ -813,6 +813,16 @@ public final class MonoSlamActivity extends Activity {
         mMoreScroll = sv;
 
         // --- v4.1 常用（先用户动作，后高级工具/诊断）
+        LinearLayout wcard = MonoUi.card(this);
+        wcard.addView(sectionTitle("世界地图 · v22 统一 World"));
+        Button qWorld = MonoUi.pill(this, "● 世界地图 · 图层/标注/人员", true);
+        qWorld.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { AppLog.event("UI", "open world library from More"); closeMore(); startActivity(new Intent(MonoSlamActivity.this, WorldMapActivity.class)); } });
+        MonoUi.addTop(this, wcard, qWorld, 6);
+        TextView qWorldNote = MonoUi.text(this, "一个 World 一张卡：稀疏/稠密自动配对，语义/人员/标注/导航/回环分图层。旧地图保留。", 9, getColor(R.color.studio_dim), Typeface.DEFAULT);
+        qWorldNote.setLineSpacing(MonoUi.dp(this, 2), 1.12f); MonoUi.addTop(this, wcard, qWorldNote, 4);
+        MonoUi.addTop(this, c, wcard, 8);
+
+        // --- v4.1 常用（先用户动作，后高级工具/诊断）
         LinearLayout qcard = MonoUi.card(this);
         qcard.addView(sectionTitle("常用"));
         Button stream = MonoUi.pill(this, "实时 VIO · 近场地图  /  v21 精简", true);
@@ -1017,6 +1027,8 @@ public final class MonoSlamActivity extends Activity {
         LinearLayout lcard = MonoUi.card(this);
         lcard.addView(sectionTitle("旧入口 · 兼容（v1.0 Studio / 经典采集 / 旧 SLAM）"));
         Button st = MonoUi.pill(this, "标定与采集 · Studio v1.0", true); st.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { openStudio(); } });
+        Button oldLib = MonoUi.pill(this, "旧地图库（兼容）", false); oldLib.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { closeMore(); startActivity(new Intent(MonoSlamActivity.this, MonoMapLibraryActivity.class)); } });
+        MonoUi.addTop(this, lcard, oldLib, 6);
         Button cl = MonoUi.pill(this, "经典采集页 (v0.4)", false); cl.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { openLegacy(CaptureActivity.class); } });
         Button os = MonoUi.pill(this, "旧版 SLAM (v0.3)", false); os.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { openLegacy(MainActivity.class); } });
         MonoUi.addRow(this, lcard, 6, cl, os);
@@ -2009,6 +2021,19 @@ public final class MonoSlamActivity extends Activity {
                     assoc = haveDepth ? "ray_median_depth" : "ray_default_depth";
                     conf = haveDepth ? 0.42f : 0.28f;
                 }
+                // v22: dynamic person observation layer (YOLO opt-in only). Record when en == person (case-insensitive) and pose is valid.
+                if (job.poseValid && en != null && "person".equalsIgnoreCase(en.trim())) {
+                    try {
+                        JSONObject po = new JSONObject();
+                        po.put("ts_ns", job.tsNs); po.put("frame", job.frameIndex);
+                        po.put("bbox", new JSONArray().put(round2(d.x1)).put(round2(d.y1)).put(round2(d.x2)).put(round2(d.y2)));
+                        po.put("score", round4(d.score));
+                        po.put("xyz", new JSONArray().put(round6(center[0])).put(round6(center[1])).put(round6(center[2])));
+                        po.put("source", "yolo_person_observation");
+                        po.put("ts_ms", System.currentTimeMillis());
+                        WorldStore.stagePersonObservation(getApplicationContext(), po);
+                    } catch (Throwable t) { Log.w(TAG, "person observation: " + t); }
+                }
                 // match existing object by class + IoU / centre proximity
                 SemObject best = null; float bestIou = 0f;
                 for (SemObject o : mObjects.values()) {
@@ -2356,6 +2381,7 @@ public final class MonoSlamActivity extends Activity {
                         final String id = saved.optString("id"); final int objs = saved.optInt("stats", 0) >= 0 ? (saved.optJSONObject("stats") != null ? saved.optJSONObject("stats").optInt("objects", 0) : 0) : 0;
                         final long bytes = MonoMapStore.mapFile(getApplicationContext(), id).length();
                         final int kfSaved = DenseKeyframeCapture.finalizeToMap(getApplicationContext(), id);
+                        try { WorldStore.onMapSaved(getApplicationContext(), id, saved); } catch (Throwable t) { Log.w(TAG, "world onMapSaved: " + t); }
                         Log.i(TAG, "MAP_SAVED_OK id=" + id + " bytes=" + bytes + " objects=" + objs + " poses=" + map.optJSONArray("trajectory").length() + " points=" + map.optJSONArray("map_points").length() + " keyframes=" + kfSaved + " name=" + saved.optString("name"));
                         AppLog.event("MAP", "saved id=" + id + " bytes=" + bytes + " points=" + map.optJSONArray("map_points").length() + " poses=" + map.optJSONArray("trajectory").length() + " objects=" + objs + " keyframes=" + kfSaved + " name=" + saved.optString("name"));
                         runOnUiThread(new Runnable() { @Override public void run() {
@@ -2427,7 +2453,7 @@ public final class MonoSlamActivity extends Activity {
 
     private void openLibrary() {
         if (mReplayRunning) { toast("回放进行中；请稍候或停止回放"); return; }
-        startActivity(new Intent(this, MonoMapLibraryActivity.class));
+        startActivity(new Intent(this, WorldMapActivity.class));
     }
 
     /** v4.0: open the dense reconstruction page (GLES dense mesh/point-cloud viewer + dense_maps library). */
@@ -2833,6 +2859,7 @@ public final class MonoSlamActivity extends Activity {
         mTotalFrames = 0; mTrackingFrames = 0; mTotalPoses = 0; mTotalLost = 0; mTotalResets = 0; mFirstTrackFrame = -1; mLastTracked = 0; mLastMapPts = 0; mLastInliers = 0; mLastResets = 0;
         mLastProcessMs = 0; mAvgVoMs = 0; mAvgLatencyMs = 0; mVoFps = 0; mPoseHz = 0; mWinStartNs = 0; mWinFrames = 0; mWinPoses = 0; mSlamStartMs = 0; mLastPoseUtc = 0;
         mPerf.reset();
+        WorldStore.clearPendingPeople();
         synchronized (mTrajLock) { mTrajectory.clear(); }
         synchronized (mObjLock) { mObjects.clear(); mPointClass.clear(); mNextObjId = 1; }
         mMapPtsVol = new float[0]; mLastRwc = new float[]{1, 0, 0, 0, 1, 0, 0, 0, 1}; mLastTwc = new float[3];
