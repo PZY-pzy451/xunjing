@@ -13,7 +13,9 @@
 #include "mini_json.hpp"
 
 #include <opencv2/core.hpp>
+#include <opencv2/calib3d.hpp>
 #include <opencv2/dnn.hpp>
+#include <opencv2/features2d.hpp>
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/imgproc.hpp>
 
@@ -162,6 +164,13 @@ struct Bundle {
   std::string source = "v4.0 dense keyframe bundle";
   std::vector<Frame> frames;
   std::vector<std::array<double, 3>> map_points;
+  // v23: maps saved by early Stream VIO / tiny scans can have <3 map.json
+  // map_points.  In that case we recover sparse VO-frame alignment points by
+  // ORB-matching keyframe pairs and triangulating with their KNOWN VO poses.
+  bool map_points_fallback = false;
+  int map_points_from_map_json = 0;
+  int fallback_pairs = 0;
+  int fallback_raw_matches = 0;
   // global intrinsics = first frame (EuRoC cam0 constant; per-frame K/D used for alignment)
   int width = 0, height = 0;
   double fx = 0, fy = 0, cx = 0, cy = 0;
@@ -172,6 +181,150 @@ bool parseVec3(const mini_json::Value& v, double out[3]) {
   if (!v.isArray() || v.size() < 3) return false;
   for (int i = 0; i < 3; ++i) out[i] = v[static_cast<std::size_t>(i)].asNumber();
   return true;
+}
+
+// v23 fallback for maps whose map.json has <3 sparse points.
+// ORB matches consecutive (and gap-2) keyframes; matches are undistorted with
+// each keyframe's K/D and triangulated in normalized coordinates using the
+// KNOWN relative VO pose (R1^T R2, R1^T (t2-t1)).  Resulting 3D points are in
+// the same VO relative units as the trajectory, so per-frame MiDaS alignment
+// can still run.  No extra scale prior is introduced; quality is only as good
+// as ORB matches + pose scale, is logged as fallback, and is NOT GT-validated.
+bool triangulateFallbackPoints(const std::vector<Frame>& frames,
+                               std::vector<std::array<double, 3>>* out,
+                               int* pairs_used, int* raw_matches,
+                               std::string* detail) {
+  out->clear(); *pairs_used = 0; *raw_matches = 0;
+  if (frames.size() < 2) { *detail = "fewer than 2 keyframes"; return false; }
+  try {
+    cv::Ptr<cv::ORB> orb = cv::ORB::create(1500, 1.2f, 8, 31, 0, 2,
+                                           cv::ORB::HARRIS_SCORE, 31, 18);
+    cv::BFMatcher matcher(cv::NORM_HAMMING, false);
+    std::vector<cv::Mat> gray;
+    gray.reserve(frames.size());
+    for (const auto& f : frames) {
+      cv::Mat im = cv::imread(f.image_path, cv::IMREAD_GRAYSCALE);
+      if (im.empty()) { gray.emplace_back(); continue; }
+      gray.push_back(im);
+    }
+    for (int gap : {1, 2}) {
+      for (std::size_t i = 0; i + static_cast<std::size_t>(gap) < frames.size(); ++i) {
+        if (out->size() >= 3000) break;
+        const Frame& f1 = frames[i];
+        const Frame& f2 = frames[i + static_cast<std::size_t>(gap)];
+        const cv::Mat& g1 = gray[i];
+        const cv::Mat& g2 = gray[i + static_cast<std::size_t>(gap)];
+        if (g1.empty() || g2.empty()) continue;
+        std::vector<cv::KeyPoint> k1, k2;
+        cv::Mat d1, d2;
+        orb->detectAndCompute(g1, cv::noArray(), k1, d1);
+        orb->detectAndCompute(g2, cv::noArray(), k2, d2);
+        if (d1.empty() || d2.empty()) continue;
+        std::vector<std::vector<cv::DMatch>> knn;
+        matcher.knnMatch(d1, d2, knn, 2);
+        std::vector<cv::DMatch> matches;
+        for (const auto& pair : knn) {
+          if (pair.size() < 2) continue;
+          if (pair[0].distance < 0.75f * pair[1].distance) matches.push_back(pair[0]);
+        }
+        *raw_matches += static_cast<int>(matches.size());
+        if (matches.size() < 8) continue;
+        std::sort(matches.begin(), matches.end(),
+                  [](const cv::DMatch& a, const cv::DMatch& b) { return a.distance < b.distance; });
+        const int lim = static_cast<int>(std::min<std::size_t>(matches.size(), 500));
+        std::vector<cv::Point2f> p1, p2;
+        p1.reserve(lim); p2.reserve(lim);
+        for (int m = 0; m < lim; ++m) {
+          const cv::Point2f a = k1[matches[m].queryIdx].pt;
+          const cv::Point2f b = k2[matches[m].trainIdx].pt;
+          // Tiny-baseline ORB matches at almost the same pixel (near-infinite
+          // depth / repeated texture) are useless for alignment; require a
+          // measurable disparity.
+          const double disp = cv::norm(b - a);
+          if (disp < 1.5 || disp > 120.0) continue;
+          p1.push_back(a); p2.push_back(b);
+        }
+        if (p1.size() < 8) continue;
+        cv::Mat K1 = (cv::Mat_<double>(3, 3) << f1.K[0], 0, f1.cx, 0, f1.K[1], f1.cy, 0, 0, 1);
+        cv::Mat D1 = (cv::Mat_<double>(1, 5) << f1.D[0], f1.D[1], f1.D[2], f1.D[3], f1.D[4]);
+        cv::Mat K2 = (cv::Mat_<double>(3, 3) << f2.K[0], 0, f2.cx, 0, f2.K[1], f2.cy, 0, 0, 1);
+        cv::Mat D2 = (cv::Mat_<double>(1, 5) << f2.D[0], f2.D[1], f2.D[2], f2.D[3], f2.D[4]);
+        std::vector<cv::Point2f> u1, u2;
+        cv::undistortPoints(p1, u1, K1, D1);
+        cv::undistortPoints(p2, u2, K2, D2);
+        cv::Matx33d R1(f1.R[0], f1.R[1], f1.R[2], f1.R[3], f1.R[4], f1.R[5], f1.R[6], f1.R[7], f1.R[8]);
+        cv::Matx33d R2(f2.R[0], f2.R[1], f2.R[2], f2.R[3], f2.R[4], f2.R[5], f2.R[6], f2.R[7], f2.R[8]);
+        cv::Vec3d t1(f1.t[0], f1.t[1], f1.t[2]), t2(f2.t[0], f2.t[1], f2.t[2]);
+        // p_world = R1 p1 + t1 = R2 p2 + t2  =>  p2 = (R2^T R1) p1 + R2^T (t1 - t2)
+        cv::Matx33d R12 = R2.t() * R1;
+        cv::Vec3d t12 = R2.t() * (t1 - t2);
+        if (cv::norm(t12) < 1e-5) continue;  // no baseline
+        cv::Mat P1 = (cv::Mat_<double>(3, 4) << 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0);
+        cv::Mat P2 = (cv::Mat_<double>(3, 4)
+          << R12(0, 0), R12(0, 1), R12(0, 2), t12[0],
+             R12(1, 0), R12(1, 1), R12(1, 2), t12[1],
+             R12(2, 0), R12(2, 1), R12(2, 2), t12[2]);
+        cv::Mat rvec0 = (cv::Mat_<double>(3, 1) << 0, 0, 0), rvec2;
+        cv::Rodrigues(cv::Mat(R12), rvec2);
+        cv::Mat tvec0 = (cv::Mat_<double>(3, 1) << 0, 0, 0);
+        cv::Mat tvec2 = (cv::Mat_<double>(3, 1) << t12[0], t12[1], t12[2]);
+        int added = 0, npos = 0, npar = 0, ndepth = 0, nproj = 0;
+        for (int j = 0; j < static_cast<int>(p1.size()) && added < 350; ++j) {
+          // Two-ray triangulation in undistorted normalized coordinates.
+          // p2 = R12*p1 + t12, p1=l1*r1, p2=l2*ray2
+          // -> [R12*r1, -ray2] [l1,l2]^T = -t12
+          const cv::Vec3d r1(u1[j].x, u1[j].y, 1.0);
+          const cv::Vec3d ray2(u2[j].x, u2[j].y, 1.0);
+          const cv::Vec3d a = R12 * r1;
+          const cv::Vec3d rhs = -t12;
+          const double a11 = a.dot(a), a12 = -a.dot(ray2), a22 = ray2.dot(ray2);
+          const double b1 = a.dot(rhs), b2 = -ray2.dot(rhs);
+          const double det = a11 * a22 - a12 * a12;
+          if (std::abs(det) < 1e-12) continue;
+          const double l1 = (b1 * a22 - a12 * b2) / det;
+          const double l2 = (a11 * b2 - a12 * b1) / det;
+          const cv::Vec3d Xc = r1 * l1;
+          const cv::Vec3d X2 = ray2 * l2;
+          if (!(Xc[2] > 0.05) || !(X2[2] > 0.05)) continue;
+          ++npos;
+          if (!std::isfinite(Xc[0]) || !std::isfinite(Xc[1]) || !std::isfinite(Xc[2])) continue;
+          // parallax gate: angle between the two viewing rays (reject near-zero baseline points)
+          const double n1 = cv::norm(Xc), n2 = cv::norm(X2);
+          if (n1 < 0.05 || n2 < 0.05) continue;
+          const double cosang = std::max(-1.0, std::min(1.0, Xc.dot(X2) / (n1 * n2)));
+          const double parallaxDeg = std::acos(cosang) * 180.0 / CV_PI;
+          if (parallaxDeg < 1.0 || parallaxDeg > 60.0) continue;
+          ++npar;
+          if (Xc[2] > 200.0 || X2[2] > 200.0) continue;
+          ++ndepth;
+          // geometric verification: matched pixels must reproject through K/D
+          // in both keyframes (<3 px).  This rejects ORB false matches that
+          // otherwise triangulate to huge depths.
+          std::vector<cv::Point3d> obj(1, cv::Point3d(Xc[0], Xc[1], Xc[2]));
+          std::vector<cv::Point2d> pr1, pr2;
+          cv::projectPoints(obj, rvec0, tvec0, K1, D1, pr1);
+          cv::projectPoints(obj, rvec2, tvec2, K2, D2, pr2);
+          if (cv::norm(cv::Point2d(pr1[0].x - p1[j].x, pr1[0].y - p1[j].y)) > 3.0) continue;
+          if (cv::norm(cv::Point2d(pr2[0].x - p2[j].x, pr2[0].y - p2[j].y)) > 3.0) continue;
+          ++nproj;
+          const cv::Vec3d Xw = R1 * Xc + t1;
+          if (!std::isfinite(Xw[0]) || !std::isfinite(Xw[1]) || !std::isfinite(Xw[2])) continue;
+          out->push_back({Xw[0], Xw[1], Xw[2]});
+          ++added;
+        }
+        if (added > 0) ++(*pairs_used);
+      }
+    }
+  } catch (const std::exception& e) {
+    *detail = std::string("ORB/triangulation exception: ") + e.what();
+    return false;
+  } catch (...) {
+    *detail = "ORB/triangulation unknown exception";
+    return false;
+  }
+  *detail = "ORB matches + known-pose triangulation; pairs=" + std::to_string(*pairs_used) +
+            " points=" + std::to_string(out->size()) + " raw_matches=" + std::to_string(*raw_matches);
+  return out->size() >= 3;
 }
 
 bool loadBundle(const std::string& datasetDir, Bundle* b, std::string* err) {
@@ -232,14 +385,36 @@ bool loadBundle(const std::string& datasetDir, Bundle* b, std::string* err) {
     b->frames.push_back(fr);
   }
   const auto& pts = mp["map_points"];
-  if (!pts.isArray() || pts.size() < 3) { *err = "map.json has too few map_points (<3)"; return false; }
-  for (std::size_t i = 0; i < pts.size(); ++i) {
-    double xyz[3];
-    if (!parseVec3(pts[i]["xyz"], xyz)) continue;
-    if (!std::isfinite(xyz[0]) || !std::isfinite(xyz[1]) || !std::isfinite(xyz[2])) continue;
-    b->map_points.push_back({xyz[0], xyz[1], xyz[2]});
+  if (pts.isArray()) {
+    for (std::size_t i = 0; i < pts.size(); ++i) {
+      double xyz[3];
+      if (!parseVec3(pts[i]["xyz"], xyz)) continue;
+      if (!std::isfinite(xyz[0]) || !std::isfinite(xyz[1]) || !std::isfinite(xyz[2])) continue;
+      b->map_points.push_back({xyz[0], xyz[1], xyz[2]});
+    }
   }
-  if (b->map_points.size() < 3) { *err = "map.json has <3 finite map_points"; return false; }
+  b->map_points_from_map_json = static_cast<int>(b->map_points.size());
+  if (b->map_points.size() < 3) {
+    // v23: early Stream VIO / tiny maps can have 0-2 sparse points.  Recover
+    // alignment points from real keyframes + known VO poses instead of
+    // refusing dense reconstruction outright.
+    std::vector<std::array<double, 3>> fb;
+    int pairs = 0, raw = 0;
+    std::string info;
+    const bool ok = triangulateFallbackPoints(b->frames, &fb, &pairs, &raw, &info);
+    b->fallback_pairs = pairs;
+    b->fallback_raw_matches = raw;
+    if (!ok) {
+      *err = "map.json has too few map_points (<3; valid=" + std::to_string(b->map_points_from_map_json) +
+             ") and keyframe ORB triangulation fallback failed (" + info + "). " +
+             "Need at least 3 usable keyframe images with valid Rwc/twc/K/D; re-scan/save with tracking or export a map with >=3 map_points.";
+      return false;
+    }
+    b->map_points = std::move(fb);
+    b->map_points_fallback = true;
+    std::fprintf(stderr, "[dense] fallback ORB triangulation: map_points_from_json=%d pairs=%d raw_matches=%d pts=%zu\n",
+                 b->map_points_from_map_json, b->fallback_pairs, b->fallback_raw_matches, b->map_points.size());
+  }
   return true;
 }
 
@@ -889,7 +1064,7 @@ struct AlignSummary {
 
 }  // namespace
 
-const char* versionString() { return "xunjing-dense-ondevice 0.1.0 (task-29; MiDaS v2.1 small 256 / RANSAC align / TSDF / table-free MC)"; }
+const char* versionString() { return "xunjing-dense-ondevice 0.2.0-v23 (task-29 + ORB/known-pose fallback for <3 sparse map points; MiDaS v2.1 small 256 / RANSAC align / TSDF / table-free MC)"; }
 
 Result reconstruct(const std::string& model_path, const std::string& dataset_dir,
                    const std::string& out_dir, const Options& options) {
@@ -1210,6 +1385,11 @@ Result reconstruct(const std::string& model_path, const std::string& dataset_dir
   m << "  \"vertices\": " << R.vertices << ", \"triangles\": " << R.triangles << ", \"points\": " << R.points << ",\n";
   m << "  \"counts\": {\"sparse_vo_map_points\": " << bundle.map_points.size() << ", \"vertices\": " << R.vertices
      << ", \"triangles\": " << R.triangles << ", \"point_cloud_points\": " << R.points << ", \"sign_change_cells\": " << ms.sign_change_cells << "},\n";
+  m << "  \"map_points_source\": \"" << (bundle.map_points_fallback ? "fallback_orb_known_pose_triangulation" : "map.json") << "\",\n";
+  m << "  \"map_points_fallback\": {\"used\": " << (bundle.map_points_fallback ? "true" : "false")
+     << ", \"points\": " << bundle.map_points.size() << ", \"from_map_json\": " << bundle.map_points_from_map_json
+     << ", \"orb_pairs\": " << bundle.fallback_pairs << ", \"orb_raw_matches\": " << bundle.fallback_raw_matches
+     << ", \"note\": \"v23: when map.json has <3 points, ORB matches of keyframe pairs are triangulated with the known VO relative poses (same relative units); fallback is logged, not GT-validated, and may be weaker than map-point alignment\"},\n";
   m << "  \"voxel_size_units\": " << jnum(voxel) << ",\n  \"truncation_units\": " << jnum(trunc) << ",\n  \"min_weight\": " << jnum(minWeight)
      << ",\n  \"depth_max_units\": " << jnum(depthMax) << ",\n";
   m << "  \"grid\": {\"nx\": " << V.nx << ", \"ny\": " << V.ny << ", \"nz\": " << V.nz << ", \"origin\": [" << jnum(V.origin[0]) << "," << jnum(V.origin[1]) << "," << jnum(V.origin[2])
@@ -1256,6 +1436,9 @@ Result reconstruct(const std::string& model_path, const std::string& dataset_dir
      << ", \"bounds_max\": [" << jnum(ms.bounds_max[0]) << "," << jnum(ms.bounds_max[1]) << "," << jnum(ms.bounds_max[2]) << "]"
      << ", \"avg_inlier_ratio\": " << jnum(as.mean_inlier) << ", \"median_rel_error\": " << jnum(as.median_err)
      << ", \"model_path\": " << jstr(model_path) << ", \"dataset_dir\": " << jstr(dataset_dir)
+     << ", \"map_points_source\": \"" << (bundle.map_points_fallback ? "fallback_orb_known_pose_triangulation" : "map.json") << "\""
+     << ", \"map_points_fallback\": " << (bundle.map_points_fallback ? "true" : "false")
+     << ", \"map_points_used\": " << bundle.map_points.size()
      << ", \"files\": [\"dense.xmesh\", \"dense_mesh.ply\", \"dense_points.ply\", \"dense_meta.json\", \"depth_alignment.json\", \"ondevice_result.json\"]"
      << ", \"depth_model\": \"MiDaS v2.1 small 256\", \"ondevice\": true, \"stage\": \"done\"}\n";
   writeTextFile(joinPath(out_dir, "ondevice_result.json"), rj.str());

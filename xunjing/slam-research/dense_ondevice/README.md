@@ -1,5 +1,7 @@
 # dense_ondevice — v5 全自动 on-device 稠密重建库（task-29 / Android v5.0）
 
+> **2026-12-29 v23.0.0 / dense_ondevice 0.2.0-v23（热修）**：修复 `map.json has too few map_points (<3)`。当有效 `map_points<3`（v20 Stream旧地图/小扫描）时，新增 **ORB 关键帧匹配 + 已知 VO 位姿两射线三角化** fallback 产生对齐点，再走原 MiDaS→RANSAC→TSDF→MC；`map_points>=3` 路径不变。设备元数据 `map_points_source=fallback_orb_known_pose_triangulation`、`map_points_fallback{used,points,from_map_json,orb_pairs,orb_raw_matches}`。API35 实测 0 map_points 的40关键帧地图成功 V25038/T44591/15059ms；host fallback ok V13129/T23377、normal ok V18341/T32486。需重新打包 `libdense_ondevice.so`（已编 x86_64/arm64-v8a 并部署 jniLibs）。详见 `android/README_V23_DENSE_FALLBACK.md` / 报告37。fallback 无 GT 精度验证、非实时/不是标定修复；arm64 实机/API29 v23 未测。
+
 Android 原生 JNI 库 **`libdense_ondevice.so`**：输入 **v4.0 真实关键帧 bundle**（`dense_keyframes.json` + `map.json` + `keyframes/*.jpg`）和 **MiDaS v2.1 small ONNX**，在**一次同步调用**内完成：
 **逐帧 MiDaS 深度推理 → 逐帧 RANSAC 对齐到 VO 稀疏点 → 动态 ROI/体素网格 → TSDF 体积融合 → 自写 table-free Marching Cubes → `dense.xmesh` / `dense_mesh.ply` / `dense_points.ply` / `dense_meta.json` / `depth_alignment.json` + JSON 统计**。
 纯 C++17 + OpenCV 4.10（core/imgcodecs/imgproc/dnn；**不需要 calib3d/filesystem**），NDK r26.2 已编出 **x86_64 + arm64-v8a**；复用 App 现有 `libopencv_java4.so` + `libc++_shared.so`，不额外捆绑 OpenCV。

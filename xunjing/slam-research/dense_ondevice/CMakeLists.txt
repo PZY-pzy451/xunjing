@@ -52,10 +52,11 @@ set_target_properties(dense_ondevice PROPERTIES
 #   cmake -S . -B build/host -DXUNJING_BUILD_HOST_CLI=ON -DCMAKE_BUILD_TYPE=Release
 #   cmake --build build/host
 option(XUNJING_BUILD_HOST_CLI "Build host CLI (Linux, OpenCV 4.10 at /opt/opencv-4.10.0)" OFF)
+set(XUNJING_HOST_OPENCV_PREFIX "/tmp/ocv410_align_install" CACHE PATH "Host OpenCV 4.10 install prefix (needs core,imgproc,imgcodecs,dnn,features2d,calib3d,flann)")
 if(XUNJING_BUILD_HOST_CLI)
   add_executable(dense_ondevice_cli src/dense_ondevice.cpp)
-  target_include_directories(dense_ondevice_cli PRIVATE src /opt/opencv-4.10.0/include/opencv4)
-  target_link_directories(dense_ondevice_cli PRIVATE /opt/opencv-4.10.0/lib)
-  target_link_libraries(dense_ondevice_cli PRIVATE opencv_dnn opencv_imgcodecs opencv_imgproc opencv_core)
-  set_target_properties(dense_ondevice_cli PROPERTIES BUILD_RPATH "/opt/opencv-4.10.0/lib")
+  target_include_directories(dense_ondevice_cli PRIVATE src ${XUNJING_HOST_OPENCV_PREFIX}/include/opencv4)
+  target_link_directories(dense_ondevice_cli PRIVATE ${XUNJING_HOST_OPENCV_PREFIX}/lib)
+  target_link_libraries(dense_ondevice_cli PRIVATE opencv_dnn opencv_features2d opencv_calib3d opencv_flann opencv_imgcodecs opencv_imgproc opencv_core)
+  set_target_properties(dense_ondevice_cli PROPERTIES BUILD_RPATH "${XUNJING_HOST_OPENCV_PREFIX}/lib")
 endif()

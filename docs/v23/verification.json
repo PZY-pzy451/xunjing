@@ -1,0 +1,56 @@
+{
+  "schema": "xunjing.verification.v23",
+  "version": "23.0.0",
+  "version_code": 32,
+  "date": "2026-12-29",
+  "status": "PASS_WITH_CAVEATS",
+  "pass_count": 13,
+  "fail_count": 0,
+  "passes": [
+    "native dense_ondevice 0.2.0-v23 built for x86_64 and arm64-v8a (NDK r26.2); fallback_orb_known_pose_triangulation code compiled into both .so; JNI symbols present",
+    "v23 release APKs: versionName=23.0.0/versionCode=32; arm64 APK only arm64-v8a, x86 bench only x86_64; new libdense_ondevice.so embedded",
+    "API35 AVD: map_fb0 (real 40 keyframes, map.json map_points=[] / 0 points) appears in unified World map list as 稀疏✓ 稠密—; 「生成稠密」 starts native dense job",
+    "API35 AVD: native fallback used=true, points=3046, from_map_json=0, orb_pairs=11, orb_raw_matches=4681 (device dense_meta.json)",
+    "API35 AVD: ONDEVICE done keyframes=40/40 V=25038 T=44591 P=25038 ms=15059 depth_ms=10660 align_ms=820 tsdf_ms=1678 mc_ms=41 entry=ondevice_map_fb0",
+    "API35 AVD: UI state=SUCCESS, auto opened 3D viewer, mesh visible (25038 vertices/44591 triangles); screenshot saved",
+    "API35 AVD: logcat contains no FATAL EXCEPTION / OOM during fallback dense run",
+    "Host fallback regression: same 40KF data with map_points=0 -> ok, 40/40 frames, 3046 fallback pts/11 pairs, V=13129 T=23377 (maxDim96)",
+    "Host normal regression: same 40KF with original 1565 map_points -> ok, 40/40 frames, map_points_source=map.json, fallback used=false, V=18341 T=32486 (maxDim96)",
+    "StreamActivity v23 removes fabricated trajectory-anchor filler; real VO landmarks kept; <3 falls through to native ORB/known-pose fallback",
+    "Metadata records map_points_source and map_points_fallback in dense_meta.json and ondevice_result.json; source code + prebuilt libs + logs archived",
+    "Fallback is ORB matches + known VO relative pose triangulation with ratio test, disparity, parallax, depth, and <3px two-frame reprojection gates; failure still returns explicit error (not faked)",
+    "x86 bench retested build is byte-identical in size to tested build (197,111,611 B); arm64 built from same frozen source and libs"
+  ],
+  "api35": {
+    "device": "xj_api35_x AVD Android15 x86_64 1080x2340 2048MB",
+    "test_map": "map_fb0 (real EuRoC replay 40 keyframes; map_points cleared to [])",
+    "before": "old native refused with: map.json has too few map_points (<3)",
+    "result": "ONDEVICE done V=25038 T=44591 P=25038 ms=15059; fallback used=true points=3046 pairs=11 from_map_json=0; auto 3D opened",
+    "test_note": "map_fb0 was constructed by copying the real v21 40KF dense bundle and setting map.json.map_points=[]; keyframes remain 40 real images+poses+K/D."
+  },
+  "host_jvm": {
+    "note": "No Java changed except StreamActivity cleanup; v22 WorldStore host tests remain 22 PASS (unchanged code)."
+  },
+  "builds": {
+    "arm64_apk_bytes": 162788604,
+    "arm64_apk_sha256": "41130a08cafc559f76fb3c21d2a97c35ccbc3335f53f7b7fa13875163b0ce3fc",
+    "x86_apk_bytes": 197111611,
+    "x86_apk_sha256": "d4e8e4897c2473c8c8e5205834bbde1377d69778f4884cc004ce421ff07f55ad",
+    "native_x86_sha256": "821329771c03b3b469d849fcf9f88cc121ed994a92ba27b613776a7141c7193f",
+    "native_arm64_sha256": "bb50af2782a00e1763006432c09944b4394a2a262133064cf0bb6b0b00a1b808"
+  },
+  "not_tested": [
+    "arm64 / physical Mi8SE runtime (APK only built; new arm64 .so never executed)",
+    "API29 v23 (no AVD run this round)",
+    "real-phone performance/PSS",
+    "fallback geometric accuracy vs GT",
+    "batch regeneration of all old maps",
+    "capture-time real person/etc unrelated"
+  ],
+  "known_limitations": [
+    "fallback uses ORB + known VO poses; weaker/noisier than real map_points alignment; no GT validation; monocular relative units",
+    "requires >=2 keyframes with images and >=3 valid triangulated points; otherwise still fails with explicit error",
+    "not real-time SLAM/product; calibration, live VIO tracking and real navigation remain unsolved",
+    "final bench byte size same as tested build but was not reinstalled after last save; arm64 never run"
+  ]
+}

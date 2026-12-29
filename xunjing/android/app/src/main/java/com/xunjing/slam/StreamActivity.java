@@ -175,19 +175,18 @@ public final class StreamActivity extends Activity {
             o.put("observations",(int)mp[4]); o.put("created_frame",(int)mp[5]);
             pts.put(o);
         }
-        if(pts.length()<3 && !r.traj.isEmpty()){
-            // honest fallback for tiny runs (trajectory anchors only; dense alignment may then fail clearly)
-            PoseRow p=r.traj.get(r.traj.size()-1);
-            while(pts.length()<3){ JSONObject o=new JSONObject(); o.put("id",10000+pts.length()); o.put("xyz",new JSONArray().put(Math.round(p.twc[0]*1e6)/1e6).put(Math.round(p.twc[1]*1e6)/1e6).put(Math.round(p.twc[2]*1e6)/1e6)); o.put("observations",1); o.put("created_frame",p.frame); o.put("note","trajectory anchor filler (no VO landmarks collected yet)"); pts.put(o); }
-        }
+        // v23: do NOT fabricate trajectory-anchor "map_points" for tiny runs.
+        // If fewer than 3 real VO landmarks exist, keep map_points as-is (<3);
+        // dense_ondevice 0.2.0 will recover alignment points by ORB-matching
+        // the captured keyframes and triangulating with their known VO poses.
         map.put("trajectory",tr); map.put("keyframes",kf);
         map.put("map_points",pts); map.put("semantic_points",new JSONArray()); map.put("objects",new JSONArray());
         JSONObject st=new JSONObject();
         st.put("frames_processed",r.frames); st.put("tracking_frames",r.tracked); st.put("trajectory_poses",tr.length()); st.put("keyframes",kf.length());
         st.put("dense_keyframes_captured",r.kfRequested); st.put("dense_keyframes_skipped",DenseKeyframeCapture.skippedCount());
         st.put("imu_samples",r.imuCount); st.put("loops",r.loops); st.put("depth_runs",r.depth); st.put("drops",r.drops); st.put("map_points",pts.length()); st.put("objects",0);
-        st.put("map_points_kind",r.mapPts.isEmpty()?"trajectory anchors fallback":"real VO map3d landmarks from MonoSlamEngine.Frame.map3d");
-        st.put("note","v21 Stream VIO: real trajectory from tracked frames; map_points = real sparse VO landmarks (Frame.map3d x,y,z,id,obs,created_frame) collected from tracked frames, needed by on-device dense alignment; objects empty; dense mesh generated on-device from captured keyframes (dense_maps/ondevice_<id>)");
+        st.put("map_points_kind",r.mapPts.isEmpty()?"no real VO landmarks (<3) -> dense_ondevice ORB/known-pose fallback":"real VO map3d landmarks from MonoSlamEngine.Frame.map3d");
+        st.put("note","v23 Stream VIO: real trajectory from tracked frames; map_points = real sparse VO landmarks (Frame.map3d) when available; if <3, dense_ondevice fallback triangulates ORB matches using known VO poses; objects empty; dense mesh generated on-device from captured keyframes (dense_maps/ondevice_<id>)");
         map.put("stats",st);
         map.put("dense",new JSONObject().put("schema","xunjing.dense_capture.v1").put("keyframes_staged",DenseKeyframeCapture.pendingCount()).put("note","v21 Stream tracked-frame keyframes -> finalizeToMap -> OnDeviceDense auto"));
         map.put("notes","v21 Stream save+dense; offline DEMO/research; no GT used; not metric; not navigation. semantic=off on this page.");
