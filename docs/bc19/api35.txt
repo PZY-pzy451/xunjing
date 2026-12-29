@@ -1,0 +1,9 @@
+--------- beginning of main
+I/BC19    ( 2090): vio=camera status=start_not_passable passable=24 length=0.0 bound=0.0 cells=0
+I/BC19    ( 2090): vio=start status=ok passable=24 length=0.6805841860745389 bound=0.3121880700505144 cells=8
+I/BC19    ( 2090): frame=85 tp=69 pred=77 gt=82 miou=0.9359531793015579 det_ms=322.69 hit=[69021, 11246, 55040, 67157, 5403, 66586, 25390] union=[69825, 13605, 56133, 71157, 5906, 70255, 26736]
+I/WarehouseSemantic( 2090): SEG_INFER_OK sample=0 ms=610.7 floor=69201(22.53%) wall=13034(4.24%) ceiling=55582(18.09%) shelf=69032(22.47%) pallet=5874(1.91%) carton=68347(22.25%) other=26130(8.51%)
+I/BC19    ( 2090): frame=92 tp=69 pred=78 gt=82 miou=0.9359131638717431 det_ms=155.74 hit=[68966, 11208, 55017, 67560, 5416, 66405, 25379] union=[69794, 13519, 56148, 71436, 5952, 69912, 26748]
+I/WarehouseSemantic( 2090): SEG_INFER_OK sample=1 ms=149.3 floor=69151(22.51%) wall=12984(4.23%) ceiling=55631(18.11%) shelf=69251(22.54%) pallet=5916(1.93%) carton=68169(22.19%) other=26098(8.50%)
+I/BC19    ( 2090): frame=99 tp=70 pred=80 gt=82 miou=0.9357769370178286 det_ms=101.36 hit=[68948, 11214, 55024, 67575, 5416, 66382, 25384] union=[69794, 13497, 56148, 71465, 5971, 69910, 26732]
+I/WarehouseSemantic( 2090): SEG_INFER_OK sample=2 ms=124.5 floor=69133(22.50%) wall=12967(4.22%) ceiling=55638(18.11%) shelf=69296(22.56%) pallet=5935(1.93%) carton=68144(22.18%) other=26087(8.49%)

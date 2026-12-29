@@ -1,0 +1,120 @@
+{
+  "checks": {
+    "arm64-v8a signature": true,
+    "arm64-v8a package": true,
+    "arm64-v8a crc": true,
+    "arm64-v8a libraries": true,
+    "arm64-v8a assets": true,
+    "x86_64 signature": true,
+    "x86_64 package": true,
+    "x86_64 crc": true,
+    "x86_64 libraries": true,
+    "x86_64 assets": true,
+    "independent footprint": true,
+    "29 rejection": true,
+    "29 subarea": true,
+    "29 rendered": true,
+    "29 nonempty predictions": true,
+    "29 loop": true,
+    "29 corrected trajectory": true,
+    "35 rejection": true,
+    "35 subarea": true,
+    "35 rendered": true,
+    "35 nonempty predictions": true,
+    "35 loop": true,
+    "35 corrected trajectory": true,
+    "dual API counts": true
+  },
+  "apk": {
+    "arm64-v8a": {
+      "bytes": 162601785,
+      "sha256": "32ff793ffaa51145cabeada64dc1cc3a95ab3020e1c11e44157f7f1ebefa64cc",
+      "manifest": [
+        "package: name='com.xunjing.slam' versionCode='28' versionName='19.0.0' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'",
+        "sdkVersion:'26'",
+        "targetSdkVersion:'35'",
+        "native-code: 'arm64-v8a'"
+      ]
+    },
+    "x86_64": {
+      "bytes": 196892038,
+      "sha256": "2cc1fa052ba0a65d9531ff63c51201aa2ace2747acd35912919a6c7df72562b2",
+      "manifest": [
+        "package: name='com.xunjing.slam' versionCode='28' versionName='19.0.0-x86_64-bench' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'",
+        "sdkVersion:'26'",
+        "targetSdkVersion:'35'",
+        "native-code: 'x86_64'"
+      ]
+    }
+  },
+  "devices": {
+    "29": {
+      "tp_pred_gt": [
+        208,
+        235,
+        246
+      ],
+      "precision": 0.8851063829787233,
+      "recall": 0.8455284552845529,
+      "frames": [
+        [
+          "85",
+          "69",
+          "77",
+          "82",
+          "0.9359531793015579"
+        ],
+        [
+          "92",
+          "69",
+          "78",
+          "82",
+          "0.9359131638717431"
+        ],
+        [
+          "99",
+          "70",
+          "80",
+          "82",
+          "0.9357769370178286"
+        ]
+      ],
+      "max_abs_tum_delta": 3.999999886872274e-09
+    },
+    "35": {
+      "tp_pred_gt": [
+        208,
+        235,
+        246
+      ],
+      "precision": 0.8851063829787233,
+      "recall": 0.8455284552845529,
+      "frames": [
+        [
+          "85",
+          "69",
+          "77",
+          "82",
+          "0.9359531793015579"
+        ],
+        [
+          "92",
+          "69",
+          "78",
+          "82",
+          "0.9359131638717431"
+        ],
+        [
+          "99",
+          "70",
+          "80",
+          "82",
+          "0.9357769370178286"
+        ]
+      ],
+      "max_abs_tum_delta": 3.999999886872274e-09
+    }
+  },
+  "passed": 24,
+  "total": 24
+}

@@ -81,12 +81,12 @@ public final class WarehouseSemanticActivity extends Activity {
         Button back = MonoUi.small(this, "‹ 返回");
         back.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { finish(); } });
         tr.addView(back);
-        TextView title = MonoUi.title(this, "仓库语义识别（实验 · 旧演示）", 16, getColor(R.color.studio_text));
+        TextView title = MonoUi.title(this, "仓库检测与分割", 16, getColor(R.color.studio_text));
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f); tlp.leftMargin = MonoUi.dp(this, 8);
         tr.addView(title, tlp);
         root.addView(tr);
 
-        TextView intro = MonoUi.text(this, "旧演示（仓库合成场景，保留供对照；默认检测入口为家庭室内物品检测）：本机 OpenCV DNN 运行 4.83 MB 仓库 UNet：内置 3 张 Isaac held-out 样例图 → 7 类分割 → 彩色叠加/占比/耗时；无需网络/电脑（真机 CPU，非实时）。", 10, getColor(R.color.studio_muted), Typeface.DEFAULT);
+        TextView intro = MonoUi.text(this, "Isaac 合成仓库 · 本机离线推理。框为 YOLOv8n 四类检测，底色为 UNet 七类分割。样例来自同场景留出集，不能代表真实仓库。", 10, getColor(R.color.studio_muted), Typeface.DEFAULT);
         intro.setLineSpacing(MonoUi.dp(this, 2), 1.12f);
         MonoUi.addTop(this, root, intro, 6);
 
@@ -128,13 +128,14 @@ public final class WarehouseSemanticActivity extends Activity {
 
         timingText = MonoUi.text(this, "本机推理耗时：—", 9.5f, getColor(R.color.studio_muted), Typeface.DEFAULT);
         MonoUi.addTop(this, root, timingText, 4);
+        VioGridPanel.attach(this, root);
 
         noteText = MonoUi.text(this,
-                "模型：warehouse_unet_small.onnx（4.83 MB，3.21M 参数，7 类：地面/墙/天花板/货架/托盘/纸箱/其他；输入 RGB 320×240，输出 7×240×320 softmax）。\n"
+                "模型：warehouse_unet_small.onnx（4.83 MB，7 类：地面/墙/天花板/货架/托盘/纸箱/其他；输入 RGB 320×240，输出 7×240×320 softmax）。\n"
                 + "训练/测试：Isaac Sim P0 单场景合成 100 帧（train 70 / val 15 / test 15；RL annotator 语义，instance 0.473% 几何 gap-fill 不影响语义）；本页为 held-out test 帧 085/092/099（同场景后续帧，偏乐观，不代表真实仓库/新视角）。\n"
                 + "同模型跨视角/OOD 实测（未再训练）：P0 test mIoU 0.9385 → seqC 新视角 0.7277 → seqD 反向 0.5352 → 新布局/外观 OOD 0.4836（大幅下降；seqD wall IoU .069、OOD wall .122/pallet .090）→ 不代表真实仓库/新视角/新布局泛化。\n"
                 + "test 640×480：PyTorch mIoU 0.9385 / pixel acc 97.88%；host OpenCV 4.10 C++ 复算 mIoU 0.9358（argmax 与 PyTorch 一致 99.08%）；meta ORT 0.9372/97.86%。\n"
-                + "限制：仅 Isaac 单场景合成域（无真实照片/无跨场景/无 cam1/无增强），真实仓库/仓库外未验证；纯单目 2D、无深度/多帧；非检测/实例模型（derived instance mAP 0.422 仅补充）；不是 live 检测、不是建图语义、不用于导航安全。不把 v4 42,025V 语义 overlay 套到本页或 on-device/导入网格。",
+                + "限制：仅 Isaac 单场景合成域（无真实照片/无跨场景/无 cam1/无增强），真实仓库/仓库外未验证；纯单目 2D、无深度/多帧；检测框与分割独立推理，未做实例关联；不是 live 检测、不是建图语义、不用于导航安全。不把 v4 42,025V 语义 overlay 套到本页或 on-device/导入网格。",
                 9f, getColor(R.color.studio_muted), Typeface.DEFAULT);
         noteText.setLineSpacing(MonoUi.dp(this, 2), 1.14f);
         MonoUi.addTop(this, root, noteText, 8);
@@ -143,13 +144,13 @@ public final class WarehouseSemanticActivity extends Activity {
 
     private void runSample(final int idx) {
         if (busy) return;
-        busy = true; sampleIdx = idx;
+        busy = true; sampleIdx = idx; imageView.setImageDrawable(null); legendText.setText(""); timingText.setText("");
         for (int i = 0; i < 3; i++) btnSamples[i].setText((i == idx ? "● " : "") + "样例 " + (i == 0 ? "085" : i == 1 ? "092" : "099"));
         statusText.setText("正在加载内置样例并本机推理（OpenCV DNN CPU）… " + SAMPLE_NAMES[idx]);
         btnOverlay.setEnabled(false);
         final long tWall = System.currentTimeMillis();
         exec.execute(new Runnable() { @Override public void run() {
-            String err = null; byte[] ids = null; int[] pixels = null; Bitmap orig = null; String js = null; long ms = 0;
+            WarehouseAudit audit = null; String err = null; byte[] ids = null; int[] pixels = null; Bitmap orig = null; String js = null; long ms = 0;
             try {
                 android.content.res.AssetManager am = getAssets();
                 InputStream is = am.open(SAMPLE_ASSETS[idx]);
@@ -171,10 +172,11 @@ public final class WarehouseSemanticActivity extends Activity {
                 ms = System.currentTimeMillis() - t0;
                 JSONObject o = new JSONObject(js == null ? "{}" : js);
                 if (!o.optBoolean("ok", false)) throw new IllegalStateException(o.optString("error", "native segment failed"));
+                audit = new WarehouseAudit(getApplicationContext(), 85+idx*7, rgb, ids);
             } catch (Throwable t) {
                 err = String.valueOf(t); Log.e(TAG, "SEG_INFER_FAIL", t);
             }
-            final String ferr = err, fjs = js; final byte[] fids = ids; final int[] fpix = pixels; final Bitmap forig = orig; final long fms = ms;
+            final WarehouseAudit result = audit; final String ferr = err, fjs = js; final byte[] fids = ids; final int[] fpix = pixels; final Bitmap forig = orig; final long fms = ms;
             final int fw = imgW, fh = imgH;
             ui.post(new Runnable() { @Override public void run() {
                 busy = false; btnOverlay.setEnabled(true);
@@ -188,17 +190,18 @@ public final class WarehouseSemanticActivity extends Activity {
                 try {
                     origBmp = forig;
                     overlayBmp = buildOverlay(fpix, fids, fw, fh);
+                    result.draw(overlayBmp);
                     showOverlay = true; imageView.setImageBitmap(overlayBmp);
                     btnOverlay.setText("显示：语义叠加（点此看原图）");
                     int[] cnt = new int[7]; for (byte b : fids) { int k = b & 255; if (k >= 0 && k < 7) cnt[k]++; }
-                    legendText.setText(buildLegend(cnt, fw * fh));
+                    legendText.setText(android.text.TextUtils.concat(result.caption, "\n", buildLegend(cnt, fw * fh)));
                     JSONObject o = new JSONObject(fjs == null ? "{}" : fjs);
                     double total = o.optDouble("ms_total", fms), pre = o.optDouble("pre_ms", 0), fwd = o.optDouble("forward_ms", 0), post = o.optDouble("post_ms", 0), load = o.optDouble("load_ms", 0);
                     boolean cached = o.optBoolean("cached", false);
                     timingText.setText(String.format(Locale.US,
                             "本机推理：总 %.1f ms（前处理 %.1f · DNN 前向 %.1f · 后处理 %.1f；模型加载 %.1f ms%s）· 640×480 → 320×240 → 640×480 · OpenCV 4.10 DNN CPU · 平均置信 %.3f",
                             total, pre, fwd, post, load, cached ? "，已缓存" : "，首次", o.optDouble("mean_conf", 0)));
-                    statusText.setText("本机推理完成：" + SAMPLE_NAMES[idx] + " · 7 类逐像素分割 · 耗时 " + String.format(Locale.US, "%.1f", total) + " ms（墙钟 " + fms + " ms）· 非 live");
+                    statusText.setText("本机推理完成：" + SAMPLE_NAMES[idx] + " · 分割耗时 " + String.format(Locale.US, "%.1f", total) + " ms（墙钟 " + fms + " ms）· 非 live");
                     StringBuilder sb = new StringBuilder();
                     for (int k = 0; k < 7; k++) sb.append(String.format(Locale.US, "%s=%d(%.2f%%) ", CLS_EN[k], cnt[k], 100.0 * cnt[k] / (fw * fh)));
                     AppLog.event("SEG", "infer ok sample=" + idx + " img=" + fw + "x" + fh + " total_ms=" + String.format(Locale.US, "%.1f", total) + " fwd_ms=" + String.format(Locale.US, "%.1f", fwd) + " load_ms=" + String.format(Locale.US, "%.1f", load) + " cached=" + cached + " mean_conf=" + String.format(Locale.US, "%.3f", o.optDouble("mean_conf", 0)) + " pixels=" + sb);

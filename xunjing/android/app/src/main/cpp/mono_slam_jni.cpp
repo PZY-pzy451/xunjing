@@ -495,7 +495,7 @@ Java_com_xunjing_slam_MonoSlamEngine_nativeLoadMap(JNIEnv* env, jclass, jlong ha
 extern "C" JNIEXPORT jstring JNICALL
 Java_com_xunjing_slam_MonoSlamEngine_nativeVersion(JNIEnv* env, jclass) {
   std::string s = std::string(xunjing::mono_vo::monoVoVersion()) +
-        " | android libmono_slam 18.0.0 | pure monocular, no IMU (mono_vo 2.1.0 BA/reloc optional OFF + map persistence exp OFF + dynamic mask; warehouse UNet seg old-demo + home 24c zero-shot det JNI; v10 capture + v11 on-device calibration + v12 on-device KLT relative-rotation frontend klt_relrot_jni.cpp; v13 QC-fail diagnostic hand-eye transparency; v14 gyro-magnitude-gated KLT option (nativeSetGyro/gateDeg) + B10 f_scale_rad=0.002 option via existing options JSON + v13 KLT config comparison button + v16 on-device ESDF+A* nearfield planner (pure Java, reads built-in occupancy/states; not a VIO); v15 unpublished angle-norm reverted + v17 offline C++ loop-closure JNI/page (mono_vo_loop_closure 2.2.0-cpp; host600 demo pushed to app files loop_closure_demo/; 27 loops/556 rows; offline post-processing only: NOT current map/online, no map point updates, no VO feedback, no calibration profile writes, no GT/ATE) + v18 interactive goal selection (tap 2D map -> cell; presets default G0 / reachable G1 [60,30] / unsafe [34,22] goal_not_passable / other-comp [20,57] unreachable; start_not_passable priority; out_of_bounds; optional clearance-preserving LOS smoothing toggle, host-verified hashes; pure Java on-device planner v18)";
+        " | android libmono_slam 19.0.0 | pure monocular, no IMU (mono_vo 2.1.0 BA/reloc optional OFF + map persistence exp OFF + dynamic mask; warehouse UNet seg old-demo + home 24c zero-shot det JNI; v10 capture + v11 on-device calibration + v12 on-device KLT relative-rotation frontend klt_relrot_jni.cpp; v13 QC-fail diagnostic hand-eye transparency; v14 gyro-magnitude-gated KLT option (nativeSetGyro/gateDeg) + B10 f_scale_rad=0.002 option via existing options JSON + v13 KLT config comparison button + v16 on-device ESDF+A* nearfield planner (pure Java, reads built-in occupancy/states; not a VIO); v15 unpublished angle-norm reverted + v17 offline C++ loop-closure JNI/page (mono_vo_loop_closure 2.2.0-cpp; host600 demo pushed to app files loop_closure_demo/; 27 loops/556 rows; offline post-processing only: NOT current map/online, no map point updates, no VO feedback, no calibration profile writes, no GT/ATE) + v18 interactive goal selection (tap 2D map -> cell; presets default G0 / reachable G1 [60,30] / unsafe [34,22] goal_not_passable / other-comp [20,57] unreachable; start_not_passable priority; out_of_bounds; optional clearance-preserving LOS smoothing toggle, host-verified hashes; pure Java on-device planner v18)";
   return env->NewStringUTF(s.c_str());
 }
 
@@ -754,13 +754,13 @@ Java_com_xunjing_slam_HomeDetector_nativeDetect(JNIEnv* env, jclass, jstring jmo
     double meanConf = keep.empty() ? 0.0 : confSum / keep.size();
     std::string js;
     js.reserve(64 + keep.size() * 90);
-    char b[420];
+    char b[640];
     snprintf(b, sizeof(b),
              "{\"ok\":true,\"ms_total\":%.2f,\"load_ms\":%.2f,\"cached\":%s,\"pre_ms\":%.2f,\"forward_ms\":%.2f,\"post_ms\":%.2f,"
              "\"in_w\":%d,\"in_h\":%d,\"out_c\":%d,\"out_n\":%d,\"nc\":%d,\"conf_thr\":%.2f,\"iou_thr\":%.2f,\"n\":%d,\"mean_conf\":%.4f,"
-             "\"model\":\"yolov8n_zeroshot24_480.onnx\",\"version\":\"home_yolov8n_24c_zeroshot_opencv_dnn\",\"detections\":[",
+             "\"model\":\"%s\",\"version\":\"yolov8n_opencv_dnn\",\"detections\":[",
              totalMs, loadMs, cached ? "true" : "false", preMs, fwdMs, postMs, kDetIn, kDetIn, C, N, nc, kDetConf, kDetIou,
-             static_cast<int>(keep.size()), meanConf);
+             static_cast<int>(keep.size()), meanConf, nc == 4 ? "yolov8n_4c_480.onnx" : "yolov8n_zeroshot24_480.onnx");
     js += b;
     for (size_t i = 0; i < keep.size(); i++) {
       const auto& d = keep[i];

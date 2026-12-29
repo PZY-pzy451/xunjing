@@ -250,15 +250,15 @@ def path_metrics(res, F, state, edt_cells, s, allowed_smooth=None):
 
 
 # ----------------------------------------------------------------------- main
-def main():
+def main(anchor_fn=compute_anchors, grid_only=False):
     t_start = time.time()
     frames, Rwc, twc = load_scene()
     P_all, I_all, bmin, bmax, xsha = base.load_xmesh(XMESH)
     V = len(P_all); tri = P_all[I_all]; C = tri.mean(1)
     cr = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]); tw2 = np.linalg.norm(cr, axis=1); good = tw2 > 1e-9
     nrm = cr / np.maximum(tw2[:, None], 1e-12); area = 0.5 * tw2
-    print("[anchor] EuRoC GT gravity/scale anchor ...", flush=True)
-    anchor = compute_anchors(frames, Rwc, twc)
+    print("[anchor]", anchor_fn.__name__, flush=True)
+    anchor = anchor_fn(frames, Rwc, twc)
     up = np.array(anchor["up_gravity_vo"]); s = anchor["metric_scale_m_per_vo_unit"]
     print(f"  up_grav={np.round(up,4)} angle_vs_cam_prior={anchor['up_angle_deg_gravity_vs_camera_prior']}deg scale={s} m/unit posRMS={anchor['sim3_position_residual_m']['rms']}m", flush=True)
 
@@ -375,6 +375,8 @@ def main():
     occ = mesh_occ | (ray_occ_cnt >= MIN_OBS_HITS)
     free = (ray_free | ground_sup) & ~occ
     state = np.zeros((rows, cols), np.uint8); state[free] = 1; state[occ] = 2
+    if grid_only:
+        return state, float(cell*s), [int(cam_i0),int(cam_j0)], int(n_rays)
     # before ray-carving: mesh + gravity only
     before_free = ground_sup & ~mesh_occ; state_before = np.zeros((rows, cols), np.uint8); state_before[before_free] = 1; state_before[mesh_occ] = 2
     edt = base.edt_2d(occ); edt_before = base.edt_2d(mesh_occ)

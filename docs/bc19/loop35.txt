@@ -1,0 +1,4 @@
+--------- beginning of main
+I/LoopClosure( 2090): LOOPC_START demo_dir=/storage/emulated/0/Android/data/com.xunjing.slam/files/loop_closure_demo out_dir=/storage/emulated/0/Android/data/com.xunjing.slam/files/loop_closure_out
+I/LoopClosure( 2090): LOOPC_DONE ok=true loops=70 cand=2603 verified=267 tracked=95 db_kfs=98 rows=556 runtime_ms=72721.803 wall_ms=72724.3 cost=8.994663011->4.219887851 s1=0.9358425498 s2=1.8775696144 optimized=true gn_iters=18 host_match=false elapsed_s=72.72
+I/LoopClosure( 2090): LOOPC_EXPORT export_dir=/storage/emulated/0/Android/data/com.xunjing.slam/files/loop_closure_export result=/storage/emulated/0/Android/data/com.xunjing.slam/files/loop_closure_export/loopclosure_result.json result_bytes=12974 corrected=/storage/emulated/0/Android/data/com.xunjing.slam/files/loop_closure_export/corrected_trajectory_tum.txt corrected_bytes=59662

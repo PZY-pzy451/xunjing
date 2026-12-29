@@ -1,0 +1,17 @@
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=Xunjing Dev, OU=Android, O=Xunjing Project, L=Local, ST=Local, C=CN
+Signer #1 certificate SHA-256 digest: 6bbbad216ad9a379449e8ada01d13e25ec44a5f8442998bc111b001fbec2d707
+Signer #1 certificate SHA-1 digest: 7b15fd14b8b285165c9b6e2110b2fb0dc252520a
+Signer #1 certificate MD5 digest: e79c144aa43ab83cbf9c8f6595bb7c57
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 3072
+Signer #1 public key SHA-256 digest: cb1a235af14a78481a1dc8bdeb3140b9246bfd3fdb0800a11f514c0e933374af
+Signer #1 public key SHA-1 digest: 9d84b30dc40d08b56fa0d805ae73ca06b15a9cfc
+Signer #1 public key MD5 digest: 760e449d08e998f2da204c1c4d04d0db

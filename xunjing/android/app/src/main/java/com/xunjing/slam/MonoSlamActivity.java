@@ -822,15 +822,15 @@ public final class MonoSlamActivity extends Activity {
         MonoUi.addTop(this, qcard, mDynMaskBtn, 6);
         TextView qDynNote = MonoUi.text(this, "默认开：仅把 YOLO 的 person/动物框（score≥0.25，外扩 8px）传给 VO 剔除特征；不传 vehicle 等静态误检；空框/过期/关闭时完全走旧无 mask 路径。长时移动场景 host 有收益，短序列不保证（详见帮助/README）。", 8.5f, getColor(R.color.studio_dim), Typeface.DEFAULT);
         qDynNote.setLineSpacing(MonoUi.dp(this, 2), 1.12f); MonoUi.addTop(this, qcard, qDynNote, 4);
-        Button qWarehouse = MonoUi.pill(this, "● 仓库语义识别（实验 · 旧演示）", false);
+        Button qWarehouse = MonoUi.pill(this, "● 仓库检测与分割 · VIO 栅格验证", false);
         qWarehouse.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { closeMore(); try { startActivity(new Intent(MonoSlamActivity.this, WarehouseSemanticActivity.class)); } catch (Throwable t) { toast("无法打开仓库语义页：" + t); } } });
         MonoUi.addTop(this, qcard, qWarehouse, 6);
-        TextView qWhNote = MonoUi.text(this, "旧演示：本机 OpenCV DNN 运行 4.83 MB 仓库 UNet（7 类）；仅 Isaac 单场景合成域 held-out 样例，真实仓库未验证、非 live、不用于导航安全。默认检测入口已改为家庭室内物品检测。", 8.5f, getColor(R.color.studio_dim), Typeface.DEFAULT);
+        TextView qWhNote = MonoUi.text(this, "本机 YOLO 四类检测与 UNet 七类分割；仅 Isaac 单场景合成域 held-out 样例，真实仓库未验证、非 live、不用于导航安全。默认检测入口已改为家庭室内物品检测。", 8.5f, getColor(R.color.studio_dim), Typeface.DEFAULT);
         qWhNote.setLineSpacing(MonoUi.dp(this, 2), 1.12f); MonoUi.addTop(this, qcard, qWhNote, 4);
         Button qHomeDet = MonoUi.pill(this, "● 家庭室内物品检测（真实 COCO 24 类）", false);
         qHomeDet.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { closeMore(); try { startActivity(new Intent(MonoSlamActivity.this, HomeDetectActivity.class)); } catch (Throwable t) { toast("无法打开家庭室内检测页：" + t); } } });
         MonoUi.addTop(this, qcard, qHomeDet, 6);
-        TextView qHomeNote = MonoUi.text(this, "本机 OpenCV DNN 运行 24 类家庭室内 YOLOv8n（COCO 预训练 24 类 allowlist，非微调；微调更差仅留证）：真实 COCO val2017 室内家居子集重 split 699 图（489/104/106，含少量展示场景）；5 张 held-out 真实测试图；host mAP50 .5631/.3939（Android 未对 GT 打分）；无 person/宠物/车辆；非全屋/低光/任意家居；非实例分割/无跟踪/非 live/不用于导航安全；AGPL-3.0。旧仓库 4c 检测页已移除（仓库 UNet 语义保留为旧演示）。", 8.5f, getColor(R.color.studio_dim), Typeface.DEFAULT);
+        TextView qHomeNote = MonoUi.text(this, "本机 OpenCV DNN 运行 24 类家庭室内 YOLOv8n（COCO 预训练 24 类 allowlist，非微调；微调更差仅留证）：真实 COCO val2017 室内家居子集重 split 699 图（489/104/106，含少量展示场景）；5 张 held-out 真实测试图；host mAP50 .5631/.3939（Android 未对 GT 打分）；无 person/宠物/车辆；非全屋/低光/任意家居；非实例分割/无跟踪/非 live/不用于导航安全；AGPL-3.0。", 8.5f, getColor(R.color.studio_dim), Typeface.DEFAULT);
         qHomeNote.setLineSpacing(MonoUi.dp(this, 2), 1.12f); MonoUi.addTop(this, qcard, qHomeNote, 4);
         // v10.0.0 experiment (v8 stable base): dynamic camera-IMU calibration data capture (continuous YUV->JPEG + FASTEST IMU -> ZIP)
         Button qDynCal = MonoUi.pill(this, "● 动态标定采集（实验 · 相机+IMU 连续采集）", false);

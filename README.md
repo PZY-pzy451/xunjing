@@ -1,8 +1,8 @@
 # 寻径 · 视觉仓储
 
-原生 Android 仓储应用与视觉导航研究。当前实验版为 v18.0.0，稳定演示版为 v8.0.0。近场规划使用内置离线地图，尚未完成真机实时导航验收。
+原生 Android 仓储应用与视觉导航研究。当前实验版为 v19.0.0，稳定演示版为 v8.0.0。近场规划使用内置离线地图，尚未完成真机实时导航验收。
 
-- [当前进度](docs/progress.md) · [工作记录](docs/README.md)
+- [v19 实测报告](docs/bc19/002-report.md) · [当前进度](docs/progress.md) · [工作记录](docs/README.md)
 - [Android 工程](xunjing/android) · [v18 验证说明](xunjing/android/README_V18_ONDEVICE_ESDF_GOALSELECT.md)
 - [仓储算法内核](xunjing/algorithm-core) · [视觉算法研究](xunjing/slam-research) · [标定工具](xunjing/calibration)
 - [研发报告](视觉仓储_双目惯性SLAM预研) · [开发计划](视觉仓储_Android30天开发计划)

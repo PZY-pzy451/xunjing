@@ -1,0 +1,42 @@
+[
+  {
+    "tilt_z_deg": 0,
+    "scale_ratio": 1,
+    "passable": 24,
+    "largest4": 24,
+    "camera_bound_m": 0,
+    "camera_allowed": false
+  },
+  {
+    "tilt_z_deg": -1,
+    "scale_ratio": 1,
+    "passable": 27,
+    "largest4": 26,
+    "camera_bound_m": 0,
+    "camera_allowed": false
+  },
+  {
+    "tilt_z_deg": 1,
+    "scale_ratio": 1,
+    "passable": 91,
+    "largest4": 85,
+    "camera_bound_m": 0,
+    "camera_allowed": false
+  },
+  {
+    "tilt_z_deg": 0,
+    "scale_ratio": 0.98,
+    "passable": 19,
+    "largest4": 19,
+    "camera_bound_m": 0,
+    "camera_allowed": false
+  },
+  {
+    "tilt_z_deg": 0,
+    "scale_ratio": 1.02,
+    "passable": 24,
+    "largest4": 24,
+    "camera_bound_m": 0,
+    "camera_allowed": false
+  }
+]

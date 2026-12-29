@@ -1,0 +1,55 @@
+{
+ "schema": "xunjing.warehouse_det.labels/1",
+ "num_classes": 4,
+ "classes": [
+  {
+   "model_class_id": 0,
+   "original_class_id": 3,
+   "en": "shelf",
+   "zh": "货架",
+   "color": "#E08A2E",
+   "rgb": [
+    224,
+    138,
+    46
+   ]
+  },
+  {
+   "model_class_id": 1,
+   "original_class_id": 4,
+   "en": "pallet",
+   "zh": "托盘",
+   "color": "#9C6B3C",
+   "rgb": [
+    156,
+    107,
+    60
+   ]
+  },
+  {
+   "model_class_id": 2,
+   "original_class_id": 5,
+   "en": "carton",
+   "zh": "纸箱",
+   "color": "#F2D16B",
+   "rgb": [
+    242,
+    209,
+    107
+   ]
+  },
+  {
+   "model_class_id": 3,
+   "original_class_id": 6,
+   "en": "other",
+   "zh": "其他",
+   "color": "#A78BFA",
+   "rgb": [
+    167,
+    139,
+    250
+   ]
+  }
+ ],
+ "note": "model class ids 0..nc-1; 7c: 0..6 = floor/wall/ceiling/shelf/pallet/carton/other; 4c: 0..3 = shelf/pallet/carton/other (original ids 3..6)"
+}
