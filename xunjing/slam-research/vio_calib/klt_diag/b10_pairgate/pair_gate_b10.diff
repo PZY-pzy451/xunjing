@@ -1,0 +1,80 @@
+--- a/src/dyn_calib.cpp
++++ b/src/dyn_calib.cpp
+@@ -616,6 +616,8 @@
+ struct HandEye {
+     bool ok = false;
+     int n_pairs = 0; double lag_s = 0.2;
++    // task-69 B23: pair-level gyro angle gate diagnostics
++    int n_pairs_raw = 0; double pair_gate_deg = 0.0; int pair_gate_considered = 0, pair_gate_rejected = 0; double pair_gate_mean_abs_diff_deg = 0.0;
+     double t_range0 = 0, t_range1 = 0;
+     Eigen::Matrix3d R_ci = Eigen::Matrix3d::Identity();
+     double td_ms = 0, td_norm_ms = 0; std::vector<double> td_ci;
+@@ -634,12 +636,30 @@
+ };
+ HandEye run_handeye(const std::vector<double>& t, const std::vector<Eigen::Matrix3d>& R, const ImuData& imu, long long t_ref_ns, const Options& opt) {
+     HandEye H; H.lag_s = opt.lag_s;
+-    PairSet P = make_pairs(t, R, opt.lag_s); H.n_pairs = (int)P.A.size();
+-    if (H.n_pairs < 30) { H.ok = false; return H; }
+-    H.t_range0 = *std::min_element(P.t1.begin(), P.t1.end()); H.t_range1 = *std::max_element(P.t2.begin(), P.t2.end());
++    PairSet P = make_pairs(t, R, opt.lag_s); H.n_pairs_raw = (int)P.A.size(); H.pair_gate_deg = opt.pair_gate_deg;
+     GyroInt gi; gi.init(imu.t_gyr_ns, imu.gyr, t_ref_ns);
+     auto sb = static_bias(imu.t_gyr_ns, imu.gyr, imu.t_acc_ns, imu.acc);
+     H.bg0 = sb.ok ? sb.bias : Eigen::Vector3d::Zero();
++    // task-69 B23: pair-level gyro-angle consistency gate.  Keep camera angles / time signal intact;
++    // only drop pairs whose |angle(R_i^T R_j) - |integral(gyro - static_bias)| over [t1,t2]| > gateDeg.
++    // Uses B10's own static-bias init (H.bg0) and GyroInt at td=0; only rotation magnitude, no axes.
++    if (opt.pair_gate_deg > 0.0 && !P.A.empty()) {
++        PairSet Q; double sumd = 0.0;
++        for (size_t m = 0; m < P.A.size(); ++m) {
++            Eigen::Vector3d th = gi.integral(P.t1[m], P.t2[m]) - H.bg0 * P.dt[m];
++            double ga = std::sqrt(th.squaredNorm()) * 180.0 / kPi;
++            double ad = std::fabs(P.ang_deg[m] - ga);
++            H.pair_gate_considered++; sumd += ad;
++            if (ga > 0.0 && ad > opt.pair_gate_deg) { H.pair_gate_rejected++; continue; }
++            Q.k.push_back(P.k[m]); Q.j.push_back(P.j[m]); Q.A.push_back(P.A[m]); Q.logA.push_back(P.logA[m]);
++            Q.t1.push_back(P.t1[m]); Q.t2.push_back(P.t2[m]); Q.ang_deg.push_back(P.ang_deg[m]); Q.dt.push_back(P.dt[m]);
++        }
++        H.pair_gate_mean_abs_diff_deg = sumd / std::max(1, H.pair_gate_considered);
++        P = std::move(Q);
++    }
++    H.n_pairs = (int)P.A.size();
++    if (H.n_pairs < 30) { H.ok = false; return H; }
++    H.t_range0 = *std::min_element(P.t1.begin(), P.t1.end()); H.t_range1 = *std::max_element(P.t2.begin(), P.t2.end());
+     double c = opt.f_scale_rad;
+     double tdmax = opt.td_max_ms * 1e-3, step = opt.td_step_ms * 1e-3;
+     std::vector<double> grids; for (double td = -tdmax; td <= tdmax + 1e-12; td += step) grids.push_back(td);
+@@ -811,6 +831,7 @@
+     std::ostringstream o; o << "{\n";
+     o << "    \"ok\": true,\n    \"method\": \"gyro hand-eye AX=XB (R_ci, gyro bias, td) + td grid search + IRLS LM soft_l1; split-half stability\",\n";
+     o << "    \"n_pairs\": " << H.n_pairs << ", \"lag_s\": " << fmt(H.lag_s, 4) << ", \"pair_time_range_s\": [" << fmt(H.t_range0, 6) << ", " << fmt(H.t_range1, 6) << "],\n";
++    o << "    \"n_pairs_raw\": " << H.n_pairs_raw << ", \"pair_gate_deg\": " << fmt(H.pair_gate_deg, 4) << ", \"pair_gate_considered\": " << H.pair_gate_considered << ", \"pair_gate_rejected\": " << H.pair_gate_rejected << ", \"pair_gate_mean_abs_diff_deg\": " << fmt(H.pair_gate_mean_abs_diff_deg, 6) << ",\n";
+     o << "    \"R_cam_imu\": " << mat3_json(H.R_ci) << ",\n";
+     o << "    \"R_cam_imu_euler_xyz_deg\": [" << fmt(e[0], 6) << ", " << fmt(e[1], 6) << ", " << fmt(e[2], 6) << "],\n";
+     o << "    \"R_cam_imu_quat_xyzw\": [" << fmt(q.x(), 8) << ", " << fmt(q.y(), 8) << ", " << fmt(q.z(), 8) << ", " << fmt(q.w(), 8) << "],\n";
+@@ -905,7 +926,7 @@
+         o << "  \"input\": {\"traj_source\": " << jstr(ctx.traj_label) << ", \"n_cam_poses\": " << (int)traj.size() << ", \"n_gyro\": " << (int)imu.gyr.size() << ", \"n_accel\": " << (int)imu.acc.size()
+           << ", \"imu_format\": " << jstr(imu.format) << ", \"traj_time_start_ns\": " << (traj_ok ? traj.front().t_ns : 0) << ", \"traj_time_end_ns\": " << (traj_ok ? traj.back().t_ns : 0)
+           << ", \"imu_time_start_ns\": " << imu.t_gyr_ns.front() << ", \"imu_time_end_ns\": " << imu.t_gyr_ns.back() << "},\n";
+-        o << "  \"options\": {\"lag_s\": " << fmt(ctx.opt.lag_s, 4) << ", \"td_max_ms\": " << fmt(ctx.opt.td_max_ms, 3) << ", \"td_step_ms\": " << fmt(ctx.opt.td_step_ms, 3) << ", \"f_scale_rad\": " << fmt(ctx.opt.f_scale_rad, 5)
++    o << "  \"options\": {\"lag_s\": " << fmt(ctx.opt.lag_s, 4) << ", \"td_max_ms\": " << fmt(ctx.opt.td_max_ms, 3) << ", \"td_step_ms\": " << fmt(ctx.opt.td_step_ms, 3) << ", \"f_scale_rad\": " << fmt(ctx.opt.f_scale_rad, 5) << ", \"pair_gate_deg\": " << fmt(ctx.opt.pair_gate_deg, 4)
+           << ", \"tum_layout\": " << jstr(ctx.opt.tum_layout) << ", \"tum_time_origin\": " << jstr(ctx.opt.tum_time_origin) << "},\n";
+         o << "  \"meta\": {\"schema\": " << jstr(meta.schema) << ", \"data_origin\": " << jstr(meta.data_origin) << ", \"is_real_mobile_capture\": " << (meta.has_is_real ? (meta.is_real ? "true" : "false") : "null")
+           << ", \"is_emulator\": " << (meta.is_emulator ? "true" : "false") << ", \"camera_timestamp_source\": " << (meta.ts_source >= 0 ? std::to_string(meta.ts_source) : "null") << ", \"camera_timestamp_source_name\": " << jstr(meta.ts_source_name) << "},\n";
+@@ -933,6 +954,7 @@
+     if (auto p = v.get("td_max_ms")) opt.td_max_ms = p->as_num(opt.td_max_ms);
+     if (auto p = v.get("td_step_ms")) opt.td_step_ms = p->as_num(opt.td_step_ms);
+     if (auto p = v.get("f_scale_rad")) opt.f_scale_rad = p->as_num(opt.f_scale_rad);
++    if (auto p = v.get("pair_gate_deg")) opt.pair_gate_deg = p->as_num(opt.pair_gate_deg);
+     if (auto p = v.get("bootstrap_n")) opt.bootstrap_n = (int)p->as_num((double)opt.bootstrap_n);
+     if (auto p = v.get("bootstrap_seed")) opt.bootstrap_seed = (unsigned long long)p->as_num((double)opt.bootstrap_seed);
+     if (auto p = v.get("bootstrap_block_pairs")) opt.bootstrap_block_pairs = (int)p->as_num((double)opt.bootstrap_block_pairs);
+--- a/include/dyn_calib/dyn_calib.hpp
++++ b/include/dyn_calib/dyn_calib.hpp
+@@ -27,6 +27,7 @@
+     double td_max_ms = 30.0;        // td search range [-td_max_ms, +td_max_ms]
+     double td_step_ms = 1.0;        // td grid step
+     double f_scale_rad = 0.02;      // soft_l1 scale (rad) for robust LM
++    double pair_gate_deg = 0.0;     // task-69 B23: pair-level gyro angle gate (deg); 0 = off; keep angle/td signals, only drop bad pairs
+     int bootstrap_n = 200;          // pair-bootstrap replicates for td 95% CI (0 disables; warm-started full 7-param refit)
+     unsigned long long bootstrap_seed = 20261229ULL; // deterministic seed for reproducible bootstrap CI
+     int bootstrap_block_pairs = 1;  // 1 = iid pair bootstrap (default); >1 = circular moving-block bootstrap of consecutive pairs (temporal correlation sensitivity)

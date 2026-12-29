@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="xunjing_primary">#185A9D</color>
+    <color name="xunjing_primary_dark">#0E3F70</color>
+    <color name="xunjing_accent">#1F9D8F</color>
+    <color name="xunjing_background">#F3F6F9</color>
+    <color name="xunjing_surface">#FFFFFF</color>
+    <color name="xunjing_text">#16232E</color>
+    <color name="xunjing_muted">#5B6B7A</color>
+    <color name="xunjing_border">#DCE5EB</color>
+    <color name="xunjing_success">#1B7F4B</color>
+    <color name="xunjing_error">#B3261E</color>
+    <color name="xunjing_warning">#9A6700</color>
+    <color name="xunjing_code_bg">#0F1E2A</color>
+    <color name="xunjing_code_text">#E6F1F8</color>
+    <color name="xunjing_chip_bg">#E8F3F1</color>
+    <color name="ic_launcher_background">#0E3F70</color>
+    <!-- v1.0 Studio dark palette -->
+    <color name="studio_bg">#070C12</color>
+    <color name="studio_bg2">#0B1622</color>
+    <color name="studio_surface">#0F1B27</color>
+    <color name="studio_surface2">#142534</color>
+    <color name="studio_border">#223A4C</color>
+    <color name="studio_text">#EAF3F8</color>
+    <color name="studio_muted">#90A7B9</color>
+    <color name="studio_dim">#6E8598</color>
+    <color name="studio_teal">#2DD4BF</color>
+    <color name="studio_teal_soft">#1B3E40</color>
+    <color name="studio_amber">#F3B54A</color>
+    <color name="studio_amber_soft">#3A2C16</color>
+    <color name="studio_green">#34D399</color>
+    <color name="studio_green_soft">#143A2F</color>
+    <color name="studio_red">#F87171</color>
+    <color name="studio_violet">#A78BFA</color>
+    <color name="studio_blue">#60A5FA</color>
+    <color name="studio_chip">#12242F</color>
+    <color name="studio_nav">#0A141D</color>
+    <color name="studio_shutter">#F1F7FA</color>
+</resources>

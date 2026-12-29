@@ -1,0 +1,6467 @@
+{
+ "schema": "xunjing.home_indoor_seg.benchmark/1",
+ "task": "task-50 C7: real COCO home-indoor 24+background segmentation",
+ "generated_utc": "2026-12-29T02:52:43Z",
+ "summary": {
+  "recommendation": {
+   "choice": "B1_experimental_pretrained_deeplab_mobilenet",
+   "publish_threshold_miou_target24": 0.15,
+   "reason": "DeepLab transfer test mIoU_target24 >= 0.15: may be offered as EXPERIMENTAL moderate-mIoU replacement; 44MB fp32 ONNX may exceed '≈v8' APK budget -> lead/android-build decide A vs B1.",
+   "deeplab_test": {
+    "m24": 0.1623,
+    "m25": 0.1835,
+    "acc": 0.6871,
+    "bg": 0.6917,
+    "fg": 0.2962,
+    "onnx_bytes": 44133115,
+    "onnx_sha256": "88decb7f314be93b9a8319f4c123d3dc752de9055420fc59a45688cd00a39792"
+   },
+   "unet_from_scratch_negative": {
+    "m24": 0.0048,
+    "m25": 0.0308,
+    "acc": 0.6357,
+    "bg": 0.6549,
+    "fg": 0.0255,
+    "best_epoch": 1
+   },
+   "deployment_status": "v9.0.0/code18 B1 experimental optional build integrated by android-build and API35 AVD-tested (57/57); v8 remains recommended stable latest; from-scratch UNet NOT in APK"
+  },
+  "deeplab_transfer": {
+   "status": "PRETRAINED TRANSFER: torchvision deeplabv3_mobilenet_v3_large COCO/VOC weights; backbone frozen; 25-class head/ASPP/decoder fine-tuned",
+   "test_full": {
+    "miou_target24": 0.1623,
+    "miou_all25": 0.1835,
+    "pixel_accuracy": 0.6871,
+    "bg_iou": 0.6917,
+    "fg_iou": 0.2962,
+    "fwiou": 0.5619,
+    "per_class_iou": {
+     "chair": 0.1828,
+     "couch": 0.2176,
+     "potted plant": 0.2402,
+     "bed": 0.4067,
+     "dining table": 0.4423,
+     "toilet": 0.0,
+     "tv": 0.3729,
+     "laptop": 0.1078,
+     "mouse": 0.0007,
+     "remote": 0.0,
+     "keyboard": 0.3009,
+     "cell phone": 0.0149,
+     "microwave": 0.039,
+     "oven": 0.2132,
+     "toaster": 0.0,
+     "sink": 0.2042,
+     "refrigerator": 0.263,
+     "book": 0.0185,
+     "clock": 0.0,
+     "vase": 0.0712,
+     "teddy bear": 0.2726,
+     "bottle": 0.1009,
+     "cup": 0.1671,
+     "bowl": 0.2584,
+     "background": 0.6917
+    }
+   },
+   "per_frame_target24": {
+    "n": 106,
+    "min": 0.0,
+    "mean": 0.1604,
+    "max": 0.6337
+   },
+   "val": {
+    "best_epoch": 5,
+    "best_val_miou_target24": 0.1886,
+    "val_full_target24": 0.1886,
+    "val_full_all25": 0.2088
+   },
+   "training": {
+    "epochs": 9,
+    "batch": 8,
+    "lr": 0.001,
+    "seed": 20261229,
+    "threads": 8,
+    "freeze_backbone": true,
+    "train_time_s": 518.2,
+    "params_total": 11030400,
+    "params_trainable": 8058448,
+    "pretrained": "D:\\视觉仓储\\xunjing\\slam-research\\home_indoor_seg\\models\\pretrained\\deeplabv3_mobilenet_v3_large_coco_voc.pth",
+    "history": [
+     {
+      "epoch": 1,
+      "val_miou_target24": 0.1444,
+      "val_miou_all25": 0.1664,
+      "val_pixel_accuracy": 0.6879,
+      "epoch_s": 53.78
+     },
+     {
+      "epoch": 2,
+      "val_miou_target24": 0.1634,
+      "val_miou_all25": 0.1854,
+      "val_pixel_accuracy": 0.6965,
+      "epoch_s": 47.81
+     },
+     {
+      "epoch": 3,
+      "val_miou_target24": 0.181,
+      "val_miou_all25": 0.2014,
+      "val_pixel_accuracy": 0.6744,
+      "epoch_s": 55.46
+     },
+     {
+      "epoch": 4,
+      "val_miou_target24": 0.1521,
+      "val_miou_all25": 0.1739,
+      "val_pixel_accuracy": 0.6784,
+      "epoch_s": 58.65
+     },
+     {
+      "epoch": 5,
+      "val_miou_target24": 0.1886,
+      "val_miou_all25": 0.2088,
+      "val_pixel_accuracy": 0.6886,
+      "epoch_s": 58.46
+     },
+     {
+      "epoch": 6,
+      "val_miou_target24": 0.1754,
+      "val_miou_all25": 0.1967,
+      "val_pixel_accuracy": 0.7003,
+      "epoch_s": 70.48
+     },
+     {
+      "epoch": 7,
+      "val_miou_target24": 0.1813,
+      "val_miou_all25": 0.2025,
+      "val_pixel_accuracy": 0.7073,
+      "epoch_s": 57.53
+     },
+     {
+      "epoch": 8,
+      "val_miou_target24": 0.1801,
+      "val_miou_all25": 0.2015,
+      "val_pixel_accuracy": 0.7085,
+      "epoch_s": 57.39
+     },
+     {
+      "epoch": 9,
+      "val_miou_target24": 0.1751,
+      "val_miou_all25": 0.1965,
+      "val_pixel_accuracy": 0.7051,
+      "epoch_s": 57.45
+     }
+    ]
+   },
+   "onnx": {
+    "schema": "xunjing.home_indoor_seg.onnx_meta/1",
+    "task": "task-50",
+    "model": "torchvision deeplabv3_mobilenet_v3_large (COCO/VOC pretrained; backbone frozen; 25-class head fine-tuned)",
+    "onnx_file": "home_deeplab_mobilenet.onnx",
+    "bytes": 44133115,
+    "sha256": "88decb7f314be93b9a8319f4c123d3dc752de9055420fc59a45688cd00a39792",
+    "opset": 13,
+    "arch": "deeplabv3_mobilenet_v3_large",
+    "params_total": 11030400,
+    "train_size_wh": [
+     320,
+     240
+    ],
+    "input": {
+     "name": "images",
+     "shape": [
+      1,
+      3,
+      240,
+      320
+     ],
+     "dtype": "float32",
+     "note": "RGB 320x240, /255, ImageNet mean [.485,.456,.406]/std [.229,.224,.225]; NCHW"
+    },
+    "output": {
+     "name": "probs",
+     "shape": [
+      1,
+      25,
+      240,
+      320
+     ],
+     "note": "softmax probs [1,25,240,320]; argmax after bilinear prob upsample to source; 0..23 targets, 24 background"
+    },
+    "classes": [
+     {
+      "id": 0,
+      "en": "chair",
+      "zh": "椅子",
+      "color": "#E08A2E",
+      "coco_id": 62
+     },
+     {
+      "id": 1,
+      "en": "couch",
+      "zh": "沙发",
+      "color": "#5B7DB1",
+      "coco_id": 63
+     },
+     {
+      "id": 2,
+      "en": "potted plant",
+      "zh": "盆栽",
+      "color": "#4B9B58",
+      "coco_id": 64
+     },
+     {
+      "id": 3,
+      "en": "bed",
+      "zh": "床",
+      "color": "#9C6B3C",
+      "coco_id": 65
+     },
+     {
+      "id": 4,
+      "en": "dining table",
+      "zh": "餐桌",
+      "color": "#B86B9B",
+      "coco_id": 67
+     },
+     {
+      "id": 5,
+      "en": "toilet",
+      "zh": "马桶",
+      "color": "#7E8CA0",
+      "coco_id": 70
+     },
+     {
+      "id": 6,
+      "en": "tv",
+      "zh": "电视",
+      "color": "#3C6E9E",
+      "coco_id": 72
+     },
+     {
+      "id": 7,
+      "en": "laptop",
+      "zh": "笔记本电脑",
+      "color": "#C75B5B",
+      "coco_id": 73
+     },
+     {
+      "id": 8,
+      "en": "mouse",
+      "zh": "鼠标",
+      "color": "#8A6FB0",
+      "coco_id": 74
+     },
+     {
+      "id": 9,
+      "en": "remote",
+      "zh": "遥控器",
+      "color": "#D4A017",
+      "coco_id": 75
+     },
+     {
+      "id": 10,
+      "en": "keyboard",
+      "zh": "键盘",
+      "color": "#5E8C61",
+      "coco_id": 76
+     },
+     {
+      "id": 11,
+      "en": "cell phone",
+      "zh": "手机",
+      "color": "#D06A8E",
+      "coco_id": 77
+     },
+     {
+      "id": 12,
+      "en": "microwave",
+      "zh": "微波炉",
+      "color": "#A07850",
+      "coco_id": 78
+     },
+     {
+      "id": 13,
+      "en": "oven",
+      "zh": "烤箱",
+      "color": "#B24C3D",
+      "coco_id": 79
+     },
+     {
+      "id": 14,
+      "en": "toaster",
+      "zh": "烤面包机",
+      "color": "#E0A96D",
+      "coco_id": 80
+     },
+     {
+      "id": 15,
+      "en": "sink",
+      "zh": "水槽",
+      "color": "#58A6A6",
+      "coco_id": 81
+     },
+     {
+      "id": 16,
+      "en": "refrigerator",
+      "zh": "冰箱",
+      "color": "#6C8EBF",
+      "coco_id": 82
+     },
+     {
+      "id": 17,
+      "en": "book",
+      "zh": "书",
+      "color": "#C9A227",
+      "coco_id": 84
+     },
+     {
+      "id": 18,
+      "en": "clock",
+      "zh": "时钟",
+      "color": "#8C6D62",
+      "coco_id": 85
+     },
+     {
+      "id": 19,
+      "en": "vase",
+      "zh": "花瓶",
+      "color": "#7FA37A",
+      "coco_id": 86
+     },
+     {
+      "id": 20,
+      "en": "teddy bear",
+      "zh": "泰迪熊",
+      "color": "#C98B5A",
+      "coco_id": 88
+     },
+     {
+      "id": 21,
+      "en": "bottle",
+      "zh": "瓶子",
+      "color": "#3B8EA5",
+      "coco_id": 44
+     },
+     {
+      "id": 22,
+      "en": "cup",
+      "zh": "杯子",
+      "color": "#D98B5F",
+      "coco_id": 47
+     },
+     {
+      "id": 23,
+      "en": "bowl",
+      "zh": "碗",
+      "color": "#9B7EBD",
+      "coco_id": 51
+     },
+     {
+      "id": 24,
+      "en": "background",
+      "zh": "背景/其他",
+      "color": "#202020",
+      "coco_id": null,
+      "note": "not covered by any COCO annotation (walls/floor/misc stuff); non-target COCO objects are ignore 255"
+     }
+    ],
+    "ignore": 255,
+    "ort_verification_test": {
+     "n": 106,
+     "miou_target24": 0.1623,
+     "miou_all25": 0.1835,
+     "pixel_accuracy": 0.6871
+    },
+    "training": {
+     "data": "COCO val2017 home-indoor 24+background GT (same 699 images/split)",
+     "epochs": 9,
+     "best_epoch": 5,
+     "best_val_miou_target24": 0.1886399749572026,
+     "freeze_backbone": true,
+     "pretrained": "D:\\视觉仓储\\xunjing\\slam-research\\home_indoor_seg\\models\\pretrained\\deeplabv3_mobilenet_v3_large_coco_voc.pth",
+     "loss": "CE(weight,ignore255,ls.03)+0.5 Dice+0.4 aux CE"
+    },
+    "license": "torchvision DeepLabV3-MobileNetV3-Large pretrained COCO_WITH_VOC_LABELS_V1 weights (BSD-3-Clause torchvision; weights trained on COCO/VOC); fine-tuned on COCO val2017 segmentation annotations (CC BY 4.0; images Flickr per-image); OpenCV Apache-2.0."
+   },
+   "ort": {
+    "n": 106,
+    "miou_target24": 0.1623,
+    "miou_all25": 0.1835,
+    "pixel_accuracy": 0.6871
+   },
+   "cpp": {
+    "schema": "xunjing.home_indoor_seg.cpp_eval/1",
+    "task": "task-50",
+    "cpp_dir": "results/cpp_deeplab_t1",
+    "frames": 106,
+    "opencv": "4.10.0",
+    "cpp_vs_pytorch_argmax_agreement": {
+     "mean": 0.93292,
+     "min": 0.68532,
+     "max": 1.0
+    },
+    "cpp_opencv_vs_gt": {
+     "miou_all25": 0.1832,
+     "miou_target24": 0.1619,
+     "pixel_accuracy": 0.6889,
+     "bg_iou": 0.6945,
+     "per_class_iou": {
+      "chair": 0.1895,
+      "couch": 0.2208,
+      "potted plant": 0.2163,
+      "bed": 0.3969,
+      "dining table": 0.4308,
+      "toilet": 0.0,
+      "tv": 0.3636,
+      "laptop": 0.1189,
+      "mouse": 0.0025,
+      "remote": 0.0,
+      "keyboard": 0.2843,
+      "cell phone": 0.0054,
+      "microwave": 0.0376,
+      "oven": 0.1989,
+      "toaster": 0.0,
+      "sink": 0.2005,
+      "refrigerator": 0.3119,
+      "book": 0.0132,
+      "clock": 0.0,
+      "vase": 0.0844,
+      "teddy bear": 0.2435,
+      "bottle": 0.1153,
+      "cup": 0.1881,
+      "bowl": 0.2624,
+      "background": 0.6945
+     }
+    },
+    "bench": {
+     "schema": "xunjing.home_indoor_seg.cpp_bench/1",
+     "model": "models/home_deeplab_mobilenet.onnx",
+     "images": 106,
+     "threads": 1,
+     "input_w": 320,
+     "input_h": 240,
+     "out_c": 25,
+     "out_w": 320,
+     "out_h": 240,
+     "preprocess_forward_post_ms": {
+      "mean": 77.96,
+      "median": 78.16,
+      "p95": 82.32,
+      "min": 67.75,
+      "max": 87.71
+     },
+     "fps_mean": 12.83,
+     "bench_forward_ms": {
+      "iters": 20,
+      "mean": 68.47,
+      "median": 68.66,
+      "p95": 69.75
+     },
+     "total_s": 10.253
+    },
+    "note": "C++ path: RGB resize 320x240 bilinear -> /255 -> ImageNet mean/std -> OpenCV 4.10 DNN forward -> softmax probs [1,25,240,320] -> bilinear upsample each prob channel to source size -> argmax -> class map. Small argmax differences vs PyTorch (~<1%) from resize/interpolation."
+   },
+   "cpp_t1": {
+    "schema": "xunjing.home_indoor_seg.cpp_bench/1",
+    "model": "models/home_deeplab_mobilenet.onnx",
+    "images": 106,
+    "threads": 1,
+    "input_w": 320,
+    "input_h": 240,
+    "out_c": 25,
+    "out_w": 320,
+    "out_h": 240,
+    "preprocess_forward_post_ms": {
+     "mean": 77.96,
+     "median": 78.16,
+     "p95": 82.32,
+     "min": 67.75,
+     "max": 87.71
+    },
+    "fps_mean": 12.83,
+    "bench_forward_ms": {
+     "iters": 20,
+     "mean": 68.47,
+     "median": 68.66,
+     "p95": 69.75
+    },
+    "total_s": 10.253
+   },
+   "cpp_t2": {
+    "schema": "xunjing.home_indoor_seg.cpp_bench/1",
+    "model": "models/home_deeplab_mobilenet.onnx",
+    "images": 106,
+    "threads": 2,
+    "input_w": 320,
+    "input_h": 240,
+    "out_c": 25,
+    "out_w": 320,
+    "out_h": 240,
+    "preprocess_forward_post_ms": {
+     "mean": 45.21,
+     "median": 45.32,
+     "p95": 48.11,
+     "min": 38.93,
+     "max": 55.63
+    },
+    "fps_mean": 22.12,
+    "bench_forward_ms": {
+     "iters": 20,
+     "mean": 36.81,
+     "median": 36.73,
+     "p95": 37.78
+    },
+    "total_s": 6.56
+   },
+   "cpp_rss_kb": {
+    "t1": 188600,
+    "t2": 188544
+   }
+  },
+  "unet_from_scratch_negative": {
+   "status": "NEGATIVE (from-scratch UNetSmall collapsed to background; early-stopped at epoch 3-4; best.pt=epoch1)",
+   "test_full": {
+    "miou_target24": 0.0048,
+    "miou_all25": 0.0308,
+    "pixel_accuracy": 0.6357,
+    "bg_iou": 0.6549,
+    "fg_iou": 0.0255,
+    "fwiou": 0.4417,
+    "per_class_iou": {
+     "chair": 0.0,
+     "couch": 0.0002,
+     "potted plant": 0.0,
+     "bed": 0.0,
+     "dining table": 0.0355,
+     "toilet": 0.0,
+     "tv": 0.0786,
+     "laptop": 0.0,
+     "mouse": 0.0,
+     "remote": 0.0,
+     "keyboard": 0.0,
+     "cell phone": 0.0,
+     "microwave": 0.0,
+     "oven": 0.0,
+     "toaster": 0.0,
+     "sink": 0.0,
+     "refrigerator": 0.0,
+     "book": 0.0,
+     "clock": 0.0,
+     "vase": 0.0,
+     "teddy bear": 0.0,
+     "bottle": 0.0,
+     "cup": 0.0,
+     "bowl": 0.0,
+     "background": 0.6549
+    }
+   },
+   "history": [
+    {
+     "epoch": 1,
+     "val_miou_target24": 0.0064,
+     "val_miou_all25": 0.0325,
+     "val_pixel_accuracy": 0.6438
+    },
+    {
+     "epoch": 2,
+     "val_miou_target24": 0.0047,
+     "val_miou_all25": 0.0313,
+     "val_pixel_accuracy": 0.6659
+    },
+    {
+     "epoch": 3,
+     "val_miou_target24": 0.0064,
+     "val_miou_all25": 0.033,
+     "val_pixel_accuracy": 0.6661
+    }
+   ],
+   "onnx": {
+    "schema": "xunjing.home_indoor_seg.onnx_meta/1",
+    "task": "task-50",
+    "onnx_file": "home_unet_small.onnx",
+    "bytes": 4833836,
+    "sha256": "c4a65e1135f61cdbd37c3c53542dc2d4000798dd2d71c4dfee5979f2ddb58f90",
+    "opset": 13,
+    "arch": "unet",
+    "base": 16,
+    "params": 1205705,
+    "train_size_wh": [
+     320,
+     240
+    ],
+    "input": {
+     "name": "images",
+     "shape": [
+      1,
+      3,
+      240,
+      320
+     ],
+     "dtype": "float32",
+     "range": [
+      0,
+      1
+     ],
+     "note": "RGB, resize 320x240 bilinear, /255, ImageNet mean [.485,.456,.406] / std [.229,.224,.225]; NCHW"
+    },
+    "output": {
+     "name": "probs",
+     "shape": [
+      1,
+      25,
+      240,
+      320
+     ],
+     "note": "softmax probabilities [1,25,240,320]; argmax -> class id 0..24 (0..23 target, 24 background); upsample probability channels bilinear to source size then argmax recommended"
+    },
+    "classes": [
+     {
+      "id": 0,
+      "en": "chair",
+      "zh": "椅子",
+      "color": "#E08A2E",
+      "coco_id": 62
+     },
+     {
+      "id": 1,
+      "en": "couch",
+      "zh": "沙发",
+      "color": "#5B7DB1",
+      "coco_id": 63
+     },
+     {
+      "id": 2,
+      "en": "potted plant",
+      "zh": "盆栽",
+      "color": "#4B9B58",
+      "coco_id": 64
+     },
+     {
+      "id": 3,
+      "en": "bed",
+      "zh": "床",
+      "color": "#9C6B3C",
+      "coco_id": 65
+     },
+     {
+      "id": 4,
+      "en": "dining table",
+      "zh": "餐桌",
+      "color": "#B86B9B",
+      "coco_id": 67
+     },
+     {
+      "id": 5,
+      "en": "toilet",
+      "zh": "马桶",
+      "color": "#7E8CA0",
+      "coco_id": 70
+     },
+     {
+      "id": 6,
+      "en": "tv",
+      "zh": "电视",
+      "color": "#3C6E9E",
+      "coco_id": 72
+     },
+     {
+      "id": 7,
+      "en": "laptop",
+      "zh": "笔记本电脑",
+      "color": "#C75B5B",
+      "coco_id": 73
+     },
+     {
+      "id": 8,
+      "en": "mouse",
+      "zh": "鼠标",
+      "color": "#8A6FB0",
+      "coco_id": 74
+     },
+     {
+      "id": 9,
+      "en": "remote",
+      "zh": "遥控器",
+      "color": "#D4A017",
+      "coco_id": 75
+     },
+     {
+      "id": 10,
+      "en": "keyboard",
+      "zh": "键盘",
+      "color": "#5E8C61",
+      "coco_id": 76
+     },
+     {
+      "id": 11,
+      "en": "cell phone",
+      "zh": "手机",
+      "color": "#D06A8E",
+      "coco_id": 77
+     },
+     {
+      "id": 12,
+      "en": "microwave",
+      "zh": "微波炉",
+      "color": "#A07850",
+      "coco_id": 78
+     },
+     {
+      "id": 13,
+      "en": "oven",
+      "zh": "烤箱",
+      "color": "#B24C3D",
+      "coco_id": 79
+     },
+     {
+      "id": 14,
+      "en": "toaster",
+      "zh": "烤面包机",
+      "color": "#E0A96D",
+      "coco_id": 80
+     },
+     {
+      "id": 15,
+      "en": "sink",
+      "zh": "水槽",
+      "color": "#58A6A6",
+      "coco_id": 81
+     },
+     {
+      "id": 16,
+      "en": "refrigerator",
+      "zh": "冰箱",
+      "color": "#6C8EBF",
+      "coco_id": 82
+     },
+     {
+      "id": 17,
+      "en": "book",
+      "zh": "书",
+      "color": "#C9A227",
+      "coco_id": 84
+     },
+     {
+      "id": 18,
+      "en": "clock",
+      "zh": "时钟",
+      "color": "#8C6D62",
+      "coco_id": 85
+     },
+     {
+      "id": 19,
+      "en": "vase",
+      "zh": "花瓶",
+      "color": "#7FA37A",
+      "coco_id": 86
+     },
+     {
+      "id": 20,
+      "en": "teddy bear",
+      "zh": "泰迪熊",
+      "color": "#C98B5A",
+      "coco_id": 88
+     },
+     {
+      "id": 21,
+      "en": "bottle",
+      "zh": "瓶子",
+      "color": "#3B8EA5",
+      "coco_id": 44
+     },
+     {
+      "id": 22,
+      "en": "cup",
+      "zh": "杯子",
+      "color": "#D98B5F",
+      "coco_id": 47
+     },
+     {
+      "id": 23,
+      "en": "bowl",
+      "zh": "碗",
+      "color": "#9B7EBD",
+      "coco_id": 51
+     },
+     {
+      "id": 24,
+      "en": "background",
+      "zh": "背景/其他",
+      "color": "#202020",
+      "coco_id": null,
+      "note": "not covered by any COCO annotation (walls/floor/misc stuff); non-target COCO objects are ignore 255"
+     }
+    ],
+    "ignore": 255,
+    "ort_verification_test": {
+     "n": 106,
+     "miou_all25": 0.0308,
+     "miou_target24": 0.0048,
+     "pixel_accuracy": 0.6357,
+     "note": "ORT full-res, ignore 255"
+    },
+    "training": {
+     "data": "COCO val2017 instances segmentation polygons/RLE -> real semantic GT, 24 home-indoor classes + background; 699 images split 489/104/106 (same as home_indoor_det)",
+     "epochs": 16,
+     "best_epoch": 1,
+     "best_val_miou_target24": 0.0064207679929399,
+     "loss": "CE(weight, ignore 255, ls .03)+0.5 Dice",
+     "pretrained": false,
+     "seed": 20261229
+    },
+    "license": "From-scratch UNet weights trained on COCO val2017 segmentation annotations; COCO annotations CC BY 4.0; images Flickr per-image (only 5 sample test images copied for demo); no AGPL/Ultralytics code involved in this model; PyTorch/torchvision BSD-3, OpenCV Apache-2.0.",
+    "android": {
+     "replace": "v6/v8 warehouse UNet semantic page (old demo)",
+     "input_size": [
+      320,
+      240
+     ],
+     "num_classes": 25,
+     "preprocess": "RGB resize 320x240 bilinear; /255; ImageNet mean/std; NCHW",
+     "postprocess": "probs [1,25,240,320] -> bilinear upsample each prob channel to source image size -> argmax -> class id; palette 24 target + background #202020; ignore never output at inference"
+    }
+   },
+   "cpp": {
+    "schema": "xunjing.home_indoor_seg.cpp_eval/1",
+    "task": "task-50",
+    "cpp_dir": "results/cpp_t1",
+    "frames": 106,
+    "opencv": "4.10.0",
+    "cpp_vs_pytorch_argmax_agreement": {
+     "mean": 0.98414,
+     "min": 0.89992,
+     "max": 1.0
+    },
+    "cpp_opencv_vs_gt": {
+     "miou_all25": 0.0305,
+     "miou_target24": 0.0047,
+     "pixel_accuracy": 0.6295,
+     "bg_iou": 0.6509,
+     "per_class_iou": {
+      "chair": 0.0,
+      "couch": 0.0002,
+      "potted plant": 0.0,
+      "bed": 0.0,
+      "dining table": 0.0376,
+      "toilet": 0.0,
+      "tv": 0.0743,
+      "laptop": 0.0,
+      "mouse": 0.0,
+      "remote": 0.0,
+      "keyboard": 0.0,
+      "cell phone": 0.0,
+      "microwave": 0.0,
+      "oven": 0.0,
+      "toaster": 0.0,
+      "sink": 0.0,
+      "refrigerator": 0.0,
+      "book": 0.0,
+      "clock": 0.0,
+      "vase": 0.0,
+      "teddy bear": 0.0,
+      "bottle": 0.0,
+      "cup": 0.0,
+      "bowl": 0.0,
+      "background": 0.6509
+     }
+    },
+    "bench": {
+     "schema": "xunjing.home_indoor_seg.cpp_bench/1",
+     "model": "models/home_unet_small.onnx",
+     "images": 106,
+     "threads": 1,
+     "input_w": 320,
+     "input_h": 240,
+     "out_c": 25,
+     "out_w": 320,
+     "out_h": 240,
+     "preprocess_forward_post_ms": {
+      "mean": 46.03,
+      "median": 46.06,
+      "p95": 50.39,
+      "min": 40.35,
+      "max": 51.98
+     },
+     "fps_mean": 21.73,
+     "bench_forward_ms": {
+      "iters": 20,
+      "mean": 38.44,
+      "median": 38.32,
+      "p95": 40.91
+     },
+     "total_s": 6.738
+    },
+    "note": "C++ path: RGB resize 320x240 bilinear -> /255 -> ImageNet mean/std -> OpenCV 4.10 DNN forward -> softmax probs [1,25,240,320] -> bilinear upsample each prob channel to source size -> argmax -> class map. Small argmax differences vs PyTorch (~<1%) from resize/interpolation."
+   },
+   "cpp_t1": {
+    "schema": "xunjing.home_indoor_seg.cpp_bench/1",
+    "model": "models/home_unet_small.onnx",
+    "images": 106,
+    "threads": 1,
+    "input_w": 320,
+    "input_h": 240,
+    "out_c": 25,
+    "out_w": 320,
+    "out_h": 240,
+    "preprocess_forward_post_ms": {
+     "mean": 46.03,
+     "median": 46.06,
+     "p95": 50.39,
+     "min": 40.35,
+     "max": 51.98
+    },
+    "fps_mean": 21.73,
+    "bench_forward_ms": {
+     "iters": 20,
+     "mean": 38.44,
+     "median": 38.32,
+     "p95": 40.91
+    },
+    "total_s": 6.738
+   },
+   "cpp_t2": {
+    "schema": "xunjing.home_indoor_seg.cpp_bench/1",
+    "model": "models/home_unet_small.onnx",
+    "images": 106,
+    "threads": 2,
+    "input_w": 320,
+    "input_h": 240,
+    "out_c": 25,
+    "out_w": 320,
+    "out_h": 240,
+    "preprocess_forward_post_ms": {
+     "mean": 27.29,
+     "median": 27.18,
+     "p95": 30.47,
+     "min": 22.61,
+     "max": 33.13
+    },
+    "fps_mean": 36.65,
+    "bench_forward_ms": {
+     "iters": 20,
+     "mean": 21.63,
+     "median": 21.7,
+     "p95": 22.8
+    },
+    "total_s": 4.645
+   },
+   "cpp_rss_kb": {
+    "t1": 137484,
+    "t2": 137448
+   }
+  },
+  "warehouse_crossdomain_baseline": {
+   "schema": "xunjing.home_indoor_seg.crossdomain_baseline/1",
+   "task": "task-50",
+   "baseline": "warehouse_semantic UNetSmall (trained on Isaac P0 synthetic 7 classes: floor/wall/ceiling/shelf/pallet/carton/other; best.pt from results/unet_small_rl)",
+   "baseline_weights": "warehouse_semantic\\results\\unet_small_rl\\best.pt",
+   "target": "COCO val2017 home-indoor test 106 images, 25-class GT (24 targets 0..23 + background 24; ignore 255)",
+   "class_spaces_disjoint": true,
+   "n_images": 106,
+   "seconds": 6.2,
+   "naive_all_to_background": {
+    "miou_all25": 0.0266,
+    "miou_target24": 0.0,
+    "bg_iou": 0.6662,
+    "pixel_accuracy": 0.6662,
+    "note": "all 7 warehouse class predictions mapped to background 24 (best-case background-only mapping); no home target class can be predicted -> target IoU = 0; mIoU_all25 = bgIoU/25"
+   },
+   "binary_nonstuff_foreground": {
+    "warehouse_foreground_classes": [
+     "shelf",
+     "pallet",
+     "carton",
+     "other"
+    ],
+    "home_foreground": "any of 24 target classes (gt<24), ignore 255 excluded",
+    "iou": 0.3094,
+    "precision": 0.3465,
+    "recall": 0.7427,
+    "note": "generic object-vs-stuff cross-domain proxy; not a class-correct segmentation"
+   },
+   "warehouse_pred_distribution_on_home_labeled_pixels": {
+    "floor": 0.0723,
+    "wall": 0.1154,
+    "ceiling": 0.0968,
+    "shelf": 0.1177,
+    "pallet": 0.0143,
+    "carton": 0.4641,
+    "other": 0.1194
+   },
+   "conclusion": "Warehouse UNet cannot produce the 24 home classes (disjoint label space): zero-shot target mIoU 0, naive all->bg mIoU25 ~0.027 (bg IoU ~0.666); binary non-stuff foreground IoU low. This is the expected cross-domain baseline; home UNet is trained on real COCO home GT."
+  },
+  "on_device": {
+   "by": "android-build (v9.0.0 / code18, B1 experimental build; optional, non-default; v8 remains recommended stable latest)",
+   "avd": "API35 x86_64 bench (Android 15, 2048MB, 1080x2340)",
+   "entry": "HomeSegActivity / HomeSegmenter (new home-indoor segmentation page; replaces old warehouse UNet demo)",
+   "model": "home_deeplab_mobilenet.onnx",
+   "model_bytes": 44133115,
+   "model_sha256": "88decb7f314be93b9a8319f4c123d3dc752de9055420fc59a45688cd00a39792",
+   "apk": {
+    "file": "xunjing-mono-slam-9.0.0-release.apk",
+    "bytes": 186290022,
+    "sha256": "33bde6e5097cea5190daef18fd04140a6c56f2d2fe06a8cfd83d230e599f8cb0",
+    "delta_vs_v8_bytes": 36279579,
+    "note": "v8 150,010,443 B -> v9 experimental 186,290,022 B (+36.28MB; mainly 44MB DeepLab ONNX)"
+   },
+   "bench_apk": {
+    "file": "xunjing-mono-slam-9.0.0-x86_64-bench.apk",
+    "bytes": 220547505,
+    "sha256": "41e6b19593685f31c84b89a7c4249730fe984aa71d2689d8616cdd3c829aef81"
+   },
+   "verification": "57/57 PASS",
+   "samples": {
+    "540502": {
+     "wh": [
+      640,
+      427
+     ],
+     "first_uncached": true,
+     "total_ms": 412.6,
+     "load_ms": 97.5,
+     "pre_ms": 11.8,
+     "fwd_ms": 285.9,
+     "post_ms": 17.3,
+     "mean_conf": 0.708,
+     "class_pct": {
+      "chair": 0.01,
+      "bed": 1.25,
+      "sink": 2.45,
+      "refrigerator": 1.38,
+      "background": 94.91
+     }
+    },
+    "037740": {
+     "wh": [
+      640,
+      480
+     ],
+     "cached": true,
+     "total_ms": 142.0,
+     "pre_ms": 2.2,
+     "fwd_ms": 112.0,
+     "post_ms": 27.8,
+     "class_pct": {
+      "chair": 26.68,
+      "potted plant": 9.42,
+      "tv": 4.4,
+      "background": 59.5
+     }
+    },
+    "445658": {
+     "wh": [
+      640,
+      427
+     ],
+     "cached": true,
+     "total_ms": 83.3,
+     "pre_ms": 1.3,
+     "fwd_ms": 64.9,
+     "post_ms": 17.2,
+     "class_pct": {
+      "microwave": 4.72,
+      "oven": 7.97,
+      "refrigerator": 4.44,
+      "background": 82.88
+     }
+    },
+    "000632": {
+     "wh": [
+      640,
+      483
+     ],
+     "cached": true,
+     "total_ms": 95.3,
+     "pre_ms": 0.6,
+     "fwd_ms": 77.0,
+     "post_ms": 17.7,
+     "class_pct": {
+      "chair": 11.18,
+      "couch": 18.99,
+      "potted plant": 3.16,
+      "bed": 4.16,
+      "tv": 1.31,
+      "book": 3.24,
+      "background": 57.97
+     }
+    },
+    "571804": {
+     "wh": [
+      640,
+      426
+     ],
+     "cached": true,
+     "total_ms": 84.8,
+     "pre_ms": 0.4,
+     "fwd_ms": 71.6,
+     "post_ms": 12.7,
+     "class_pct": {
+      "chair": 5.87,
+      "bed": 8.97,
+      "dining table": 19.56,
+      "teddy bear": 4.74,
+      "bowl": 7.23,
+      "background": 53.63
+     }
+    }
+   },
+   "page_pss_kb": 264833,
+   "rss_kb": 353088,
+   "gt_scoring_on_device": false,
+   "comparison_memory": {
+    "v8_det_pss_kb": 213530,
+    "v8_det_rss_kb": 304720,
+    "v9_unet_placeholder_pss_kb": 184898,
+    "v9_unet_placeholder_rss_kb": 260040,
+    "note": "44MB DeepLab model increases PSS/RSS vs v8 det and vs UNet placeholder; AVD numbers not phone"
+   },
+   "also": [
+    "from-scratch UNet 4.83MB NOT in APK (research reference_unet_negative only); page/README state negative .0048/.0308/.6357/.6549",
+    "old warehouse semantic page/assets removed from v9 APK; research warehouse_semantic preserved",
+    "v8 home detection page retained/regressed (n=3 same as v8)",
+    "v7 prior regression: 76 matches/69 inliers/20 KFs/345.2ms, 120/120 tracking, on-device 40/40 KFs 29,076V/50,778T/7,936ms auto-open",
+    "v8 artifact frozen 57/57; v8 remains recommended stable latest (v9 = experimental optional build)"
+   ],
+   "evidence_dir": "xunjing/android/artifacts/v9.0.0-home-indoor-seg-experimental/",
+   "evidence_files": [
+    "README_V9_HOME_INDOOR_SEG.md §4",
+    "device-run/v90-01..05-seg-sample*.png",
+    "device-run/v90-06-seg-legend-sample571804.png",
+    "device-run/v90-session-seg-regression.log",
+    "device-run/v90-meminfo-seg.txt",
+    "verification.json (57/57)"
+   ],
+   "not_done": [
+    "physical phone / arm64 install-run (AVD x86_64 only)",
+    "GT scoring on AVD (mIoU host-only)",
+    "int8/quantization/pruning",
+    "live camera/thermal stability",
+    "new rooms/occlusion/low-light/OOD"
+   ],
+   "note": "On-device numbers from API35 x86_64 AVD (not host, not physical phone); AVD has no GT scoring (mIoU remains host-only). v9 B1 is an OPTIONAL EXPERIMENTAL build; v8 remains recommended stable latest. AVD caches: 4 cached samples 83.3-142.0ms; first sample 412.6ms includes 97.5ms model load."
+  },
+  "data": {
+   "source": "COCO val2017 instances segmentation polygons/RLE; same 699 images & split as home_indoor_det (489/104/106); 0..23 targets, 24 background, 255 ignore",
+   "ignore_pct": {
+    "train": 14.71,
+    "val": 17.086,
+    "test": 15.43
+   },
+   "bg_pct_of_labeled": {
+    "train": 66.733,
+    "val": 65.801,
+    "test": 66.617
+   },
+   "sanity": {
+    "target_anns": 5718,
+    "ignore_anns": 2668,
+    "ann_area_ratio_median": 1.0581,
+    "ann_area_ratio_p10": 1.0127,
+    "ann_area_ratio_p90": 1.2168,
+    "bbox_inside_frac_mean": 1.0,
+    "bbox_inside_frac_min": 1.0,
+    "note": "ann_area_ratio = decoded mask pixels / COCO segmentation area (occlusion/overlap may reduce); bbox_inside = decoded pixels inside COCO bbox+2px; mask sizes equal image sizes."
+   },
+   "n_target_instances": 5718,
+   "n_ignore_instances": 2668
+  },
+  "limitations": [
+   "Real COCO val2017 segmentation GT (polygons/RLE; 5718 target + 2668 ignore instances) but 24-class subset + background; non-target COCO objects/crowd = ignore 255; background = pixels not covered by any COCO annotation (walls/floor/misc; ~66.6% labeled test); not a new collected home dataset; COCO has no home flag -> same heuristic 699-image subset as home_indoor_det (may include retail/display/storage; not manually verified private homes); no person/pets/vehicles classes; no depth/3D/video; polygon GT not hand-refined.",
+   "From-scratch UNetSmall FAILED to learn in time: two configs (initial; rebalanced bg CE weight .15, target weights .5-5, dice 1.0, lr 2.5e-3) both collapsed to background at epochs 1-3 (val target24 .0044/.0047/.0064); early-stopped per lead; best=epoch1 -> test target24 .0048 / all25 .0308 / acc .6357. Reasons: 489 small images, 24 fine classes + dominant background 66.6%, tiny/rare objects, 320x240, from scratch, only ~3 epochs; not proof that from-scratch never works with longer training/larger data.",
+   "DeepLabV3-MobileNetV3-Large pretrained transfer is the only model with usable mIoU (test target24 0.1623 / all25 0.1835): still MODERATE; small/rare classes low; 11.03M params, fp32 ONNX ~44.1MB (~+40MB APK) may violate '≈v8' APK budget; no int8/quantization/pruning done or verified; Android v9 publish decision = lead (A keep v8 vs B1 experimental). ONNX softmax [1,25,240,320] input [1,3,240,320] RGB ImageNet norm.",
+   "Warehouse UNet cross-domain baseline: 7 disjoint classes -> target mIoU 0; naive all->bg mIoU25 0.0266 (bg .666); binary non-stuff foreground IoU 0.3094. No warehouse->home fine-tune transfer (timebox) -> not an architecture comparison.",
+   "Metrics: full-res original COCO sizes, bilinear prob upsample -> argmax, ignore 255; mIoU_target24 primary; mIoU_all25 includes bg; pixel acc; no instance/panoptic/boundary metrics; no per-size/occlusion strat; rare classes noisy (test toaster 2 imgs, mouse 6, clock 9, etc.).",
+   "Licensing: DeepLab pretrained = torchvision BSD-3-Clause (COCO/VOC weights); fine-tuned on COCO val2017 annotations (CC BY 4.0; images Flickr per-image, 5 samples copied for demo only); UNet from-scratch project-owned; OpenCV Apache-2.0; no AGPL weights. old warehouse_semantic research kept; android-build handles v9/A rollback."
+  ],
+  "artifacts": {
+   "README.md": {
+    "path": "README.md",
+    "bytes": 10086,
+    "sha256": "ef0dba7f081095ad2364ff7ec9016603f6708d3b0a1494739f96efb77d240308"
+   },
+   "REPORT.md": {
+    "path": "REPORT.md",
+    "bytes": 10632,
+    "sha256": "b137f2c61c7d7f5383d3b28e4036902d9c56b88bdec72c752193102a5cfbf817"
+   },
+   "INTEGRATION.md": {
+    "path": "INTEGRATION.md",
+    "bytes": 5318,
+    "sha256": "44b938e3c2d0be6f0a82b18989829cf488460b138a5659afd17ee8518c537418"
+   },
+   "labels.json": {
+    "path": "labels.json",
+    "bytes": 3081,
+    "sha256": "873fb91acfdafe4ce289b7f74283c95eda38b536fefd1d596dda251a058378ea"
+   },
+   "split.json": {
+    "path": "split.json",
+    "bytes": 25502,
+    "sha256": "986dbb6d445b1dc42b4a4dfdb7f6434e85314e26c004498b992c055032a58b89"
+   },
+   "seg_stats.json": {
+    "path": "seg_stats.json",
+    "bytes": 6786,
+    "sha256": "2cb6b7d98cd07769096fb9b95bfb343e89000429ac01adbba8a517b7b768064a"
+   },
+   "contact_sheet_gt.jpg": {
+    "path": "contact_sheet_gt.jpg",
+    "bytes": 592208,
+    "sha256": "112b862b72e85252930efddc257eb0235aa4419372b45d63c03c67485fd46efd"
+   },
+   "contact_sheet_pred.jpg": {
+    "path": "contact_sheet_pred.jpg",
+    "bytes": 632252,
+    "sha256": "24076259243dc394c3ffe8a8ad2cc057bf03f85e57c3f73e04a96078e5789703"
+   },
+   "samples/sample_list.json": {
+    "path": "samples/sample_list.json",
+    "bytes": 1138,
+    "sha256": "8743ad5eae59a522aa9f44f9655b46de52631ca91c0a4c00c3104a2c9e7ca67e"
+   },
+   "scripts/make_seg_masks.py": {
+    "path": "scripts/make_seg_masks.py",
+    "bytes": 10481,
+    "sha256": "b7d713faf87bb915b53e379ea8f462c7bf12818254c80f55e03c538843e64fc7"
+   },
+   "scripts/train_seg_home.py": {
+    "path": "scripts/train_seg_home.py",
+    "bytes": 15657,
+    "sha256": "a76777e71f2885e3d02b675ada6ac330f29665481c2765a361670dba329f3be9"
+   },
+   "scripts/train_deeplab_home.py": {
+    "path": "scripts/train_deeplab_home.py",
+    "bytes": 12709,
+    "sha256": "f0f67d59d0eafc1dae9da8af1bd0d7bd60ece1974e759c03ad9e0b573d5513f4"
+   },
+   "scripts/eval_warehouse_baseline.py": {
+    "path": "scripts/eval_warehouse_baseline.py",
+    "bytes": 5668,
+    "sha256": "6533cd82ee34054de85e58d0b1b39fdfe3fe41930bff74c3d0380a6fa47e1bb4"
+   },
+   "scripts/export_onnx_home.py": {
+    "path": "scripts/export_onnx_home.py",
+    "bytes": 6354,
+    "sha256": "cddfd0b31fa5dc08b33f7893c59be441f22d040291f7a7b1e3560f7f20ccdcec"
+   },
+   "scripts/export_onnx_deeplab.py": {
+    "path": "scripts/export_onnx_deeplab.py",
+    "bytes": 5829,
+    "sha256": "8d50eda9b1beb1f7916142b2183f0eaea263d707bc4c9ace7ef22aaae750624c"
+   },
+   "scripts/cpp_eval_compare.py": {
+    "path": "scripts/cpp_eval_compare.py",
+    "bytes": 3217,
+    "sha256": "03656bf5b6970bf555b74cff0b50071c98c44c0b5bb41fd1729bac254f65f27e"
+   },
+   "scripts/make_figures_home_seg.py": {
+    "path": "scripts/make_figures_home_seg.py",
+    "bytes": 5653,
+    "sha256": "f904849f47f98dddc471a9f49295a6ae246d08df590ca60a4bc5a5a307189ea3"
+   },
+   "scripts/make_figures_deeplab.py": {
+    "path": "scripts/make_figures_deeplab.py",
+    "bytes": 5759,
+    "sha256": "d32a914021ab86d552629101f3357ffac403ff0cac99e20f56d8fb6a2f0be167"
+   },
+   "scripts/assemble_benchmark_final.py": {
+    "path": "scripts/assemble_benchmark_final.py",
+    "bytes": 19730,
+    "sha256": "7d2eb3e4d016f7bb9fea438433c28294b2868d923a621a3cb7fa80cfe11f54cc"
+   },
+   "scripts/fill_docs.py": {
+    "path": "scripts/fill_docs.py",
+    "bytes": 4818,
+    "sha256": "e320813a25f1faee65ec388de6c07c905199f0b956675dbdd1c51ba7704617fd"
+   },
+   "scripts/build_host.sh": {
+    "path": "scripts/build_host.sh",
+    "bytes": 447,
+    "sha256": "f4a1aece467827365e2ce9b19945b020fffb8961f4bcdda298f89a8071bcf87b"
+   },
+   "scripts/run_cpp_verify.sh": {
+    "path": "scripts/run_cpp_verify.sh",
+    "bytes": 745,
+    "sha256": "c78d1d09bdca60011a3003f4f081c25496107c1889f858b44d7ba50c4464d649"
+   },
+   "scripts/run_cpp_verify_deeplab.sh": {
+    "path": "scripts/run_cpp_verify_deeplab.sh",
+    "bytes": 791,
+    "sha256": "48e50bcb703e05bc2613cd16678c8185b68ad16d66d61d01757f325a309ccde6"
+   },
+   "src/models.py": {
+    "path": "src/models.py",
+    "bytes": 4883,
+    "sha256": "43206e724d11df1014306033b3301e6c7e96aa7b80b0e4269b204107cc06bb75"
+   },
+   "src/dataset.py": {
+    "path": "src/dataset.py",
+    "bytes": 4689,
+    "sha256": "49f6ba34fcb3f16abbe2dd169918bf59c566dca1a7392507de802e642ed82ffd"
+   },
+   "src/seg_onnx_cli.cpp": {
+    "path": "src/seg_onnx_cli.cpp",
+    "bytes": 9206,
+    "sha256": "5b1ba9d4e8c45a35637ef04827c762f92f6a0f055979a84f123b5d16b2731c98"
+   },
+   "models/home_deeplab_mobilenet.onnx": {
+    "path": "models/home_deeplab_mobilenet.onnx",
+    "bytes": 44133115,
+    "sha256": "88decb7f314be93b9a8319f4c123d3dc752de9055420fc59a45688cd00a39792"
+   },
+   "models/home_deeplab_mobilenet_meta.json": {
+    "path": "models/home_deeplab_mobilenet_meta.json",
+    "bytes": 4541,
+    "sha256": "726366041126042c70252812f733c91d2c34b9cf7cff6219f9b7f439f5c44f8b"
+   },
+   "models/home_deeplab_mobilenet_labels.json": {
+    "path": "models/home_deeplab_mobilenet_labels.json",
+    "bytes": 3040,
+    "sha256": "e5c36ce4c7ef3c029f2bbad699ac8b8226536ea2f0c4beb55f650c4834dc5e5f"
+   },
+   "models/home_deeplab_mobilenet.pt": {
+    "path": "models/home_deeplab_mobilenet.pt",
+    "bytes": 44340911,
+    "sha256": "d2d463dee764578f971073ad73ea6a6a610dc98091e0408088df3d471a5cc8a6"
+   },
+   "models/home_unet_small.onnx": {
+    "path": "models/home_unet_small.onnx",
+    "bytes": 4833836,
+    "sha256": "c4a65e1135f61cdbd37c3c53542dc2d4000798dd2d71c4dfee5979f2ddb58f90"
+   },
+   "models/home_unet_small_meta.json": {
+    "path": "models/home_unet_small_meta.json",
+    "bytes": 4961,
+    "sha256": "42df03ef879633b28c46a1588e76412056489eee343f05c2a1ad3a413fbad3ee"
+   },
+   "models/home_unet_small_labels.json": {
+    "path": "models/home_unet_small_labels.json",
+    "bytes": 3103,
+    "sha256": "6bb32dfd800f6edd4bae8747acb192c00ccfe545376a4224121ade7013b7a11a"
+   },
+   "results/deeplab_home/best.pt": {
+    "path": "results/deeplab_home/best.pt",
+    "bytes": 44340911,
+    "sha256": "d2d463dee764578f971073ad73ea6a6a610dc98091e0408088df3d471a5cc8a6"
+   },
+   "results/deeplab_home/metrics.json": {
+    "path": "results/deeplab_home/metrics.json",
+    "bytes": 43685,
+    "sha256": "c82b9629233d786b6e54701a77dbbef28c082d5f19cf6d89dda835308082435b"
+   },
+   "results/deeplab_home/history.json": {
+    "path": "results/deeplab_home/history.json",
+    "bytes": 3440,
+    "sha256": "12777bad6b360a7a55b2730d599a72723c86143757c0186d6f57127fc139e121"
+   },
+   "results/deeplab_home/test_predictions.npz": {
+    "path": "results/deeplab_home/test_predictions.npz",
+    "bytes": 295033,
+    "sha256": "8a4e11906641a662c8e103c17dafb6c13d6bfa7b8456ab5939e0aac0bfc7e2d0"
+   },
+   "results/deeplab_home/figures/training_curve.png": {
+    "path": "results/deeplab_home/figures/training_curve.png",
+    "bytes": 77423,
+    "sha256": "958f6f5b9724f6ecdd7b6e2a2bedfc7d35a8d33b018b638b79a51dfb6c36a668"
+   },
+   "results/deeplab_home/figures/per_class_iou.png": {
+    "path": "results/deeplab_home/figures/per_class_iou.png",
+    "bytes": 55426,
+    "sha256": "2eb246545e88a261bfb959c4f5ba7ffc16a33a6a5342e7046d96c20881f2fc61"
+   },
+   "results/deeplab_home/figures/contact_sheet.jpg": {
+    "path": "results/deeplab_home/figures/contact_sheet.jpg",
+    "bytes": 682216,
+    "sha256": "1f671ff1c6a43f790b7aed4dcde986bb0113f953e33c261d3d1e3b34432c49d6"
+   },
+   "results/unet_small_home/best.pt": {
+    "path": "results/unet_small_home/best.pt",
+    "bytes": 4867411,
+    "sha256": "225ac79e3b238d246be6edd0654d982392d20dd9c81eef31345a05d2f0095fc2"
+   },
+   "results/unet_small_home/test_metrics.json": {
+    "path": "results/unet_small_home/test_metrics.json",
+    "bytes": 30604,
+    "sha256": "1a2f2f71cb4d32c0de9f4d60b6d5dfa2775077c0d548e9796a3148da05401d97"
+   },
+   "results/unet_small_home/history.json": {
+    "path": "results/unet_small_home/history.json",
+    "bytes": 4003,
+    "sha256": "baa0d3e8ec7c9489e4f67fc1e32dfc389e84dbef6ea9480698aaf2419e4bc0db"
+   },
+   "results/unet_small_home/test_predictions.npz": {
+    "path": "results/unet_small_home/test_predictions.npz",
+    "bytes": 308907,
+    "sha256": "23dab306407103ae1ae73a186c907ab7745822a7bec51fbc9e359b4df2c18936"
+   },
+   "results/eval/warehouse_unet_crossdomain.json": {
+    "path": "results/eval/warehouse_unet_crossdomain.json",
+    "bytes": 1701,
+    "sha256": "f175e8fa538ed3c48542fd3313fbd1072f6111b8a4f82c9ebe68a5cb24529cab"
+   },
+   "results/eval/cpp_deeplab_eval.json": {
+    "path": "results/eval/cpp_deeplab_eval.json",
+    "bytes": 1769,
+    "sha256": "22e1b082f75066d9047a1211803288442adcf2f10719f4ce33a060415d0fc6a5"
+   },
+   "results/cpp_eval.json": {
+    "path": "results/cpp_eval.json",
+    "bytes": 1702,
+    "sha256": "acd173f004bd8f417d1bed8f6c3c7638bad494a0db30e9cf3feaaaa04f3b292f"
+   },
+   "results/cpp_deeplab_t1/bench.json": {
+    "path": "results/cpp_deeplab_t1/bench.json",
+    "bytes": 446,
+    "sha256": "a627150e3e6dbf8bedde30d3171f967bff66f498709f93c1914faae443f48031"
+   },
+   "results/cpp_deeplab_t2/bench.json": {
+    "path": "results/cpp_deeplab_t2/bench.json",
+    "bytes": 445,
+    "sha256": "bd39069650f111b5a3df9c952f6c1aff6031dc898dd76c94309778c54cde936f"
+   },
+   "results/cpp_t1/bench.json": {
+    "path": "results/cpp_t1/bench.json",
+    "bytes": 438,
+    "sha256": "2002e277e471855034f6bc3a9cb90259641e65d18610c5bc90afa4908f49da62"
+   },
+   "results/cpp_t2/bench.json": {
+    "path": "results/cpp_t2/bench.json",
+    "bytes": 438,
+    "sha256": "d6d653561f7094d496db9251620f753787179cb18dce0ab5e78fc6de53910c02"
+   },
+   "figures/crossdomain_comparison.png": {
+    "path": "figures/crossdomain_comparison.png",
+    "bytes": 33649,
+    "sha256": "23ba2d5c0e243f41cd432211a229cc4e21b493cec2b51b7219b202c5eb960b81"
+   },
+   "samples/000000540502.jpg": {
+    "path": "samples/000000540502.jpg",
+    "bytes": 185772,
+    "sha256": "7ef4ffab3b5669c369836d31d5e6443b59ce41a3506fbc2de448ca573d95775c"
+   },
+   "samples/000000037740.jpg": {
+    "path": "samples/000000037740.jpg",
+    "bytes": 110185,
+    "sha256": "a43be814045dd63e0bcd676b10c993113d30183380b04044f2a4eeb05bdf0d27"
+   },
+   "samples/000000445658.jpg": {
+    "path": "samples/000000445658.jpg",
+    "bytes": 176321,
+    "sha256": "f6b10f771a3d40d6d273013bb9ea58fb3a285d0b6ef14b94b9f2fc058d91fefe"
+   },
+   "samples/000000000632.jpg": {
+    "path": "samples/000000000632.jpg",
+    "bytes": 155667,
+    "sha256": "a4cd7f45ac1ce27eaafb254b23af7c0b18a064be08870ceaaf03b2147f2ce550"
+   },
+   "samples/000000571804.jpg": {
+    "path": "samples/000000571804.jpg",
+    "bytes": 119718,
+    "sha256": "d6b461cb052c89474fb97a070cc4c9ed8ead0585e8a1b535d22e76654e64ae94"
+   }
+  }
+ },
+ "metrics_deeplab": {
+  "schema": "xunjing.home_indoor_seg.metrics/1",
+  "task": "task-50",
+  "model": "torchvision deeplabv3_mobilenet_v3_large pretrained COCO/VOC -> 25-class head (24 targets + bg); freeze_backbone=1",
+  "arch": "deeplabv3_mobilenet_v3_large",
+  "params_total": 11030400,
+  "params_trainable": 8058448,
+  "train_size_wh": [
+   320,
+   240
+  ],
+  "split_counts": {
+   "train": 489,
+   "val": 104,
+   "test": 106
+  },
+  "class_names": [
+   "chair",
+   "couch",
+   "potted plant",
+   "bed",
+   "dining table",
+   "toilet",
+   "tv",
+   "laptop",
+   "mouse",
+   "remote",
+   "keyboard",
+   "cell phone",
+   "microwave",
+   "oven",
+   "toaster",
+   "sink",
+   "refrigerator",
+   "book",
+   "clock",
+   "vase",
+   "teddy bear",
+   "bottle",
+   "cup",
+   "bowl",
+   "background"
+  ],
+  "class_weights": {
+   "chair": 0.5,
+   "couch": 0.5,
+   "potted plant": 0.8431563973426819,
+   "bed": 0.5,
+   "dining table": 0.5,
+   "toilet": 0.7540363073348999,
+   "tv": 0.5,
+   "laptop": 0.6371640563011169,
+   "mouse": 1.9863636493682861,
+   "remote": 1.8011038303375244,
+   "keyboard": 0.7694656848907471,
+   "cell phone": 1.433897614479065,
+   "microwave": 0.9452820420265198,
+   "oven": 0.5222976803779602,
+   "toaster": 5.0,
+   "sink": 0.5705997347831726,
+   "refrigerator": 0.5,
+   "book": 0.7310765981674194,
+   "clock": 2.369431972503662,
+   "vase": 1.0658154487609863,
+   "teddy bear": 0.8319119811058044,
+   "bottle": 0.5576408505439758,
+   "cup": 0.5,
+   "bowl": 0.5,
+   "background": 0.20000000298023224
+  },
+  "hyperparams": {
+   "epochs": 9,
+   "batch": 8,
+   "lr": 0.001,
+   "seed": 20261229,
+   "threads": 8,
+   "freeze_backbone": true,
+   "augment": "crop-scale .82-1, hflip .5, color jitter, noise sigma2",
+   "pretrained": "D:\\视觉仓储\\xunjing\\slam-research\\home_indoor_seg\\models\\pretrained\\deeplabv3_mobilenet_v3_large_coco_voc.pth",
+   "loss": "CE(weight, ignore255, ls.03)+0.5 Dice +0.4 aux CE"
+  },
+  "train_time_s": 518.2,
+  "best_epoch": 5,
+  "best_val_miou_target24": 0.1886,
+  "val_full": {
+   "num_pixels": 6667701,
+   "pixel_accuracy": 0.6886112619627065,
+   "miou_present_all25": 0.20877133037249024,
+   "miou_target24": 0.1886399749572026,
+   "bg_iou": 0.691923860339394,
+   "per_class": {
+    "chair": {
+     "iou": 0.2009745656006044,
+     "gt_pixels": 181309,
+     "pred_pixels": 295598,
+     "present": true
+    },
+    "couch": {
+     "iou": 0.33056091128692683,
+     "gt_pixels": 222128,
+     "pred_pixels": 378261,
+     "present": true
+    },
+    "potted plant": {
+     "iou": 0.04179558061622393,
+     "gt_pixels": 12205,
+     "pred_pixels": 44701,
+     "present": true
+    },
+    "bed": {
+     "iou": 0.368313701076361,
+     "gt_pixels": 191429,
+     "pred_pixels": 142653,
+     "present": true
+    },
+    "dining table": {
+     "iou": 0.3549479244936097,
+     "gt_pixels": 675029,
+     "pred_pixels": 857745,
+     "present": true
+    },
+    "toilet": {
+     "iou": 0.309144627801398,
+     "gt_pixels": 17799,
+     "pred_pixels": 36702,
+     "present": true
+    },
+    "tv": {
+     "iou": 0.40369695553998286,
+     "gt_pixels": 173072,
+     "pred_pixels": 277620,
+     "present": true
+    },
+    "laptop": {
+     "iou": 0.20077157266029888,
+     "gt_pixels": 74641,
+     "pred_pixels": 80363,
+     "present": true
+    },
+    "mouse": {
+     "iou": 0.0,
+     "gt_pixels": 1955,
+     "pred_pixels": 2666,
+     "present": true
+    },
+    "remote": {
+     "iou": 0.0,
+     "gt_pixels": 9556,
+     "pred_pixels": 898,
+     "present": true
+    },
+    "keyboard": {
+     "iou": 0.1918052508668884,
+     "gt_pixels": 33112,
+     "pred_pixels": 51095,
+     "present": true
+    },
+    "cell phone": {
+     "iou": 0.0,
+     "gt_pixels": 1275,
+     "pred_pixels": 0,
+     "present": true
+    },
+    "microwave": {
+     "iou": 0.0,
+     "gt_pixels": 7149,
+     "pred_pixels": 4892,
+     "present": true
+    },
+    "oven": {
+     "iou": 0.2753802679319006,
+     "gt_pixels": 80763,
+     "pred_pixels": 65467,
+     "present": true
+    },
+    "toaster": {
+     "iou": 0.0,
+     "gt_pixels": 1156,
+     "pred_pixels": 0,
+     "present": true
+    },
+    "sink": {
+     "iou": 0.2289528535980149,
+     "gt_pixels": 67926,
+     "pred_pixels": 55891,
+     "present": true
+    },
+    "refrigerator": {
+     "iou": 0.35652510057264164,
+     "gt_pixels": 91652,
+     "pred_pixels": 115389,
+     "present": true
+    },
+    "book": {
+     "iou": 0.1664900862721356,
+     "gt_pixels": 27153,
+     "pred_pixels": 11382,
+     "present": true
+    },
+    "clock": {
+     "iou": 0.0,
+     "gt_pixels": 2983,
+     "pred_pixels": 1494,
+     "present": true
+    },
+    "vase": {
+     "iou": 0.0,
+     "gt_pixels": 9268,
+     "pred_pixels": 4887,
+     "present": true
+    },
+    "teddy bear": {
+     "iou": 0.4372096248526455,
+     "gt_pixels": 78917,
+     "pred_pixels": 86891,
+     "present": true
+    },
+    "bottle": {
+     "iou": 0.16010469929388849,
+     "gt_pixels": 68746,
+     "pred_pixels": 26545,
+     "present": true
+    },
+    "cup": {
+     "iou": 0.13502117259469476,
+     "gt_pixels": 69837,
+     "pred_pixels": 56946,
+     "present": true
+    },
+    "bowl": {
+     "iou": 0.3656645039146469,
+     "gt_pixels": 126047,
+     "pred_pixels": 150948,
+     "present": true
+    },
+    "background": {
+     "iou": 0.691923860339394,
+     "gt_pixels": 4442594,
+     "pred_pixels": 3918667,
+     "present": true
+    }
+   },
+   "confusion_matrix": [
+    [
+     79807,
+     39232,
+     2274,
+     0,
+     3923,
+     1232,
+     84,
+     9,
+     0,
+     0,
+     0,
+     0,
+     0,
+     2466,
+     0,
+     0,
+     799,
+     295,
+     0,
+     0,
+     124,
+     711,
+     25,
+     0,
+     50328
+    ],
+    [
+     19753,
+     149159,
+     127,
+     44,
+     2347,
+     0,
+     1014,
+     5760,
+     0,
+     0,
+     0,
+     0,
+     0,
+     152,
+     0,
+     969,
+     10,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     42793
+    ],
+    [
+     280,
+     65,
+     2283,
+     0,
+     44,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     9533
+    ],
+    [
+     7861,
+     17764,
+     1573,
+     89926,
+     5807,
+     71,
+     0,
+     1265,
+     0,
+     0,
+     3944,
+     0,
+     0,
+     0,
+     0,
+     95,
+     5,
+     409,
+     0,
+     411,
+     5496,
+     0,
+     0,
+     206,
+     56596
+    ],
+    [
+     19655,
+     23661,
+     13751,
+     1644,
+     401532,
+     1305,
+     300,
+     2066,
+     8,
+     0,
+     5225,
+     0,
+     0,
+     8086,
+     0,
+     325,
+     801,
+     0,
+     0,
+     260,
+     11892,
+     7718,
+     11715,
+     27919,
+     137166
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     12870,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1776,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     3153
+    ],
+    [
+     30,
+     406,
+     0,
+     0,
+     0,
+     0,
+     129617,
+     20585,
+     0,
+     0,
+     0,
+     0,
+     1041,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     78,
+     0,
+     0,
+     0,
+     21315
+    ],
+    [
+     4,
+     2386,
+     97,
+     6697,
+     4769,
+     4,
+     19255,
+     25917,
+     0,
+     0,
+     3685,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     11826
+    ],
+    [
+     0,
+     0,
+     35,
+     0,
+     370,
+     0,
+     0,
+     0,
+     0,
+     0,
+     341,
+     0,
+     0,
+     0,
+     0,
+     257,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     952
+    ],
+    [
+     117,
+     1213,
+     0,
+     17,
+     394,
+     0,
+     1139,
+     628,
+     0,
+     0,
+     3588,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     431,
+     0,
+     0,
+     0,
+     2029
+    ],
+    [
+     456,
+     296,
+     0,
+     0,
+     837,
+     0,
+     1729,
+     5747,
+     1455,
+     0,
+     13552,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     9040
+    ],
+    [
+     301,
+     38,
+     0,
+     0,
+     636,
+     17,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     283
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     2265,
+     0,
+     0,
+     471,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     4413
+    ],
+    [
+     498,
+     2150,
+     0,
+     211,
+     161,
+     0,
+     0,
+     342,
+     0,
+     0,
+     0,
+     0,
+     951,
+     31574,
+     0,
+     0,
+     2,
+     0,
+     0,
+     35,
+     0,
+     0,
+     3012,
+     0,
+     41827
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     9,
+     124,
+     0,
+     34,
+     319,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     670
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     29699,
+     2883,
+     211,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     51,
+     0,
+     23067,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     12015
+    ],
+    [
+     0,
+     372,
+     0,
+     0,
+     0,
+     0,
+     2365,
+     709,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     231,
+     54415,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     33560
+    ],
+    [
+     2134,
+     474,
+     0,
+     0,
+     155,
+     0,
+     1705,
+     1425,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     5500,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     15760
+    ],
+    [
+     0,
+     205,
+     212,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     11,
+     0,
+     0,
+     0,
+     0,
+     20,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     2535
+    ],
+    [
+     1365,
+     655,
+     1488,
+     0,
+     1157,
+     0,
+     576,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     4027
+    ],
+    [
+     0,
+     0,
+     0,
+     13974,
+     5709,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     50440,
+     0,
+     0,
+     5419,
+     3375
+    ],
+    [
+     498,
+     628,
+     1039,
+     2662,
+     13232,
+     61,
+     625,
+     299,
+     0,
+     0,
+     0,
+     0,
+     0,
+     68,
+     0,
+     156,
+     3652,
+     4,
+     0,
+     0,
+     622,
+     13151,
+     11024,
+     0,
+     21025
+    ],
+    [
+     7001,
+     42,
+     392,
+     0,
+     23232,
+     1623,
+     20,
+     123,
+     366,
+     0,
+     194,
+     0,
+     0,
+     0,
+     0,
+     8,
+     0,
+     0,
+     0,
+     343,
+     4803,
+     98,
+     15082,
+     6391,
+     10119
+    ],
+    [
+     1150,
+     1191,
+     14,
+     0,
+     37590,
+     441,
+     0,
+     127,
+     0,
+     0,
+     319,
+     0,
+     0,
+     2403,
+     0,
+     0,
+     142,
+     0,
+     0,
+     0,
+     0,
+     0,
+     3571,
+     74167,
+     4932
+    ],
+    [
+     154688,
+     138324,
+     21416,
+     27478,
+     326151,
+     16195,
+     118980,
+     15361,
+     837,
+     898,
+     20247,
+     0,
+     2880,
+     18278,
+     0,
+     28973,
+     54773,
+     5153,
+     1494,
+     3838,
+     13005,
+     4867,
+     12517,
+     36846,
+     3419395
+    ]
+   ],
+   "class_names": [
+    "chair",
+    "couch",
+    "potted plant",
+    "bed",
+    "dining table",
+    "toilet",
+    "tv",
+    "laptop",
+    "mouse",
+    "remote",
+    "keyboard",
+    "cell phone",
+    "microwave",
+    "oven",
+    "toaster",
+    "sink",
+    "refrigerator",
+    "book",
+    "clock",
+    "vase",
+    "teddy bear",
+    "bottle",
+    "cup",
+    "bowl",
+    "background"
+   ],
+   "fwiou": 0.5649842131713172
+  },
+  "test_full": {
+   "num_pixels": 24518367,
+   "pixel_accuracy": 0.6870654558682476,
+   "miou_present_all25": 0.1834639418348074,
+   "miou_target24": 0.16228606790969896,
+   "bg_iou": 0.6917329160374099,
+   "per_class": {
+    "chair": {
+     "iou": 0.18282631334929159,
+     "gt_pixels": 576391,
+     "pred_pixels": 926268,
+     "present": true
+    },
+    "couch": {
+     "iou": 0.217577567381961,
+     "gt_pixels": 741489,
+     "pred_pixels": 836455,
+     "present": true
+    },
+    "potted plant": {
+     "iou": 0.2401969173503332,
+     "gt_pixels": 196068,
+     "pred_pixels": 267721,
+     "present": true
+    },
+    "bed": {
+     "iou": 0.40666714862627784,
+     "gt_pixels": 554225,
+     "pred_pixels": 982926,
+     "present": true
+    },
+    "dining table": {
+     "iou": 0.44229381266049567,
+     "gt_pixels": 2758025,
+     "pred_pixels": 3051184,
+     "present": true
+    },
+    "toilet": {
+     "iou": 0.0,
+     "gt_pixels": 78511,
+     "pred_pixels": 45936,
+     "present": true
+    },
+    "tv": {
+     "iou": 0.37288068073172287,
+     "gt_pixels": 429228,
+     "pred_pixels": 776963,
+     "present": true
+    },
+    "laptop": {
+     "iou": 0.10775023028012198,
+     "gt_pixels": 110169,
+     "pred_pixels": 261438,
+     "present": true
+    },
+    "mouse": {
+     "iou": 0.0006882033843413489,
+     "gt_pixels": 5479,
+     "pred_pixels": 19240,
+     "present": true
+    },
+    "remote": {
+     "iou": 0.0,
+     "gt_pixels": 69144,
+     "pred_pixels": 0,
+     "present": true
+    },
+    "keyboard": {
+     "iou": 0.30089012786390334,
+     "gt_pixels": 111159,
+     "pred_pixels": 198233,
+     "present": true
+    },
+    "cell phone": {
+     "iou": 0.014893290342392139,
+     "gt_pixels": 96102,
+     "pred_pixels": 9658,
+     "present": true
+    },
+    "microwave": {
+     "iou": 0.03898175899131873,
+     "gt_pixels": 47750,
+     "pred_pixels": 113101,
+     "present": true
+    },
+    "oven": {
+     "iou": 0.2132405703771849,
+     "gt_pixels": 228150,
+     "pred_pixels": 299367,
+     "present": true
+    },
+    "toaster": {
+     "iou": 0.0,
+     "gt_pixels": 2280,
+     "pred_pixels": 0,
+     "present": true
+    },
+    "sink": {
+     "iou": 0.20422984889293472,
+     "gt_pixels": 283320,
+     "pred_pixels": 261706,
+     "present": true
+    },
+    "refrigerator": {
+     "iou": 0.2629548839062861,
+     "gt_pixels": 816161,
+     "pred_pixels": 388117,
+     "present": true
+    },
+    "book": {
+     "iou": 0.01849834047189849,
+     "gt_pixels": 110178,
+     "pred_pixels": 92659,
+     "present": true
+    },
+    "clock": {
+     "iou": 0.0,
+     "gt_pixels": 5317,
+     "pred_pixels": 0,
+     "present": true
+    },
+    "vase": {
+     "iou": 0.07123087761674718,
+     "gt_pixels": 18430,
+     "pred_pixels": 24145,
+     "present": true
+    },
+    "teddy bear": {
+     "iou": 0.27263921392371715,
+     "gt_pixels": 70955,
+     "pred_pixels": 257503,
+     "present": true
+    },
+    "bottle": {
+     "iou": 0.10093936612616287,
+     "gt_pixels": 208141,
+     "pred_pixels": 83336,
+     "present": true
+    },
+    "cup": {
+     "iou": 0.16708534329894942,
+     "gt_pixels": 304531,
+     "pred_pixels": 185150,
+     "present": true
+    },
+    "bowl": {
+     "iou": 0.25840113425673467,
+     "gt_pixels": 363767,
+     "pred_pixels": 501604,
+     "present": true
+    },
+    "background": {
+     "iou": 0.6917329160374099,
+     "gt_pixels": 16333397,
+     "pred_pixels": 14935657,
+     "present": true
+    }
+   },
+   "confusion_matrix": [
+    [
+     232262,
+     19110,
+     9303,
+     9385,
+     21949,
+     0,
+     1792,
+     1793,
+     0,
+     0,
+     58,
+     0,
+     272,
+     466,
+     0,
+     0,
+     1752,
+     389,
+     0,
+     0,
+     0,
+     0,
+     408,
+     1276,
+     276176
+    ],
+    [
+     47567,
+     281974,
+     248,
+     226851,
+     349,
+     0,
+     15671,
+     18615,
+     0,
+     0,
+     563,
+     0,
+     0,
+     488,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     55716,
+     0,
+     0,
+     2188,
+     91259
+    ],
+    [
+     2409,
+     3057,
+     89825,
+     0,
+     22223,
+     2138,
+     234,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     62,
+     811,
+     0,
+     0,
+     398,
+     0,
+     1383,
+     1,
+     192,
+     73335
+    ],
+    [
+     1191,
+     71036,
+     0,
+     444390,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     509,
+     207,
+     0,
+     0,
+     36892
+    ],
+    [
+     81339,
+     49327,
+     11317,
+     52325,
+     1781452,
+     0,
+     167,
+     35211,
+     930,
+     0,
+     14132,
+     1,
+     0,
+     26357,
+     0,
+     6416,
+     1609,
+     21820,
+     0,
+     1131,
+     31065,
+     7871,
+     56981,
+     96472,
+     482102
+    ],
+    [
+     1270,
+     949,
+     0,
+     0,
+     14439,
+     0,
+     0,
+     15599,
+     12026,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     9917,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     7111,
+     17200
+    ],
+    [
+     394,
+     0,
+     0,
+     0,
+     0,
+     0,
+     327607,
+     1029,
+     0,
+     0,
+     723,
+     0,
+     175,
+     0,
+     0,
+     0,
+     411,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     98889
+    ],
+    [
+     770,
+     392,
+     671,
+     0,
+     128,
+     0,
+     27040,
+     36146,
+     0,
+     0,
+     3808,
+     0,
+     0,
+     164,
+     0,
+     0,
+     0,
+     172,
+     0,
+     0,
+     0,
+     316,
+     0,
+     4687,
+     35875
+    ],
+    [
+     192,
+     0,
+     0,
+     0,
+     1239,
+     0,
+     297,
+     419,
+     17,
+     0,
+     167,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     3148
+    ],
+    [
+     192,
+     2022,
+     0,
+     9684,
+     10767,
+     0,
+     414,
+     17775,
+     1893,
+     0,
+     16678,
+     5521,
+     0,
+     0,
+     0,
+     0,
+     71,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     4127
+    ],
+    [
+     1719,
+     0,
+     0,
+     0,
+     211,
+     0,
+     3728,
+     19971,
+     9,
+     0,
+     71561,
+     0,
+     0,
+     2381,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     11579
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     4617,
+     0,
+     0,
+     0,
+     183,
+     1552,
+     0,
+     0,
+     0,
+     0,
+     15399,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     57407,
+     16944
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     23009,
+     0,
+     0,
+     0,
+     0,
+     0,
+     6035,
+     958,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     17748
+    ],
+    [
+     0,
+     2304,
+     1505,
+     0,
+     1906,
+     0,
+     0,
+     3422,
+     0,
+     0,
+     0,
+     0,
+     22582,
+     92717,
+     0,
+     0,
+     521,
+     0,
+     0,
+     0,
+     0,
+     0,
+     529,
+     0,
+     102664
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     2280
+    ],
+    [
+     3355,
+     0,
+     9,
+     12483,
+     12574,
+     18965,
+     0,
+     34,
+     0,
+     0,
+     0,
+     0,
+     6178,
+     4957,
+     0,
+     92433,
+     0,
+     0,
+     0,
+     0,
+     992,
+     0,
+     0,
+     5336,
+     126004
+    ],
+    [
+     190,
+     148,
+     0,
+     29574,
+     58,
+     2802,
+     3935,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     3866,
+     0,
+     2716,
+     250738,
+     4584,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     517550
+    ],
+    [
+     4346,
+     2400,
+     83,
+     9102,
+     19342,
+     0,
+     3689,
+     18929,
+     0,
+     0,
+     11,
+     0,
+     107,
+     875,
+     0,
+     0,
+     0,
+     3684,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1339,
+     46271
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     472,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     4845
+    ],
+    [
+     3055,
+     217,
+     2970,
+     0,
+     233,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     521,
+     0,
+     0,
+     2831,
+     0,
+     0,
+     0,
+     743,
+     7860
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     70366,
+     0,
+     0,
+     0,
+     589
+    ],
+    [
+     2486,
+     1067,
+     1622,
+     14109,
+     7387,
+     0,
+     4681,
+     2122,
+     0,
+     0,
+     0,
+     0,
+     240,
+     1900,
+     0,
+     15594,
+     8780,
+     15374,
+     0,
+     0,
+     0,
+     26724,
+     38364,
+     1599,
+     66092
+    ],
+    [
+     10937,
+     3074,
+     3622,
+     909,
+     89821,
+     0,
+     567,
+     387,
+     0,
+     0,
+     0,
+     0,
+     128,
+     1375,
+     0,
+     1732,
+     1952,
+     14158,
+     0,
+     714,
+     1303,
+     2023,
+     70105,
+     14141,
+     87583
+    ],
+    [
+     147,
+     73,
+     4272,
+     0,
+     145454,
+     0,
+     253,
+     2700,
+     0,
+     0,
+     0,
+     0,
+     1087,
+     959,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     8089,
+     177696,
+     23037
+    ],
+    [
+     532447,
+     399305,
+     142274,
+     174114,
+     921652,
+     22031,
+     359262,
+     86814,
+     4365,
+     0,
+     90349,
+     2584,
+     76297,
+     161904,
+     0,
+     132836,
+     105552,
+     32478,
+     0,
+     19071,
+     97552,
+     44812,
+     10673,
+     131417,
+     12785608
+    ]
+   ],
+   "class_names": [
+    "chair",
+    "couch",
+    "potted plant",
+    "bed",
+    "dining table",
+    "toilet",
+    "tv",
+    "laptop",
+    "mouse",
+    "remote",
+    "keyboard",
+    "cell phone",
+    "microwave",
+    "oven",
+    "toaster",
+    "sink",
+    "refrigerator",
+    "book",
+    "clock",
+    "vase",
+    "teddy bear",
+    "bottle",
+    "cup",
+    "bowl",
+    "background"
+   ],
+   "fwiou": 0.5618552845682551
+  },
+  "test_per_frame_full": [
+   {
+    "file": "000000540502.jpg",
+    "h": 427,
+    "w": 640,
+    "pixel_accuracy": 0.7878723466635393,
+    "miou_all_present": 0.07184091552371567,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000097022.jpg",
+    "h": 428,
+    "w": 640,
+    "pixel_accuracy": 0.9204694801401869,
+    "miou_all_present": 0.1534115800233645,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000445658.jpg",
+    "h": 427,
+    "w": 640,
+    "pixel_accuracy": 0.7658043032786885,
+    "miou_all_present": 0.17911021643962438,
+    "miou_target24_present": 0.08928346893780524
+   },
+   {
+    "file": "000000226058.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.3393359375,
+    "miou_all_present": 0.20377118804527938,
+    "miou_target24_present": 0.17524643485104327
+   },
+   {
+    "file": "000000543047.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.818676047329709,
+    "miou_all_present": 0.18202350367631115,
+    "miou_target24_present": 0.10629778773841173
+   },
+   {
+    "file": "000000466986.jpg",
+    "h": 478,
+    "w": 640,
+    "pixel_accuracy": 0.4905611466910644,
+    "miou_all_present": 0.1812356257490807,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000268831.jpg",
+    "h": 200,
+    "w": 256,
+    "pixel_accuracy": 0.88140625,
+    "miou_all_present": 0.2939513555060513,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000571804.jpg",
+    "h": 426,
+    "w": 640,
+    "pixel_accuracy": 0.6093933392018779,
+    "miou_all_present": 0.21144829967114584,
+    "miou_target24_present": 0.09895658796648896
+   },
+   {
+    "file": "000000097994.jpg",
+    "h": 427,
+    "w": 640,
+    "pixel_accuracy": 0.721326112412178,
+    "miou_all_present": 0.2030041762940975,
+    "miou_target24_present": 0.13635184927810798
+   },
+   {
+    "file": "000000316666.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.8755043512658228,
+    "miou_all_present": 0.1132609036331442,
+    "miou_target24_present": 0.004373177842565598
+   },
+   {
+    "file": "000000340894.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.6322808692941793,
+    "miou_all_present": 0.21665031906454732,
+    "miou_target24_present": 0.17747788152396854
+   },
+   {
+    "file": "000000255165.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.7193675756956701,
+    "miou_all_present": 0.24506071962347895,
+    "miou_target24_present": 0.1684236336221502
+   },
+   {
+    "file": "000000271116.jpg",
+    "h": 424,
+    "w": 640,
+    "pixel_accuracy": 0.7655814030279516,
+    "miou_all_present": 0.325539118088691,
+    "miou_target24_present": 0.17117463243852835
+   },
+   {
+    "file": "000000517687.jpg",
+    "h": 360,
+    "w": 640,
+    "pixel_accuracy": 0.0573046875,
+    "miou_all_present": 0.032480164347745165,
+    "miou_target24_present": 0.008119617875715437
+   },
+   {
+    "file": "000000039769.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.041021358699598554,
+    "miou_all_present": 0.010255339674899638,
+    "miou_target24_present": 0.013673786233199517
+   },
+   {
+    "file": "000000460333.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.7974080325786693,
+    "miou_all_present": 0.27893196424515043,
+    "miou_target24_present": 0.00926684662103538
+   },
+   {
+    "file": "000000345252.jpg",
+    "h": 479,
+    "w": 640,
+    "pixel_accuracy": 0.778233171875426,
+    "miou_all_present": 0.30889158001610006,
+    "miou_target24_present": 0.1946500733111612
+   },
+   {
+    "file": "000000198641.jpg",
+    "h": 479,
+    "w": 640,
+    "pixel_accuracy": 0.804539508207626,
+    "miou_all_present": 0.42160138333718794,
+    "miou_target24_present": 0.33813329118099267
+   },
+   {
+    "file": "000000382696.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.8085579427083334,
+    "miou_all_present": 0.20213948567708334,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000132329.jpg",
+    "h": 640,
+    "w": 426,
+    "pixel_accuracy": 0.07325410798122066,
+    "miou_all_present": 0.02997277302921395,
+    "miou_target24_present": 0.0006020780293125989
+   },
+   {
+    "file": "000000029596.jpg",
+    "h": 428,
+    "w": 640,
+    "pixel_accuracy": 0.844071261682243,
+    "miou_all_present": 0.18432015096324444,
+    "miou_target24_present": 0.10439610511750484
+   },
+   {
+    "file": "000000039477.jpg",
+    "h": 421,
+    "w": 640,
+    "pixel_accuracy": 0.7987381235154394,
+    "miou_all_present": 0.41047814255765774,
+    "miou_target24_present": 0.3387075525582567
+   },
+   {
+    "file": "000000455597.jpg",
+    "h": 446,
+    "w": 640,
+    "pixel_accuracy": 0.6950152016971566,
+    "miou_all_present": 0.24532617904961684,
+    "miou_target24_present": 0.14460797082573587
+   },
+   {
+    "file": "000000458663.jpg",
+    "h": 425,
+    "w": 640,
+    "pixel_accuracy": 0.7215988143487992,
+    "miou_all_present": 0.12610613821341005,
+    "miou_target24_present": 0.02154020152169443
+   },
+   {
+    "file": "000000371699.jpg",
+    "h": 640,
+    "w": 480,
+    "pixel_accuracy": 0.7119403750491461,
+    "miou_all_present": 0.15857926269262787,
+    "miou_target24_present": 0.011630764567554536
+   },
+   {
+    "file": "000000344100.jpg",
+    "h": 427,
+    "w": 640,
+    "pixel_accuracy": 0.5459284247027119,
+    "miou_all_present": 0.179442096950466,
+    "miou_target24_present": 0.20834837891881564
+   },
+   {
+    "file": "000000471893.jpg",
+    "h": 442,
+    "w": 640,
+    "pixel_accuracy": 0.6822867227932934,
+    "miou_all_present": 0.24463356176885673,
+    "miou_target24_present": 0.13689462844181352
+   },
+   {
+    "file": "000000109313.jpg",
+    "h": 640,
+    "w": 480,
+    "pixel_accuracy": 0.7525196432715578,
+    "miou_all_present": 0.19446541495777864,
+    "miou_target24_present": 0.049204526816467115
+   },
+   {
+    "file": "000000416534.jpg",
+    "h": 355,
+    "w": 640,
+    "pixel_accuracy": 0.8718780234349804,
+    "miou_all_present": 0.24369245162830575,
+    "miou_target24_present": 0.11572494275795848
+   },
+   {
+    "file": "000000214720.jpg",
+    "h": 500,
+    "w": 375,
+    "pixel_accuracy": 0.6159938777033922,
+    "miou_all_present": 0.34660686953891845,
+    "miou_target24_present": 0.3083454246964138
+   },
+   {
+    "file": "000000009772.jpg",
+    "h": 640,
+    "w": 550,
+    "pixel_accuracy": 0.9551320813392996,
+    "miou_all_present": 0.3183773604464332,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000365385.jpg",
+    "h": 427,
+    "w": 640,
+    "pixel_accuracy": 0.6599415426662618,
+    "miou_all_present": 0.2722136986923893,
+    "miou_target24_present": 0.0626427899475877
+   },
+   {
+    "file": "000000484351.jpg",
+    "h": 426,
+    "w": 640,
+    "pixel_accuracy": 0.7417250558778472,
+    "miou_all_present": 0.21102399667864788,
+    "miou_target24_present": 0.06296018031555221
+   },
+   {
+    "file": "000000400082.jpg",
+    "h": 283,
+    "w": 500,
+    "pixel_accuracy": 0.3196641599916857,
+    "miou_all_present": 0.1470630777609267,
+    "miou_target24_present": 0.1960841036812356
+   },
+   {
+    "file": "000000453722.jpg",
+    "h": 427,
+    "w": 640,
+    "pixel_accuracy": 0.8996304156908665,
+    "miou_all_present": 0.42026869353420143,
+    "miou_target24_present": 0.25290723867148807
+   },
+   {
+    "file": "000000222735.jpg",
+    "h": 640,
+    "w": 474,
+    "pixel_accuracy": 0.44202604367449844,
+    "miou_all_present": 0.2926712303667569,
+    "miou_target24_present": 0.2551919996345996
+   },
+   {
+    "file": "000000012576.jpg",
+    "h": 640,
+    "w": 480,
+    "pixel_accuracy": 0.5233646862211557,
+    "miou_all_present": 0.3318919369246239,
+    "miou_target24_present": 0.2523562085879299
+   },
+   {
+    "file": "000000575081.jpg",
+    "h": 427,
+    "w": 640,
+    "pixel_accuracy": 0.9543186571314435,
+    "miou_all_present": 0.5463732539078837,
+    "miou_target24_present": 0.34467983813377767
+   },
+   {
+    "file": "000000256518.jpg",
+    "h": 426,
+    "w": 640,
+    "pixel_accuracy": 0.7563977738511654,
+    "miou_all_present": 0.3870422125947378,
+    "miou_target24_present": 0.4001035644347744
+   },
+   {
+    "file": "000000318114.jpg",
+    "h": 308,
+    "w": 385,
+    "pixel_accuracy": 0.5590044596697546,
+    "miou_all_present": 0.32002893950821304,
+    "miou_target24_present": 0.4267052526776174
+   },
+   {
+    "file": "000000171190.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.6161280874743728,
+    "miou_all_present": 0.170992208673844,
+    "miou_target24_present": 0.01035290360355565
+   },
+   {
+    "file": "000000474167.jpg",
+    "h": 640,
+    "w": 427,
+    "pixel_accuracy": 0.24300605403263234,
+    "miou_all_present": 0.325749662643017,
+    "miou_target24_present": 0.42201535295244513
+   },
+   {
+    "file": "000000054605.jpg",
+    "h": 612,
+    "w": 612,
+    "pixel_accuracy": 0.6606803789076174,
+    "miou_all_present": 0.41091230738211715,
+    "miou_target24_present": 0.4762000845237371
+   },
+   {
+    "file": "000000189752.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.7578068405257167,
+    "miou_all_present": 0.3057616328921909,
+    "miou_target24_present": 0.2480501425575532
+   },
+   {
+    "file": "000000460683.jpg",
+    "h": 640,
+    "w": 478,
+    "pixel_accuracy": 0.4747045020942523,
+    "miou_all_present": 0.4598100120144053,
+    "miou_target24_present": 0.4911437373507311
+   },
+   {
+    "file": "000000180101.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.8356304698926627,
+    "miou_all_present": 0.6532595343219828,
+    "miou_target24_present": 0.6336635172778374
+   },
+   {
+    "file": "000000452084.jpg",
+    "h": 639,
+    "w": 640,
+    "pixel_accuracy": 0.598826990522794,
+    "miou_all_present": 0.3707420445471768,
+    "miou_target24_present": 0.5561130668207652
+   },
+   {
+    "file": "000000570471.jpg",
+    "h": 500,
+    "w": 375,
+    "pixel_accuracy": 0.44522616259973086,
+    "miou_all_present": 0.116818343544462,
+    "miou_target24_present": 0.04770280935668587
+   },
+   {
+    "file": "000000127394.jpg",
+    "h": 640,
+    "w": 409,
+    "pixel_accuracy": 0.7873612708003599,
+    "miou_all_present": 0.3120699108418132,
+    "miou_target24_present": 0.23028876205651327
+   },
+   {
+    "file": "000000306139.jpg",
+    "h": 426,
+    "w": 640,
+    "pixel_accuracy": 0.7144644959255746,
+    "miou_all_present": 0.29650721645514755,
+    "miou_target24_present": 0.1892616696123495
+   },
+   {
+    "file": "000000000632.jpg",
+    "h": 483,
+    "w": 640,
+    "pixel_accuracy": 0.5634899236060701,
+    "miou_all_present": 0.19038124714301832,
+    "miou_target24_present": 0.05230319981944229
+   },
+   {
+    "file": "000000022892.jpg",
+    "h": 334,
+    "w": 500,
+    "pixel_accuracy": 0.5781432670847061,
+    "miou_all_present": 0.2995121991200418,
+    "miou_target24_present": 0.21049282786132517
+   },
+   {
+    "file": "000000422836.jpg",
+    "h": 240,
+    "w": 320,
+    "pixel_accuracy": 0.9528048636058585,
+    "miou_all_present": 0.2386600760070506,
+    "miou_target24_present": 0.0006127450980392157
+   },
+   {
+    "file": "000000064084.jpg",
+    "h": 436,
+    "w": 640,
+    "pixel_accuracy": 0.42729058554110555,
+    "miou_all_present": 0.1864424726857212,
+    "miou_target24_present": 0.22100576933593738
+   },
+   {
+    "file": "000000237517.jpg",
+    "h": 640,
+    "w": 478,
+    "pixel_accuracy": 0.6669195069614252,
+    "miou_all_present": 0.35037277535253875,
+    "miou_target24_present": 0.26641231512737595
+   },
+   {
+    "file": "000000047112.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.6338672908361677,
+    "miou_all_present": 0.2489655207999192,
+    "miou_target24_present": 0.17698894559822875
+   },
+   {
+    "file": "000000201426.jpg",
+    "h": 490,
+    "w": 640,
+    "pixel_accuracy": 0.7460916809574005,
+    "miou_all_present": 0.45056469852562575,
+    "miou_target24_present": 0.36113011131283884
+   },
+   {
+    "file": "000000213547.jpg",
+    "h": 640,
+    "w": 480,
+    "pixel_accuracy": 0.8033058924964862,
+    "miou_all_present": 0.21470805500486154,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000151820.jpg",
+    "h": 427,
+    "w": 640,
+    "pixel_accuracy": 0.7825394822414847,
+    "miou_all_present": 0.3306477379604664,
+    "miou_target24_present": 0.22436131325128883
+   },
+   {
+    "file": "000000009590.jpg",
+    "h": 427,
+    "w": 640,
+    "pixel_accuracy": 0.6504333816321514,
+    "miou_all_present": 0.14952081048199234,
+    "miou_target24_present": 0.04062180753139334
+   },
+   {
+    "file": "000000463918.jpg",
+    "h": 359,
+    "w": 500,
+    "pixel_accuracy": 0.8102239387359313,
+    "miou_all_present": 0.26450234588384663,
+    "miou_target24_present": 0.0851994714096932
+   },
+   {
+    "file": "000000080932.jpg",
+    "h": 640,
+    "w": 480,
+    "pixel_accuracy": 0.29331146664946817,
+    "miou_all_present": 0.1927893356207977,
+    "miou_target24_present": 0.1731993386848628
+   },
+   {
+    "file": "000000144984.jpg",
+    "h": 640,
+    "w": 426,
+    "pixel_accuracy": 0.8896973341350972,
+    "miou_all_present": 0.5445617482803433,
+    "miou_target24_present": 0.3836585457789393
+   },
+   {
+    "file": "000000385997.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.7140656586751316,
+    "miou_all_present": 0.1256632984278416,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000532058.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.8431578483209801,
+    "miou_all_present": 0.2698373472950444,
+    "miou_target24_present": 0.29565238867290783
+   },
+   {
+    "file": "000000179898.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.7614270889954045,
+    "miou_all_present": 0.20568220691469463,
+    "miou_target24_present": 0.020507925488834896
+   },
+   {
+    "file": "000000501523.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.7945668007219988,
+    "miou_all_present": 0.3478751954002966,
+    "miou_target24_present": 0.1986833766603293
+   },
+   {
+    "file": "000000371529.jpg",
+    "h": 640,
+    "w": 512,
+    "pixel_accuracy": 0.26990581208362047,
+    "miou_all_present": 0.1406518149104142,
+    "miou_target24_present": 0.04178439934925936
+   },
+   {
+    "file": "000000578545.jpg",
+    "h": 474,
+    "w": 640,
+    "pixel_accuracy": 0.8388878323096945,
+    "miou_all_present": 0.38570410899387764,
+    "miou_target24_present": 0.2647502401238064
+   },
+   {
+    "file": "000000222825.jpg",
+    "h": 640,
+    "w": 427,
+    "pixel_accuracy": 0.8682120901639344,
+    "miou_all_present": 0.3900450829004436,
+    "miou_target24_present": 0.23497062867141608
+   },
+   {
+    "file": "000000298396.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.8374783832828533,
+    "miou_all_present": 0.23914762053359315,
+    "miou_target24_present": 0.139569642736455
+   },
+   {
+    "file": "000000434459.jpg",
+    "h": 457,
+    "w": 640,
+    "pixel_accuracy": 0.6751036865781674,
+    "miou_all_present": 0.3037391092525473,
+    "miou_target24_present": 0.12840537831751858
+   },
+   {
+    "file": "000000527750.jpg",
+    "h": 640,
+    "w": 427,
+    "pixel_accuracy": 0.8263214500363775,
+    "miou_all_present": 0.16720473338693997,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000527427.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.6865150904978227,
+    "miou_all_present": 0.24630132599466975,
+    "miou_target24_present": 0.12479910414318715
+   },
+   {
+    "file": "000000446005.jpg",
+    "h": 333,
+    "w": 500,
+    "pixel_accuracy": 0.7496276276276276,
+    "miou_all_present": 0.2530771609493884,
+    "miou_target24_present": 0.12938275030404273
+   },
+   {
+    "file": "000000154705.jpg",
+    "h": 464,
+    "w": 640,
+    "pixel_accuracy": 0.9104929956896551,
+    "miou_all_present": 0.2031156962849269,
+    "miou_target24_present": 0.05768369631589661
+   },
+   {
+    "file": "000000052996.jpg",
+    "h": 426,
+    "w": 640,
+    "pixel_accuracy": 0.6658711465368877,
+    "miou_all_present": 0.18669794606745413,
+    "miou_target24_present": 0.09595802285252944
+   },
+   {
+    "file": "000000322352.jpg",
+    "h": 375,
+    "w": 500,
+    "pixel_accuracy": 0.6146666666666667,
+    "miou_all_present": 0.19522649187081667,
+    "miou_target24_present": 0.11396765706059027
+   },
+   {
+    "file": "000000127182.jpg",
+    "h": 640,
+    "w": 427,
+    "pixel_accuracy": 0.8032172585404525,
+    "miou_all_present": 0.22915466491153555,
+    "miou_target24_present": 0.13382621786021243
+   },
+   {
+    "file": "000000275198.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.7252596274295874,
+    "miou_all_present": 0.2694441187524925,
+    "miou_target24_present": 0.17044779172492347
+   },
+   {
+    "file": "000000007818.jpg",
+    "h": 427,
+    "w": 640,
+    "pixel_accuracy": 0.768356876730888,
+    "miou_all_present": 0.40326695302180077,
+    "miou_target24_present": 0.28278495239477586
+   },
+   {
+    "file": "000000397133.jpg",
+    "h": 427,
+    "w": 640,
+    "pixel_accuracy": 0.6823247529122464,
+    "miou_all_present": 0.17348040032449377,
+    "miou_target24_present": 0.09027818774557071
+   },
+   {
+    "file": "000000357978.jpg",
+    "h": 375,
+    "w": 500,
+    "pixel_accuracy": 0.7939992730396854,
+    "miou_all_present": 0.11502713301496241,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000580410.jpg",
+    "h": 640,
+    "w": 427,
+    "pixel_accuracy": 0.8687734513672006,
+    "miou_all_present": 0.280038744260539,
+    "miou_target24_present": 0.16477778258860792
+   },
+   {
+    "file": "000000037740.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.692242117042986,
+    "miou_all_present": 0.21343330964689974,
+    "miou_target24_present": 0.15520821329635726
+   },
+   {
+    "file": "000000429598.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.8751106770833333,
+    "miou_all_present": 0.40824265566717005,
+    "miou_target24_present": 0.2966168692755697
+   },
+   {
+    "file": "000000089045.jpg",
+    "h": 425,
+    "w": 640,
+    "pixel_accuracy": 0.6944926470588235,
+    "miou_all_present": 0.16609906092199989,
+    "miou_target24_present": 0.0934720220992102
+   },
+   {
+    "file": "000000117908.jpg",
+    "h": 320,
+    "w": 500,
+    "pixel_accuracy": 0.47632130334388095,
+    "miou_all_present": 0.16985742604452578,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000241319.jpg",
+    "h": 476,
+    "w": 640,
+    "pixel_accuracy": 0.7215930748267816,
+    "miou_all_present": 0.19113156772384327,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000107339.jpg",
+    "h": 180,
+    "w": 240,
+    "pixel_accuracy": 0.8339860033854627,
+    "miou_all_present": 0.37643722026423193,
+    "miou_target24_present": 0.13143564356435644
+   },
+   {
+    "file": "000000322959.jpg",
+    "h": 612,
+    "w": 612,
+    "pixel_accuracy": 0.5362153733648009,
+    "miou_all_present": 0.33277764850799946,
+    "miou_target24_present": 0.4991664727619992
+   },
+   {
+    "file": "000000292446.jpg",
+    "h": 612,
+    "w": 612,
+    "pixel_accuracy": 0.37782781276992206,
+    "miou_all_present": 0.126030670020492,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000069224.jpg",
+    "h": 375,
+    "w": 500,
+    "pixel_accuracy": 0.5466745417028022,
+    "miou_all_present": 0.15961241257672729,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000383443.jpg",
+    "h": 427,
+    "w": 640,
+    "pixel_accuracy": 0.853216481264637,
+    "miou_all_present": 0.21330412031615925,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000190637.jpg",
+    "h": 640,
+    "w": 428,
+    "pixel_accuracy": 0.7359217302556201,
+    "miou_all_present": 0.3910229121268342,
+    "miou_target24_present": 0.3046892171720093
+   },
+   {
+    "file": "000000057238.jpg",
+    "h": 500,
+    "w": 375,
+    "pixel_accuracy": 0.6529653333333333,
+    "miou_all_present": 0.32680305125671943,
+    "miou_target24_present": 0.2527272107160618
+   },
+   {
+    "file": "000000546964.jpg",
+    "h": 478,
+    "w": 640,
+    "pixel_accuracy": 0.7396894418273812,
+    "miou_all_present": 0.34554890234927094,
+    "miou_target24_present": 0.26866781686631275
+   },
+   {
+    "file": "000000215114.jpg",
+    "h": 640,
+    "w": 548,
+    "pixel_accuracy": 0.6490321504575934,
+    "miou_all_present": 0.31673090684465166,
+    "miou_target24_present": 0.31684445838889325
+   },
+   {
+    "file": "000000302760.jpg",
+    "h": 375,
+    "w": 500,
+    "pixel_accuracy": 0.5223733333333334,
+    "miou_all_present": 0.19916136937825288,
+    "miou_target24_present": 0.039747660515367766
+   },
+   {
+    "file": "000000512476.jpg",
+    "h": 426,
+    "w": 640,
+    "pixel_accuracy": 0.7052672915580936,
+    "miou_all_present": 0.20026856972905788,
+    "miou_target24_present": 0.0698043245175125
+   },
+   {
+    "file": "000000066635.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.652802734375,
+    "miou_all_present": 0.31762785378594377,
+    "miou_target24_present": 0.252497356575043
+   },
+   {
+    "file": "000000197796.jpg",
+    "h": 478,
+    "w": 640,
+    "pixel_accuracy": 0.7897979864016736,
+    "miou_all_present": 0.4948899386029111,
+    "miou_target24_present": 0.3406194681934256
+   },
+   {
+    "file": "000000182611.jpg",
+    "h": 640,
+    "w": 480,
+    "pixel_accuracy": 0.5976346960579809,
+    "miou_all_present": 0.18708534367291804,
+    "miou_target24_present": 0.09105776676475144
+   },
+   {
+    "file": "000000025603.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.633028699032338,
+    "miou_all_present": 0.23719844127762943,
+    "miou_target24_present": 0.13308213249073286
+   },
+   {
+    "file": "000000084674.jpg",
+    "h": 640,
+    "w": 480,
+    "pixel_accuracy": 0.8469559824007132,
+    "miou_all_present": 0.21532346923992826,
+    "miou_target24_present": 0.004880685521692819
+   },
+   {
+    "file": "000000354072.jpg",
+    "h": 640,
+    "w": 359,
+    "pixel_accuracy": 0.8104195682451254,
+    "miou_all_present": 0.33301472925743525,
+    "miou_target24_present": 0.1760264389443721
+   }
+  ],
+  "notes": [
+   "Pretrained transfer attempt: torchvision DeepLabV3-MobileNetV3-Large (COCO/VOC 21-class weights) loaded into 25-class model; encoder/backbone frozen; head/ASPP/decoder fine-tuned; real COCO val2017 home-indoor 24+background GT; same 699/489/104/106 images & split.",
+   "mIoU_target24 primary; mIoU_all25 includes background; ignore 255 excluded."
+  ]
+ },
+ "metrics_unet_negative": {
+  "best_epoch": 1,
+  "best_val_miou_target24": 0.0064207679929399,
+  "test_full": {
+   "num_pixels": 24518367,
+   "pixel_accuracy": 0.6356509387431879,
+   "miou_present_all25": 0.030770158112969605,
+   "num_classes_present": 25,
+   "miou_target24": 0.004763880505786366,
+   "bg_iou": 0.6549208206853674,
+   "per_class": {
+    "chair": {
+     "iou": 0.0,
+     "gt_pixels": 576391,
+     "pred_pixels": 0,
+     "present": true
+    },
+    "couch": {
+     "iou": 0.00019499993275864388,
+     "gt_pixels": 741489,
+     "pred_pixels": 2246,
+     "present": true
+    },
+    "potted plant": {
+     "iou": 0.0,
+     "gt_pixels": 196068,
+     "pred_pixels": 0,
+     "present": true
+    },
+    "bed": {
+     "iou": 0.0,
+     "gt_pixels": 554225,
+     "pred_pixels": 16,
+     "present": true
+    },
+    "dining table": {
+     "iou": 0.03549415515409139,
+     "gt_pixels": 2758025,
+     "pred_pixels": 618271,
+     "present": true
+    },
+    "toilet": {
+     "iou": 0.0,
+     "gt_pixels": 78511,
+     "pred_pixels": 0,
+     "present": true
+    },
+    "tv": {
+     "iou": 0.07864397705202274,
+     "gt_pixels": 429228,
+     "pred_pixels": 1496803,
+     "present": true
+    },
+    "laptop": {
+     "iou": 0.0,
+     "gt_pixels": 110169,
+     "pred_pixels": 0,
+     "present": true
+    },
+    "mouse": {
+     "iou": 0.0,
+     "gt_pixels": 5479,
+     "pred_pixels": 0,
+     "present": true
+    },
+    "remote": {
+     "iou": 0.0,
+     "gt_pixels": 69144,
+     "pred_pixels": 0,
+     "present": true
+    },
+    "keyboard": {
+     "iou": 0.0,
+     "gt_pixels": 111159,
+     "pred_pixels": 0,
+     "present": true
+    },
+    "cell phone": {
+     "iou": 0.0,
+     "gt_pixels": 96102,
+     "pred_pixels": 0,
+     "present": true
+    },
+    "microwave": {
+     "iou": 0.0,
+     "gt_pixels": 47750,
+     "pred_pixels": 0,
+     "present": true
+    },
+    "oven": {
+     "iou": 0.0,
+     "gt_pixels": 228150,
+     "pred_pixels": 0,
+     "present": true
+    },
+    "toaster": {
+     "iou": 0.0,
+     "gt_pixels": 2280,
+     "pred_pixels": 0,
+     "present": true
+    },
+    "sink": {
+     "iou": 0.0,
+     "gt_pixels": 283320,
+     "pred_pixels": 0,
+     "present": true
+    },
+    "refrigerator": {
+     "iou": 0.0,
+     "gt_pixels": 816161,
+     "pred_pixels": 0,
+     "present": true
+    },
+    "book": {
+     "iou": 0.0,
+     "gt_pixels": 110178,
+     "pred_pixels": 0,
+     "present": true
+    },
+    "clock": {
+     "iou": 0.0,
+     "gt_pixels": 5317,
+     "pred_pixels": 0,
+     "present": true
+    },
+    "vase": {
+     "iou": 0.0,
+     "gt_pixels": 18430,
+     "pred_pixels": 0,
+     "present": true
+    },
+    "teddy bear": {
+     "iou": 0.0,
+     "gt_pixels": 70955,
+     "pred_pixels": 0,
+     "present": true
+    },
+    "bottle": {
+     "iou": 0.0,
+     "gt_pixels": 208141,
+     "pred_pixels": 0,
+     "present": true
+    },
+    "cup": {
+     "iou": 0.0,
+     "gt_pixels": 304531,
+     "pred_pixels": 0,
+     "present": true
+    },
+    "bowl": {
+     "iou": 0.0,
+     "gt_pixels": 363767,
+     "pred_pixels": 0,
+     "present": true
+    },
+    "background": {
+     "iou": 0.6549208206853674,
+     "gt_pixels": 16333397,
+     "pred_pixels": 22401031,
+     "present": true
+    }
+   },
+   "confusion_matrix": [
+    [
+     0,
+     120,
+     0,
+     0,
+     15548,
+     0,
+     23962,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     536761
+    ],
+    [
+     0,
+     145,
+     0,
+     0,
+     39272,
+     0,
+     12309,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     689763
+    ],
+    [
+     0,
+     8,
+     0,
+     0,
+     5091,
+     0,
+     8846,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     182123
+    ],
+    [
+     0,
+     56,
+     0,
+     0,
+     9196,
+     0,
+     149552,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     395421
+    ],
+    [
+     0,
+     845,
+     0,
+     5,
+     115731,
+     0,
+     196441,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     2445003
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     26,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     78485
+    ],
+    [
+     0,
+     33,
+     0,
+     0,
+     21119,
+     0,
+     140427,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     267649
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     5658,
+     0,
+     21776,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     82735
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     373,
+     0,
+     166,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     4940
+    ],
+    [
+     0,
+     3,
+     0,
+     0,
+     718,
+     0,
+     6085,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     62338
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     8781,
+     0,
+     10239,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     92139
+    ],
+    [
+     0,
+     20,
+     0,
+     0,
+     9701,
+     0,
+     44361,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     42020
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     1940,
+     0,
+     2139,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     43671
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     5266,
+     0,
+     11147,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     211737
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     20,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     2260
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     11431,
+     0,
+     9775,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     262114
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     3391,
+     0,
+     10816,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     801954
+    ],
+    [
+     0,
+     0,
+     0,
+     2,
+     1948,
+     0,
+     25007,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     83221
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     160,
+     0,
+     82,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     5075
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     167,
+     0,
+     2047,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     16216
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     1097,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     69858
+    ],
+    [
+     0,
+     48,
+     0,
+     0,
+     11140,
+     0,
+     60554,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     136399
+    ],
+    [
+     0,
+     3,
+     0,
+     0,
+     6114,
+     0,
+     54101,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     244313
+    ],
+    [
+     0,
+     675,
+     0,
+     0,
+     21871,
+     0,
+     25205,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     316016
+    ],
+    [
+     0,
+     290,
+     0,
+     9,
+     322512,
+     0,
+     681766,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     15328820
+    ]
+   ],
+   "class_names": [
+    "chair",
+    "couch",
+    "potted plant",
+    "bed",
+    "dining table",
+    "toilet",
+    "tv",
+    "laptop",
+    "mouse",
+    "remote",
+    "keyboard",
+    "cell phone",
+    "microwave",
+    "oven",
+    "toaster",
+    "sink",
+    "refrigerator",
+    "book",
+    "clock",
+    "vase",
+    "teddy bear",
+    "bottle",
+    "cup",
+    "bowl",
+    "background"
+   ],
+   "fwiou": 0.4416638482642832
+  },
+  "test_per_frame_full": [
+   {
+    "file": "000000540502.jpg",
+    "h": 427,
+    "w": 640,
+    "pixel_accuracy": 0.7373563386888706,
+    "miou_all_present": 0.06839132980562303,
+    "miou_target24_present": 0.0012923076923076922
+   },
+   {
+    "file": "000000097022.jpg",
+    "h": 428,
+    "w": 640,
+    "pixel_accuracy": 0.9075277453271028,
+    "miou_all_present": 0.15146142391651374,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000445658.jpg",
+    "h": 427,
+    "w": 640,
+    "pixel_accuracy": 0.8032713700234192,
+    "miou_all_present": 0.10098799100521506,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000226058.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.2433203125,
+    "miou_all_present": 0.08139344958480063,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000543047.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.6937535487492087,
+    "miou_all_present": 0.07777530031426128,
+    "miou_target24_present": 0.0002981651376146789
+   },
+   {
+    "file": "000000466986.jpg",
+    "h": 478,
+    "w": 640,
+    "pixel_accuracy": 0.8453606282403172,
+    "miou_all_present": 0.28556987128719247,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000268831.jpg",
+    "h": 200,
+    "w": 256,
+    "pixel_accuracy": 0.8916796875,
+    "miou_all_present": 0.2972265625,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000571804.jpg",
+    "h": 426,
+    "w": 640,
+    "pixel_accuracy": 0.80546875,
+    "miou_all_present": 0.16111325094366616,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000097994.jpg",
+    "h": 427,
+    "w": 640,
+    "pixel_accuracy": 0.45117096018735364,
+    "miou_all_present": 0.06348909187011406,
+    "miou_target24_present": 0.00886724960254372
+   },
+   {
+    "file": "000000316666.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.870042194092827,
+    "miou_all_present": 0.11829902270260445,
+    "miou_target24_present": 0.009555798307316924
+   },
+   {
+    "file": "000000340894.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.6343964082260642,
+    "miou_all_present": 0.12419492988654719,
+    "miou_target24_present": 0.05518541001739208
+   },
+   {
+    "file": "000000255165.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.8188863250468023,
+    "miou_all_present": 0.20181227464665932,
+    "miou_target24_present": 0.10119234038745471
+   },
+   {
+    "file": "000000271116.jpg",
+    "h": 424,
+    "w": 640,
+    "pixel_accuracy": 0.7202859548613978,
+    "miou_all_present": 0.20920052767139977,
+    "miou_target24_present": 0.0404727793696275
+   },
+   {
+    "file": "000000517687.jpg",
+    "h": 360,
+    "w": 640,
+    "pixel_accuracy": 0.06678819444444445,
+    "miou_all_present": 0.02951439081274133,
+    "miou_target24_present": 0.0018441714067837494
+   },
+   {
+    "file": "000000039769.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.015855644650989098,
+    "miou_all_present": 0.004789636645770909,
+    "miou_target24_present": 0.00021066416147123295
+   },
+   {
+    "file": "000000460333.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.840419569751979,
+    "miou_all_present": 0.2802569606408755,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000345252.jpg",
+    "h": 479,
+    "w": 640,
+    "pixel_accuracy": 0.8193685875007952,
+    "miou_all_present": 0.16630391677656758,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000198641.jpg",
+    "h": 479,
+    "w": 640,
+    "pixel_accuracy": 0.709547601274196,
+    "miou_all_present": 0.24924339396315637,
+    "miou_target24_present": 0.14492876835444576
+   },
+   {
+    "file": "000000382696.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.8596354166666667,
+    "miou_all_present": 0.21495363617420296,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000132329.jpg",
+    "h": 640,
+    "w": 426,
+    "pixel_accuracy": 0.08159844483568075,
+    "miou_all_present": 0.027471536884739817,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000029596.jpg",
+    "h": 428,
+    "w": 640,
+    "pixel_accuracy": 0.7808958820093458,
+    "miou_all_present": 0.08679662849129367,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000039477.jpg",
+    "h": 421,
+    "w": 640,
+    "pixel_accuracy": 0.7979216152019002,
+    "miou_all_present": 0.2534949515496457,
+    "miou_target24_present": 0.14588691716358934
+   },
+   {
+    "file": "000000455597.jpg",
+    "h": 446,
+    "w": 640,
+    "pixel_accuracy": 0.8375116359902677,
+    "miou_all_present": 0.16900602239654297,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000458663.jpg",
+    "h": 425,
+    "w": 640,
+    "pixel_accuracy": 0.7475009073861231,
+    "miou_all_present": 0.11831774162535384,
+    "miou_target24_present": 0.008703246581629484
+   },
+   {
+    "file": "000000371699.jpg",
+    "h": 640,
+    "w": 480,
+    "pixel_accuracy": 0.8664831877467991,
+    "miou_all_present": 0.17344249858207286,
+    "miou_target24_present": 8.703051870189147e-05
+   },
+   {
+    "file": "000000344100.jpg",
+    "h": 427,
+    "w": 640,
+    "pixel_accuracy": 0.20747790362399413,
+    "miou_all_present": 0.05823993009525902,
+    "miou_target24_present": 0.02045935342196056
+   },
+   {
+    "file": "000000471893.jpg",
+    "h": 442,
+    "w": 640,
+    "pixel_accuracy": 0.7219442390708102,
+    "miou_all_present": 0.1456968641319682,
+    "miou_target24_present": 0.0010142209038562205
+   },
+   {
+    "file": "000000109313.jpg",
+    "h": 640,
+    "w": 480,
+    "pixel_accuracy": 0.7837416702582635,
+    "miou_all_present": 0.1567483340516527,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000416534.jpg",
+    "h": 355,
+    "w": 640,
+    "pixel_accuracy": 0.8133219263983946,
+    "miou_all_present": 0.14018513371626212,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000214720.jpg",
+    "h": 500,
+    "w": 375,
+    "pixel_accuracy": 0.3630882755531221,
+    "miou_all_present": 0.07321384066842647,
+    "miou_target24_present": 3.036770958057855e-05
+   },
+   {
+    "file": "000000009772.jpg",
+    "h": 640,
+    "w": 550,
+    "pixel_accuracy": 0.9738601613655604,
+    "miou_all_present": 0.32462005378852016,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000365385.jpg",
+    "h": 427,
+    "w": 640,
+    "pixel_accuracy": 0.7058191618584877,
+    "miou_all_present": 0.23527484012683567,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000484351.jpg",
+    "h": 426,
+    "w": 640,
+    "pixel_accuracy": 0.7139556493131419,
+    "miou_all_present": 0.14342189437054037,
+    "miou_target24_present": 0.0003058555518056024
+   },
+   {
+    "file": "000000400082.jpg",
+    "h": 283,
+    "w": 500,
+    "pixel_accuracy": 0.3636262406556452,
+    "miou_all_present": 0.10383654814790969,
+    "miou_target24_present": 0.003795926988978765
+   },
+   {
+    "file": "000000453722.jpg",
+    "h": 427,
+    "w": 640,
+    "pixel_accuracy": 0.8198294789227166,
+    "miou_all_present": 0.20754178008204746,
+    "miou_target24_present": 0.0013583441138421734
+   },
+   {
+    "file": "000000222735.jpg",
+    "h": 640,
+    "w": 474,
+    "pixel_accuracy": 0.2938971012168953,
+    "miou_all_present": 0.05926608786582094,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000012576.jpg",
+    "h": 640,
+    "w": 480,
+    "pixel_accuracy": 0.33620615773573587,
+    "miou_all_present": 0.12974499249916563,
+    "miou_target24_present": 0.04862168758329962
+   },
+   {
+    "file": "000000575081.jpg",
+    "h": 427,
+    "w": 640,
+    "pixel_accuracy": 0.8634494426907502,
+    "miou_all_present": 0.29149132495366115,
+    "miou_target24_present": 0.004084894769558654
+   },
+   {
+    "file": "000000256518.jpg",
+    "h": 426,
+    "w": 640,
+    "pixel_accuracy": 0.15076588975835306,
+    "miou_all_present": 0.040304581779807586,
+    "miou_target24_present": 0.008818704615054193
+   },
+   {
+    "file": "000000318114.jpg",
+    "h": 308,
+    "w": 385,
+    "pixel_accuracy": 0.2079751846010841,
+    "miou_all_present": 0.05199379615027103,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000171190.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.5642243483354485,
+    "miou_all_present": 0.16222046648562433,
+    "miou_target24_present": 0.002256892104646099
+   },
+   {
+    "file": "000000474167.jpg",
+    "h": 640,
+    "w": 427,
+    "pixel_accuracy": 0.5444562060352605,
+    "miou_all_present": 0.18260422459836934,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000054605.jpg",
+    "h": 612,
+    "w": 612,
+    "pixel_accuracy": 0.07568251813035469,
+    "miou_all_present": 0.024476751788504225,
+    "miou_target24_present": 0.011934588919714988
+   },
+   {
+    "file": "000000189752.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.17136241332919383,
+    "miou_all_present": 0.04728743640173579,
+    "miou_target24_present": 0.00930047523815668
+   },
+   {
+    "file": "000000460683.jpg",
+    "h": 640,
+    "w": 478,
+    "pixel_accuracy": 0.8402228021315322,
+    "miou_all_present": 0.2800742673771774,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000180101.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.5375299548830628,
+    "miou_all_present": 0.2399260010626109,
+    "miou_target24_present": 0.11449418530726421
+   },
+   {
+    "file": "000000452084.jpg",
+    "h": 639,
+    "w": 640,
+    "pixel_accuracy": 0.32181856843317913,
+    "miou_all_present": 0.11157866250367242,
+    "miou_target24_present": 0.0008366707641064277
+   },
+   {
+    "file": "000000570471.jpg",
+    "h": 500,
+    "w": 375,
+    "pixel_accuracy": 0.7121499486114495,
+    "miou_all_present": 0.14841590492652143,
+    "miou_target24_present": 0.006728206461678476
+   },
+   {
+    "file": "000000127394.jpg",
+    "h": 640,
+    "w": 409,
+    "pixel_accuracy": 0.2868248752820286,
+    "miou_all_present": 0.048428856980815206,
+    "miou_target24_present": 0.0010279037067565274
+   },
+   {
+    "file": "000000306139.jpg",
+    "h": 426,
+    "w": 640,
+    "pixel_accuracy": 0.7362652433797731,
+    "miou_all_present": 0.15451798320101678,
+    "miou_target24_present": 0.005081500392772977
+   },
+   {
+    "file": "000000000632.jpg",
+    "h": 483,
+    "w": 640,
+    "pixel_accuracy": 0.6377786995748211,
+    "miou_all_present": 0.1602457930734991,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000022892.jpg",
+    "h": 334,
+    "w": 500,
+    "pixel_accuracy": 0.7196567116590499,
+    "miou_all_present": 0.19245429938551215,
+    "miou_target24_present": 0.006197148701040999
+   },
+   {
+    "file": "000000422836.jpg",
+    "h": 240,
+    "w": 320,
+    "pixel_accuracy": 0.8544471201294856,
+    "miou_all_present": 0.21361599652592725,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000064084.jpg",
+    "h": 436,
+    "w": 640,
+    "pixel_accuracy": 0.032265689014013485,
+    "miou_all_present": 0.012984915035396654,
+    "miou_target24_present": 0.005331740805302688
+   },
+   {
+    "file": "000000237517.jpg",
+    "h": 640,
+    "w": 478,
+    "pixel_accuracy": 0.3866227522996823,
+    "miou_all_present": 0.0834270319791925,
+    "miou_target24_present": 0.005548726865731303
+   },
+   {
+    "file": "000000047112.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.5388033500347438,
+    "miou_all_present": 0.13333343334244432,
+    "miou_target24_present": 0.0024732939319408245
+   },
+   {
+    "file": "000000201426.jpg",
+    "h": 490,
+    "w": 640,
+    "pixel_accuracy": 0.6761011731512511,
+    "miou_all_present": 0.291667557953481,
+    "miou_target24_present": 0.1151450134567971
+   },
+   {
+    "file": "000000213547.jpg",
+    "h": 640,
+    "w": 480,
+    "pixel_accuracy": 0.7932311290113031,
+    "miou_all_present": 0.20879604297759097,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000151820.jpg",
+    "h": 427,
+    "w": 640,
+    "pixel_accuracy": 0.7371992118111841,
+    "miou_all_present": 0.15064298384826663,
+    "miou_target24_present": 0.0038474840048417776
+   },
+   {
+    "file": "000000009590.jpg",
+    "h": 427,
+    "w": 640,
+    "pixel_accuracy": 0.7197221335872073,
+    "miou_all_present": 0.11593083107820058,
+    "miou_target24_present": 0.010344658528214933
+   },
+   {
+    "file": "000000463918.jpg",
+    "h": 359,
+    "w": 500,
+    "pixel_accuracy": 0.7675827545624824,
+    "miou_all_present": 0.19218717576260635,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000080932.jpg",
+    "h": 640,
+    "w": 480,
+    "pixel_accuracy": 0.5647040396548626,
+    "miou_all_present": 0.14301624900724375,
+    "miou_target24_present": 0.0016743372758615
+   },
+   {
+    "file": "000000144984.jpg",
+    "h": 640,
+    "w": 426,
+    "pixel_accuracy": 0.6698386450190419,
+    "miou_all_present": 0.22397878055196704,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000385997.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.9167588338484671,
+    "miou_all_present": 0.15364072341836232,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000532058.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.08806186137312044,
+    "miou_all_present": 0.022122058011995537,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000179898.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.7032580586714104,
+    "miou_all_present": 0.17999030395008642,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000501523.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.5874671458880902,
+    "miou_all_present": 0.1470606304424512,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000371529.jpg",
+    "h": 640,
+    "w": 512,
+    "pixel_accuracy": 0.7004058503713914,
+    "miou_all_present": 0.23459316939049787,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000578545.jpg",
+    "h": 474,
+    "w": 640,
+    "pixel_accuracy": 0.39503507221408035,
+    "miou_all_present": 0.16466405939116593,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000222825.jpg",
+    "h": 640,
+    "w": 427,
+    "pixel_accuracy": 0.799549912177986,
+    "miou_all_present": 0.1998874780444965,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000298396.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.7613120649994586,
+    "miou_all_present": 0.10879278150471602,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000434459.jpg",
+    "h": 457,
+    "w": 640,
+    "pixel_accuracy": 0.7830931950511286,
+    "miou_all_present": 0.35096777496438425,
+    "miou_target24_present": 0.13361245222289278
+   },
+   {
+    "file": "000000527750.jpg",
+    "h": 640,
+    "w": 427,
+    "pixel_accuracy": 0.846186695346851,
+    "miou_all_present": 0.1692580860748281,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000527427.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.7820186151894828,
+    "miou_all_present": 0.15997213230978713,
+    "miou_target24_present": 0.002766356687546566
+   },
+   {
+    "file": "000000446005.jpg",
+    "h": 333,
+    "w": 500,
+    "pixel_accuracy": 0.8359279279279279,
+    "miou_all_present": 0.16974139140085248,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000154705.jpg",
+    "h": 464,
+    "w": 640,
+    "pixel_accuracy": 0.8757947198275862,
+    "miou_all_present": 0.1659311715083372,
+    "miou_target24_present": 0.022370028505497488
+   },
+   {
+    "file": "000000052996.jpg",
+    "h": 426,
+    "w": 640,
+    "pixel_accuracy": 0.6725004809517124,
+    "miou_all_present": 0.11630831223395781,
+    "miou_target24_present": 0.0005826778207849503
+   },
+   {
+    "file": "000000322352.jpg",
+    "h": 375,
+    "w": 500,
+    "pixel_accuracy": 0.708544,
+    "miou_all_present": 0.12134947228179045,
+    "miou_target24_present": 0.001222718906126742
+   },
+   {
+    "file": "000000127182.jpg",
+    "h": 640,
+    "w": 427,
+    "pixel_accuracy": 0.8201183258217479,
+    "miou_all_present": 0.11772447259851422,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000275198.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.6088111690305895,
+    "miou_all_present": 0.10871289217536352,
+    "miou_target24_present": 0.0040403662866753875
+   },
+   {
+    "file": "000000007818.jpg",
+    "h": 427,
+    "w": 640,
+    "pixel_accuracy": 0.6614014464744675,
+    "miou_all_present": 0.201996981475318,
+    "miou_target24_present": 0.047131702473370646
+   },
+   {
+    "file": "000000397133.jpg",
+    "h": 427,
+    "w": 640,
+    "pixel_accuracy": 0.7075064234934346,
+    "miou_all_present": 0.10113422358097388,
+    "miou_target24_present": 3.5680389344408527e-06
+   },
+   {
+    "file": "000000357978.jpg",
+    "h": 375,
+    "w": 500,
+    "pixel_accuracy": 0.9127118924098735,
+    "miou_all_present": 0.13948672967580836,
+    "miou_target24_present": 0.010617170791322945
+   },
+   {
+    "file": "000000580410.jpg",
+    "h": 640,
+    "w": 427,
+    "pixel_accuracy": 0.8528433729525693,
+    "miou_all_present": 0.14243819516368714,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000037740.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.7847442564676453,
+    "miou_all_present": 0.08723400362955157,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000429598.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.7473046875,
+    "miou_all_present": 0.1497876227449189,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000089045.jpg",
+    "h": 425,
+    "w": 640,
+    "pixel_accuracy": 0.8767794117647059,
+    "miou_all_present": 0.1124140533269669,
+    "miou_target24_present": 0.003221130616846513
+   },
+   {
+    "file": "000000117908.jpg",
+    "h": 320,
+    "w": 500,
+    "pixel_accuracy": 0.49872787137603697,
+    "miou_all_present": 0.16633330837602814,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000241319.jpg",
+    "h": 476,
+    "w": 640,
+    "pixel_accuracy": 0.8112925921308088,
+    "miou_all_present": 0.20318070380164227,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000107339.jpg",
+    "h": 180,
+    "w": 240,
+    "pixel_accuracy": 0.6334352340769561,
+    "miou_all_present": 0.21466488578375972,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000322959.jpg",
+    "h": 612,
+    "w": 612,
+    "pixel_accuracy": 0.2561169818960906,
+    "miou_all_present": 0.09070853863067663,
+    "miou_target24_present": 0.008107390902519147
+   },
+   {
+    "file": "000000292446.jpg",
+    "h": 612,
+    "w": 612,
+    "pixel_accuracy": 0.8003442062390616,
+    "miou_all_present": 0.31413252281981113,
+    "miou_target24_present": 0.07232254779066123
+   },
+   {
+    "file": "000000069224.jpg",
+    "h": 375,
+    "w": 500,
+    "pixel_accuracy": 0.709725171207273,
+    "miou_all_present": 0.18036794146402274,
+    "miou_target24_present": 0.0002358450834723135
+   },
+   {
+    "file": "000000383443.jpg",
+    "h": 427,
+    "w": 640,
+    "pixel_accuracy": 0.9762734192037471,
+    "miou_all_present": 0.2633416285430434,
+    "miou_target24_present": 0.025566811384466957
+   },
+   {
+    "file": "000000190637.jpg",
+    "h": 640,
+    "w": 428,
+    "pixel_accuracy": 0.5352421098732653,
+    "miou_all_present": 0.17846149032124317,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000057238.jpg",
+    "h": 500,
+    "w": 375,
+    "pixel_accuracy": 0.5353653333333334,
+    "miou_all_present": 0.13384133333333334,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000546964.jpg",
+    "h": 478,
+    "w": 640,
+    "pixel_accuracy": 0.5918622753687375,
+    "miou_all_present": 0.12214790497762103,
+    "miou_target24_present": 0.0008274160548802503
+   },
+   {
+    "file": "000000215114.jpg",
+    "h": 640,
+    "w": 548,
+    "pixel_accuracy": 0.2312800570794943,
+    "miou_all_present": 0.07750919709419439,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000302760.jpg",
+    "h": 375,
+    "w": 500,
+    "pixel_accuracy": 0.7732853333333334,
+    "miou_all_present": 0.2606406405326747,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000512476.jpg",
+    "h": 426,
+    "w": 640,
+    "pixel_accuracy": 0.6599381959379611,
+    "miou_all_present": 0.14659517207093403,
+    "miou_target24_present": 0.0001122939406189642
+   },
+   {
+    "file": "000000066635.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.728193359375,
+    "miou_all_present": 0.14674210370953458,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000197796.jpg",
+    "h": 478,
+    "w": 640,
+    "pixel_accuracy": 0.5815899581589958,
+    "miou_all_present": 0.2038646280203865,
+    "miou_target24_present": 0.0
+   },
+   {
+    "file": "000000182611.jpg",
+    "h": 640,
+    "w": 480,
+    "pixel_accuracy": 0.44354767840376674,
+    "miou_all_present": 0.08560475537108747,
+    "miou_target24_present": 0.003413214960559072
+   },
+   {
+    "file": "000000025603.jpg",
+    "h": 480,
+    "w": 640,
+    "pixel_accuracy": 0.40922587048217685,
+    "miou_all_present": 0.08564521732806431,
+    "miou_target24_present": 0.00012754100933992622
+   },
+   {
+    "file": "000000084674.jpg",
+    "h": 640,
+    "w": 480,
+    "pixel_accuracy": 0.9711071915440725,
+    "miou_all_present": 0.41411331928714146,
+    "miou_target24_present": 0.22811671087533156
+   },
+   {
+    "file": "000000354072.jpg",
+    "h": 640,
+    "w": 359,
+    "pixel_accuracy": 0.6941025417827298,
+    "miou_all_present": 0.17986344196621915,
+    "miou_target24_present": 0.0
+   }
+  ],
+  "note": "from-scratch UNetSmall 16-epoch run early-stopped at epoch 3-4: collapsed to background (val gi24 .0044/.0047/.0064); best.pt = epoch 1; this is the negative from-scratch result."
+ },
+ "baseline_crossdomain": {
+  "schema": "xunjing.home_indoor_seg.crossdomain_baseline/1",
+  "task": "task-50",
+  "baseline": "warehouse_semantic UNetSmall (trained on Isaac P0 synthetic 7 classes: floor/wall/ceiling/shelf/pallet/carton/other; best.pt from results/unet_small_rl)",
+  "baseline_weights": "warehouse_semantic\\results\\unet_small_rl\\best.pt",
+  "target": "COCO val2017 home-indoor test 106 images, 25-class GT (24 targets 0..23 + background 24; ignore 255)",
+  "class_spaces_disjoint": true,
+  "n_images": 106,
+  "seconds": 6.2,
+  "naive_all_to_background": {
+   "miou_all25": 0.0266,
+   "miou_target24": 0.0,
+   "bg_iou": 0.6662,
+   "pixel_accuracy": 0.6662,
+   "note": "all 7 warehouse class predictions mapped to background 24 (best-case background-only mapping); no home target class can be predicted -> target IoU = 0; mIoU_all25 = bgIoU/25"
+  },
+  "binary_nonstuff_foreground": {
+   "warehouse_foreground_classes": [
+    "shelf",
+    "pallet",
+    "carton",
+    "other"
+   ],
+   "home_foreground": "any of 24 target classes (gt<24), ignore 255 excluded",
+   "iou": 0.3094,
+   "precision": 0.3465,
+   "recall": 0.7427,
+   "note": "generic object-vs-stuff cross-domain proxy; not a class-correct segmentation"
+  },
+  "warehouse_pred_distribution_on_home_labeled_pixels": {
+   "floor": 0.0723,
+   "wall": 0.1154,
+   "ceiling": 0.0968,
+   "shelf": 0.1177,
+   "pallet": 0.0143,
+   "carton": 0.4641,
+   "other": 0.1194
+  },
+  "conclusion": "Warehouse UNet cannot produce the 24 home classes (disjoint label space): zero-shot target mIoU 0, naive all->bg mIoU25 ~0.027 (bg IoU ~0.666); binary non-stuff foreground IoU low. This is the expected cross-domain baseline; home UNet is trained on real COCO home GT."
+ },
+ "labels": {
+  "schema": "xunjing.home_indoor_seg.labels/1",
+  "num_classes": 25,
+  "ignore": 255,
+  "classes": [
+   {
+    "id": 0,
+    "en": "chair",
+    "zh": "椅子",
+    "color": "#E08A2E",
+    "coco_id": 62
+   },
+   {
+    "id": 1,
+    "en": "couch",
+    "zh": "沙发",
+    "color": "#5B7DB1",
+    "coco_id": 63
+   },
+   {
+    "id": 2,
+    "en": "potted plant",
+    "zh": "盆栽",
+    "color": "#4B9B58",
+    "coco_id": 64
+   },
+   {
+    "id": 3,
+    "en": "bed",
+    "zh": "床",
+    "color": "#9C6B3C",
+    "coco_id": 65
+   },
+   {
+    "id": 4,
+    "en": "dining table",
+    "zh": "餐桌",
+    "color": "#B86B9B",
+    "coco_id": 67
+   },
+   {
+    "id": 5,
+    "en": "toilet",
+    "zh": "马桶",
+    "color": "#7E8CA0",
+    "coco_id": 70
+   },
+   {
+    "id": 6,
+    "en": "tv",
+    "zh": "电视",
+    "color": "#3C6E9E",
+    "coco_id": 72
+   },
+   {
+    "id": 7,
+    "en": "laptop",
+    "zh": "笔记本电脑",
+    "color": "#C75B5B",
+    "coco_id": 73
+   },
+   {
+    "id": 8,
+    "en": "mouse",
+    "zh": "鼠标",
+    "color": "#8A6FB0",
+    "coco_id": 74
+   },
+   {
+    "id": 9,
+    "en": "remote",
+    "zh": "遥控器",
+    "color": "#D4A017",
+    "coco_id": 75
+   },
+   {
+    "id": 10,
+    "en": "keyboard",
+    "zh": "键盘",
+    "color": "#5E8C61",
+    "coco_id": 76
+   },
+   {
+    "id": 11,
+    "en": "cell phone",
+    "zh": "手机",
+    "color": "#D06A8E",
+    "coco_id": 77
+   },
+   {
+    "id": 12,
+    "en": "microwave",
+    "zh": "微波炉",
+    "color": "#A07850",
+    "coco_id": 78
+   },
+   {
+    "id": 13,
+    "en": "oven",
+    "zh": "烤箱",
+    "color": "#B24C3D",
+    "coco_id": 79
+   },
+   {
+    "id": 14,
+    "en": "toaster",
+    "zh": "烤面包机",
+    "color": "#E0A96D",
+    "coco_id": 80
+   },
+   {
+    "id": 15,
+    "en": "sink",
+    "zh": "水槽",
+    "color": "#58A6A6",
+    "coco_id": 81
+   },
+   {
+    "id": 16,
+    "en": "refrigerator",
+    "zh": "冰箱",
+    "color": "#6C8EBF",
+    "coco_id": 82
+   },
+   {
+    "id": 17,
+    "en": "book",
+    "zh": "书",
+    "color": "#C9A227",
+    "coco_id": 84
+   },
+   {
+    "id": 18,
+    "en": "clock",
+    "zh": "时钟",
+    "color": "#8C6D62",
+    "coco_id": 85
+   },
+   {
+    "id": 19,
+    "en": "vase",
+    "zh": "花瓶",
+    "color": "#7FA37A",
+    "coco_id": 86
+   },
+   {
+    "id": 20,
+    "en": "teddy bear",
+    "zh": "泰迪熊",
+    "color": "#C98B5A",
+    "coco_id": 88
+   },
+   {
+    "id": 21,
+    "en": "bottle",
+    "zh": "瓶子",
+    "color": "#3B8EA5",
+    "coco_id": 44
+   },
+   {
+    "id": 22,
+    "en": "cup",
+    "zh": "杯子",
+    "color": "#D98B5F",
+    "coco_id": 47
+   },
+   {
+    "id": 23,
+    "en": "bowl",
+    "zh": "碗",
+    "color": "#9B7EBD",
+    "coco_id": 51
+   },
+   {
+    "id": 24,
+    "en": "background",
+    "zh": "背景/其他",
+    "color": "#202020",
+    "coco_id": null,
+    "note": "not covered by any COCO annotation (walls/floor/misc stuff); non-target COCO objects are ignore 255"
+   }
+  ],
+  "note": "0..23 = home_indoor_det 24 target classes (same IDs/colors as detection labels); 24 = background; 255 ignore (crowd + non-target COCO objects)."
+ },
+ "seg_stats": {
+  "schema": "xunjing.home_indoor_seg.stats/1",
+  "source": "COCO val2017 instances_val2017.json segmentation polygons/RLE (same 699 images/split as home_indoor_det)",
+  "class_order": [
+   "chair",
+   "couch",
+   "potted plant",
+   "bed",
+   "dining table",
+   "toilet",
+   "tv",
+   "laptop",
+   "mouse",
+   "remote",
+   "keyboard",
+   "cell phone",
+   "microwave",
+   "oven",
+   "toaster",
+   "sink",
+   "refrigerator",
+   "book",
+   "clock",
+   "vase",
+   "teddy bear",
+   "bottle",
+   "cup",
+   "bowl",
+   "background"
+  ],
+  "ignore": 255,
+  "background_id": 24,
+  "states": "0..23=24 target classes; 24=background (not covered by any COCO annotation); 255=ignore (crowd + non-target COCO object instances)",
+  "splits": {
+   "train": {
+    "images": 489,
+    "pixels_total": 134437883,
+    "labeled_pixels": 114661707,
+    "ignore_pixels": 19776176,
+    "ignore_pct": 14.71,
+    "pixel_counts": {
+     "chair": 2839662,
+     "couch": 3024340,
+     "potted plant": 452685,
+     "bed": 3205750,
+     "dining table": 12105226,
+     "toilet": 566015,
+     "tv": 2857746,
+     "laptop": 792702,
+     "mouse": 81563,
+     "remote": 99205,
+     "keyboard": 543543,
+     "cell phone": 156522,
+     "microwave": 360155,
+     "oven": 1179713,
+     "toaster": 10641,
+     "sink": 988438,
+     "refrigerator": 1854364,
+     "book": 602125,
+     "clock": 57322,
+     "vase": 283301,
+     "teddy bear": 465005,
+     "bottle": 1034912,
+     "cup": 1497264,
+     "bowl": 3085965
+    },
+    "background_pixels": 76517543,
+    "class_pct_of_labeled": {
+     "chair": 2.477,
+     "couch": 2.638,
+     "potted plant": 0.395,
+     "bed": 2.796,
+     "dining table": 10.557,
+     "toilet": 0.494,
+     "tv": 2.492,
+     "laptop": 0.691,
+     "mouse": 0.071,
+     "remote": 0.087,
+     "keyboard": 0.474,
+     "cell phone": 0.137,
+     "microwave": 0.314,
+     "oven": 1.029,
+     "toaster": 0.009,
+     "sink": 0.862,
+     "refrigerator": 1.617,
+     "book": 0.525,
+     "clock": 0.05,
+     "vase": 0.247,
+     "teddy bear": 0.406,
+     "bottle": 0.903,
+     "cup": 1.306,
+     "bowl": 2.691
+    },
+    "background_pct_of_labeled": 66.733,
+    "images_with_class": {
+     "chair": 195,
+     "couch": 96,
+     "potted plant": 68,
+     "bed": 41,
+     "dining table": 225,
+     "toilet": 40,
+     "tv": 113,
+     "laptop": 58,
+     "mouse": 43,
+     "remote": 59,
+     "keyboard": 47,
+     "cell phone": 40,
+     "microwave": 34,
+     "oven": 62,
+     "toaster": 2,
+     "sink": 89,
+     "refrigerator": 55,
+     "book": 94,
+     "clock": 29,
+     "vase": 52,
+     "teddy bear": 17,
+     "bottle": 158,
+     "cup": 171,
+     "bowl": 140
+    }
+   },
+   "val": {
+    "images": 104,
+    "pixels_total": 29268370,
+    "labeled_pixels": 24267679,
+    "ignore_pixels": 5000691,
+    "ignore_pct": 17.086,
+    "pixel_counts": {
+     "chair": 652155,
+     "couch": 769627,
+     "potted plant": 40669,
+     "bed": 648869,
+     "dining table": 2703616,
+     "toilet": 52537,
+     "tv": 630864,
+     "laptop": 261499,
+     "mouse": 5229,
+     "remote": 34845,
+     "keyboard": 117901,
+     "cell phone": 5344,
+     "microwave": 19191,
+     "oven": 237267,
+     "toaster": 3901,
+     "sink": 281480,
+     "refrigerator": 305733,
+     "book": 102356,
+     "clock": 11317,
+     "vase": 34870,
+     "teddy bear": 265082,
+     "bottle": 271613,
+     "cup": 287457,
+     "bowl": 555829
+    },
+    "background_pixels": 15968428,
+    "class_pct_of_labeled": {
+     "chair": 2.687,
+     "couch": 3.171,
+     "potted plant": 0.168,
+     "bed": 2.674,
+     "dining table": 11.141,
+     "toilet": 0.216,
+     "tv": 2.6,
+     "laptop": 1.078,
+     "mouse": 0.022,
+     "remote": 0.144,
+     "keyboard": 0.486,
+     "cell phone": 0.022,
+     "microwave": 0.079,
+     "oven": 0.978,
+     "toaster": 0.016,
+     "sink": 1.16,
+     "refrigerator": 1.26,
+     "book": 0.422,
+     "clock": 0.047,
+     "vase": 0.144,
+     "teddy bear": 1.092,
+     "bottle": 1.119,
+     "cup": 1.185,
+     "bowl": 2.29
+    },
+    "background_pct_of_labeled": 65.801,
+    "images_with_class": {
+     "chair": 46,
+     "couch": 24,
+     "potted plant": 8,
+     "bed": 13,
+     "dining table": 50,
+     "toilet": 4,
+     "tv": 29,
+     "laptop": 17,
+     "mouse": 8,
+     "remote": 17,
+     "keyboard": 10,
+     "cell phone": 5,
+     "microwave": 5,
+     "oven": 8,
+     "toaster": 2,
+     "sink": 13,
+     "refrigerator": 9,
+     "book": 19,
+     "clock": 11,
+     "vase": 13,
+     "teddy bear": 2,
+     "bottle": 40,
+     "cup": 34,
+     "bowl": 22
+    }
+   },
+   "test": {
+    "images": 106,
+    "pixels_total": 28991932,
+    "labeled_pixels": 24518367,
+    "ignore_pixels": 4473565,
+    "ignore_pct": 15.43,
+    "pixel_counts": {
+     "chair": 576391,
+     "couch": 741489,
+     "potted plant": 196068,
+     "bed": 554225,
+     "dining table": 2758025,
+     "toilet": 78511,
+     "tv": 429228,
+     "laptop": 110169,
+     "mouse": 5479,
+     "remote": 69144,
+     "keyboard": 111159,
+     "cell phone": 96102,
+     "microwave": 47750,
+     "oven": 228150,
+     "toaster": 2280,
+     "sink": 283320,
+     "refrigerator": 816161,
+     "book": 110178,
+     "clock": 5317,
+     "vase": 18430,
+     "teddy bear": 70955,
+     "bottle": 208141,
+     "cup": 304531,
+     "bowl": 363767
+    },
+    "background_pixels": 16333397,
+    "class_pct_of_labeled": {
+     "chair": 2.351,
+     "couch": 3.024,
+     "potted plant": 0.8,
+     "bed": 2.26,
+     "dining table": 11.249,
+     "toilet": 0.32,
+     "tv": 1.751,
+     "laptop": 0.449,
+     "mouse": 0.022,
+     "remote": 0.282,
+     "keyboard": 0.453,
+     "cell phone": 0.392,
+     "microwave": 0.195,
+     "oven": 0.931,
+     "toaster": 0.009,
+     "sink": 1.156,
+     "refrigerator": 3.329,
+     "book": 0.449,
+     "clock": 0.022,
+     "vase": 0.075,
+     "teddy bear": 0.289,
+     "bottle": 0.849,
+     "cup": 1.242,
+     "bowl": 1.484
+    },
+    "background_pct_of_labeled": 66.617,
+    "images_with_class": {
+     "chair": 48,
+     "couch": 21,
+     "potted plant": 19,
+     "bed": 7,
+     "dining table": 52,
+     "toilet": 3,
+     "tv": 21,
+     "laptop": 13,
+     "mouse": 6,
+     "remote": 12,
+     "keyboard": 8,
+     "cell phone": 2,
+     "microwave": 7,
+     "oven": 15,
+     "toaster": 2,
+     "sink": 22,
+     "refrigerator": 13,
+     "book": 22,
+     "clock": 9,
+     "vase": 13,
+     "teddy bear": 2,
+     "bottle": 32,
+     "cup": 32,
+     "bowl": 24
+    }
+   }
+  },
+  "sanity": {
+   "target_anns": 5718,
+   "ignore_anns": 2668,
+   "ann_area_ratio_median": 1.0581,
+   "ann_area_ratio_p10": 1.0127,
+   "ann_area_ratio_p90": 1.2168,
+   "bbox_inside_frac_mean": 1.0,
+   "bbox_inside_frac_min": 1.0,
+   "note": "ann_area_ratio = decoded mask pixels / COCO segmentation area (occlusion/overlap may reduce); bbox_inside = decoded pixels inside COCO bbox+2px; mask sizes equal image sizes."
+  }
+ },
+ "history_deeplab": [
+  {
+   "epoch": 1,
+   "val_miou_target24": 0.1444,
+   "val_miou_all25": 0.1664,
+   "val_pixel_accuracy": 0.6879,
+   "epoch_s": 53.78
+  },
+  {
+   "epoch": 2,
+   "val_miou_target24": 0.1634,
+   "val_miou_all25": 0.1854,
+   "val_pixel_accuracy": 0.6965,
+   "epoch_s": 47.81
+  },
+  {
+   "epoch": 3,
+   "val_miou_target24": 0.181,
+   "val_miou_all25": 0.2014,
+   "val_pixel_accuracy": 0.6744,
+   "epoch_s": 55.46
+  },
+  {
+   "epoch": 4,
+   "val_miou_target24": 0.1521,
+   "val_miou_all25": 0.1739,
+   "val_pixel_accuracy": 0.6784,
+   "epoch_s": 58.65
+  },
+  {
+   "epoch": 5,
+   "val_miou_target24": 0.1886,
+   "val_miou_all25": 0.2088,
+   "val_pixel_accuracy": 0.6886,
+   "epoch_s": 58.46
+  },
+  {
+   "epoch": 6,
+   "val_miou_target24": 0.1754,
+   "val_miou_all25": 0.1967,
+   "val_pixel_accuracy": 0.7003,
+   "epoch_s": 70.48
+  },
+  {
+   "epoch": 7,
+   "val_miou_target24": 0.1813,
+   "val_miou_all25": 0.2025,
+   "val_pixel_accuracy": 0.7073,
+   "epoch_s": 57.53
+  },
+  {
+   "epoch": 8,
+   "val_miou_target24": 0.1801,
+   "val_miou_all25": 0.2015,
+   "val_pixel_accuracy": 0.7085,
+   "epoch_s": 57.39
+  },
+  {
+   "epoch": 9,
+   "val_miou_target24": 0.1751,
+   "val_miou_all25": 0.1965,
+   "val_pixel_accuracy": 0.7051,
+   "epoch_s": 57.45
+  }
+ ],
+ "history_unet": [
+  {
+   "epoch": 1,
+   "val_miou_target24": 0.0064,
+   "val_miou_all25": 0.0325,
+   "val_pixel_accuracy": 0.6438
+  },
+  {
+   "epoch": 2,
+   "val_miou_target24": 0.0047,
+   "val_miou_all25": 0.0313,
+   "val_pixel_accuracy": 0.6659
+  },
+  {
+   "epoch": 3,
+   "val_miou_target24": 0.0064,
+   "val_miou_all25": 0.033,
+   "val_pixel_accuracy": 0.6661
+  }
+ ]
+}

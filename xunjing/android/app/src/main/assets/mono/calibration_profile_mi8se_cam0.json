@@ -1,0 +1,82 @@
+{
+  "schema": "xunjing.calibration_profile.v1",
+  "profile_id": "mi8se_cam0_20261228_134634_raw_v1",
+  "title": "Xiaomi MI 8 SE 后置主摄(cam0) ChArUco 内参标定｜原始传感器坐标系；相机-IMU旋转为探索性，平移未标定",
+  "camera_id": "0",
+  "source": "Mi 8 SE real screen-ChArUco session_20261228_134634 (14 accepted/18 total); xunjing/calibration/calibrate_phone.py OpenCV4.2 standard model; raw-sensor orientation; RMS 0.5837 px",
+  "calibrated_at": "2026-12-28T05:56:43.435546Z",
+  "verified": true,
+  "verification": {
+    "status": "intrinsics_passed",
+    "note": "14-image fit RMS=0.5837px; 7-fold leave-2-out mean=0.6373px; 4 excluded artifact photos re-evaluated 1.16-1.48px; intrinsics verified; camera-IMU translation/time offset NOT calibrated and rotation is exploratory",
+    "intrinsics_rms_px": 0.58369,
+    "intrinsics_used_images": 14,
+    "intrinsics_holdout_mean_rms_px": 0.5005002967064679
+  },
+  "intrinsics": {
+    "model": "pinhole_radial_tangential_5",
+    "image_size": [
+      4032,
+      3024
+    ],
+    "K": [
+      [
+        2876.867383111723,
+        0.0,
+        2005.253652640445
+      ],
+      [
+        0.0,
+        2877.9830731365964,
+        1515.032542438952
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.17833069561547518,
+      -0.8158527947500641,
+      -0.0002680011737477864,
+      0.0010934806915014101,
+      1.0515157609729542
+    ],
+    "distortion_order": "k1,k2,p1,p2,k3 OpenCV",
+    "coordinate_frame": "Camera2 raw sensor image orientation (4032x3024 landscape; JPEG EXIF Orientation=6 would rotate 90deg CW for portrait display)",
+    "rms_px": 0.58369
+  },
+  "extrinsics": {
+    "convention": "p_imu = R * p_cam + t",
+    "frame": "imu_from_raw_camera",
+    "R": [
+      [
+        -0.009930680885055382,
+        -0.9999320917301064,
+        0.006098647834824379
+      ],
+      [
+        -0.9999413135093276,
+        0.009956814382323825,
+        0.0042698225486187055
+      ],
+      [
+        -0.004330255696831184,
+        -0.006055887681418959,
+        -0.9999722871709946
+      ]
+    ],
+    "quaternion_xyzw": [
+      -0.7035774285577273,
+      0.7106088555665441,
+      -0.0006283573300589836,
+      0.003669002803005092
+    ],
+    "rotation_status": "exploratory_rotation_only",
+    "translation_t": null,
+    "timeshift_s": null,
+    "note": "ROTATION ONLY: p_imu = R*p_cam + t; R is exploratory hand-eye estimate from 14 still PnP orientations + 50Hz gyro (relative errors mean 0.380deg, max 0.837deg; LOOCV max 0.953deg). Translation lever arm t and timeshift are NOT calibrated. Profile remains PARTIAL (amber) because camera-IMU translation is missing; do not claim complete 6DoF camera-IMU extrinsics."
+  },
+  "note": "App state should be PARTIAL amber: valid intrinsics imported; camera-IMU R is rotation-only exploratory; translation t missing. Never set t=[0,0,0] to force FULL. Full-VIO profile requires a dedicated dynamic camera-IMU calibration with measured target scale and continuous/high-rate image+IMU data."
+}

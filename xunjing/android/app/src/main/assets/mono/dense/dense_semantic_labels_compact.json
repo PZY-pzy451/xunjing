@@ -1,0 +1,221 @@
+{
+ "schema": "xunjing.dense_semantic.labels_compact/1",
+ "asset_id": "euroc_mh01_dense_vo01",
+ "vertices": 42025,
+ "triangles": 70735,
+ "label_id_scheme": {
+  "oiv7_object_ids": "0..600 = OIV7-601 class ids (canonicalised; currently only Person 381 detected)",
+  "structure_heuristic_ids": {
+   "65001": "floor",
+   "65002": "wall_vertical",
+   "65003": "ceiling_overhead"
+  },
+  "unlabeled": 65535
+ },
+ "labels": [
+  {
+   "id": 381,
+   "en": "Person",
+   "zh": "人",
+   "color": "#EF7150",
+   "rgb": [
+    239,
+    113,
+    80
+   ],
+   "argb": 4293882192,
+   "group": "person",
+   "group_zh": "人物 / 服饰",
+   "source_kind": "object_detector",
+   "note": "COCO-320 person (and OIV7 Person/Man/Woman if any) canonicalised to OIV7 Person id 381"
+  },
+  {
+   "en": "floor",
+   "zh": "地面/地板",
+   "color": "#C9B18A",
+   "rgb": [
+    201,
+    177,
+    138
+   ],
+   "group": "structure",
+   "group_zh": "结构/几何（启发式）",
+   "source_kind": "structure_heuristic",
+   "confidence_note": "height+normal heuristic; not a detector class",
+   "id": 65001
+  },
+  {
+   "en": "wall_vertical",
+   "zh": "墙面/竖直结构",
+   "color": "#7FA3C4",
+   "rgb": [
+    127,
+    163,
+    196
+   ],
+   "group": "structure",
+   "group_zh": "结构/几何（启发式）",
+   "source_kind": "structure_heuristic",
+   "confidence_note": "vertical normal heuristic (wall / rack / pipes); not a detector class",
+   "id": 65002
+  },
+  {
+   "en": "ceiling_overhead",
+   "zh": "顶棚/上部结构",
+   "color": "#B2A1D6",
+   "rgb": [
+    178,
+    161,
+    214
+   ],
+   "group": "structure",
+   "group_zh": "结构/几何（启发式）",
+   "source_kind": "structure_heuristic",
+   "confidence_note": "high relative height heuristic; includes overhead pipes/structures; not a detector class",
+   "id": 65003
+  },
+  {
+   "en": "unlabeled",
+   "zh": "未标注",
+   "color": "#4B5560",
+   "rgb": [
+    75,
+    85,
+    96
+   ],
+   "group": "none",
+   "group_zh": "未标注",
+   "source_kind": "none",
+   "confidence_note": "no detector votes and no confident structure rule",
+   "id": 65535
+  }
+ ],
+ "histogram": [
+  {
+   "id": 65535,
+   "en": "unlabeled",
+   "zh": "未标注",
+   "color": "#4B5560",
+   "source_kind": "none",
+   "vertices": 15386,
+   "pct": 36.612
+  },
+  {
+   "id": 65002,
+   "en": "wall_vertical",
+   "zh": "墙面/竖直结构",
+   "color": "#7FA3C4",
+   "source_kind": "structure_heuristic",
+   "vertices": 11997,
+   "pct": 28.547
+  },
+  {
+   "id": 65003,
+   "en": "ceiling_overhead",
+   "zh": "顶棚/上部结构",
+   "color": "#B2A1D6",
+   "source_kind": "structure_heuristic",
+   "vertices": 9746,
+   "pct": 23.191
+  },
+  {
+   "id": 381,
+   "en": "Person",
+   "zh": "人",
+   "color": "#EF7150",
+   "source_kind": "object_detector",
+   "vertices": 2531,
+   "pct": 6.023
+  },
+  {
+   "id": 65001,
+   "en": "floor",
+   "zh": "地面/地板",
+   "color": "#C9B18A",
+   "source_kind": "structure_heuristic",
+   "vertices": 2365,
+   "pct": 5.628
+  }
+ ],
+ "detection": {
+  "providers": {
+   "coco320": {
+    "model": "yolov8n-320.onnx",
+    "conf": 0.35,
+    "iou": 0.45,
+    "max_det": 50,
+    "filter": "all",
+    "role": "primary"
+   },
+   "oiv7320_new": {
+    "model": "yolov8n-oiv7-320.onnx",
+    "conf": 0.25,
+    "iou": 0.45,
+    "max_det": 30,
+    "filter": "new(new_indoor 29)",
+    "role": "auxiliary new indoor classes"
+   }
+  },
+  "raw_counts": {
+   "coco320:bench": 5,
+   "coco320:boat": 1,
+   "coco320:person": 53
+  },
+  "accepted_counts": {
+   "Person": 53
+  },
+  "rejected_counts": {
+   "coco320:bench": 5,
+   "coco320:boat": 1
+  },
+  "frames_total": 57,
+  "mesh_label_policy": {
+   "giant_area_frac_reject": 0.3,
+   "giant_border_count_reject": 3,
+   "note": "Detections covering >30% of the image or touching >=3 borders are rejected as whole-scene/low-quality boxes for mesh labelling (raw detections kept below). No class-specific cherry-picking."
+  }
+ },
+ "coverage": {
+  "total_vertices": 42025,
+  "object_semantic_vertices": 2531,
+  "object_semantic_pct": 6.023,
+  "structure_heuristic_vertices": 24108,
+  "structure_heuristic_pct": 57.366,
+  "unlabeled_vertices": 15386,
+  "unlabeled_pct": 36.612,
+  "labeled_total_vertices": 26639,
+  "labeled_total_pct": 63.388,
+  "headline": "Object-level detector semantics only cover Person (6.0% of vertices); structure heuristic adds floor/wall/ceiling (57.4%); rest unlabeled (36.6%). Not a full semantic segmentation."
+ },
+ "dynamic": {
+  "dynamic_vertices": 2531,
+  "dynamic_pct": 6.023,
+  "dynamic_triangles": 5070,
+  "dynamic_triangles_pct": 7.168,
+  "static_vertices": 39476,
+  "static_triangles": 65665,
+  "removed_triangles_any_dynamic": 5070,
+  "removed_triangles_all_dynamic": 4352,
+  "boundary_edge_delta": 0
+ },
+ "structure_rule": {
+  "definition": "hrel = (vertex - nearest_camera_center) dot up_nearest (up = -Rwc[:,1]); ndrel = normal dot up_nearest; applied only to non-detector vertices",
+  "floor": "hrel <= -4.5 and ndrel > -0.15",
+  "ceiling": "hrel >= 9.5 and ndrel < 0.35",
+  "wall": "|ndrel| < 0.35 and -4.5 < hrel < 9.5",
+  "counts_before_person_override": {
+   "floor": 2365,
+   "ceiling": 9746,
+   "wall": 13554
+  },
+  "caveat": "coarse heuristic; EuRoC VO has relative scale/drift, mesh is fragmented/uneven; floor=lowest 5.6% height band etc.; no ground-truth semantic labels; not a learned segmentation."
+ },
+ "caveats": [
+  "No semantic GT; no accuracy/precision/recall claim. Detections are 2D zero-shot COCO/OIV7 boxes on grayscale EuRoC (severe domain shift), not a segmentation model.",
+  "Object-level labels: Person only (53 frames, 53 boxes); COCO bench (5) and boat (1) were whole-scene boxes (area 38-72%, touching borders) rejected by geometric policy; OIV7 new-class detections = 0 at conf .25/.20/.15.",
+  "Structure labels are geometric heuristics on relative height/normal (no gravity alignment; VO drift/tilt); no plane fitting; 'wall' includes vertical racks/pipes; 'ceiling' includes overhead pipes; coarse only.",
+  "2D box back-projection + 25% depth tolerance + 2% box inset reduces occlusion/background leakage but boundary noise remains; person region may include some background vertices or miss ghost/smeared geometry from monocular TSDF.",
+  "Dynamic removal deletes triangles touching Person vertices without inpainting; boundary edges increase; static mesh is not watertight.",
+  "No temporal tracking; same person assumed across frames; moving person in TSDF may be smeared; no velocity/dynamic object classification beyond Person."
+ ]
+}

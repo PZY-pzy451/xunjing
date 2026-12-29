@@ -1,0 +1,120 @@
+# Standalone CMake build for the Xunjing stereo-depth + IMU tightly coupled
+# point-to-plane IESKF prototype (task-4).
+#
+# The core Day-1 CMakeLists.txt is intentionally NOT modified.  This file is a
+# separate build description:
+#   - header-only core headers: include/xunjing/slam/{types,math,imu,map}
+#   - pipeline sources: src/fusion/engine.cpp, src/vision/sgbm_stereo.cpp
+#   - executables: test_pipeline (assertions) and replay_synthetic (report)
+#
+# CMake 3.16 has no "-f <alternate CMakeLists>" switch, so tools/run_pipeline_wsl.sh
+# copies this file to build/pipeline_build/_cmake_src/CMakeLists.txt and configures
+# with -DXUNJING_PROJECT_ROOT=<project root>.  The file also works directly if
+# used as a CMakeLists.txt placed at the project root (or included from one).
+#
+# Dependencies: Eigen3 (3.3.7 in WSL); OpenCV 4.x optional (SGBM wrapper only).
+# If OpenCV is not found the SGBM wrapper compiles to a stub and the synthetic
+# depth front-end + IESKF still build; the SGBM smoke test is then skipped.
+
+cmake_minimum_required(VERSION 3.16)
+
+if(NOT DEFINED XUNJING_PROJECT_ROOT)
+  set(XUNJING_PROJECT_ROOT "${CMAKE_CURRENT_LIST_DIR}")
+endif()
+get_filename_component(XUNJING_PROJECT_ROOT "${XUNJING_PROJECT_ROOT}" ABSOLUTE)
+message(STATUS "Xunjing project root: ${XUNJING_PROJECT_ROOT}")
+
+project(xunjing_stereo_inertial_pipeline VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+  set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+endif()
+
+# The WSL box has 2 cores / 1 GB RAM; O2 (not O3) keeps Eigen TU memory sane.
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  set(CMAKE_CXX_FLAGS_RELEASE "-O2 -DNDEBUG")
+endif()
+
+option(XUNJING_PIPELINE_WITH_OPENCV "Build the optional OpenCV SGBM wrapper" ON)
+
+# ---- Eigen3 (header-only) ---------------------------------------------------
+find_package(Eigen3 3.3 QUIET NO_MODULE)
+set(XUNJING_PIPELINE_EIGEN_TARGET "")
+if(TARGET Eigen3::Eigen)
+  set(XUNJING_PIPELINE_EIGEN_TARGET Eigen3::Eigen)
+  message(STATUS "Eigen3 package found: Eigen3::Eigen")
+else()
+  find_path(XUNJING_EIGEN3_INCLUDE_DIR NAMES Eigen/Core
+            PATHS /usr/include/eigen3 /usr/local/include/eigen3 REQUIRED)
+  message(STATUS "Eigen3 package not found; using include dir ${XUNJING_EIGEN3_INCLUDE_DIR}")
+endif()
+
+# ---- OpenCV (optional; SGBM wrapper only) -----------------------------------
+set(XUNJING_PIPELINE_OPENCV_FOUND FALSE)
+if(XUNJING_PIPELINE_WITH_OPENCV)
+  find_package(OpenCV QUIET COMPONENTS core imgproc calib3d imgcodecs)
+  if(OpenCV_FOUND)
+    set(XUNJING_PIPELINE_OPENCV_FOUND TRUE)
+    message(STATUS "OpenCV ${OpenCV_VERSION} found: ${OpenCV_LIBS}")
+  else()
+    message(STATUS "OpenCV not found -- SGBM wrapper will be a stub (synthetic pipeline still builds)")
+  endif()
+endif()
+
+add_library(xunjing_pipeline STATIC
+  ${XUNJING_PROJECT_ROOT}/src/fusion/engine.cpp
+  ${XUNJING_PROJECT_ROOT}/src/vision/sgbm_stereo.cpp
+)
+target_include_directories(xunjing_pipeline PUBLIC
+  ${XUNJING_PROJECT_ROOT}/include
+)
+if(XUNJING_PIPELINE_EIGEN_TARGET)
+  target_link_libraries(xunjing_pipeline PUBLIC ${XUNJING_PIPELINE_EIGEN_TARGET})
+else()
+  target_include_directories(xunjing_pipeline SYSTEM PUBLIC ${XUNJING_EIGEN3_INCLUDE_DIR})
+endif()
+if(XUNJING_PIPELINE_OPENCV_FOUND)
+  target_compile_definitions(xunjing_pipeline PUBLIC XUNJING_HAVE_OPENCV=1)
+  target_include_directories(xunjing_pipeline SYSTEM PUBLIC ${OpenCV_INCLUDE_DIRS})
+  target_link_libraries(xunjing_pipeline PUBLIC ${OpenCV_LIBS})
+endif()
+target_compile_features(xunjing_pipeline PUBLIC cxx_std_17)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(xunjing_pipeline PRIVATE -Wall -Wextra)
+endif()
+
+# ---- test_pipeline ----------------------------------------------------------
+add_executable(test_pipeline ${XUNJING_PROJECT_ROOT}/tests/test_pipeline.cpp)
+target_link_libraries(test_pipeline PRIVATE xunjing_pipeline)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(test_pipeline PRIVATE -Wall -Wextra)
+endif()
+
+# ---- replay_synthetic -------------------------------------------------------
+add_executable(replay_synthetic ${XUNJING_PROJECT_ROOT}/tools/replay_synthetic.cpp)
+target_link_libraries(replay_synthetic PRIVATE xunjing_pipeline)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(replay_synthetic PRIVATE -Wall -Wextra)
+endif()
+
+# ---- replay_isaac_real (task-5: real Isaac P0 RGB stereo -> SGBM -> IESKF) ---
+# Requires OpenCV (SGBM + PNG decoding).  Does not touch the synthetic outputs.
+if(XUNJING_PIPELINE_OPENCV_FOUND)
+  add_executable(replay_isaac_real ${XUNJING_PROJECT_ROOT}/tools/replay_isaac_real.cpp)
+  target_link_libraries(replay_isaac_real PRIVATE xunjing_pipeline)
+  if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(replay_isaac_real PRIVATE -Wall -Wextra)
+  endif()
+endif()
+
+enable_testing()
+add_test(NAME pipeline_tests COMMAND test_pipeline)
+set_tests_properties(pipeline_tests PROPERTIES TIMEOUT 600)
+
+message(STATUS "Pipeline targets: xunjing_pipeline, test_pipeline, replay_synthetic "
+               "(OpenCV=${XUNJING_PIPELINE_OPENCV_FOUND})")

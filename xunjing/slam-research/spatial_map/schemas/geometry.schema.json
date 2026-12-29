@@ -1,0 +1,282 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "xunjing.spatial.geometry.v1",
+  "title": "Xunjing spatial geometry output (planes/lines/residuals)",
+  "type": "object",
+  "required": [
+    "schema",
+    "schema_version",
+    "dataset",
+    "input_point_count",
+    "plane_parameters",
+    "planes",
+    "line_parameters",
+    "lines",
+    "residual_count",
+    "residual_indices",
+    "residual_points",
+    "summary"
+  ],
+  "properties": {
+    "schema": {
+      "const": "xunjing.spatial.geometry.v1"
+    },
+    "schema_version": {
+      "type": "string"
+    },
+    "dataset": {
+      "type": "string"
+    },
+    "input_path": {
+      "type": "string"
+    },
+    "note": {
+      "type": "string"
+    },
+    "units": {
+      "type": "string"
+    },
+    "input_point_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "plane_parameters": {
+      "type": "object"
+    },
+    "planes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "normal",
+          "d",
+          "centroid",
+          "extent_min",
+          "extent_max",
+          "inlier_count",
+          "inlier_ratio",
+          "rms",
+          "orientation",
+          "inlier_indices"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "normal": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "d": {
+            "type": "number"
+          },
+          "centroid": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "extent_min": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "extent_max": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "inlier_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "inlier_ratio": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 1.0
+          },
+          "rms": {
+            "type": "number",
+            "minimum": 0.0
+          },
+          "orientation": {
+            "type": "string",
+            "enum": [
+              "horizontal",
+              "vertical",
+              "slanted",
+              "unknown"
+            ]
+          },
+          "inlier_indices": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "line_parameters": {
+      "type": "object"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "point",
+          "direction",
+          "start",
+          "end",
+          "inlier_count",
+          "length",
+          "rms",
+          "inlier_indices"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "point": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "direction": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "start": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "end": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "inlier_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "length": {
+            "type": "number",
+            "minimum": 0.0
+          },
+          "rms": {
+            "type": "number",
+            "minimum": 0.0
+          },
+          "inlier_indices": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "residual_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "residual_indices": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "residual_points": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+      }
+    },
+    "line_residual_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "plane_count",
+        "line_count",
+        "plane_inlier_total",
+        "residual_count",
+        "residual_ratio",
+        "hypotheses_plane",
+        "hypotheses_line"
+      ],
+      "properties": {
+        "plane_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "line_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "plane_inlier_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "residual_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "residual_ratio": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "hypotheses_plane": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hypotheses_line": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

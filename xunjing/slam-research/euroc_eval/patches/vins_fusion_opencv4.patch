@@ -1,0 +1,63 @@
+diff --git a/camera_models/CMakeLists.txt b/camera_models/CMakeLists.txt
+index 3b61190..709aafc 100644
+--- a/camera_models/CMakeLists.txt
++++ b/camera_models/CMakeLists.txt
+@@ -33,25 +33,7 @@ include_directories(
+ 
+ include_directories("include")
+ 
+-add_executable(Calibrations 
+-    src/intrinsic_calib.cc
+-    src/chessboard/Chessboard.cc
+-    src/calib/CameraCalibration.cc
+-    src/camera_models/Camera.cc
+-    src/camera_models/CameraFactory.cc
+-    src/camera_models/CostFunctionFactory.cc
+-    src/camera_models/PinholeCamera.cc
+-    src/camera_models/PinholeFullCamera.cc
+-    src/camera_models/CataCamera.cc
+-    src/camera_models/EquidistantCamera.cc
+-    src/camera_models/ScaramuzzaCamera.cc
+-    src/sparse_graph/Transform.cc
+-    src/gpl/gpl.cc
+-    src/gpl/EigenQuaternionParameterization.cc)
+-
+ add_library(camera_models
+-    src/chessboard/Chessboard.cc
+-    src/calib/CameraCalibration.cc
+     src/camera_models/Camera.cc
+     src/camera_models/CameraFactory.cc
+     src/camera_models/CostFunctionFactory.cc
+@@ -64,5 +46,4 @@ add_library(camera_models
+     src/gpl/gpl.cc
+     src/gpl/EigenQuaternionParameterization.cc)
+ 
+-target_link_libraries(Calibrations ${Boost_LIBRARIES} ${OpenCV_LIBS} ${CERES_LIBRARIES})
+ target_link_libraries(camera_models ${Boost_LIBRARIES} ${OpenCV_LIBS} ${CERES_LIBRARIES})
+diff --git a/vins_estimator/CMakeLists.txt b/vins_estimator/CMakeLists.txt
+index 5daf0ee..73d9aa7 100644
+--- a/vins_estimator/CMakeLists.txt
++++ b/vins_estimator/CMakeLists.txt
+@@ -56,9 +56,3 @@ target_link_libraries(vins_lib ${catkin_LIBRARIES} ${OpenCV_LIBS} ${CERES_LIBRAR
+ add_executable(vins_node src/rosNodeTest.cpp)
+ target_link_libraries(vins_node vins_lib) 
+ 
+-add_executable(kitti_odom_test src/KITTIOdomTest.cpp)
+-target_link_libraries(kitti_odom_test vins_lib) 
+-
+-add_executable(kitti_gps_test src/KITTIGPSTest.cpp)
+-target_link_libraries(kitti_gps_test vins_lib) 
+-
+diff --git a/vins_estimator/src/featureTracker/feature_tracker.cpp b/vins_estimator/src/featureTracker/feature_tracker.cpp
+index eb69c88..4bf9703 100644
+--- a/vins_estimator/src/featureTracker/feature_tracker.cpp
++++ b/vins_estimator/src/featureTracker/feature_tracker.cpp
+@@ -453,7 +453,7 @@ void FeatureTracker::drawTrack(const cv::Mat &imLeft, const cv::Mat &imRight,
+         cv::hconcat(imLeft, imRight, imTrack);
+     else
+         imTrack = imLeft.clone();
+-    cv::cvtColor(imTrack, imTrack, CV_GRAY2RGB);
++    cv::cvtColor(imTrack, imTrack, cv::COLOR_GRAY2RGB);
+ 
+     for (size_t j = 0; j < curLeftPts.size(); j++)
+     {

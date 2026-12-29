@@ -1,0 +1,1235 @@
+{
+ "schema": "xunjing.semantic.legend_groups/1",
+ "groups": [
+  {
+   "id": "person",
+   "zh": "人物 / 服饰",
+   "color_family": "红 / 橙红",
+   "count": 58,
+   "classes": [
+    {
+     "id": 15,
+     "en": "Backpack",
+     "zh": "背包",
+     "color": "#F55C56"
+    },
+    {
+     "id": 63,
+     "en": "Boy",
+     "zh": "男孩",
+     "color": "#F08994"
+    },
+    {
+     "id": 216,
+     "en": "Girl",
+     "zh": "女孩",
+     "color": "#F5565B"
+    },
+    {
+     "id": 237,
+     "en": "Handbag",
+     "zh": "手提包",
+     "color": "#EF947F"
+    },
+    {
+     "id": 322,
+     "en": "Man",
+     "zh": "男人",
+     "color": "#E35160"
+    },
+    {
+     "id": 381,
+     "en": "Person",
+     "zh": "人",
+     "color": "#EF7150"
+    },
+    {
+     "id": 503,
+     "en": "Suitcase",
+     "zh": "行李箱",
+     "color": "#F05B6D"
+    },
+    {
+     "id": 562,
+     "en": "Umbrella",
+     "zh": "雨伞",
+     "color": "#E66571"
+    },
+    {
+     "id": 594,
+     "en": "Woman",
+     "zh": "女人",
+     "color": "#E8664B"
+    }
+   ]
+  },
+  {
+   "id": "furniture",
+   "zh": "家具 / 家居",
+   "color_family": "青 / 蓝",
+   "count": 41,
+   "classes": [
+    {
+     "id": 4,
+     "en": "Alarm clock",
+     "zh": "闹钟",
+     "color": "#64BFE1"
+    },
+    {
+     "id": 30,
+     "en": "Bathroom cabinet",
+     "zh": "浴室柜",
+     "color": "#4172EA"
+    },
+    {
+     "id": 34,
+     "en": "Bed",
+     "zh": "床",
+     "color": "#41D3F7"
+    },
+    {
+     "id": 41,
+     "en": "Bench",
+     "zh": "长凳",
+     "color": "#90CDEA"
+    },
+    {
+     "id": 55,
+     "en": "Bookcase",
+     "zh": "书架",
+     "color": "#90D3EA"
+    },
+    {
+     "id": 77,
+     "en": "Cabinetry",
+     "zh": "橱柜",
+     "color": "#4DBBF8"
+    },
+    {
+     "id": 97,
+     "en": "Cat furniture",
+     "zh": "猫家具",
+     "color": "#6B86F4"
+    },
+    {
+     "id": 104,
+     "en": "Chair",
+     "zh": "椅子",
+     "color": "#7397F9"
+    },
+    {
+     "id": 107,
+     "en": "Chest of drawers",
+     "zh": "五斗柜",
+     "color": "#41AFF7"
+    },
+    {
+     "id": 113,
+     "en": "Clock",
+     "zh": "时钟",
+     "color": "#5F90F3"
+    },
+    {
+     "id": 114,
+     "en": "Closet",
+     "zh": "衣柜间",
+     "color": "#4DB9EB"
+    },
+    {
+     "id": 122,
+     "en": "Coffee table",
+     "zh": "茶几",
+     "color": "#80AAFA"
+    },
+    {
+     "id": 136,
+     "en": "Couch",
+     "zh": "沙发",
+     "color": "#4188F7"
+    },
+    {
+     "id": 137,
+     "en": "Countertop",
+     "zh": "台面",
+     "color": "#4799E4"
+    },
+    {
+     "id": 147,
+     "en": "Cupboard",
+     "zh": "橱柜",
+     "color": "#4DC9EB"
+    },
+    {
+     "id": 148,
+     "en": "Curtain",
+     "zh": "窗帘",
+     "color": "#7CB9F0"
+    },
+    {
+     "id": 153,
+     "en": "Desk",
+     "zh": "书桌",
+     "color": "#84C4F6"
+    },
+    {
+     "id": 157,
+     "en": "Digital clock",
+     "zh": "电子钟",
+     "color": "#69A2E9"
+    },
+    {
+     "id": 161,
+     "en": "Dog bed",
+     "zh": "狗床",
+     "color": "#5F84F3"
+    },
+    {
+     "id": 168,
+     "en": "Drawer",
+     "zh": "抽屉",
+     "color": "#4DE3F8"
+    },
+    {
+     "id": 189,
+     "en": "Filing cabinet",
+     "zh": "文件柜",
+     "color": "#7CD0F0"
+    },
+    {
+     "id": 191,
+     "en": "Fireplace",
+     "zh": "壁炉",
+     "color": "#6481E1"
+    },
+    {
+     "id": 275,
+     "en": "Infant bed",
+     "zh": "婴儿床",
+     "color": "#3589E9"
+    },
+    {
+     "id": 290,
+     "en": "Kitchen & dining room table",
+     "zh": "餐桌",
+     "color": "#6FB8E3"
+    },
+    {
+     "id": 301,
+     "en": "Lamp",
+     "zh": "台灯",
+     "color": "#80D5EC"
+    },
+    {
+     "id": 317,
+     "en": "Loveseat",
+     "zh": "双人沙发",
+     "color": "#3487F7"
+    },
+    {
+     "id": 335,
+     "en": "Mirror",
+     "zh": "镜子",
+     "color": "#739FF9"
+    },
+    {
+     "id": 352,
+     "en": "Nightstand",
+     "zh": "床头柜",
+     "color": "#5AA1F8"
+    },
+    {
+     "id": 388,
+     "en": "Pillow",
+     "zh": "枕头",
+     "color": "#69BEE9"
+    },
+    {
+     "id": 453,
+     "en": "Shelf",
+     "zh": "架子",
+     "color": "#5E78E7"
+    },
+    {
+     "id": 477,
+     "en": "Sofa bed",
+     "zh": "沙发床",
+     "color": "#6F93E3"
+    },
+    {
+     "id": 494,
+     "en": "Stool",
+     "zh": "凳子",
+     "color": "#6989E9"
+    },
+    {
+     "id": 499,
+     "en": "Studio couch",
+     "zh": "转角沙发",
+     "color": "#4E80DD"
+    },
+    {
+     "id": 514,
+     "en": "Table",
+     "zh": "桌子",
+     "color": "#5EC6E7"
+    },
+    {
+     "id": 545,
+     "en": "Towel",
+     "zh": "毛巾",
+     "color": "#34A6F7"
+    },
+    {
+     "id": 573,
+     "en": "Wall clock",
+     "zh": "挂钟",
+     "color": "#73ADF9"
+    },
+    {
+     "id": 574,
+     "en": "Wardrobe",
+     "zh": "衣柜",
+     "color": "#6780F9"
+    },
+    {
+     "id": 588,
+     "en": "Window blind",
+     "zh": "百叶窗",
+     "color": "#2E72EF"
+    }
+   ]
+  },
+  {
+   "id": "electronics",
+   "zh": "电子 / 电器",
+   "color_family": "紫 / 粉",
+   "count": 48,
+   "classes": [
+    {
+     "id": 50,
+     "en": "Blender",
+     "zh": "搅拌机",
+     "color": "#FA62E6"
+    },
+    {
+     "id": 82,
+     "en": "Camera",
+     "zh": "相机",
+     "color": "#D289EE"
+    },
+    {
+     "id": 100,
+     "en": "Ceiling fan",
+     "zh": "吊扇",
+     "color": "#BD56DF"
+    },
+    {
+     "id": 123,
+     "en": "Coffeemaker",
+     "zh": "咖啡机",
+     "color": "#9556DF"
+    },
+    {
+     "id": 127,
+     "en": "Computer keyboard",
+     "zh": "电脑键盘",
+     "color": "#ED4FF3"
+    },
+    {
+     "id": 128,
+     "en": "Computer monitor",
+     "zh": "电脑显示器",
+     "color": "#EA78F1"
+    },
+    {
+     "id": 129,
+     "en": "Computer mouse",
+     "zh": "鼠标",
+     "color": "#BE8CF7"
+    },
+    {
+     "id": 134,
+     "en": "Corded phone",
+     "zh": "有绳电话",
+     "color": "#F45BD8"
+    },
+    {
+     "id": 159,
+     "en": "Dishwasher",
+     "zh": "洗碗机",
+     "color": "#E042F2"
+    },
+    {
+     "id": 187,
+     "en": "Fax",
+     "zh": "传真",
+     "color": "#CC72EA"
+    },
+    {
+     "id": 200,
+     "en": "Food processor",
+     "zh": "食品加工机",
+     "color": "#DF8DE9"
+    },
+    {
+     "id": 214,
+     "en": "Gas stove",
+     "zh": "燃气灶",
+     "color": "#F45BF2"
+    },
+    {
+     "id": 231,
+     "en": "Hair dryer",
+     "zh": "吹风机",
+     "color": "#B96FFB"
+    },
+    {
+     "id": 244,
+     "en": "Headphones",
+     "zh": "耳机",
+     "color": "#DD4BB1"
+    },
+    {
+     "id": 245,
+     "en": "Heater",
+     "zh": "取暖器",
+     "color": "#E490F3"
+    },
+    {
+     "id": 252,
+     "en": "Home appliance",
+     "zh": "家电",
+     "color": "#F37CFB"
+    },
+    {
+     "id": 272,
+     "en": "Humidifier",
+     "zh": "加湿器",
+     "color": "#D149F9"
+    },
+    {
+     "id": 291,
+     "en": "Kitchen appliance",
+     "zh": "厨房电器",
+     "color": "#F284E4"
+    },
+    {
+     "id": 304,
+     "en": "Laptop",
+     "zh": "笔记本电脑",
+     "color": "#EE89EA"
+    },
+    {
+     "id": 308,
+     "en": "Light bulb",
+     "zh": "灯泡",
+     "color": "#F236EF"
+    },
+    {
+     "id": 309,
+     "en": "Light switch",
+     "zh": "电灯开关",
+     "color": "#EE89E0"
+    },
+    {
+     "id": 329,
+     "en": "Mechanical fan",
+     "zh": "机械风扇",
+     "color": "#B288FB"
+    },
+    {
+     "id": 331,
+     "en": "Microphone",
+     "zh": "麦克风",
+     "color": "#9D6DF0"
+    },
+    {
+     "id": 332,
+     "en": "Microwave oven",
+     "zh": "微波炉",
+     "color": "#B36DF0"
+    },
+    {
+     "id": 337,
+     "en": "Mixer",
+     "zh": "搅拌机",
+     "color": "#DA44E4"
+    },
+    {
+     "id": 339,
+     "en": "Mobile phone",
+     "zh": "手机",
+     "color": "#E98DD0"
+    },
+    {
+     "id": 360,
+     "en": "Oven",
+     "zh": "烤箱",
+     "color": "#DB94EF"
+    },
+    {
+     "id": 405,
+     "en": "Power plugs and sockets",
+     "zh": "插座",
+     "color": "#BA6CE3"
+    },
+    {
+     "id": 406,
+     "en": "Pressure cooker",
+     "zh": "高压锅",
+     "color": "#E667F5"
+    },
+    {
+     "id": 408,
+     "en": "Printer",
+     "zh": "打印机",
+     "color": "#B182E7"
+    },
+    {
+     "id": 419,
+     "en": "Refrigerator",
+     "zh": "冰箱",
+     "color": "#E26FFB"
+    },
+    {
+     "id": 420,
+     "en": "Remote control",
+     "zh": "遥控器",
+     "color": "#AC6DF0"
+    },
+    {
+     "id": 467,
+     "en": "Slow cooker",
+     "zh": "慢炖锅",
+     "color": "#BE7DEC"
+    },
+    {
+     "id": 516,
+     "en": "Tablet computer",
+     "zh": "平板电脑",
+     "color": "#D356DF"
+    },
+    {
+     "id": 526,
+     "en": "Telephone",
+     "zh": "电话",
+     "color": "#E361EE"
+    },
+    {
+     "id": 527,
+     "en": "Television",
+     "zh": "电视",
+     "color": "#8D55ED"
+    },
+    {
+     "id": 537,
+     "en": "Toaster",
+     "zh": "烤面包机",
+     "color": "#B678F1"
+    },
+    {
+     "id": 575,
+     "en": "Washing machine",
+     "zh": "洗衣机",
+     "color": "#F48CF7"
+    }
+   ]
+  },
+  {
+   "id": "tableware",
+   "zh": "餐具 / 容器",
+   "color_family": "绿",
+   "count": 43,
+   "classes": [
+    {
+     "id": 57,
+     "en": "Bottle",
+     "zh": "瓶子",
+     "color": "#49F73E"
+    },
+    {
+     "id": 58,
+     "en": "Bottle opener",
+     "zh": "开瓶器",
+     "color": "#68F990"
+    },
+    {
+     "id": 60,
+     "en": "Bowl",
+     "zh": "碗",
+     "color": "#42D661"
+    },
+    {
+     "id": 62,
+     "en": "Box",
+     "zh": "盒子",
+     "color": "#98EA85"
+    },
+    {
+     "id": 79,
+     "en": "Cake stand",
+     "zh": "蛋糕架",
+     "color": "#1AF514"
+    },
+    {
+     "id": 83,
+     "en": "Can opener",
+     "zh": "开罐器",
+     "color": "#59EA7C"
+    },
+    {
+     "id": 111,
+     "en": "Chopsticks",
+     "zh": "筷子",
+     "color": "#73EE97"
+    },
+    {
+     "id": 118,
+     "en": "Cocktail shaker",
+     "zh": "鸡尾酒调酒器",
+     "color": "#56D84E"
+    },
+    {
+     "id": 121,
+     "en": "Coffee cup",
+     "zh": "咖啡杯",
+     "color": "#7BF483"
+    },
+    {
+     "id": 130,
+     "en": "Container",
+     "zh": "容器",
+     "color": "#88E072"
+    },
+    {
+     "id": 149,
+     "en": "Cutting board",
+     "zh": "砧板",
+     "color": "#78E887"
+    },
+    {
+     "id": 172,
+     "en": "Drinking straw",
+     "zh": "吸管",
+     "color": "#62DB5A"
+    },
+    {
+     "id": 204,
+     "en": "Fork",
+     "zh": "叉子",
+     "color": "#78E88E"
+    },
+    {
+     "id": 211,
+     "en": "Frying pan",
+     "zh": "平底锅",
+     "color": "#57F73E"
+    },
+    {
+     "id": 286,
+     "en": "Jug",
+     "zh": "带柄水壶",
+     "color": "#52F174"
+    },
+    {
+     "id": 289,
+     "en": "Kettle",
+     "zh": "电热水壶",
+     "color": "#30F641"
+    },
+    {
+     "id": 293,
+     "en": "Kitchen utensil",
+     "zh": "厨房用具",
+     "color": "#22F64F"
+    },
+    {
+     "id": 294,
+     "en": "Kitchenware",
+     "zh": "厨房器皿",
+     "color": "#2EDC63"
+    },
+    {
+     "id": 296,
+     "en": "Knife",
+     "zh": "刀",
+     "color": "#14F564"
+    },
+    {
+     "id": 299,
+     "en": "Ladle",
+     "zh": "汤勺",
+     "color": "#3CEF38"
+    },
+    {
+     "id": 328,
+     "en": "Measuring cup",
+     "zh": "量杯",
+     "color": "#61E73F"
+    },
+    {
+     "id": 338,
+     "en": "Mixing bowl",
+     "zh": "搅拌碗",
+     "color": "#3ADE64"
+    },
+    {
+     "id": 345,
+     "en": "Mug",
+     "zh": "马克杯",
+     "color": "#42D676"
+    },
+    {
+     "id": 390,
+     "en": "Pitcher (Container)",
+     "zh": "水罐",
+     "color": "#38EF56"
+    },
+    {
+     "id": 394,
+     "en": "Plastic bag",
+     "zh": "塑料袋",
+     "color": "#65D84E"
+    },
+    {
+     "id": 395,
+     "en": "Plate",
+     "zh": "盘子",
+     "color": "#6CE68C"
+    },
+    {
+     "id": 396,
+     "en": "Platter",
+     "zh": "大浅盘",
+     "color": "#60E477"
+    },
+    {
+     "id": 431,
+     "en": "Salt and pepper shakers",
+     "zh": "盐瓶和胡椒瓶",
+     "color": "#66F84C"
+    },
+    {
+     "id": 434,
+     "en": "Saucer",
+     "zh": "茶碟",
+     "color": "#45EF38"
+    },
+    {
+     "id": 449,
+     "en": "Serving tray",
+     "zh": "托盘",
+     "color": "#5BD642"
+    },
+    {
+     "id": 480,
+     "en": "Spatula",
+     "zh": "锅铲",
+     "color": "#6DF398"
+    },
+    {
+     "id": 483,
+     "en": "Spoon",
+     "zh": "勺子",
+     "color": "#75F36D"
+    },
+    {
+     "id": 517,
+     "en": "Tableware",
+     "zh": "餐具",
+     "color": "#8AE5AA"
+    },
+    {
+     "id": 524,
+     "en": "Teapot",
+     "zh": "茶壶",
+     "color": "#47E047"
+    },
+    {
+     "id": 535,
+     "en": "Tin can",
+     "zh": "罐头盒",
+     "color": "#68F9A2"
+    },
+    {
+     "id": 576,
+     "en": "Waste container",
+     "zh": "垃圾桶",
+     "color": "#64DB5A"
+    },
+    {
+     "id": 584,
+     "en": "Whisk",
+     "zh": "打蛋器",
+     "color": "#3EF745"
+    },
+    {
+     "id": 590,
+     "en": "Wine glass",
+     "zh": "红酒杯",
+     "color": "#83EF80"
+    },
+    {
+     "id": 593,
+     "en": "Wok",
+     "zh": "炒锅",
+     "color": "#78E88B"
+    }
+   ]
+  },
+  {
+   "id": "plant",
+   "zh": "植物 / 装饰 / 文具",
+   "color_family": "黄绿 lime",
+   "count": 38,
+   "classes": [
+    {
+     "id": 1,
+     "en": "Adhesive tape",
+     "zh": "胶带",
+     "color": "#9DF566"
+    },
+    {
+     "id": 54,
+     "en": "Book",
+     "zh": "书",
+     "color": "#BEF93B"
+    },
+    {
+     "id": 80,
+     "en": "Calculator",
+     "zh": "计算器",
+     "color": "#85E930"
+    },
+    {
+     "id": 85,
+     "en": "Candle",
+     "zh": "蜡烛",
+     "color": "#B3FA61"
+    },
+    {
+     "id": 162,
+     "en": "Doll",
+     "zh": "娃娃",
+     "color": "#7DF01C"
+    },
+    {
+     "id": 180,
+     "en": "Envelope",
+     "zh": "信封",
+     "color": "#8FF821"
+    },
+    {
+     "id": 181,
+     "en": "Eraser",
+     "zh": "橡皮",
+     "color": "#71D834"
+    },
+    {
+     "id": 195,
+     "en": "Flower",
+     "zh": "花",
+     "color": "#66F814"
+    },
+    {
+     "id": 196,
+     "en": "Flowerpot",
+     "zh": "花盆",
+     "color": "#A5E930"
+    },
+    {
+     "id": 258,
+     "en": "Houseplant",
+     "zh": "盆栽",
+     "color": "#A4E718"
+    },
+    {
+     "id": 303,
+     "en": "Lantern",
+     "zh": "灯笼",
+     "color": "#77F01C"
+    },
+    {
+     "id": 355,
+     "en": "Office supplies",
+     "zh": "办公用品",
+     "color": "#89F34D"
+    },
+    {
+     "id": 367,
+     "en": "Paper cutter",
+     "zh": "裁纸刀",
+     "color": "#A9E160"
+    },
+    {
+     "id": 376,
+     "en": "Pen",
+     "zh": "笔",
+     "color": "#D9ED54"
+    },
+    {
+     "id": 377,
+     "en": "Pencil case",
+     "zh": "铅笔盒",
+     "color": "#63D629"
+    },
+    {
+     "id": 378,
+     "en": "Pencil sharpener",
+     "zh": "卷笔刀",
+     "color": "#98E824"
+    },
+    {
+     "id": 386,
+     "en": "Picture frame",
+     "zh": "相框",
+     "color": "#BCFA61"
+    },
+    {
+     "id": 393,
+     "en": "Plant",
+     "zh": "植物",
+     "color": "#9BF566"
+    },
+    {
+     "id": 403,
+     "en": "Poster",
+     "zh": "海报",
+     "color": "#ACE160"
+    },
+    {
+     "id": 424,
+     "en": "Ring binder",
+     "zh": "活页夹",
+     "color": "#CBE930"
+    },
+    {
+     "id": 429,
+     "en": "Ruler",
+     "zh": "尺子",
+     "color": "#73DA3F"
+    },
+    {
+     "id": 438,
+     "en": "Scissors",
+     "zh": "剪刀",
+     "color": "#B0DF55"
+    },
+    {
+     "id": 442,
+     "en": "Sculpture",
+     "zh": "雕塑",
+     "color": "#A8ED54"
+    },
+    {
+     "id": 490,
+     "en": "Stapler",
+     "zh": "订书机",
+     "color": "#B7EB3C"
+    },
+    {
+     "id": 525,
+     "en": "Teddy bear",
+     "zh": "泰迪熊",
+     "color": "#B2F821"
+    },
+    {
+     "id": 547,
+     "en": "Toy",
+     "zh": "玩具",
+     "color": "#B5E36B"
+    },
+    {
+     "id": 565,
+     "en": "Vase",
+     "zh": "花瓶",
+     "color": "#AAE237"
+    },
+    {
+     "id": 585,
+     "en": "Whiteboard",
+     "zh": "白板",
+     "color": "#DFFA54"
+    }
+   ]
+  },
+  {
+   "id": "food",
+   "zh": "食品 / 饮品",
+   "color_family": "黄 / 琥珀",
+   "count": 79,
+   "classes": [
+    {
+     "id": 10,
+     "en": "Apple",
+     "zh": "苹果",
+     "color": "#E7B43C"
+    },
+    {
+     "id": 21,
+     "en": "Banana",
+     "zh": "香蕉",
+     "color": "#F5D73C"
+    },
+    {
+     "id": 37,
+     "en": "Beer",
+     "zh": "啤酒",
+     "color": "#E8DB70"
+    },
+    {
+     "id": 65,
+     "en": "Bread",
+     "zh": "面包",
+     "color": "#DDC82C"
+    },
+    {
+     "id": 78,
+     "en": "Cake",
+     "zh": "蛋糕",
+     "color": "#F7DA6E"
+    },
+    {
+     "id": 105,
+     "en": "Cheese",
+     "zh": "奶酪",
+     "color": "#E8E848"
+    },
+    {
+     "id": 117,
+     "en": "Cocktail",
+     "zh": "鸡尾酒",
+     "color": "#F3E072"
+    },
+    {
+     "id": 120,
+     "en": "Coffee",
+     "zh": "咖啡",
+     "color": "#F5CB48"
+    },
+    {
+     "id": 132,
+     "en": "Cookie",
+     "zh": "曲奇",
+     "color": "#E4DA5A"
+    },
+    {
+     "id": 166,
+     "en": "Doughnut",
+     "zh": "甜甜圈",
+     "color": "#EAD77B"
+    },
+    {
+     "id": 171,
+     "en": "Drink",
+     "zh": "饮料",
+     "color": "#E2C54E"
+    },
+    {
+     "id": 178,
+     "en": "Egg (Food)",
+     "zh": "鸡蛋",
+     "color": "#F5EF3C"
+    },
+    {
+     "id": 207,
+     "en": "French fries",
+     "zh": "炸薯条",
+     "color": "#EED977"
+    },
+    {
+     "id": 210,
+     "en": "Fruit",
+     "zh": "水果",
+     "color": "#E6C065"
+    },
+    {
+     "id": 233,
+     "en": "Hamburger",
+     "zh": "汉堡",
+     "color": "#FBE636"
+    },
+    {
+     "id": 256,
+     "en": "Hot dog",
+     "zh": "热狗",
+     "color": "#F3CA16"
+    },
+    {
+     "id": 287,
+     "en": "Juice",
+     "zh": "果汁",
+     "color": "#FBC743"
+    },
+    {
+     "id": 333,
+     "en": "Milk",
+     "zh": "牛奶",
+     "color": "#E6D065"
+    },
+    {
+     "id": 356,
+     "en": "Orange",
+     "zh": "橙子",
+     "color": "#FBC529"
+    },
+    {
+     "id": 391,
+     "en": "Pizza",
+     "zh": "披萨",
+     "color": "#F0C74E"
+    },
+    {
+     "id": 400,
+     "en": "Popcorn",
+     "zh": "爆米花",
+     "color": "#FCD85C"
+    },
+    {
+     "id": 433,
+     "en": "Sandwich",
+     "zh": "三明治",
+     "color": "#FCDC5C"
+    },
+    {
+     "id": 468,
+     "en": "Snack",
+     "zh": "小吃",
+     "color": "#F2D666"
+    },
+    {
+     "id": 523,
+     "en": "Tea",
+     "zh": "茶",
+     "color": "#E4D525"
+    }
+   ]
+  },
+  {
+   "id": "vehicle",
+   "zh": "交通 / 载具",
+   "color_family": "橙",
+   "count": 37,
+   "classes": []
+  },
+  {
+   "id": "animal",
+   "zh": "动物 / 自然",
+   "color_family": "青绿",
+   "count": 109,
+   "classes": []
+  },
+  {
+   "id": "structure",
+   "zh": "建筑 / 门窗 / 卫浴",
+   "color_family": "灰蓝",
+   "count": 31,
+   "classes": [
+    {
+     "id": 29,
+     "en": "Bathroom accessory",
+     "zh": "浴室配件",
+     "color": "#A6C1DB"
+    },
+    {
+     "id": 31,
+     "en": "Bathtub",
+     "zh": "浴缸",
+     "color": "#9BB3CF"
+    },
+    {
+     "id": 45,
+     "en": "Bidet",
+     "zh": "坐浴盆",
+     "color": "#96B0C8"
+    },
+    {
+     "id": 164,
+     "en": "Door",
+     "zh": "门",
+     "color": "#A8C5D8"
+    },
+    {
+     "id": 183,
+     "en": "Facial tissue holder",
+     "zh": "面巾纸架",
+     "color": "#A3BAD2"
+    },
+    {
+     "id": 281,
+     "en": "Jacuzzi",
+     "zh": "按摩浴缸",
+     "color": "#80A7C7"
+    },
+    {
+     "id": 368,
+     "en": "Paper towel",
+     "zh": "纸巾",
+     "color": "#A5BED0"
+    },
+    {
+     "id": 458,
+     "en": "Shower",
+     "zh": "淋浴",
+     "color": "#A8BED8"
+    },
+    {
+     "id": 460,
+     "en": "Sink",
+     "zh": "水槽",
+     "color": "#B4C6D8"
+    },
+    {
+     "id": 475,
+     "en": "Soap dispenser",
+     "zh": "皂液器",
+     "color": "#B0C7DC"
+    },
+    {
+     "id": 489,
+     "en": "Stairs",
+     "zh": "楼梯",
+     "color": "#83A0C3"
+    },
+    {
+     "id": 520,
+     "en": "Tap",
+     "zh": "水龙头",
+     "color": "#A6C5DB"
+    },
+    {
+     "id": 538,
+     "en": "Toilet",
+     "zh": "马桶",
+     "color": "#90B2CE"
+    },
+    {
+     "id": 539,
+     "en": "Toilet paper",
+     "zh": "卫生纸",
+     "color": "#98B6D1"
+    },
+    {
+     "id": 587,
+     "en": "Window",
+     "zh": "窗户",
+     "color": "#7DA1CA"
+    }
+   ]
+  },
+  {
+   "id": "other",
+   "zh": "其他",
+   "color_family": "中性灰",
+   "count": 117,
+   "classes": [
+    {
+     "id": 589,
+     "en": "Wine",
+     "zh": "葡萄酒",
+     "color": "#B3C5B5"
+    }
+   ]
+  }
+ ]
+}

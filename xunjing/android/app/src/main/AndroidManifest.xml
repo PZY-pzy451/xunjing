@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      v1.0.0 "寻径·影像实验室" (StudioActivity) is the default MAIN/LAUNCHER.
+      Only two permissions are declared:
+        * CAMERA: runtime permission for Camera2 preview + JPEG capture.
+        * HIGH_SAMPLING_RATE_SENSORS: normal (install-time) permission, needed only above
+          200 Hz on Android 12+; current SENSOR_DELAY_GAME ~50 Hz does not depend on it.
+      Deliberately NO storage, media, microphone, location, internet, QUERY_ALL_PACKAGES,
+      body-sensor or activity-recognition permissions. Photos/sidecars/CSV/manifest/ZIP live
+      under app-specific external files (no storage permission); sharing uses a self-written
+      read-only provider with per-Intent URI grants.
+      Old entry points remain exported as secondary: CaptureActivity (v0.4 classic capture)
+      and MainActivity (v0.3 SLAM / feature VO / synthetic IESKF).
+    -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS" />
+
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
+    <uses-feature android:name="android.hardware.sensor.accelerometer" android:required="false" />
+    <uses-feature android:name="android.hardware.sensor.gyroscope" android:required="false" />
+
+    <application
+        android:allowBackup="false"
+        android:hardwareAccelerated="true"
+        android:largeHeap="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/mono_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.XunjingSlam">
+
+        <!-- v1.0.0 default launcher: dark "寻径·影像实验室" capture / gallery / diagnostics studio. -->
+        <activity
+            android:name=".StudioActivity"
+            android:exported="true"
+            android:label="@string/studio_name"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.XunjingStudio" />
+
+        <!-- v2.0.0 default launcher: pure-monocular SLAM home (no IMU in main flow).
+             v1.0 Studio capture/gallery is kept as the "标定与采集" card entry. -->
+        <activity
+            android:name=".MonoSlamActivity"
+            android:exported="true"
+            android:label="@string/mono_name"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.XunjingStudio">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".MonoMapLibraryActivity"
+            android:exported="false"
+            android:label="@string/mono_library_name"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.XunjingStudio" />
+
+        <activity
+            android:name=".MonoMapViewActivity"
+            android:exported="false"
+            android:label="@string/mono_view_name"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.XunjingStudio" />
+
+        <activity
+            android:name=".SpatialMapActivity"
+            android:exported="false"
+            android:label="空间地图 · 导航 / 尺度网格"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.XunjingStudio" />
+
+        <activity
+            android:name=".DenseMapActivity"
+            android:exported="false"
+            android:label="稠密三维重建 · Dense"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.XunjingStudio" />
+
+        <activity
+            android:name=".Dense3DViewActivity"
+            android:exported="false"
+            android:label="稠密 3D 视图 · Dense"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.XunjingStudio" />
+
+        <activity
+            android:name=".LogDiagActivity"
+            android:exported="false"
+            android:label="日志与诊断"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.XunjingStudio" />
+
+        <activity
+            android:name=".LoopClosureActivity"
+            android:exported="false"
+            android:label="回环优化（离线·实验）"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.XunjingStudio" />
+
+        <activity
+            android:name=".HelpActivity"
+            android:exported="false"
+            android:label="使用帮助与限制"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.XunjingStudio" />
+
+        <activity
+            android:name=".OnDeviceDenseActivity"
+            android:exported="false"
+            android:label="本机生成稠密地图"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.XunjingStudio" />
+
+        <!-- v6.0.0: on-device warehouse UNet semantic segmentation demo (Isaac synthetic only; not live/navigation). -->
+        <activity
+            android:name=".WarehouseSemanticActivity"
+            android:exported="false"
+            android:label="仓库语义识别（Isaac 微调）"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.XunjingStudio" />
+
+        <!-- v11.0.0: on-device dynamic calibration (experimental; R/td/QC only, t not estimated; no profile write). -->
+        <activity
+            android:name=".OnDeviceCalibActivity"
+            android:exported="false"
+            android:label="本机标定（R/td · 实验）"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.XunjingStudio" />
+
+        <!-- v10.0.0: dynamic camera-IMU calibration data capture (experimental; capture only, no auto-calibration). -->
+        <activity
+            android:name=".DynamicCalibActivity"
+            android:exported="false"
+            android:label="动态标定采集（实验）"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.XunjingStudio" />
+
+        <!-- v8.0.0: on-device home-indoor 24-class detection demo (real COCO val2017 indoor subset; not live/safety; AGPL-3.0 weights). -->
+        <activity
+            android:name=".HomeDetectActivity"
+            android:exported="false"
+            android:label="家庭室内物品检测（COCO 室内微调）"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.XunjingStudio" />
+
+        <!-- v0.4.0 classic capture (light UI, manual IMU CSV); exported secondary. -->
+        <activity
+            android:name=".CaptureActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:screenOrientation="portrait" />
+
+        <!-- v0.3.0 SLAM entry (feature VO + synthetic IESKF); exported secondary. -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name" />
+
+        <!-- Read-only self-written FileProvider for calibration ZIP / JPEG / sidecar sharing. -->
+        <provider
+            android:name=".XunjingFileProvider"
+            android:authorities="com.xunjing.slam.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+    </application>
+
+</manifest>

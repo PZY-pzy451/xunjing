@@ -1,0 +1,410 @@
+{
+  "schema": "xunjing.dense_ondevice.benchmark.v1",
+  "created_utc": "2026-12-28T13:49:38Z",
+  "host": {
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.29",
+    "gxx": "g++ (Ubuntu 9.4.0-1ubuntu1~20.04.2) 9.4.0",
+    "opencv_host": "4.10.0 at /opt/opencv-4.10.0 (core/imgcodecs/imgproc/dnn)",
+    "python": "3.8.10",
+    "note": "single host WSL2, 2 vCPU; host timings include MiDaS DNN CPU inference; NOT Android performance"
+  },
+  "input": {
+    "dataset_dir": "/mnt/d/视觉仓储/xunjing/android/artifacts/v4.0.0-dense-recon/device-run/mono_maps/map_20261228_115803",
+    "keyframes": 37,
+    "map_points": 780,
+    "image": "752x480 grayscale EuRoC MH01",
+    "poses": "per-keyframe Rwc/twc/K/D from dense_keyframes.json; map.json map_points[].xyz",
+    "model": {
+      "path": "/mnt/d/视觉仓储/xunjing/slam-research/dense_depth/models/midas_v21_small.onnx",
+      "bytes": 66764249,
+      "sha256": "2d8c6cb8f415229daf1eb041024208e2608c9f98e17c81cc7c6ecb449c56fd58",
+      "name": "MiDaS v2.1 small 256 ONNX",
+      "input_size": 256,
+      "preprocess": "BGR->RGB, INTER_CUBIC 256x256, /255, ImageNet mean/std, NCHW; output raw inverse depth -> upsample -> z_rel=1/max(disp,1e-3)",
+      "runtime": "OpenCV 4.10 DNN CPU 1 thread, one frame at a time"
+    }
+  },
+  "host_runs": {
+    "maxDim128_recommended": {
+      "max_dim": 127,
+      "result": {
+        "id": "ondevice_map_20261228_115803",
+        "vertices": 26422,
+        "triangles": 45503,
+        "points": 26422,
+        "keyframes": 37,
+        "keyframes_used": 37,
+        "voxel_size_units": 0.42288463,
+        "truncation_units": 1.6915385,
+        "bounds_min": [
+          -19.74526,
+          -19.976767,
+          5.8607354
+        ],
+        "bounds_max": [
+          33.538204,
+          13.854004,
+          37.999966
+        ]
+      },
+      "grid": [
+        127,
+        81,
+        88
+      ],
+      "counts": {
+        "sparse_vo_map_points": 780,
+        "vertices": 26422,
+        "triangles": 45503,
+        "point_cloud_points": 26422,
+        "sign_change_cells": 22204
+      },
+      "tsdf_stats": {
+        "total_voxels": 905256,
+        "observed_voxels": 326174,
+        "observed_fraction": 0.36031134,
+        "tsdf_min": -0.99999094,
+        "tsdf_max": 1,
+        "depth_pixels_valid_fraction": 0.96073376,
+        "total_sdf_update_tests": 3581324
+      },
+      "manifold": {
+        "boundary_edges": 6567,
+        "nonmanifold_edges": 30
+      },
+      "timings_ms": {
+        "depth_inference": 2847,
+        "depth_alignment": 127,
+        "tsdf_fusion": 1116,
+        "tsdf_mean_frame": 30.157285,
+        "marching_cubes": 13.684168,
+        "export": 145,
+        "total": 6968
+      },
+      "memory_estimate_mb": 17.266388,
+      "rss": {
+        "elapsed_s": 7.05,
+        "maxrss_kb": 294892,
+        "maxrss_mib": 288.0
+      },
+      "depth_alignment": {
+        "valid_frames": 37,
+        "mean_inlier_ratio": 0.4848996,
+        "median_inlier_ratio": 0.42948718,
+        "median_of_median_rel_error": 0.078381708,
+        "max_median_rel_error": 0.10456888,
+        "linear_frames": 37,
+        "scale_frames": 0,
+        "invalid_frames": 0
+      },
+      "output_dir": "out",
+      "file_sizes_bytes": {
+        "dense.xmesh": 1048120,
+        "dense_mesh.ply": 1305308,
+        "dense_points.ply": 396577,
+        "dense_meta.json": 4910
+      }
+    },
+    "maxDim160": {
+      "max_dim": 160,
+      "result": {
+        "id": "ondevice_map_20261228_115803",
+        "vertices": 37596,
+        "triangles": 63628,
+        "points": 37596,
+        "keyframes": 37,
+        "keyframes_used": 37,
+        "voxel_size_units": 0.33777577,
+        "truncation_units": 1.3511031,
+        "bounds_min": [
+          -19.74526,
+          -19.976767,
+          4.5867624
+        ],
+        "bounds_max": [
+          33.961086,
+          13.800811,
+          38.026566
+        ]
+      },
+      "grid": [
+        160,
+        101,
+        110
+      ],
+      "counts": {
+        "sparse_vo_map_points": 780,
+        "vertices": 37596,
+        "triangles": 63628,
+        "point_cloud_points": 37596,
+        "sign_change_cells": 31305
+      },
+      "tsdf_stats": {
+        "total_voxels": 1777600,
+        "observed_voxels": 629020,
+        "observed_fraction": 0.35385914,
+        "tsdf_min": -0.99995786,
+        "tsdf_max": 1,
+        "depth_pixels_valid_fraction": 0.96073376,
+        "total_sdf_update_tests": 6764920
+      },
+      "manifold": {
+        "boundary_edges": 10376,
+        "nonmanifold_edges": 56
+      },
+      "timings_ms": {
+        "depth_inference": 2818,
+        "depth_alignment": 127,
+        "tsdf_fusion": 1455,
+        "tsdf_mean_frame": 39.335265,
+        "marching_cubes": 23.644741,
+        "export": 181,
+        "total": 7367
+      },
+      "memory_estimate_mb": 33.905029,
+      "rss": {
+        "elapsed_s": 7.47,
+        "maxrss_kb": 305736,
+        "maxrss_mib": 298.6
+      },
+      "depth_alignment": {
+        "valid_frames": 37,
+        "mean_inlier_ratio": 0.4848996,
+        "median_inlier_ratio": 0.42948718,
+        "median_of_median_rel_error": 0.078381708,
+        "max_median_rel_error": 0.10456888,
+        "linear_frames": 37,
+        "scale_frames": 0,
+        "invalid_frames": 0
+      },
+      "output_dir": "out_max160",
+      "file_sizes_bytes": {
+        "dense.xmesh": 1477924,
+        "dense_mesh.ply": 1842631,
+        "dense_points.ply": 564187,
+        "dense_meta.json": 4914
+      }
+    }
+  },
+  "comparison_task26_57kf_host_offline": {
+    "keyframes": 57,
+    "vertices": 42025,
+    "triangles": 70735,
+    "points": 42025,
+    "host_ms": 3867,
+    "rss_mib": 107.4,
+    "note": "task26 used 57 keyframes, Python undistortion + global linear alignment + 160 grid; task29 is a different on-device-path run with 37 keyframes, raw radtan projection, per-frame linear RANSAC and maxDim 128/160. Counts lower with fewer keyframes; not the same asset. No GT; quality comparison only qualitative."
+  },
+  "v4_real_asset_reference": {
+    "vertices": 42025,
+    "triangles": 70735,
+    "note": "host v4.0 asset (task26); NOT replaced by this on-device result"
+  },
+  "vs_sparse": {
+    "sparse_vo_map_points": 780,
+    "vertices_128": 26422,
+    "triangles_128": 45503,
+    "vertex_ratio_128": 33.87435897435898,
+    "triangle_ratio_128": 58.33717948717949
+  },
+  "tests": {
+    "pass": 55,
+    "fail": 0,
+    "total": 55
+  },
+  "repeatability": "same-config repeat run produced identical sha256 for dense.xmesh, dense_mesh.ply, dense_points.ply (see build/host_tests.log)",
+  "ndk": {
+    "x86_64": {
+      "path": "/mnt/d/视觉仓储/xunjing/slam-research/dense_ondevice/prebuilt/x86_64/libdense_ondevice.so",
+      "bytes": 241808,
+      "sha256": "1584097e6c515b9a0e8e7cb641209f039830c3ec61c1fed1f5eed5c736273aa5"
+    },
+    "arm64-v8a": {
+      "path": "/mnt/d/视觉仓储/xunjing/slam-research/dense_ondevice/prebuilt/arm64-v8a/libdense_ondevice.so",
+      "bytes": 228504,
+      "sha256": "3ced0aa704cae6be52698245bec2ceeeb303a24536b1d7fdc57ac920e52ad290"
+    },
+    "needed": [
+      "libopencv_java4.so",
+      "libc++_shared.so",
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "soname": "libdense_ondevice.so",
+    "jni_symbols": {
+      "Java_com_xunjing_slam_OnDeviceDense_nativeReconstruct": true,
+      "Java_com_xunjing_slam_OnDeviceDense_nativeVersion": true,
+      "java_class_expected": "com.xunjing.slam.OnDeviceDense",
+      "java_signature": "nativeReconstruct(String modelPath, String datasetDir, String outDir, int maxDim); nativeVersion()",
+      "evidence": "build/ndk_build.log"
+    }
+  },
+  "out_128_sha256": {
+    "dense.xmesh": "1f08440e7a9a35d504594b3671d95412f73e09b51eac8bf193edd9c8888aeb58",
+    "dense_mesh.ply": "0e96a7b2b6010440a0789e8533fd39fb5452f542bfd1e41d91552ab027be3415",
+    "dense_meta.json": "968fae8ce06bf53ec4fc99484ad17312966903061c22c209264d74c127871be6",
+    "dense_points.ply": "17c346622b83a6a87e7517ea02683877feda6cb8201596f16879247c6895659f",
+    "depth_alignment.json": "fa82371cea43fbcca68c911b6e4d1125115abdd5ed6f506ee48be504e10231e0",
+    "ondevice_result.json": "3109d13b3654a45e0c5c2f9ad2f8567662ec62f2106015c50dba7388b6d1bc83",
+    "progress.txt": "8f90ff460b2e4f1955fd320ca4d0ab47a13a905835ae99c614e895188110aacc",
+    "preview/contact_sheet.png": "da21db648526eeeb57a3f24fd36abee1399b2c4605e851ba3d4fe12a81d1b431",
+    "preview/view_0.png": "b0a9d6949c51580d5fd102b139cd42bdbfdb47b61df681c85124d85017d1f0c9",
+    "preview/view_1.png": "d7af94e0bd6658de30adc43e2c155e417706bc4d5d1c5b402612fe936af2cccc",
+    "preview/view_2.png": "8bb094964cd953e2a6f4d30a8f08d9bdc3d322aa559f0d9f6fbaa6c4212793c7",
+    "preview/view_3.png": "e5ef9bb4dcb3bcf722c18b3af3c2791d9e57dd6d0cd92552fa4e9dbfb073947a"
+  },
+  "out_160_sha256": {
+    "dense.xmesh": "bde8dc3626428c8afaf76879674a5116b097df8d6481621ff00a1ecdb3b036dc",
+    "dense_mesh.ply": "87f0c44e30f4b4a5f7bcaa6150e360a0e657ae465a505f76731cfd6bd6297076",
+    "dense_meta.json": "a1313f6fef525d58d584d8ab33e9c3a91664e6fa04ed12660043937b03ab251d",
+    "dense_points.ply": "7fb93a1ec9409aa15f424be2df01ca2166fd6df1be31238f8e37fed6255c6809",
+    "depth_alignment.json": "5297c4fca686c23d0a06af8c6a188467cb1ab11d6738dfc54b9cecfc58d1d880",
+    "ondevice_result.json": "c1e356db4008f5be3397eae7f246956b30c36e7dc4971878cf96599360bbc416",
+    "progress.txt": "8f90ff460b2e4f1955fd320ca4d0ab47a13a905835ae99c614e895188110aacc",
+    "preview/contact_sheet.png": "f4eae4eb266ae1ba0f4dbf52f39d73eae32f9972ff32841a1318893586c40698",
+    "preview/view_0.png": "b2f219f4f5f51bdfd68761d4c062e5eab376960ccf60eace964b89c0e8af83fa",
+    "preview/view_1.png": "18ee462127a2ad216413ee54947d68b38c38412966a1c1be1e7ba1d302716e89",
+    "preview/view_2.png": "7e9b92bb96ded6e407a41c36188348171d9a08b92ab330eb69aa63c10e0ced43",
+    "preview/view_3.png": "6e0e930181ab4d2cd6b8e638a18693b660f109b70f63ea0ffea0ed43671ba885"
+  },
+  "honest_limits": [
+    "all lengths are VO relative_unit, not metres; no GT depth / no metric accuracy claim",
+    "on-device MiDaS relative depth aligned per-frame by RANSAC; params unstable across frames (see depth_alignment.json)",
+    "real 37KF mesh is fragmented/noisy (boundary 6567, nonmanifold 30 at 128); not watertight",
+    "host RSS ~288-299 MiB includes OpenCV DNN net; Android device memory/fps not measured by cpp-core (task31 owns)",
+    "arm64-v8a .so compiled and ELF/symbol checked only; not run on physical arm64 device",
+    "no preview from native engine; out/preview PNGs are host painter's-algorithm renders for evidence only"
+  ],
+  "android_task31_measured_by_android_build": {
+    "schema": "xunjing.dense_ondevice.android_feedback.v1",
+    "source": "android-build task-31 feedback message + artifacts/v5.0.0-ondevice-dense/ (measured by android-build, not by cpp-core)",
+    "device": "x86_64 AVD emulators; physical MI8SE/arm64 NOT run; arm64 release only built",
+    "api35": {
+      "result": {
+        "ok": true,
+        "ms": 18697,
+        "depth_ms": 14711,
+        "align_ms": 317,
+        "tsdf_ms": 1938,
+        "mc_ms": 62,
+        "export_ms": 20,
+        "keyframes": 37,
+        "used_frames": 37,
+        "vertices": 24681,
+        "triangles": 41935,
+        "points": 24681,
+        "voxel_size_units": 0.42583462,
+        "truncation_units": 1.7033385,
+        "grid": {
+          "nx": 128,
+          "ny": 81,
+          "nz": 88
+        },
+        "bounds_min": [
+          -19.812712,
+          -20.162703,
+          6.3048387
+        ],
+        "bounds_max": [
+          34.268284,
+          13.904067,
+          38.242435
+        ],
+        "avg_inlier_ratio": 0.48585845,
+        "median_rel_error": 0.082480741,
+        "id": "ondevice_map_20261228_115803",
+        "stage": "done"
+      },
+      "xmesh_sha256": "ef1cd6728c8a44fb2d8695ea69a06a3f2dc696fc10535f3d80215d61d505a872",
+      "xmesh_bytes": 972224,
+      "meta": {
+        "id": "ondevice_map_20261228_115803",
+        "name": "本机稠密 · EuRoC MH01 离线回放 · 12-28 11",
+        "vertices": 24681,
+        "triangles": 41935,
+        "points": 24681,
+        "keyframes": 37,
+        "keyframes_used": 37
+      }
+    },
+    "api29": {
+      "result": {
+        "ok": true,
+        "ms": 61496,
+        "depth_ms": 42483,
+        "align_ms": 587,
+        "tsdf_ms": 6695,
+        "mc_ms": 31,
+        "export_ms": 11,
+        "keyframes": 37,
+        "used_frames": 37,
+        "vertices": 24681,
+        "triangles": 41935,
+        "points": 24681,
+        "voxel_size_units": 0.42583462,
+        "truncation_units": 1.7033385,
+        "grid": {
+          "nx": 128,
+          "ny": 81,
+          "nz": 88
+        },
+        "bounds_min": [
+          -19.812712,
+          -20.162703,
+          6.3048387
+        ],
+        "bounds_max": [
+          34.268284,
+          13.904067,
+          38.242435
+        ],
+        "avg_inlier_ratio": 0.48585845,
+        "median_rel_error": 0.082480741,
+        "id": "ondevice_map_20261228_115803",
+        "stage": "done"
+      },
+      "xmesh_sha256": "ef1cd6728c8a44fb2d8695ea69a06a3f2dc696fc10535f3d80215d61d505a872",
+      "xmesh_bytes": 972224,
+      "meta": {
+        "id": "ondevice_map_20261228_115803",
+        "name": "本机稠密 · EuRoC MH01 离线回放 · 12-28 11",
+        "vertices": 24681,
+        "triangles": 41935,
+        "points": 24681,
+        "keyframes": 37,
+        "keyframes_used": 37
+      }
+    },
+    "api35_auto_chain": {
+      "ms": 18039,
+      "depth_ms": 14359,
+      "align_ms": 229,
+      "tsdf_ms": 1759,
+      "mc_ms": 63,
+      "vertices": 24681,
+      "triangles": 41935,
+      "viewer_load_ms": 113,
+      "entity_fps": "54.8-56.8",
+      "page_pss_kb": 108984
+    },
+    "api29_page_pss_kb": 103004,
+    "api29_viewer_pss_kb": 116138,
+    "api29_viewer_fps": "12.2-15.6",
+    "host_vs_android": {
+      "host_vertices_128": 26422,
+      "host_triangles_128": 45503,
+      "android_vertices": 24681,
+      "android_triangles": 41935,
+      "vertex_delta_pct": -6.59,
+      "triangle_delta_pct": -7.84,
+      "xmesh_same_across_api35_api29": true,
+      "note": "Android 24,681V/41,935T differs slightly from host 128 (26,422V/45,503T); Android OpenCV DNN/CPU numeric differences change RANSAC params/ROI/mesh. Not the host asset; android-build reported both faithfully. The same Android result is byte-identical across API35/API29 (xmesh sha)."
+    },
+    "notes": [
+      "no native error/OOM/crash observed on API35/API29 in android-build test",
+      "cancel/error UI paths not measured on Android; host 55/55 covers engine error paths",
+      "viewer entity fps API35 54.8-56.8, API29 12.2-15.6 (android-build); host RSS not Android memory"
+    ]
+  }
+}

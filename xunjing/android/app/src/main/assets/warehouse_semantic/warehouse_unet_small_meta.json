@@ -1,0 +1,68 @@
+{
+ "schema": "xunjing.warehouse_semantic.onnx/1",
+ "created": "2026-12-28T15:48:42Z",
+ "onnx_file": "warehouse_unet_small.onnx",
+ "bytes": 4832612,
+ "sha256": "cad73939371e73e75a7b70f6e7b8e6f0856d0efe75d8825487a45ccfbb93fa89",
+ "opset": 13,
+ "arch": "unet",
+ "base": 16,
+ "params": 1205399,
+ "num_classes": 7,
+ "class_names": [
+  "floor",
+  "wall",
+  "ceiling",
+  "shelf",
+  "pallet",
+  "carton",
+  "other"
+ ],
+ "input": {
+  "name": "images",
+  "shape": [
+   1,
+   3,
+   240,
+   320
+  ],
+  "layout": "NCHW float32 RGB",
+  "resize": "RGB bilinear to 320x240",
+  "normalize": "x/255 then ImageNet mean [0.485,0.456,0.406] std [0.229,0.224,0.225]"
+ },
+ "output": {
+  "name": "probs",
+  "shape": [
+   1,
+   7,
+   240,
+   320
+  ],
+  "layout": "NCHW float32 softmax probabilities (sum over C = 1)",
+  "postprocess": "argmax over C -> uint8 class ids at model res; bilinear-upsample probs (or logits) to source 640x480 for display; class ids 0..6"
+ },
+ "preprocess": "see input.normalize; BGR->RGB first if using OpenCV imread",
+ "training_split": {
+  "train": 70,
+  "val": 15,
+  "test": 15,
+  "split_file": "isaac_semantic/split.json"
+ },
+ "dataset": "Isaac Sim warehouse_smoke_01 synthetic P0 (camera-only, single straight aisle, 100 frames 640x480); masks from task-38 isaac_semantic (synthetic GT; no real warehouse data)",
+ "weights_origin": "trained from scratch in this task (PyTorch CPU); no external pretrained weights used",
+ "license": "Project-trained weights; training data synthetic Isaac Sim per task-38; torchvision BSD-3-Clause if pretrained encoder used. Not validated on real warehouse imagery.",
+ "ort_verification": {
+  "test_miou_full": 0.9372,
+  "test_pixel_accuracy": 0.9786,
+  "per_class_iou": {
+   "floor": 0.9865,
+   "wall": 0.8404,
+   "ceiling": 0.983,
+   "shelf": 0.9461,
+   "pallet": 0.8974,
+   "carton": 0.9503,
+   "other": 0.9567
+  },
+  "seconds": 1.27
+ }
+}

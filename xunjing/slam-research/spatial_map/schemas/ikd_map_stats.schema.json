@@ -1,0 +1,82 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "xunjing.spatial.ikd_map_stats.v1",
+  "title": "Xunjing IncrementalSpatialMap summary stats",
+  "type": "object",
+  "required": [
+    "schema",
+    "dataset",
+    "voxel_size",
+    "input_points",
+    "inserted",
+    "duplicate_voxels",
+    "elapsed_ms",
+    "active_points",
+    "stored_nodes",
+    "height",
+    "valid",
+    "rebuilds"
+  ],
+  "properties": {
+    "schema": {
+      "const": "xunjing.spatial.ikd_map_stats.v1"
+    },
+    "dataset": {
+      "type": "string"
+    },
+    "voxel_size": {
+      "type": "number",
+      "minimum": 0.0
+    },
+    "voxel_note": {
+      "type": "string"
+    },
+    "input_points": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "inserted": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "duplicate_voxels": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "elapsed_ms": {
+      "type": "number",
+      "minimum": 0.0
+    },
+    "active_points": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "stored_nodes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "valid": {
+      "type": "boolean"
+    },
+    "rebuilds": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "knn20_returned": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "knn20_visited": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "knn20_pruned": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

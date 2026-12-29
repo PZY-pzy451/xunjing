@@ -1,0 +1,67 @@
+# 真实家庭室内物品检测（COCO val2017 24 类）— REPORT（task-47 / Round3 C6）
+
+- 目标：把检测数据从仓库 shelf/pallet/carton 换成**真实家庭室内物品**；在真实 COCO val2017 上构建 24 类家居检测集，真实微调 YOLOv8n 并对比 COCO zero-shot；导出 OpenCV 4.10 DNN 可用 ONNX/labels/样例，供 Android v8 替换仓库 4c 页。
+- 目录：`xunjing/slam-research/home_indoor_det/`（只写此；未改其他目录；`warehouse_det/` research 保留）。环境：Windows，Intel i9-14900KF CPU-only（torch 2.16.0+cpu，ultralytics 8.4.264，无 CUDA），OpenCV 4.10.0 WSL2 2 vCPU C++ 验证。
+- **一句话结论**：**推荐 = COCO 预训练零样本 + 24 类 allowlist（非微调）** —— held-out test 106 图/920 实例 **mAP50 0.5630 / mAP50:95 0.3947**（custom all-point；P/R@.25 .670/.360）；24 类 zero-shot ONNX（从 COCO 80 类头选 24 类通道，`[1,28,4725]`）OpenCV 4.10 C++ 复算 **0.5631 / 0.3939**，host 1T 52.5ms / 2T 31.9ms、RSS ~114MB。**真实微调是负面结果**：YOLOv8n 489 train imgs / 14 epoch 计划，best val 在 epoch 1（.4336），epoch 7 时 val 仍 .387 → 早停；best.pt held-out custom **0.4730 / 0.3252**、官方 Ultralytics **0.4932 / 0.3388**（P .558/R .462）→ 显著低于 zero-shot；不推荐微调权重，如实记录。
+
+## 1. 数据（真实 COCO val2017；24 类；非新采集）
+
+- **来源**：COCO val2017（5000 图 640×480 等，`instances_val2017.json`）；官方 val split，**与 COCO train2017 图像不重叠**。下载：`annotations_trainval2017.zip`（252,907,541 B；S3 镜像；`curl -k` 直接大 GET 受网络/代理影响失败，最终 Python `requests` 34s 下完）；**未下整包 val2017.zip**（778MB；时间盒），筛选后按官方 COCO/S3 URL 用 12 线程下载 699 张选中图（~145s；全部成功）→ `.cache/`。
+- **24 类**（新 id 0..23 = `labels.json` 顺序）：chair 椅子、couch 沙发、potted plant 盆栽、bed 床、dining table 餐桌、toilet 马桶、tv 电视、laptop 笔记本、mouse 鼠标、remote 遥控器、keyboard 键盘、cell phone 手机、microwave 微波炉、oven 烤箱、toaster 烤面包机、sink 水槽、refrigerator 冰箱、book 书、clock 时钟、vase 花瓶、teddy bear 泰迪熊、bottle 瓶子、cup 杯子、bowl 碗。原始 COCO **annotation category id** 存于 `labels.json.coco_id`（chair 62、couch 63、…、bottle 44、cup 47、bowl 51）；**Ultralytics 80 类模型 index** 另存于 `models/yolov8n_zeroshot24_480_labels.json.coco80_model_index`（chair 56、couch 57、…、teddy bear 77、bottle 39、cup 41、bowl 45）。已排除 person/pets/车辆/户外大件，也省略 wine glass/fork/knife/spoon/scissors/hair drier/toothbrush（保持 24 类 & 使每类在 test 有覆盖）。
+- **筛选启发式**（`prepare_coco_indoor.py`）：候选图 = 含强室内种子（couch/bed/dining table/tv/refrigerator/oven/microwave/sink/toaster/toilet；至少 1 个 bbox≥0.8% 图面积或 ≥2 种子框）+ ≥3 个 target 实例 + ≥2 target 类 + **0 个户外指示类**（car/bus/truck/motorcycle/bicycle/boat/airplane/train/traffic light/stop sign/bench/fire hydrant/parking meter）→ **699/5000**。池内类别图数（少者）：toaster 6、teddy bear 21、toilet 47、clock 53、mouse 57、cell phone 60、bed 61、keyboard 65、refrigerator 77、vase 78、oven 85、laptop 88、remote 94、potted plant 95。
+- **split**：图像互斥；先每类在 val/test 各至少 2 张、train 至少 3 张（覆盖优先），再随机填满；seed 20261229；**train 489 / val 104 / test 106**；实例 **3844 / 954 / 920**。test 类分布见 `stats.json`（chair 167、book 143、cup 100、bottle 95、dining table 70、bowl 64、couch 30、potted plant 29、sink 28、tv 27、remote 25、vase 25、laptop 22、oven 19、keyboard 16、refrigerator 14、clock 9、bed 7、mouse 7、microwave 7、cell phone 6、toilet 5、teddy bear 3、toaster 2）。
+- **产物**：`dataset/{images,labels}/{train,val,test}`（YOLO 归一化框；GT 来自 COCO bbox，非 crowd，全 target 实例）；`data_home24.yaml`；`labels.json`；`split.json`；`gt.json`（xyxy GT）；`stats.json`；`contact_sheet.jpg`（8 test 图 GT）；`samples/` 5 张 held-out 样例（`540502` 厨房 14 框/10 类、`037740` 起居/书桌 22 框/8 类、`445658` 厨房 12 框/7 类、`000632` 卧室 17 框/4 类、`571804` 卫生间/展示 9 框/4 类）+ `sample_list.json`。
+- **“真实家庭室内”的诚实边界**：COCO 无 scene/home 标签；上述为启发式筛选，**contact sheet 抽检**：8 张 test 中 6 张明显住宅厨房/客厅/卧室/卫生间，**`000000571804` 是餐具展示柜、`000000466986` 偏商店厨房** → 可能仍含零售/展示/储物等室内；**未逐图人工确认为私人家庭**；不是新采集家居数据集；无 person/pets/车辆类；无深度/3D；无连续视频/跨视角。标注：COCO annotations **CC BY 4.0**；图片 Flickr 各自许可（未整体再分发；仅 5 张样例图用于 demo/report）。
+
+## 2. 模型与训练（真实 CPU；微调为负面结果）
+
+- **基线（推荐）**：`models/pretrained/yolov8n.pt`（COCO 预训练，Ultralytics assets v8.3.0；AGPL-3.0；80 类）。**未再训练**。在 test 上 `predict(imgsz=480, conf=.001, iou=.6, max_det=300)` → 80 类预测按 target 名称映射到 24 类 → custom all-point 评估。另导出：
+  - `yolov8n_coco80_480.onnx`（12,725,026 B；`[1,84,4725]`；原始 80 类 zero-shot 参考）；
+  - **`yolov8n_zeroshot24_480.onnx`（推荐，12,746,578 B；`[1,28,4725]`）**：PyTorch wrapper 取 COCO 80 类检测头中 24 个 target 类通道（`[0:4] + [4+idx]`；idx 见 meta `target_model_indices_coco80_order`），**数学等价于 COCO 预训练 + 24 类 allowlist**；输出通道 84→28 以便 v8 现有 24 类 `[1,28,4725]` 解码不变。导出：torch.onnx（dynamo=False，opset12）+ onnxslim；ORT/OpenCV 验证（下）。
+- **微调尝试（负面）**：`scripts/train_yolo.py --model models/pretrained/yolov8n.pt --data data_home24.yaml --imgsz 480 --epochs 14 --batch 8 --name yolov8n_home24_480 --seed 0`；Ultralytics 默认增强/优化器（auto；cos_lr；warmup 等）；CPU ~48–50s/epoch（62 iters + 104 val 图）。训练监控：val mAP50 逐 epoch = **.4336 (1) → .3809 (2) → .3591 (3) → .3745 (4) → .3773 (5) → .3718 (6) → .3875 (7)**；**best val 在 epoch 1**，之后始终低于 zero-shot .563；按 lead 要求 **epoch 7 早停**（未硬训 30 epoch）；`best.pt` = epoch 1（val .4336）；`results.csv` 保留 7 epochs。
+- 微调 best.pt 评估：custom all-point **0.4730 / 0.3252**（P/R@.25 .388/.434；@.5 .622/.316）；官方 Ultralytics `model.val(split=test)` **0.4932 / 0.3388**（P .5582 / R .4620）。逐类官方 AP50：tv .747、microwave .754、mouse .807、refrigerator .724、couch .681、toilet .670、keyboard .620、bed .612、dining table .571、oven .566、laptop .459、cell phone .467、bowl .459、chair .418、potted plant .393、toaster .376、bottle .375、clock .353、remote .344、sink .328、cup .318、vase .250、book .107、teddy bear .442。
+- **负面原因分析（如实/未逐一消融）**：489 训练图 & 14 epoch 计划过小/过短；80→24 类头重初始化 + 默认较高 LR/warmup → 遗忘；类别不平衡（chair/book/carton 类多、toaster/teddy 极少）；COCO 预训练已见过同类同域数据，微调增益空间小、易过拟合；未做低 LR/冻结 backbone/只训 head 的补救实验（时间盒）。
+- **教训**：同域同类的 zero-shot 预训练是很强基线；小数据微调未必超过；“数据改成家庭室内”**不等于必须用微调权重**——用 COCO 预训练 + 24 类 allowlist 是更优、更稳的选择（任务允许并明确如实）。
+
+## 3. Held-out 结果（test 106 图 / 920 实例；真实 COCO val2017）
+
+| 方法 | 评估器 | mAP50 | mAP50:95 | P/R@.25 | P/R@.5 |
+|---|---|---:|---:|---:|---:|
+| **COCO 预训练 zero-shot（推荐）** | custom all-point | **0.5630** | **0.3947** | .670/.360 | .890/.254 |
+| **zero-shot24 ONNX（推荐部署件）** | custom all-point (C++ 输出) | **0.5631** | **0.3939** | .669/.363 | .893/.254 |
+| zero-shot 80 类 ONNX（映射 24 类） | custom all-point (C++ 输出) | 0.5634 | 0.3941 | .669/.363 | .893/.254 |
+| 微调 YOLOv8n（early-stop best ep1） | custom all-point | 0.4730 | 0.3252 | .388/.434 | .622/.316 |
+| 微调 YOLOv8n（early-stop best ep1） | 官方 Ultralytics val | 0.4932 | 0.3388 | P .558 / R .462 | — |
+
+- **zero-shot 逐类 AP50 / AP50:95**（custom；n_gt 见 `results/eval/zero_shot_coco_obj24.json`）：couch .767/?.?、tv .765、refrigerator .865、mouse .849、cell phone .740、oven .734、microwave .714、bed .714、keyboard .713、teddy bear .667、dining table .598、toilet .504、toaster .500、sink .490、bottle .466、bowl .465、remote .453、chair .448、potted plant .439、laptop .533、clock .359、cup .358、vase .241、**book .133**。完整 AP50:95 见 JSON。
+- **对比**：zero-shot 比微调高 **+9.0 mAP50 / +6.9 mAP50:95**（custom 同评估器同 GT）；C++ zero-shot24 与 Ultralytics zero-shot custom 一致（Δ≤0.001）→ 24 类通道选择导出正确（样例 000000000632：293 vs 286 目标框，250 个 IoU≥.5 匹配；差异来自 ONNX/Ultralytics 解码/letterbox 细微差别）。
+- 难类：book/.133、vase/.241、cup/.358、clock/.359、chair/.448、remote/.453、potted plant/.439、bottle/.466、bowl/.465；较易：couch/tv/fridge/mouse/cell phone/oven/microwave/bed/keyboard。稀有类（toaster 2、teddy bear 3、toilet 5、cell phone 6、bed/mouse/microwave 7、clock 9）AP 噪声大。
+- 图：`figures/ft_vs_zeroshot.png`（mAP50/95 与 24 类 AP50 对比）；`figures/finetune_samples_contact_sheet.jpg`（推荐模型 C++ 渲染 5 张 held-out 样例）；`contact_sheet.jpg`（8 test GT）；`results/runs/yolov8n_home24_480/figures/{training_curve.png,per_class_ap.png}`（微调）。
+- **注**：zero-shot 基线是在 COCO train2017 上预训练的 COCO val2017-held-out 同类子集评估（同域、同类），不是跨域泛化；fine-tune 负面结果是“同域小数据微调不敌预训练”的实证。
+
+## 4. 导出 / OpenCV 4.10 C++ / Android v8
+
+- **推荐 ONNX**：`models/yolov8n_zeroshot24_480.onnx`（12,746,578 B；SHA `3c6c3076366f9441…`；opset12；input `[1,3,480,480]` float32 RGB；output **`[1,28,4725]`**：4 xywh input-pixel + 24 sigmoid；无 NMS）；`models/yolov8n_zeroshot24_480_labels.json`（24 类顺序 = labels.json + `coco80_model_index`）与 `_meta.json`（含 target indices、样例检查、许可）。
+- **预处理/后处理**：square letterbox（scale=min(480/w,480/h)；640×480→480×360；pad 114 上下 60；通用 pad 用 `(480-new)//2`）→ `/255`（**无 mean/std**）→ NCHW → `readNetFromONNX` forward → `[1,28,4725]` → 每 anchor argmax 24 类、conf≥.25、xyxy → **class-aware NMS .45**（评测 conf .001/iou .6）→ 映射 `x=(x−padL)/scale, y=(y−padT)/scale` → 640×480（或原图尺寸）；24 色 `labels.json`；标签顺序=通道顺序。参考实现 `src/yolo_det_onnx_cli.cpp`。
+- **C++ OpenCV 4.10.0 实测（106 test 图，host WSL2 2 vCPU，非手机）**：推荐 zero-shot24：**1T 52.48 ms/帧（19.05 FPS；fwd 49.54ms）**；**2T 31.94 ms/帧（31.31 FPS；fwd 28.82ms）**；RSS **116,692–116,996 kB ≈114.4 MiB**（eval 121,848 kB）；conf .25 下 481 框/106 图≈4.5/帧；C++ 复算 **mAP50 .5631 / .3939**。80 类参考：1T 53.33ms / 2T 31.46ms，RSS ~122MB。
+- **Android-ready + 已集成 v8.0.0/code17（android-build）**：`android_ready/`（推荐 ONNX/labels/meta、`labels.json`、samples 5 + C++ 渲染 5、preview 图/JSON、C++ 参考、INTEGRATION、README/REPORT/benchmark/metrics、参考微调 & COCO80 ONNX、AGPL/许可、SHA256SUMS）。**android-build 已把推荐 zero-shot24 ONNX（同 SHA `3c6c3076…dbe`）集成进 v8.0.0/code17 APK**（150,010,443 B；SHA `8ae7fa07…80c5`；verification 55/55；bench APK 184,251,545 B SHA `c7c0b687…98e8`）；新页「更多 → 家庭室内物品检测（真实 COCO 24 类）」用 5 张 samples，按实际图尺寸 letterbox / conf .25 / NMS .45；**旧 `assets/warehouse_det` 已从 APK 移除，research `warehouse_det/` 保留**；微调未入 APK（页面如实写负面）；v6 仓库 UNet 语义页保留标旧演示。**semantic-dev 未改 Android**。
+- **On-device 实测（android-build v8.0.0/code17，API35 x86_64 AVD；非 host）**：5 样例：**540502 首次 606.2 ms**（load 290.2 / pre 8.5 / **fwd 307.4** / post 0.1；cached=false；meanConf .510；**3 框** 餐桌1/微波炉1/冰箱1）；**037740 118.1 ms**（pre 4.1 / fwd 113.9 / post 0.1；.601；**8 框** chair1/couch1/potted plant1/dining table1/tv2/mouse1/book1）；**445658 115.6 ms**（4.5 / 111.0 / 0.1；.646；**6 框** microwave1/oven2/refrigerator1/bottle1/bowl1）；**000632 104.3 ms**（5.5 / 98.8 / 0.1；.528；**8 框** chair1/potted plant2/bed1/tv2/book2）；**571804 135.5 ms**（9.6 / 125.8 / 0.1；.442；**4 框** bottle1/cup1/bowl2）。**29 框/5 图 ≈5.8 框/图**（host 全 106 图均值 ≈4.5/图；这 5 张 objects 偏多）；缓存 4 次总耗时 104.3–135.5 ms（fwd 98.8–125.8 ms）；**PSS 213,530 kB / RSS 304,720 kB**（v7 4c 为 349,212 / 436,960 kB；不同时段/负载，仅记录）；无 FATAL/OOM/crash；**AVD 未对 GT 打分**（AP 仍仅 host）；**仅 API35 x86_64 AVD，物理机/arm64 未测**；早期 COCO-320+allowlist 原型（2/5/4/4/2 框）仅留证，最终 APK 走 zero-shot24 480 ONNX。证据：`xunjing/android/artifacts/v8.0.0-home-indoor-det/{README_V8_HOME_INDOOR_DET.md §5,v80-01..05-home-det-sample*.png,v80-session-zeroshot-regression.log,v80-meminfo-det.txt,verification 55/55}`；截图副本 `android_ready/preview/on_device_v8/`。
+- **许可**：YOLOv8n COCO 预训练/派生 → **AGPL-3.0**（Ultralytics；APK 分发触发 AGPL 或商业许可；同前）；COCO annotations CC BY 4.0；images Flickr per-image；无外部私有数据；`models/pretrained/THIRD_PARTY_LICENSES.md`、`AGPL-3.0.txt`。
+
+## 5. 限制与诚实声明
+
+1. **数据**：COCO val2017 子集（699/5000），非新采集、非完整家居场景；COCO 无 home 标签 → 启发式（强室内种子+多目标+无户外指示）可能漏掉真实家居图（如仅有 chair+table 但无强种子）也可能纳入零售/展示/储物室内（contact sheet 已见 2/8 非典型家居）；**未人工逐图确认私人家宅**；无 person/pets；无深度/3D；无视频/跨场景/跨设备。
+2. **评估**：zero-shot 是同域同类 allowlist 基线（COCO train2017→val2017，无图重叠）；**不证明跨域/真实家庭泛化**；custom all-point（greedy per image/class，10 IoU 阈）与官方 Ultralytics 不同已并报；fine-tune 只报官方+custom；C++ zero-shot24 与 custom 一致（±.001）；未做 COCO 官方 5000 图全量 eval（只需 24 类子集）；未做按尺寸/遮挡/室内子集分层（仅逐类）。
+3. **微调负面**：epoch 1 后 val 下降；best=epoch1；仅 489 图、7 epoch 实跑（14 计划）、默认超参、无 LR/冻结/类别重采样消融；不能据此否定所有微调策略，但本次真实训练未超过 COCO 零样本；**不推荐微调权重**；若后续要微调，应：低 LR/冻结 backbone、类别平衡采样、更多数据（COCO train2017 中同类图可扩到数万）、更长 schedule、考虑 24 类头对齐初始化。
+4. **部署**：host OpenCV 4.10 C++（1T 52.5ms/2T 31.9ms、RSS ~114MB）+ **android-build v8.0.0/code17 API35 x86_64 AVD on-device 实测**（5 样例：首帧 606.2ms 含 load 290.2ms；缓存 104.3–135.5ms；PSS 213,530kB/RSS 304,720kB；29 框/5 图；**AVD 未对 GT 打分；物理机/arm64 未测**）；12.75MB 模型；无量化/NCNN/TFLite；未做 live/跟踪/深度；`android_ready` 的 5 张样例真实但图源 Flickr 许可；APK AGPL-3.0 义务；旧 warehouse_det 已移出 APK（research 保留）；微调未入 APK。
+5. **类/评估噪声**：稀有类 n_gt 极小（toaster 2、teddy bear 3、toilet 5、cell phone 6、bed/mouse/microwave 7、clock 9）；book/vase/cup/clock/chair 等难类 AP 低；不能将单类 AP 当真机性能；未做置信度校准（max prob 非可靠概率）。
+6. **时间盒**：数据筛选用时约 15min（下载/筛选/选图 699）；微调 7 epoch 后早停；未训练 YOLO11n、未做 data_multi/OOD、未做 TTA/多 seed/集成/量化；未导出 640 输入版本（480 训练/评估/导出一致）。
+7. **结论口径**：对用户应说“**用真实 COCO val2017 家居类构建 24 类检测集；实测 COCO 预训练（24 类 allowlist）held-out mAP50 0.563；尝试微调后反而降到 0.473/0.493 → 诚实选择 zero-shot 作为 v8 替换模型**；不是新采集家庭数据集，跨域/真实家居仍需再验证；Android 待 v8 实测”。
+
+## 6. 产物（`home_indoor_det/`）与复现
+
+- 数据：`.cache/`（annotations zip + 699 图）、`dataset/`、`data_home24.yaml`、`labels.json`、`split.json`、`gt.json`、`stats.json`、`contact_sheet.jpg`、`samples/`、`work/test_imgs/`（106 test）。
+- 模型：`models/yolov8n_zeroshot24_480.{onnx,meta,labels}`（推荐）、`models/yolov8n_coco80_480.*`（参考）、`models/yolov8n_home24_480.{onnx,pt,meta,labels}`（微调参考，负面）、`models/pretrained/`（yolov8n.pt、yolo11n.pt、AGPL、THIRD_PARTY_LICENSES）。
+- 结果：`results/eval/{zero_shot_coco_obj24.json,zero_shot_coco_preds.json,cpp_zeroshot24_obj24.json,cpp_zero_shot_coco_obj24.json,ft_home24_obj24.json,ft_home24_preds.json}`；`results/test_yolov8n_home24_480.json`；`results/runs/yolov8n_home24_480/{results.csv,weights/best.pt,figures/}`；`results/cpp_yolov8n_zeroshot24_480_{eval,t1,t2}/`、`results/cpp_yolov8n_coco80_480_*`；`figures/ft_vs_zeroshot.png`、`figures/finetune_samples_contact_sheet.jpg`；`benchmark.json`、`metrics.json`、`README/REPORT/INTEGRATION`。
+- 脚本：`scripts/{prepare_coco_indoor,train_yolo,export_yolo_onnx,export_zeroshot,export_zeroshot24,eval_home_det,make_figures_home,assemble_benchmark}.py`、`run_cpp_verify_{home,zeroshot,zeroshot24}.sh`、`build_host.sh`；`src/yolo_det_onnx_cli.cpp`；`build/yolo_det_onnx_cli`。
+- 复现：README §5；全部原始日志/JSON 保留。时间线：00:44 claim；~00:56 数据就绪；zero-shot 基线/ONNX 完成；微调 00:52–00:58 跑 7 epoch 早停；01:00 前完成评估/导出/C++/文档。

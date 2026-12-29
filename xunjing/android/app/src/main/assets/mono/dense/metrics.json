@@ -1,0 +1,813 @@
+{
+ "schema": "xunjing.dense_semantic.metrics/1",
+ "task": "task-33 C dense semantic",
+ "created_utc": "2026-12-28T13:31:58Z",
+ "inputs": {
+  "mesh": "dense_recon/out/dense.xmesh",
+  "mesh_vertices": 42025,
+  "mesh_triangles": 70735,
+  "frames_total": 57,
+  "frames_detected": 57,
+  "detection_frame_ids": [
+   7,
+   9,
+   11,
+   13,
+   15,
+   17,
+   19,
+   21,
+   23,
+   25,
+   27,
+   29,
+   31,
+   33,
+   35,
+   37,
+   39,
+   41,
+   43,
+   45,
+   47,
+   49,
+   51,
+   53,
+   55,
+   57,
+   59,
+   61,
+   63,
+   65,
+   67,
+   69,
+   71,
+   73,
+   75,
+   77,
+   79,
+   81,
+   83,
+   85,
+   87,
+   89,
+   91,
+   93,
+   95,
+   97,
+   99,
+   101,
+   103,
+   105,
+   107,
+   109,
+   111,
+   113,
+   115,
+   117,
+   119
+  ],
+  "keyframes": "EuRoC MH01 7..119 step 2 (57); undistorted pinhole images from dense_recon/work/images; poses v3.1 map; K fx/fy/cx/cy",
+  "intrinsics": {
+   "fx": 458.654,
+   "fy": 457.296,
+   "cx": 367.215,
+   "cy": 248.375,
+   "width": 752,
+   "height": 480,
+   "distortion": "images already undistorted to pinhole (dense_recon prepare_inputs); no D applied"
+  },
+  "depth_consistency_source": "dense_recon/work/depth/frame_XXX.bin (same aligned depth used to build TSDF)"
+ },
+ "detection": {
+  "providers": {
+   "coco320": {
+    "model": "yolov8n-320.onnx",
+    "conf": 0.35,
+    "iou": 0.45,
+    "max_det": 50,
+    "filter": "all",
+    "role": "primary"
+   },
+   "oiv7320_new": {
+    "model": "yolov8n-oiv7-320.onnx",
+    "conf": 0.25,
+    "iou": 0.45,
+    "max_det": 30,
+    "filter": "new(new_indoor 29)",
+    "role": "auxiliary new indoor classes"
+   }
+  },
+  "raw_counts": {
+   "coco320:bench": 5,
+   "coco320:boat": 1,
+   "coco320:person": 53
+  },
+  "accepted_counts": {
+   "Person": 53
+  },
+  "rejected_counts": {
+   "coco320:bench": 5,
+   "coco320:boat": 1
+  },
+  "mesh_label_policy": {
+   "giant_area_frac_reject": 0.3,
+   "giant_border_count_reject": 3,
+   "note": "Detections covering >30% of the image or touching >=3 borders are rejected as whole-scene/low-quality boxes for mesh labelling (raw detections kept below). No class-specific cherry-picking."
+  },
+  "frames_with_person_detection": 53,
+  "sensitivity": {
+   "coco_c025_person_boxes": 59,
+   "coco_c025_person_frames": 54,
+   "oiv7_new_c020_dets": 0,
+   "oiv7_new_c015_dets": 0,
+   "note": "from work/detections/coco320_c025.json, oiv7320_new_c020.json, oiv7320_new_c015.json; primary is COCO .35 + OIV7 new .25 per task spec"
+  }
+ },
+ "voting": {
+  "min_votes": 2,
+  "vote_share_min": 0.5,
+  "depth_tol_rel": 0.25,
+  "box_inset_frac": 0.02,
+  "vertices_with_any_person_vote_nodepth": 2737,
+  "vertices_with_ge2_votes_nodepth": 2642,
+  "vertices_with_ge1_depth_consistent_vote": 2682,
+  "vertices_with_ge2_votes": 2531,
+  "vertices_with_ge3_votes": 2420,
+  "object_labeled_vertices": 2531,
+  "object_labeled_pct": 6.023,
+  "weak_single_vote_vertices": 151,
+  "mean_object_votes": 18.85,
+  "max_object_votes": 45,
+  "mean_vote_share_object": 1.0,
+  "mean_confidence_object": 0.963,
+  "per_frame_box_hits_any": 83915,
+  "per_frame_box_hits_depth_ok": 47856,
+  "per_frame_stats": [
+   {
+    "frame": 7,
+    "vertices_in_image": 33677,
+    "depth_valid": 33677,
+    "depth_consistent": 19450,
+    "box_hits_any": 1381,
+    "box_hits_depth": 1381,
+    "dets": 1
+   },
+   {
+    "frame": 9,
+    "vertices_in_image": 32620,
+    "depth_valid": 32620,
+    "depth_consistent": 17685,
+    "box_hits_any": 1040,
+    "box_hits_depth": 1019,
+    "dets": 1
+   },
+   {
+    "frame": 11,
+    "vertices_in_image": 31538,
+    "depth_valid": 31538,
+    "depth_consistent": 18251,
+    "box_hits_any": 503,
+    "box_hits_depth": 503,
+    "dets": 1
+   },
+   {
+    "frame": 13,
+    "vertices_in_image": 29436,
+    "depth_valid": 29436,
+    "depth_consistent": 18096,
+    "box_hits_any": 0,
+    "box_hits_depth": 0,
+    "dets": 0
+   },
+   {
+    "frame": 15,
+    "vertices_in_image": 27571,
+    "depth_valid": 27556,
+    "depth_consistent": 18618,
+    "box_hits_any": 0,
+    "box_hits_depth": 0,
+    "dets": 0
+   },
+   {
+    "frame": 17,
+    "vertices_in_image": 26712,
+    "depth_valid": 26712,
+    "depth_consistent": 16499,
+    "box_hits_any": 0,
+    "box_hits_depth": 0,
+    "dets": 0
+   },
+   {
+    "frame": 19,
+    "vertices_in_image": 27632,
+    "depth_valid": 27632,
+    "depth_consistent": 16251,
+    "box_hits_any": 500,
+    "box_hits_depth": 489,
+    "dets": 1
+   },
+   {
+    "frame": 21,
+    "vertices_in_image": 29455,
+    "depth_valid": 29455,
+    "depth_consistent": 17451,
+    "box_hits_any": 978,
+    "box_hits_depth": 978,
+    "dets": 1
+   },
+   {
+    "frame": 23,
+    "vertices_in_image": 32469,
+    "depth_valid": 32469,
+    "depth_consistent": 4911,
+    "box_hits_any": 1284,
+    "box_hits_depth": 0,
+    "dets": 1
+   },
+   {
+    "frame": 25,
+    "vertices_in_image": 34630,
+    "depth_valid": 30319,
+    "depth_consistent": 19738,
+    "box_hits_any": 1656,
+    "box_hits_depth": 547,
+    "dets": 1
+   },
+   {
+    "frame": 27,
+    "vertices_in_image": 35889,
+    "depth_valid": 33081,
+    "depth_consistent": 21433,
+    "box_hits_any": 1804,
+    "box_hits_depth": 417,
+    "dets": 1
+   },
+   {
+    "frame": 29,
+    "vertices_in_image": 36643,
+    "depth_valid": 34132,
+    "depth_consistent": 19187,
+    "box_hits_any": 2297,
+    "box_hits_depth": 1197,
+    "dets": 1
+   },
+   {
+    "frame": 31,
+    "vertices_in_image": 37201,
+    "depth_valid": 37193,
+    "depth_consistent": 23275,
+    "box_hits_any": 2325,
+    "box_hits_depth": 1942,
+    "dets": 1
+   },
+   {
+    "frame": 33,
+    "vertices_in_image": 37174,
+    "depth_valid": 37021,
+    "depth_consistent": 21666,
+    "box_hits_any": 2221,
+    "box_hits_depth": 1781,
+    "dets": 1
+   },
+   {
+    "frame": 35,
+    "vertices_in_image": 37555,
+    "depth_valid": 37546,
+    "depth_consistent": 21529,
+    "box_hits_any": 2413,
+    "box_hits_depth": 1066,
+    "dets": 1
+   },
+   {
+    "frame": 37,
+    "vertices_in_image": 36749,
+    "depth_valid": 35094,
+    "depth_consistent": 16624,
+    "box_hits_any": 2422,
+    "box_hits_depth": 1507,
+    "dets": 1
+   },
+   {
+    "frame": 39,
+    "vertices_in_image": 36106,
+    "depth_valid": 36106,
+    "depth_consistent": 8212,
+    "box_hits_any": 2183,
+    "box_hits_depth": 867,
+    "dets": 1
+   },
+   {
+    "frame": 41,
+    "vertices_in_image": 35600,
+    "depth_valid": 25694,
+    "depth_consistent": 16086,
+    "box_hits_any": 1539,
+    "box_hits_depth": 845,
+    "dets": 1
+   },
+   {
+    "frame": 43,
+    "vertices_in_image": 34867,
+    "depth_valid": 34867,
+    "depth_consistent": 10267,
+    "box_hits_any": 1847,
+    "box_hits_depth": 0,
+    "dets": 1
+   },
+   {
+    "frame": 45,
+    "vertices_in_image": 33187,
+    "depth_valid": 33187,
+    "depth_consistent": 18729,
+    "box_hits_any": 1043,
+    "box_hits_depth": 1033,
+    "dets": 1
+   },
+   {
+    "frame": 47,
+    "vertices_in_image": 30610,
+    "depth_valid": 30610,
+    "depth_consistent": 17463,
+    "box_hits_any": 605,
+    "box_hits_depth": 605,
+    "dets": 1
+   },
+   {
+    "frame": 49,
+    "vertices_in_image": 28685,
+    "depth_valid": 28550,
+    "depth_consistent": 5030,
+    "box_hits_any": 410,
+    "box_hits_depth": 0,
+    "dets": 1
+   },
+   {
+    "frame": 51,
+    "vertices_in_image": 28259,
+    "depth_valid": 26990,
+    "depth_consistent": 3695,
+    "box_hits_any": 537,
+    "box_hits_depth": 0,
+    "dets": 1
+   },
+   {
+    "frame": 53,
+    "vertices_in_image": 29498,
+    "depth_valid": 29498,
+    "depth_consistent": 17083,
+    "box_hits_any": 812,
+    "box_hits_depth": 810,
+    "dets": 1
+   },
+   {
+    "frame": 55,
+    "vertices_in_image": 32039,
+    "depth_valid": 27339,
+    "depth_consistent": 16573,
+    "box_hits_any": 992,
+    "box_hits_depth": 902,
+    "dets": 1
+   },
+   {
+    "frame": 57,
+    "vertices_in_image": 33718,
+    "depth_valid": 33718,
+    "depth_consistent": 4284,
+    "box_hits_any": 1886,
+    "box_hits_depth": 0,
+    "dets": 1
+   },
+   {
+    "frame": 59,
+    "vertices_in_image": 34767,
+    "depth_valid": 34767,
+    "depth_consistent": 25963,
+    "box_hits_any": 2092,
+    "box_hits_depth": 1474,
+    "dets": 1
+   },
+   {
+    "frame": 61,
+    "vertices_in_image": 35919,
+    "depth_valid": 33488,
+    "depth_consistent": 15048,
+    "box_hits_any": 2338,
+    "box_hits_depth": 464,
+    "dets": 1
+   },
+   {
+    "frame": 63,
+    "vertices_in_image": 36883,
+    "depth_valid": 30908,
+    "depth_consistent": 21295,
+    "box_hits_any": 2229,
+    "box_hits_depth": 914,
+    "dets": 1
+   },
+   {
+    "frame": 65,
+    "vertices_in_image": 37857,
+    "depth_valid": 37857,
+    "depth_consistent": 21154,
+    "box_hits_any": 1890,
+    "box_hits_depth": 1585,
+    "dets": 1
+   },
+   {
+    "frame": 67,
+    "vertices_in_image": 37638,
+    "depth_valid": 37037,
+    "depth_consistent": 7982,
+    "box_hits_any": 2211,
+    "box_hits_depth": 513,
+    "dets": 1
+   },
+   {
+    "frame": 69,
+    "vertices_in_image": 37660,
+    "depth_valid": 37249,
+    "depth_consistent": 13687,
+    "box_hits_any": 1962,
+    "box_hits_depth": 1962,
+    "dets": 1
+   },
+   {
+    "frame": 71,
+    "vertices_in_image": 37747,
+    "depth_valid": 37739,
+    "depth_consistent": 11540,
+    "box_hits_any": 1949,
+    "box_hits_depth": 1391,
+    "dets": 1
+   },
+   {
+    "frame": 73,
+    "vertices_in_image": 37367,
+    "depth_valid": 30900,
+    "depth_consistent": 16723,
+    "box_hits_any": 1913,
+    "box_hits_depth": 588,
+    "dets": 1
+   },
+   {
+    "frame": 75,
+    "vertices_in_image": 36709,
+    "depth_valid": 36201,
+    "depth_consistent": 15762,
+    "box_hits_any": 2106,
+    "box_hits_depth": 862,
+    "dets": 1
+   },
+   {
+    "frame": 77,
+    "vertices_in_image": 35970,
+    "depth_valid": 33343,
+    "depth_consistent": 21291,
+    "box_hits_any": 1496,
+    "box_hits_depth": 497,
+    "dets": 1
+   },
+   {
+    "frame": 79,
+    "vertices_in_image": 34310,
+    "depth_valid": 34310,
+    "depth_consistent": 10760,
+    "box_hits_any": 1653,
+    "box_hits_depth": 0,
+    "dets": 1
+   },
+   {
+    "frame": 81,
+    "vertices_in_image": 30936,
+    "depth_valid": 28659,
+    "depth_consistent": 16697,
+    "box_hits_any": 1124,
+    "box_hits_depth": 284,
+    "dets": 1
+   },
+   {
+    "frame": 83,
+    "vertices_in_image": 28842,
+    "depth_valid": 28842,
+    "depth_consistent": 15316,
+    "box_hits_any": 599,
+    "box_hits_depth": 568,
+    "dets": 1
+   },
+   {
+    "frame": 85,
+    "vertices_in_image": 28376,
+    "depth_valid": 28376,
+    "depth_consistent": 15642,
+    "box_hits_any": 409,
+    "box_hits_depth": 409,
+    "dets": 1
+   },
+   {
+    "frame": 87,
+    "vertices_in_image": 28277,
+    "depth_valid": 28277,
+    "depth_consistent": 15613,
+    "box_hits_any": 347,
+    "box_hits_depth": 347,
+    "dets": 1
+   },
+   {
+    "frame": 89,
+    "vertices_in_image": 28361,
+    "depth_valid": 28056,
+    "depth_consistent": 2681,
+    "box_hits_any": 510,
+    "box_hits_depth": 0,
+    "dets": 1
+   },
+   {
+    "frame": 91,
+    "vertices_in_image": 29095,
+    "depth_valid": 29095,
+    "depth_consistent": 16507,
+    "box_hits_any": 1021,
+    "box_hits_depth": 1017,
+    "dets": 1
+   },
+   {
+    "frame": 93,
+    "vertices_in_image": 30476,
+    "depth_valid": 30476,
+    "depth_consistent": 13919,
+    "box_hits_any": 1524,
+    "box_hits_depth": 1172,
+    "dets": 1
+   },
+   {
+    "frame": 95,
+    "vertices_in_image": 32432,
+    "depth_valid": 31426,
+    "depth_consistent": 21687,
+    "box_hits_any": 1612,
+    "box_hits_depth": 925,
+    "dets": 1
+   },
+   {
+    "frame": 97,
+    "vertices_in_image": 34512,
+    "depth_valid": 34512,
+    "depth_consistent": 6812,
+    "box_hits_any": 1681,
+    "box_hits_depth": 0,
+    "dets": 1
+   },
+   {
+    "frame": 99,
+    "vertices_in_image": 36140,
+    "depth_valid": 29222,
+    "depth_consistent": 15985,
+    "box_hits_any": 1962,
+    "box_hits_depth": 531,
+    "dets": 1
+   },
+   {
+    "frame": 101,
+    "vertices_in_image": 37125,
+    "depth_valid": 34681,
+    "depth_consistent": 19837,
+    "box_hits_any": 2153,
+    "box_hits_depth": 1623,
+    "dets": 1
+   },
+   {
+    "frame": 103,
+    "vertices_in_image": 37448,
+    "depth_valid": 37448,
+    "depth_consistent": 16620,
+    "box_hits_any": 1963,
+    "box_hits_depth": 1628,
+    "dets": 1
+   },
+   {
+    "frame": 105,
+    "vertices_in_image": 37106,
+    "depth_valid": 37033,
+    "depth_consistent": 18601,
+    "box_hits_any": 1746,
+    "box_hits_depth": 1746,
+    "dets": 1
+   },
+   {
+    "frame": 107,
+    "vertices_in_image": 37090,
+    "depth_valid": 35955,
+    "depth_consistent": 11013,
+    "box_hits_any": 2406,
+    "box_hits_depth": 2349,
+    "dets": 1
+   },
+   {
+    "frame": 109,
+    "vertices_in_image": 36677,
+    "depth_valid": 35604,
+    "depth_consistent": 20177,
+    "box_hits_any": 2082,
+    "box_hits_depth": 2033,
+    "dets": 1
+   },
+   {
+    "frame": 111,
+    "vertices_in_image": 35485,
+    "depth_valid": 35449,
+    "depth_consistent": 15517,
+    "box_hits_any": 2494,
+    "box_hits_depth": 1243,
+    "dets": 1
+   },
+   {
+    "frame": 113,
+    "vertices_in_image": 34812,
+    "depth_valid": 34812,
+    "depth_consistent": 9792,
+    "box_hits_any": 2381,
+    "box_hits_depth": 1304,
+    "dets": 1
+   },
+   {
+    "frame": 115,
+    "vertices_in_image": 34781,
+    "depth_valid": 34770,
+    "depth_consistent": 18200,
+    "box_hits_any": 1925,
+    "box_hits_depth": 1137,
+    "dets": 1
+   },
+   {
+    "frame": 117,
+    "vertices_in_image": 34597,
+    "depth_valid": 34597,
+    "depth_consistent": 9476,
+    "box_hits_any": 0,
+    "box_hits_depth": 0,
+    "dets": 0
+   },
+   {
+    "frame": 119,
+    "vertices_in_image": 33448,
+    "depth_valid": 33448,
+    "depth_consistent": 16436,
+    "box_hits_any": 1459,
+    "box_hits_depth": 1401,
+    "dets": 1
+   }
+  ]
+ },
+ "coverage": {
+  "total_vertices": 42025,
+  "object_semantic_vertices": 2531,
+  "object_semantic_pct": 6.023,
+  "structure_heuristic_vertices": 24108,
+  "structure_heuristic_pct": 57.366,
+  "unlabeled_vertices": 15386,
+  "unlabeled_pct": 36.612,
+  "labeled_total_vertices": 26639,
+  "labeled_total_pct": 63.388,
+  "headline": "Object-level detector semantics only cover Person (6.0% of vertices); structure heuristic adds floor/wall/ceiling (57.4%); rest unlabeled (36.6%). Not a full semantic segmentation."
+ },
+ "class_histogram": [
+  {
+   "id": 65535,
+   "en": "unlabeled",
+   "zh": "未标注",
+   "color": "#4B5560",
+   "source_kind": "none",
+   "vertices": 15386,
+   "pct": 36.612
+  },
+  {
+   "id": 65002,
+   "en": "wall_vertical",
+   "zh": "墙面/竖直结构",
+   "color": "#7FA3C4",
+   "source_kind": "structure_heuristic",
+   "vertices": 11997,
+   "pct": 28.547
+  },
+  {
+   "id": 65003,
+   "en": "ceiling_overhead",
+   "zh": "顶棚/上部结构",
+   "color": "#B2A1D6",
+   "source_kind": "structure_heuristic",
+   "vertices": 9746,
+   "pct": 23.191
+  },
+  {
+   "id": 381,
+   "en": "Person",
+   "zh": "人",
+   "color": "#EF7150",
+   "source_kind": "object_detector",
+   "vertices": 2531,
+   "pct": 6.023
+  },
+  {
+   "id": 65001,
+   "en": "floor",
+   "zh": "地面/地板",
+   "color": "#C9B18A",
+   "source_kind": "structure_heuristic",
+   "vertices": 2365,
+   "pct": 5.628
+  }
+ ],
+ "dynamic": {
+  "dynamic_vertices": 2531,
+  "dynamic_pct": 6.023,
+  "dynamic_triangles": 5070,
+  "dynamic_triangles_pct": 7.168,
+  "sensitivity": {
+   "vertices_with_ge1_person_vote": 2682,
+   "vertices_with_ge1_person_vote_nodepth": 2737,
+   "note": "not removed; primary dynamic = Person-labelled vertices (>=2 depth-consistent votes)"
+  },
+  "static_vertices": 39476,
+  "static_vertices_pct": 93.935,
+  "static_triangles": 65665,
+  "static_triangles_pct": 92.832,
+  "removed_triangles_any_dynamic": 5070,
+  "removed_triangles_all_dynamic": 4352,
+  "unused_static_vertices_dropped": 18,
+  "topology_before": {
+   "edges": 111844,
+   "boundary_edges": 11563,
+   "nonmanifold_edges": 40,
+   "manifold_interior": 100241
+  },
+  "topology_after": {
+   "edges": 104247,
+   "boundary_edges": 11563,
+   "nonmanifold_edges": 32,
+   "manifold_interior": 92652
+  },
+  "boundary_edge_delta": 0,
+  "components_before": {
+   "triangle_components": 1012,
+   "used_vertices": 42025,
+   "largest_component_vertices": 23519,
+   "largest_component_frac": 0.5596
+  },
+  "components_after": {
+   "triangle_components": 991,
+   "used_vertices": 39476,
+   "largest_component_vertices": 21194,
+   "largest_component_frac": 0.5369
+  },
+  "note": "Static-only mesh removes every triangle touching a Person-labelled vertex (no inpainting); hole/boundary increase is expected and reported."
+ },
+ "structure_rule": {
+  "definition": "hrel = (vertex - nearest_camera_center) dot up_nearest (up = -Rwc[:,1]); ndrel = normal dot up_nearest; applied only to non-detector vertices",
+  "floor": "hrel <= -4.5 and ndrel > -0.15",
+  "ceiling": "hrel >= 9.5 and ndrel < 0.35",
+  "wall": "|ndrel| < 0.35 and -4.5 < hrel < 9.5",
+  "counts_before_person_override": {
+   "floor": 2365,
+   "ceiling": 9746,
+   "wall": 13554
+  },
+  "caveat": "coarse heuristic; EuRoC VO has relative scale/drift, mesh is fragmented/uneven; floor=lowest 5.6% height band etc.; no ground-truth semantic labels; not a learned segmentation."
+ },
+ "comparison_to_sparse_semantics": {
+  "v3.1_sparse": "1 object / 6 semantic points (Person) in v3.1 map",
+  "dense_object_semantic_vertices": 2531,
+  "dense_total_vertices": 42025,
+  "dense_structure_heuristic_vertices": 24108,
+  "note": "Dense object labels are still Person-only; gain is per-vertex labels & dynamic removal on the dense mesh, not new object classes; compare 6 sparse semantic points vs N dense Person vertices."
+ },
+ "timing_ms": {
+  "detections_clean_ms": 10.5,
+  "projection_voting_ms": 439.8,
+  "structure_ms": 95.4,
+  "dynamic_removal_ms": 780.5,
+  "outputs_write_ms": 409.8,
+  "total_ms": 1769.6
+ },
+ "outputs": {
+  "labels_json": "dense_semantic_labels.json",
+  "xlabels": "dense_semantic.xlabels",
+  "semantic_xmesh": "dense_semantic.xmesh",
+  "overlay_xmesh": "dense_semantic_overlay.xmesh",
+  "semantic_ply": "dense_semantic_mesh.ply",
+  "semantic_points_ply": "dense_semantic_points.ply",
+  "dynamic_removed_xmesh": "dense_dynamic_removed.xmesh",
+  "dynamic_removed_ply": "dense_dynamic_removed.ply",
+  "dynamic_removed_points_ply": "dense_dynamic_removed_points.ply",
+  "dynamic_only_ply": "dense_dynamic_only.ply",
+  "dynamic_removed_labels": "dense_dynamic_removed_labels.json"
+ },
+ "limitations": [
+  "No semantic GT; no accuracy/precision/recall claim. Detections are 2D zero-shot COCO/OIV7 boxes on grayscale EuRoC (severe domain shift), not a segmentation model.",
+  "Object-level labels: Person only (53 frames, 53 boxes); COCO bench (5) and boat (1) were whole-scene boxes (area 38-72%, touching borders) rejected by geometric policy; OIV7 new-class detections = 0 at conf .25/.20/.15.",
+  "Structure labels are geometric heuristics on relative height/normal (no gravity alignment; VO drift/tilt); no plane fitting; 'wall' includes vertical racks/pipes; 'ceiling' includes overhead pipes; coarse only.",
+  "2D box back-projection + 25% depth tolerance + 2% box inset reduces occlusion/background leakage but boundary noise remains; person region may include some background vertices or miss ghost/smeared geometry from monocular TSDF.",
+  "Dynamic removal deletes triangles touching Person vertices without inpainting; boundary edges increase; static mesh is not watertight.",
+  "No temporal tracking; same person assumed across frames; moving person in TSDF may be smeared; no velocity/dynamic object classification beyond Person."
+ ]
+}

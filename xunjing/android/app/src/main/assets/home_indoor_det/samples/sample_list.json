@@ -1,0 +1,80 @@
+[
+ {
+  "file": "000000000632.jpg",
+  "image_id": 632,
+  "width": 640,
+  "height": 483,
+  "n_gt": 17,
+  "classes": [
+   "bed",
+   "book",
+   "chair",
+   "potted plant"
+  ]
+ },
+ {
+  "file": "000000037740.jpg",
+  "image_id": 37740,
+  "width": 640,
+  "height": 480,
+  "n_gt": 22,
+  "classes": [
+   "book",
+   "chair",
+   "couch",
+   "keyboard",
+   "laptop",
+   "mouse",
+   "potted plant",
+   "tv"
+  ]
+ },
+ {
+  "file": "000000445658.jpg",
+  "image_id": 445658,
+  "width": 640,
+  "height": 427,
+  "n_gt": 12,
+  "classes": [
+   "bottle",
+   "bowl",
+   "microwave",
+   "oven",
+   "refrigerator",
+   "sink",
+   "teddy bear"
+  ]
+ },
+ {
+  "file": "000000540502.jpg",
+  "image_id": 540502,
+  "width": 640,
+  "height": 427,
+  "n_gt": 14,
+  "classes": [
+   "bowl",
+   "chair",
+   "dining table",
+   "microwave",
+   "oven",
+   "potted plant",
+   "refrigerator",
+   "sink",
+   "toaster",
+   "vase"
+  ]
+ },
+ {
+  "file": "000000571804.jpg",
+  "image_id": 571804,
+  "width": 640,
+  "height": 426,
+  "n_gt": 9,
+  "classes": [
+   "bowl",
+   "sink",
+   "toilet",
+   "vase"
+  ]
+ }
+]

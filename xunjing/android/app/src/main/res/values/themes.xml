@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.XunjingSlam" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/xunjing_primary</item>
+        <item name="android:colorPrimaryDark">@color/xunjing_primary_dark</item>
+        <item name="android:colorAccent">@color/xunjing_accent</item>
+        <item name="android:windowBackground">@color/xunjing_background</item>
+        <item name="android:statusBarColor">@color/xunjing_primary_dark</item>
+        <item name="android:navigationBarColor">@color/xunjing_primary_dark</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:colorControlHighlight">#22185A9D</item>
+    </style>
+    <!-- v1.0 Studio: deep dark edge-to-edge image-lab theme. Only StudioActivity uses it;
+         v0.4 CaptureActivity and v0.3 MainActivity keep the light theme above. -->
+    <style name="Theme.XunjingStudio" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/studio_bg</item>
+        <item name="android:colorPrimary">@color/studio_teal</item>
+        <item name="android:colorPrimaryDark">@color/studio_bg</item>
+        <item name="android:colorAccent">@color/studio_teal</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:colorControlHighlight">#332DD4BF</item>
+        <item name="android:alertDialogTheme">@android:style/Theme.Material.Dialog.Alert</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>

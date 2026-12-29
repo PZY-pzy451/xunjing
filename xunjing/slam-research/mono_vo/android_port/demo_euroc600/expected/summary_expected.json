@@ -1,0 +1,37 @@
+{
+  "schema": "xunjing.loopclosure.demo.expected.v1",
+  "demo": "host EuRoC600 loop DB (task-49/53 synthetic/research demo; NOT real device capture; NO GT in demo)",
+  "input_sha256": {
+    "loop_db.bin": "9e9faa478d484bf6df95738997559968cb8a65e9e3bddfff1ed90768610cc162",
+    "frames.csv": "e8f7bebb4a0f9e1fc089b87245aa6a6cfb02c02ba0c6a72f64cf80d25a5dcd95",
+    "trajectory_tum.txt": "b44ccdecea4351c5b465314b9a3c310251b3be380af82dd6e887fe6772f7c364",
+    "calib_used.json": "ccc6fd460eb7a9e083cd3ec29f3cffc38c79e7e95b23883777f68b687d659a06"
+  },
+  "expected": {
+    "accepted_loops": 27,
+    "candidate_pairs": 2603,
+    "verified_pairs": 47,
+    "loop_db_kfs": 98,
+    "tracked_kfs": 95,
+    "graph_nodes": 95,
+    "odom_edges": 92,
+    "loop_edges": 27,
+    "optimized": true,
+    "graph_cost_before": 2.030398884,
+    "graph_cost_after": 0.6239106935,
+    "segment_scale_to_ref0": {"0": 1.0, "1": 0.925577554, "2": 1.73700953},
+    "corrected_rows": 556,
+    "trajectory_tum_sha256": "4c522f4ba5a89654c8a6f61d08ce1dddd1d354ca2117df6489377bc920ac3aaa",
+    "loopclosure_json_canonical_sha256": "0884651e2d42053dbfa40172964da414d07e68ab3d9d34017463cf72d75400c4",
+    "runtime_ms_host_task53": 25358.89567,
+    "runtime_ms_host_task72_recheck": 25299.726,
+    "host_wall_s_recheck": 25.317,
+    "peak_rss_kb_host_task53": 26200
+  },
+  "notes": [
+    "Host reference outputs: expected/loopclosure_expected.json + expected/trajectory_expected_tum.txt. Task-72 recheck with minimal 2-source set reproduced trajectory TUM SHA exactly; loopclosure JSON differs only in runtime_ms and output_trajectory path.",
+    "Device (AVD/arm64) NOT tested in task-72. Expect same loop/scale/cost/rows; runtime_ms likely larger (estimate 40-100 s; use >=180 s timeout, background thread).",
+    "Device has no GT: verify 27 loops / scales / cost / 556 rows / runtime only; do NOT claim ATE or real-device accuracy. Host GT-only reference ATE 146.88->40.82 mm (task-53) is not a device claim.",
+    "Demo is synthetic/research (EuRoC MH01 600-frame baseline + loop DB), not real mobile capture; offline post-processing only; no online loop closure, no map/SLAM state update, no calibration profile change."
+  ]
+}

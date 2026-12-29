@@ -1,0 +1,3159 @@
+{
+ "schema": "xunjing.warehouse_det.benchmark/1",
+ "task": "task-44 C4: warehouse fine-tuned YOLO detection/instance model + Android-ready ONNX",
+ "generated_utc": "2026-12-28T16:42:35Z",
+ "summary": {
+  "headline": "Fine-tuned YOLOv8n (COCO pretrained) on Isaac P0 warehouse YOLO-det labels (100 frames, 7 classes, train70/val15/test15 temporal). 7-class model: test mAP50 0.9674 / mAP50:95 0.8266 / P 0.9628 / R 0.9608 (Ultralytics val); custom all-point eval 0.9709/0.7848; object-only aligned (classes shelf/pallet/carton/other, GT pixel_count>=64) mAP50 0.9557 / 0.7282 vs task-39 UNet-derived 0.422 & zero-shot OIV7 0.0417 / COCO 0.0. ONNX 12.65MB; OpenCV 4.10 C++ decode+NMS verified (object AP50 0.9548); host 1T 61ms / 2T 49ms, RSS 120MB. Single synthetic scene, temporal split -> optimistic; not real-warehouse generalization; no Android device test.",
+  "primary_recommended": "yolov8n_4c_480.onnx (object-only shelf/pallet/carton/other) if detection of objects only; yolov8n_7c_480.onnx if 7-class boxes incl floor/wall/ceiling stuff also wanted",
+  "runs": [
+   "yolov8n_7c_480",
+   "yolov8n_4c_480"
+  ],
+  "comparison": {
+   "object4_aligned_AP50_same_GT_filter_min_px64": {
+    "note": "Same GT (task-38 boxes2d; classes shelf/pallet/carton/other; pixel_count>=64; test 85-99); AP50 all-point greedy IoU>=0.5 (our evaluator). YOLO: Ultralytics predict/ONNX-C++ detections; UNet-derived & zero-shot values from task-39 results (re-verified with same evaluator for zero-shot).",
+    "yolov8n_7c_480": 0.9557,
+    "unet_derived_task39": 0.422,
+    "oiv7416_zero_shot": 0.0417,
+    "coco320_zero_shot": 0.0
+   },
+   "all7_official_ultralytics": {
+    "yolov8n_7c_480": {
+     "mAP50": 0.9674031041408636,
+     "mAP50_95": 0.8266316505883472,
+     "P": 0.9627945638090252,
+     "R": 0.9607953380953891
+    }
+   },
+   "all7_custom_eval": {
+    "yolov8n_7c_480": {
+     "mAP50": 0.9709,
+     "mAP50_95": 0.7848
+    }
+   },
+   "object4_custom_eval": {
+    "yolov8n_7c_480": {
+     "mAP50": 0.9557,
+     "mAP50_95": 0.7282,
+     "P25": 0.7512,
+     "R25": 0.8783
+    },
+    "yolov8n_4c_480": {
+     "mAP50": 0.9622,
+     "mAP50_95": 0.7425,
+     "P25": 0.8197,
+     "R25": 0.875
+    }
+   },
+   "cross_view_ood_same_clockcheckpoint_not_trained": {
+    "seqC_val": {
+     "yolov8n_7c_480__object4": {
+      "mAP50": 0.813,
+      "mAP50_95": 0.5561,
+      "per_class_ap50": {
+       "shelf": 0.8459,
+       "pallet": 0.8241,
+       "carton": 0.7018,
+       "other": 0.8802
+      }
+     },
+     "yolov8n_7c_480__all7": {
+      "mAP50": 0.787,
+      "mAP50_95": 0.5141,
+      "per_class_ap50": {
+       "floor": 0.771,
+       "wall": 0.689,
+       "ceiling": 0.8544,
+       "shelf": 0.8429,
+       "pallet": 0.8048,
+       "carton": 0.685,
+       "other": 0.862
+      }
+     },
+     "yolov8n_4c_480__object4": {
+      "mAP50": 0.8302,
+      "mAP50_95": 0.5701,
+      "per_class_ap50": {
+       "shelf": 0.8673,
+       "pallet": 0.8565,
+       "carton": 0.7222,
+       "other": 0.8748
+      }
+     }
+    },
+    "seqD_test": {
+     "yolov8n_7c_480__object4": {
+      "mAP50": 0.76,
+      "mAP50_95": 0.4627,
+      "per_class_ap50": {
+       "shelf": 0.7937,
+       "pallet": 0.7564,
+       "carton": 0.7932,
+       "other": 0.6967
+      }
+     },
+     "yolov8n_7c_480__all7": {
+      "mAP50": 0.7915,
+      "mAP50_95": 0.4967,
+      "per_class_ap50": {
+       "floor": 0.882,
+       "wall": 0.8407,
+       "ceiling": 0.8226,
+       "shelf": 0.7937,
+       "pallet": 0.7444,
+       "carton": 0.79,
+       "other": 0.6668
+      }
+     },
+     "yolov8n_4c_480__object4": {
+      "mAP50": 0.7584,
+      "mAP50_95": 0.4688,
+      "per_class_ap50": {
+       "shelf": 0.7874,
+       "pallet": 0.9436,
+       "carton": 0.7998,
+       "other": 0.503
+      }
+     }
+    },
+    "seqD_reverse_core": {
+     "yolov8n_7c_480__object4": {
+      "mAP50": 0.7773,
+      "mAP50_95": 0.4753,
+      "per_class_ap50": {
+       "shelf": 0.8115,
+       "pallet": 0.7583,
+       "carton": 0.7995,
+       "other": 0.74
+      }
+     },
+     "yolov8n_7c_480__all7": {
+      "mAP50": 0.8367,
+      "mAP50_95": 0.5338,
+      "per_class_ap50": {
+       "floor": 0.873,
+       "wall": 0.9192,
+       "ceiling": 1.0,
+       "shelf": 0.8115,
+       "pallet": 0.7463,
+       "carton": 0.7961,
+       "other": 0.7107
+      }
+     },
+     "yolov8n_4c_480__object4": {
+      "mAP50": 0.7673,
+      "mAP50_95": 0.4781,
+      "per_class_ap50": {
+       "shelf": 0.8007,
+       "pallet": 0.945,
+       "carton": 0.8074,
+       "other": 0.5161
+      }
+     }
+    },
+    "ood_test": {
+     "yolov8n_7c_480__object4": {
+      "mAP50": 0.5943,
+      "mAP50_95": 0.4053,
+      "per_class_ap50": {
+       "shelf": 0.9019,
+       "pallet": 0.2709,
+       "carton": 0.6769,
+       "other": 0.5274
+      }
+     },
+     "yolov8n_7c_480__all7": {
+      "mAP50": 0.6256,
+      "mAP50_95": 0.42,
+      "per_class_ap50": {
+       "floor": 0.4844,
+       "wall": 0.7218,
+       "ceiling": 0.8873,
+       "shelf": 0.9019,
+       "pallet": 0.1935,
+       "carton": 0.6657,
+       "other": 0.5246
+      }
+     },
+     "yolov8n_4c_480__object4": {
+      "mAP50": 0.6046,
+      "mAP50_95": 0.4186,
+      "per_class_ap50": {
+       "shelf": 0.9129,
+       "pallet": 0.3589,
+       "carton": 0.6622,
+       "other": 0.4842
+      }
+     }
+    }
+   },
+   "cross_view_note": "task-45 data_multi (290 frames, 4 sequences; semantic RL + instance geometric-fallback hybrid) and data_multi_ood (40 frames, new layout/colors/brighter); NOT used for training; eval only. seqC=val 60 closeup, seqD=test 70 reverse, reverse-core=seqD[220:260] 40, ood=40. Drops: object AP50 0.956->0.813/0.760/0.777/0.594 (7c), 0.962->0.830/0.758/0.767/0.605 (4c); 7c all7 0.971->0.787/0.792/0.837/0.626. P0 test is optimistic; OOD worst."
+  },
+  "android_on_device_avd": {
+   "by": "android-build (v7.0.0 / code16)",
+   "avd": "API35 x86_64 bench (Android 15, 2048MB, 1080x2340)",
+   "entry": "More -> 仓库目标检测（Isaac 微调 · 本机推理）",
+   "model": "yolov8n_4c_480.onnx",
+   "model_sha256_prefix": "c60dfc73",
+   "model_bytes": 12650019,
+   "apk_bytes": 149214056,
+   "apk_sha256_prefix": "7165e63c",
+   "samples": {
+    "085_first_uncached": {
+     "total_ms": 300.3,
+     "load_ms": 64.8,
+     "pre_ms": 26.8,
+     "fwd_ms": 208.6,
+     "post_ms": 0.1,
+     "cached": false,
+     "mean_conf": 0.815,
+     "boxes": {
+      "shelf": 10,
+      "pallet": 4,
+      "carton": 57,
+      "other": 6,
+      "total": 77
+     }
+    },
+    "092_cached": {
+     "total_ms": 104.7,
+     "pre_ms": 14.0,
+     "fwd_ms": 90.6,
+     "post_ms": 0.1,
+     "cached": true,
+     "mean_conf": 0.808,
+     "boxes": {
+      "shelf": 10,
+      "pallet": 4,
+      "carton": 58,
+      "other": 6,
+      "total": 78
+     }
+    },
+    "099_cached": {
+     "total_ms": 126.4,
+     "pre_ms": 4.0,
+     "fwd_ms": 122.3,
+     "post_ms": 0.1,
+     "mean_conf": 0.795,
+     "boxes": {
+      "shelf": 10,
+      "pallet": 4,
+      "carton": 60,
+      "other": 6,
+      "total": 80
+     }
+    }
+   },
+   "page_pss_kb": 349212,
+   "rss_kb": 436960,
+   "gt_scoring_on_device": false,
+   "evidence_dir": "xunjing/android/artifacts/v7.0.0-persist-detect/",
+   "evidence_files": [
+    "README_V7_PERSIST_DETECT.md §3",
+    "device-run/v70-05-more-detection-entry.png",
+    "device-run/v70-06-warehouse-det-sample085.png",
+    "device-run/v70-07-warehouse-det-sample092.png",
+    "device-run/v70-08-warehouse-det-sample099.png",
+    "device-run/v70-session-reload-det.log",
+    "device-run/v70-meminfo-det.txt",
+    "verification.json (59/59)"
+   ],
+   "not_done": [
+    "physical phone / arm64 run",
+    "7c model not in APK",
+    "GT scoring on AVD (mAP only host)",
+    "quantization/NCNN/TFLite",
+    "live per-frame camera inference",
+    "instance segmentation/tracking"
+   ],
+   "note": "On-device numbers are from API35 x86_64 AVD (not host, not physical phone); AVD timings slower than host (4c host 1T 48ms/2T 28ms) and initial load 300ms; PSS 349MB higher than v6 UNet 188MB. No GT mIoU/mAP computed on AVD; mAP values are host."
+  }
+ },
+ "data": {
+  "source": "isaac_semantic/data_rl (task-38; RL semantic/instance annotator; boxes2d tight visible boxes; YOLO det labels)",
+  "frames": 100,
+  "cam": "cam0 640x480",
+  "classes": [
+   "floor",
+   "wall",
+   "ceiling",
+   "shelf",
+   "pallet",
+   "carton",
+   "other"
+  ],
+  "box_counts": {
+   "floor": 100,
+   "wall": 300,
+   "ceiling": 100,
+   "shelf": 1021,
+   "pallet": 431,
+   "carton": 6965,
+   "other": 650,
+   "total": 9567
+  },
+  "split": {
+   "train": "0..69 (70)",
+   "val": "70..84 (15)",
+   "test": "85..99 (15)",
+   "policy": "chronological temporal split, same scene -> optimistic"
+  },
+  "gt_eval": "boxes2d.json; 7-class: all boxes (pixel_count>=16); object-only aligned: classes 3-6, pixel_count>=64 (test n_gt: shelf 150, pallet 60, carton 900, other 90)"
+ },
+ "training_env": {
+  "host": "Windows 11, Intel Core i9-14900KF (CPU only, torch 2.16.0+cpu, no CUDA), 24 threads",
+  "ultralytics": "8.4.264",
+  "model": "YOLOv8n / YOLO11n COCO-pretrained from Ultralytics assets v8.3.0",
+  "hyperparams": {
+   "imgsz": 480,
+   "epochs": 45,
+   "batch": 8,
+   "device": "cpu",
+   "workers": 0,
+   "optimizer": "auto (Ultralytics)",
+   "cos_lr": true,
+   "seed": 0,
+   "augment": "Ultralytics default (mosaic, hsv, scale, translate, fliplr etc.)"
+  },
+  "licenses": "Ultralytics YOLOv8n/YOLO11n + fine-tuned derivatives: AGPL-3.0; pretrained COCO weights from v8.3.0; training data synthetic task-38 (not shipped)"
+ },
+ "runs": [
+  {
+   "name": "yolov8n_7c_480",
+   "nc": 7,
+   "data_yaml": "data_7c.yaml",
+   "names": "floor,wall,ceiling,shelf,pallet,carton,other",
+   "official_ultralytics_test": {
+    "schema": "xunjing.warehouse_det.yolo_test/1",
+    "weights": "D:\\视觉仓储\\xunjing\\slam-research\\warehouse_det\\results\\runs\\yolov8n_7c_480\\weights\\best.pt",
+    "imgsz": 480,
+    "split": "test",
+    "map50": 0.9674031041408636,
+    "map50_95": 0.8266316505883472,
+    "mp": 0.9627945638090252,
+    "mr": 0.9607953380953891,
+    "per_class": {
+     "floor": {
+      "ap50": 1.0,
+      "ap50_95": 1.0,
+      "p": 0.9637634454798997,
+      "r": 1.0
+     },
+     "wall": {
+      "ap50": 1.0,
+      "ap50_95": 0.6479977098904108,
+      "p": 0.9884626052317007,
+      "r": 1.0
+     },
+     "ceiling": {
+      "ap50": 1.0,
+      "ap50_95": 1.0,
+      "p": 1.0,
+      "r": 1.0
+     },
+     "shelf": {
+      "ap50": 1.0,
+      "ap50_95": 0.8252070977130241,
+      "p": 0.9973307243463932,
+      "r": 1.0
+     },
+     "pallet": {
+      "ap50": 1.0,
+      "ap50_95": 0.8276127612761275,
+      "p": 0.9928252628611982,
+      "r": 1.0
+     },
+     "carton": {
+      "ap50": 0.7718217289860448,
+      "ap50_95": 0.5786511714230038,
+      "p": 0.8025636856154283,
+      "r": 0.7255673666677239
+     },
+     "other": {
+      "ap50": 1.0,
+      "ap50_95": 0.9069528138158643,
+      "p": 0.9946162231285564,
+      "r": 1.0
+     }
+    },
+    "speed_ms": {
+     "preprocess": 0.1596333333206227,
+     "inference": 16.88930000000255,
+     "loss": 0.0001666666927728026,
+     "postprocess": 5.037340000005012
+    },
+    "run_dir": "D:\\视觉仓储\\xunjing\\slam-research\\warehouse_det\\results\\runs\\yolov8n_7c_480"
+   },
+   "onnx": {
+    "schema": "xunjing.warehouse_det.onnx_meta/1",
+    "name": "yolov8n_7c_480",
+    "onnx_file": "yolov8n_7c_480.onnx",
+    "bytes": 12652972,
+    "sha256": "7a77c8875f5b94bef4d6c0e347e35bec9214d54cf412c584c145a3bbfdcd4e14",
+    "opset": 12,
+    "export": "ultralytics export format=onnx simplify=True dynamic=False nms=False half=False opset=12; fixed square input",
+    "input": {
+     "name": "images",
+     "shape": [
+      1,
+      3,
+      480,
+      480
+     ],
+     "note": "float32 [1,3,480,480] RGB /255, square letterbox (aspect-preserving resize + pad 114)"
+    },
+    "output": {
+     "name": "output0",
+     "shape": [
+      1,
+      11,
+      4725
+     ],
+     "raw": "YOLOv8 detect head raw output [1,4+nc,N]; boxes in input-pixel coords (xywh), class scores already sigmoid; no NMS"
+    },
+    "postprocess": "conf>=thr -> class=argmax(scores); xywh->xyxy; class-aware greedy NMS IoU iou_thr; map boxes back: x=(x-pad_left)/scale, y=(y-pad_top)/scale; boxes in original 640x480",
+    "labels": [
+     {
+      "model_class_id": 0,
+      "original_class_id": 0,
+      "en": "floor",
+      "zh": "地面",
+      "color": "#8C7B6B",
+      "rgb": [
+       140,
+       123,
+       107
+      ]
+     },
+     {
+      "model_class_id": 1,
+      "original_class_id": 1,
+      "en": "wall",
+      "zh": "墙",
+      "color": "#5B7DB1",
+      "rgb": [
+       91,
+       125,
+       177
+      ]
+     },
+     {
+      "model_class_id": 2,
+      "original_class_id": 2,
+      "en": "ceiling",
+      "zh": "天花板",
+      "color": "#B8C4D0",
+      "rgb": [
+       184,
+       196,
+       208
+      ]
+     },
+     {
+      "model_class_id": 3,
+      "original_class_id": 3,
+      "en": "shelf",
+      "zh": "货架",
+      "color": "#E08A2E",
+      "rgb": [
+       224,
+       138,
+       46
+      ]
+     },
+     {
+      "model_class_id": 4,
+      "original_class_id": 4,
+      "en": "pallet",
+      "zh": "托盘",
+      "color": "#9C6B3C",
+      "rgb": [
+       156,
+       107,
+       60
+      ]
+     },
+     {
+      "model_class_id": 5,
+      "original_class_id": 5,
+      "en": "carton",
+      "zh": "纸箱",
+      "color": "#F2D16B",
+      "rgb": [
+       242,
+       209,
+       107
+      ]
+     },
+     {
+      "model_class_id": 6,
+      "original_class_id": 6,
+      "en": "other",
+      "zh": "其他",
+      "color": "#A78BFA",
+      "rgb": [
+       167,
+       139,
+       250
+      ]
+     }
+    ],
+    "training_data": "isaac_semantic/data_rl (task-38 RL masks -> boxes2d -> YOLO det labels; train70/val15/test15)",
+    "imgsz": 480,
+    "ort_verification": {
+     "sample": "test frame 000085",
+     "onnx_raw_out_shape": [
+      1,
+      11,
+      4725
+     ],
+     "onnx_dets_conf0.001": 1615,
+     "ultralytics_dets": 300,
+     "matched_iou>=0.5": 285,
+     "onnx_ms_1call": 8.96,
+     "ultralytics_predict_ms": 1169.3,
+     "box_scale_check_note": "decode assumes input-pixel coords; matched count verifies mapping",
+     "match_fraction_of_ultralytics": 0.95,
+     "match_top300_of_ultralytics300": 272,
+     "note": "ultralytics predict capped at max_det=300; ONNX raw decode at conf .001 gives all (e.g., 1615). Matched>=0.5 vs ultralytics 300 is the meaningful figure."
+    },
+    "license": "Ultralytics YOLOv8n/YOLO11n fine-tuned weight derived from Ultralytics pretrained COCO weights -> AGPL-3.0 (same as v3 OIV7/COCO assets). Training data synthetic Isaac P0 per task-38; see models/pretrained/THIRD_PARTY_LICENSES.md.",
+    "weights_source": "results\\runs\\yolov8n_7c_480\\weights\\best.pt"
+   },
+   "labels": {
+    "schema": "xunjing.warehouse_det.labels/1",
+    "num_classes": 7,
+    "classes": [
+     {
+      "model_class_id": 0,
+      "original_class_id": 0,
+      "en": "floor",
+      "zh": "地面",
+      "color": "#8C7B6B",
+      "rgb": [
+       140,
+       123,
+       107
+      ]
+     },
+     {
+      "model_class_id": 1,
+      "original_class_id": 1,
+      "en": "wall",
+      "zh": "墙",
+      "color": "#5B7DB1",
+      "rgb": [
+       91,
+       125,
+       177
+      ]
+     },
+     {
+      "model_class_id": 2,
+      "original_class_id": 2,
+      "en": "ceiling",
+      "zh": "天花板",
+      "color": "#B8C4D0",
+      "rgb": [
+       184,
+       196,
+       208
+      ]
+     },
+     {
+      "model_class_id": 3,
+      "original_class_id": 3,
+      "en": "shelf",
+      "zh": "货架",
+      "color": "#E08A2E",
+      "rgb": [
+       224,
+       138,
+       46
+      ]
+     },
+     {
+      "model_class_id": 4,
+      "original_class_id": 4,
+      "en": "pallet",
+      "zh": "托盘",
+      "color": "#9C6B3C",
+      "rgb": [
+       156,
+       107,
+       60
+      ]
+     },
+     {
+      "model_class_id": 5,
+      "original_class_id": 5,
+      "en": "carton",
+      "zh": "纸箱",
+      "color": "#F2D16B",
+      "rgb": [
+       242,
+       209,
+       107
+      ]
+     },
+     {
+      "model_class_id": 6,
+      "original_class_id": 6,
+      "en": "other",
+      "zh": "其他",
+      "color": "#A78BFA",
+      "rgb": [
+       167,
+       139,
+       250
+      ]
+     }
+    ],
+    "note": "model class ids 0..nc-1; 7c: 0..6 = floor/wall/ceiling/shelf/pallet/carton/other; 4c: 0..3 = shelf/pallet/carton/other (original ids 3..6)"
+   },
+   "eval_all7": {
+    "classes": [
+     "floor",
+     "wall",
+     "ceiling",
+     "shelf",
+     "pallet",
+     "carton",
+     "other"
+    ],
+    "per_class": {
+     "floor": {
+      "n_gt": 15,
+      "ap50": 1.0,
+      "ap50_95": 1.0
+     },
+     "wall": {
+      "n_gt": 45,
+      "ap50": 1.0,
+      "ap50_95": 0.6
+     },
+     "ceiling": {
+      "n_gt": 15,
+      "ap50": 1.0,
+      "ap50_95": 1.0
+     },
+     "shelf": {
+      "n_gt": 150,
+      "ap50": 0.9971,
+      "ap50_95": 0.7648
+     },
+     "pallet": {
+      "n_gt": 60,
+      "ap50": 1.0,
+      "ap50_95": 0.6967
+     },
+     "carton": {
+      "n_gt": 930,
+      "ap50": 0.7989,
+      "ap50_95": 0.577
+     },
+     "other": {
+      "n_gt": 90,
+      "ap50": 1.0,
+      "ap50_95": 0.8552
+     }
+    },
+    "mAP50": 0.9709,
+    "mAP50_95": 0.7848,
+    "pr_at_conf": {
+     "0.25": {
+      "tp": 1129,
+      "fp": 349,
+      "fn": 176,
+      "precision": 0.7639,
+      "recall": 0.8651,
+      "per_class": {
+       "floor": {
+        "tp": 15,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       },
+       "wall": {
+        "tp": 45,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       },
+       "ceiling": {
+        "tp": 15,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       },
+       "shelf": {
+        "tp": 150,
+        "fp": 15,
+        "fn": 0,
+        "precision": 0.9091,
+        "recall": 1.0
+       },
+       "pallet": {
+        "tp": 60,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       },
+       "carton": {
+        "tp": 754,
+        "fp": 334,
+        "fn": 176,
+        "precision": 0.693,
+        "recall": 0.8108
+       },
+       "other": {
+        "tp": 90,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       }
+      }
+     },
+     "0.5": {
+      "tp": 1026,
+      "fp": 138,
+      "fn": 279,
+      "precision": 0.8814,
+      "recall": 0.7862,
+      "per_class": {
+       "floor": {
+        "tp": 15,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       },
+       "wall": {
+        "tp": 45,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       },
+       "ceiling": {
+        "tp": 15,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       },
+       "shelf": {
+        "tp": 141,
+        "fp": 4,
+        "fn": 9,
+        "precision": 0.9724,
+        "recall": 0.94
+       },
+       "pallet": {
+        "tp": 60,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       },
+       "carton": {
+        "tp": 660,
+        "fp": 134,
+        "fn": 270,
+        "precision": 0.8312,
+        "recall": 0.7097
+       },
+       "other": {
+        "tp": 90,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       }
+      }
+     }
+    },
+    "schema": "xunjing.warehouse_det.eval_custom/1",
+    "mode": "ultralytics_predict",
+    "weights": "results\\runs\\yolov8n_7c_480\\weights\\best.pt",
+    "det_json": null,
+    "imgsz": 480,
+    "conf": 0.001,
+    "iou": 0.6,
+    "max_det": 300,
+    "min_px": 16,
+    "test_ids": [
+     85,
+     86,
+     87,
+     88,
+     89,
+     90,
+     91,
+     92,
+     93,
+     94,
+     95,
+     96,
+     97,
+     98,
+     99
+    ],
+    "eval_note": "GT = boxes2d (visible tight boxes, pixel_count filter); greedy IoU matching per frame/class; all-point AP; AP50:95 over IoU .50:.05:.95. 7-class/all boxes is comparable to Ultralytics val; object-only aligned (classes 3-6, min_px 64) is comparable to task-39 UNet-derived mAP50 0.422 & zero-shot OIV7 0.0417.",
+    "raw_det_counts": {
+     "shelf": 585,
+     "other": 281,
+     "floor": 96,
+     "carton": 3198,
+     "wall": 105,
+     "ceiling": 30,
+     "pallet": 205
+    }
+   },
+   "eval_object4": {
+    "classes": [
+     "shelf",
+     "pallet",
+     "carton",
+     "other"
+    ],
+    "per_class": {
+     "shelf": {
+      "n_gt": 150,
+      "ap50": 0.9971,
+      "ap50_95": 0.7648
+     },
+     "pallet": {
+      "n_gt": 60,
+      "ap50": 1.0,
+      "ap50_95": 0.6967
+     },
+     "carton": {
+      "n_gt": 900,
+      "ap50": 0.8256,
+      "ap50_95": 0.5962
+     },
+     "other": {
+      "n_gt": 90,
+      "ap50": 1.0,
+      "ap50_95": 0.8552
+     }
+    },
+    "mAP50": 0.9557,
+    "mAP50_95": 0.7282,
+    "pr_at_conf": {
+     "0.25": {
+      "tp": 1054,
+      "fp": 349,
+      "fn": 146,
+      "precision": 0.7512,
+      "recall": 0.8783,
+      "per_class": {
+       "shelf": {
+        "tp": 150,
+        "fp": 15,
+        "fn": 0,
+        "precision": 0.9091,
+        "recall": 1.0
+       },
+       "pallet": {
+        "tp": 60,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       },
+       "carton": {
+        "tp": 754,
+        "fp": 334,
+        "fn": 146,
+        "precision": 0.693,
+        "recall": 0.8378
+       },
+       "other": {
+        "tp": 90,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       }
+      }
+     },
+     "0.5": {
+      "tp": 951,
+      "fp": 138,
+      "fn": 249,
+      "precision": 0.8733,
+      "recall": 0.7925,
+      "per_class": {
+       "shelf": {
+        "tp": 141,
+        "fp": 4,
+        "fn": 9,
+        "precision": 0.9724,
+        "recall": 0.94
+       },
+       "pallet": {
+        "tp": 60,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       },
+       "carton": {
+        "tp": 660,
+        "fp": 134,
+        "fn": 240,
+        "precision": 0.8312,
+        "recall": 0.7333
+       },
+       "other": {
+        "tp": 90,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       }
+      }
+     }
+    },
+    "schema": "xunjing.warehouse_det.eval_custom/1",
+    "mode": "ultralytics_predict",
+    "weights": "results\\runs\\yolov8n_7c_480\\weights\\best.pt",
+    "det_json": null,
+    "imgsz": 480,
+    "conf": 0.001,
+    "iou": 0.6,
+    "max_det": 300,
+    "min_px": 64,
+    "test_ids": [
+     85,
+     86,
+     87,
+     88,
+     89,
+     90,
+     91,
+     92,
+     93,
+     94,
+     95,
+     96,
+     97,
+     98,
+     99
+    ],
+    "eval_note": "GT = boxes2d (visible tight boxes, pixel_count filter); greedy IoU matching per frame/class; all-point AP; AP50:95 over IoU .50:.05:.95. 7-class/all boxes is comparable to Ultralytics val; object-only aligned (classes 3-6, min_px 64) is comparable to task-39 UNet-derived mAP50 0.422 & zero-shot OIV7 0.0417.",
+    "raw_det_counts": {
+     "shelf": 585,
+     "other": 281,
+     "floor": 96,
+     "carton": 3198,
+     "wall": 105,
+     "ceiling": 30,
+     "pallet": 205
+    }
+   },
+   "eval_cpp_all7": {
+    "classes": [
+     "floor",
+     "wall",
+     "ceiling",
+     "shelf",
+     "pallet",
+     "carton",
+     "other"
+    ],
+    "per_class": {
+     "floor": {
+      "n_gt": 15,
+      "ap50": 1.0,
+      "ap50_95": 1.0
+     },
+     "wall": {
+      "n_gt": 45,
+      "ap50": 1.0,
+      "ap50_95": 0.5667
+     },
+     "ceiling": {
+      "n_gt": 15,
+      "ap50": 1.0,
+      "ap50_95": 1.0
+     },
+     "shelf": {
+      "n_gt": 150,
+      "ap50": 0.9909,
+      "ap50_95": 0.7745
+     },
+     "pallet": {
+      "n_gt": 60,
+      "ap50": 1.0,
+      "ap50_95": 0.6913
+     },
+     "carton": {
+      "n_gt": 930,
+      "ap50": 0.8016,
+      "ap50_95": 0.5825
+     },
+     "other": {
+      "n_gt": 90,
+      "ap50": 1.0,
+      "ap50_95": 0.8676
+     }
+    },
+    "mAP50": 0.9704,
+    "mAP50_95": 0.7832,
+    "pr_at_conf": {
+     "0.25": {
+      "tp": 1126,
+      "fp": 345,
+      "fn": 179,
+      "precision": 0.7655,
+      "recall": 0.8628,
+      "per_class": {
+       "floor": {
+        "tp": 15,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       },
+       "wall": {
+        "tp": 45,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       },
+       "ceiling": {
+        "tp": 15,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       },
+       "shelf": {
+        "tp": 150,
+        "fp": 15,
+        "fn": 0,
+        "precision": 0.9091,
+        "recall": 1.0
+       },
+       "pallet": {
+        "tp": 60,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       },
+       "carton": {
+        "tp": 751,
+        "fp": 330,
+        "fn": 179,
+        "precision": 0.6947,
+        "recall": 0.8075
+       },
+       "other": {
+        "tp": 90,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       }
+      }
+     },
+     "0.5": {
+      "tp": 1009,
+      "fp": 116,
+      "fn": 296,
+      "precision": 0.8969,
+      "recall": 0.7732,
+      "per_class": {
+       "floor": {
+        "tp": 15,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       },
+       "wall": {
+        "tp": 45,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       },
+       "ceiling": {
+        "tp": 15,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       },
+       "shelf": {
+        "tp": 135,
+        "fp": 4,
+        "fn": 15,
+        "precision": 0.9712,
+        "recall": 0.9
+       },
+       "pallet": {
+        "tp": 60,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       },
+       "carton": {
+        "tp": 649,
+        "fp": 112,
+        "fn": 281,
+        "precision": 0.8528,
+        "recall": 0.6978
+       },
+       "other": {
+        "tp": 90,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       }
+      }
+     }
+    },
+    "schema": "xunjing.warehouse_det.eval_custom/1",
+    "mode": "det_json",
+    "weights": null,
+    "det_json": "results\\cpp_yolov8n_7c_480_eval\\detections.json",
+    "imgsz": 480,
+    "conf": 0.001,
+    "iou": 0.6,
+    "max_det": 300,
+    "min_px": 16,
+    "test_ids": [
+     85,
+     86,
+     87,
+     88,
+     89,
+     90,
+     91,
+     92,
+     93,
+     94,
+     95,
+     96,
+     97,
+     98,
+     99
+    ],
+    "eval_note": "GT = boxes2d (visible tight boxes, pixel_count filter); greedy IoU matching per frame/class; all-point AP; AP50:95 over IoU .50:.05:.95. 7-class/all boxes is comparable to Ultralytics val; object-only aligned (classes 3-6, min_px 64) is comparable to task-39 UNet-derived mAP50 0.422 & zero-shot OIV7 0.0417."
+   },
+   "eval_cpp_object4": {
+    "classes": [
+     "shelf",
+     "pallet",
+     "carton",
+     "other"
+    ],
+    "per_class": {
+     "shelf": {
+      "n_gt": 150,
+      "ap50": 0.9909,
+      "ap50_95": 0.7745
+     },
+     "pallet": {
+      "n_gt": 60,
+      "ap50": 1.0,
+      "ap50_95": 0.6913
+     },
+     "carton": {
+      "n_gt": 900,
+      "ap50": 0.8284,
+      "ap50_95": 0.6019
+     },
+     "other": {
+      "n_gt": 90,
+      "ap50": 1.0,
+      "ap50_95": 0.8676
+     }
+    },
+    "mAP50": 0.9548,
+    "mAP50_95": 0.7338,
+    "pr_at_conf": {
+     "0.25": {
+      "tp": 1051,
+      "fp": 345,
+      "fn": 149,
+      "precision": 0.7529,
+      "recall": 0.8758,
+      "per_class": {
+       "shelf": {
+        "tp": 150,
+        "fp": 15,
+        "fn": 0,
+        "precision": 0.9091,
+        "recall": 1.0
+       },
+       "pallet": {
+        "tp": 60,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       },
+       "carton": {
+        "tp": 751,
+        "fp": 330,
+        "fn": 149,
+        "precision": 0.6947,
+        "recall": 0.8344
+       },
+       "other": {
+        "tp": 90,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       }
+      }
+     },
+     "0.5": {
+      "tp": 934,
+      "fp": 116,
+      "fn": 266,
+      "precision": 0.8895,
+      "recall": 0.7783,
+      "per_class": {
+       "shelf": {
+        "tp": 135,
+        "fp": 4,
+        "fn": 15,
+        "precision": 0.9712,
+        "recall": 0.9
+       },
+       "pallet": {
+        "tp": 60,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       },
+       "carton": {
+        "tp": 649,
+        "fp": 112,
+        "fn": 251,
+        "precision": 0.8528,
+        "recall": 0.7211
+       },
+       "other": {
+        "tp": 90,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       }
+      }
+     }
+    },
+    "schema": "xunjing.warehouse_det.eval_custom/1",
+    "mode": "det_json",
+    "weights": null,
+    "det_json": "results\\cpp_yolov8n_7c_480_eval\\detections.json",
+    "imgsz": 480,
+    "conf": 0.001,
+    "iou": 0.6,
+    "max_det": 300,
+    "min_px": 64,
+    "test_ids": [
+     85,
+     86,
+     87,
+     88,
+     89,
+     90,
+     91,
+     92,
+     93,
+     94,
+     95,
+     96,
+     97,
+     98,
+     99
+    ],
+    "eval_note": "GT = boxes2d (visible tight boxes, pixel_count filter); greedy IoU matching per frame/class; all-point AP; AP50:95 over IoU .50:.05:.95. 7-class/all boxes is comparable to Ultralytics val; object-only aligned (classes 3-6, min_px 64) is comparable to task-39 UNet-derived mAP50 0.422 & zero-shot OIV7 0.0417."
+   },
+   "cpp_bench_t1": {
+    "schema": "xunjing.warehouse_det.cpp_bench/1",
+    "model": "models/yolov8n_7c_480.onnx",
+    "imgsz": 480,
+    "conf": 0.25,
+    "iou": 0.45,
+    "threads": 1,
+    "images": 15,
+    "total_dets": 1323,
+    "preprocess_forward_post_ms": {
+     "mean": 61.13,
+     "median": 60.32,
+     "p95": 70.77,
+     "min": 49.23,
+     "max": 72.65
+    },
+    "fps_mean": 16.36,
+    "bench_forward_ms": {
+     "iters": 20,
+     "mean": 60.96,
+     "median": 60.54,
+     "p95": 71.14
+    },
+    "total_s": 2.02
+   },
+   "cpp_bench_t2": {
+    "schema": "xunjing.warehouse_det.cpp_bench/1",
+    "model": "models/yolov8n_7c_480.onnx",
+    "imgsz": 480,
+    "conf": 0.25,
+    "iou": 0.45,
+    "threads": 2,
+    "images": 15,
+    "total_dets": 1323,
+    "preprocess_forward_post_ms": {
+     "mean": 49.33,
+     "median": 50.98,
+     "p95": 60.78,
+     "min": 34.9,
+     "max": 61.78
+    },
+    "fps_mean": 20.27,
+    "bench_forward_ms": {
+     "iters": 20,
+     "mean": 46.81,
+     "median": 45.25,
+     "p95": 60.7
+    },
+    "total_s": 1.895
+   },
+   "cpp_eval_bench": {
+    "schema": "xunjing.warehouse_det.cpp_bench/1",
+    "model": "models/yolov8n_7c_480.onnx",
+    "imgsz": 480,
+    "conf": 0.0,
+    "iou": 0.6,
+    "threads": 1,
+    "images": 15,
+    "total_dets": 10567,
+    "preprocess_forward_post_ms": {
+     "mean": 62.41,
+     "median": 60.86,
+     "p95": 71.65,
+     "min": 54.73,
+     "max": 72.97
+    },
+    "fps_mean": 16.02,
+    "bench_forward_ms": {
+     "iters": 5,
+     "mean": 53.75,
+     "median": 55.91,
+     "p95": 58.46
+    },
+    "total_s": 2.157
+   },
+   "train": {
+    "model": "models\\pretrained\\yolov8n.pt",
+    "data": "data_7c.yaml",
+    "imgsz": 480,
+    "epochs": 45,
+    "batch": 8,
+    "seed": 0,
+    "workers": 0,
+    "device": "cpu",
+    "train_seconds": 371.7,
+    "weights": "D:\\视觉仓储\\xunjing\\slam-research\\warehouse_det\\results\\runs\\yolov8n_7c_480\\weights\\best.pt",
+    "run_dir": "D:\\视觉仓储\\xunjing\\slam-research\\warehouse_det\\results\\runs/yolov8n_7c_480",
+    "results_csv": "D:\\视觉仓储\\xunjing\\slam-research\\warehouse_det\\results\\runs\\yolov8n_7c_480\\results.csv"
+   },
+   "weights": "results/runs/yolov8n_7c_480/weights/best.pt",
+   "cpp_rss_kb": {
+    "t1": 120156,
+    "t2": 120328,
+    "eval": 124104
+   }
+  },
+  {
+   "name": "yolov8n_4c_480",
+   "nc": 4,
+   "data_yaml": "data_4c.yaml",
+   "names": "shelf,pallet,carton,other",
+   "official_ultralytics_test": {
+    "schema": "xunjing.warehouse_det.yolo_test/1",
+    "weights": "D:\\视觉仓储\\xunjing\\slam-research\\warehouse_det\\results\\runs\\yolov8n_4c_480\\weights\\best.pt",
+    "imgsz": 480,
+    "split": "test",
+    "map50": 0.9485085426218122,
+    "map50_95": 0.7511981480823104,
+    "mp": 0.9805758475770558,
+    "mr": 0.8983870967741936,
+    "per_class": {
+     "shelf": {
+      "ap50": 0.981704692208351,
+      "ap50_95": 0.7487090799537354,
+      "p": 0.9977731593720379,
+      "r": 0.9
+     },
+     "pallet": {
+      "ap50": 1.0,
+      "ap50_95": 0.8303821950385819,
+      "p": 0.9953586835187092,
+      "r": 1.0
+     },
+     "carton": {
+      "ap50": 0.8123294782788976,
+      "ap50_95": 0.6018509322984206,
+      "p": 0.9296530258800617,
+      "r": 0.6935483870967742
+     },
+     "other": {
+      "ap50": 1.0,
+      "ap50_95": 0.8238503850385038,
+      "p": 0.9995185215374148,
+      "r": 1.0
+     }
+    },
+    "speed_ms": {
+     "preprocess": 0.14848666666390878,
+     "inference": 20.6068400000125,
+     "loss": 0.00012000000424450263,
+     "postprocess": 3.701560000020739
+    },
+    "run_dir": "D:\\视觉仓储\\xunjing\\slam-research\\warehouse_det\\results\\runs\\yolov8n_4c_480"
+   },
+   "onnx": {
+    "schema": "xunjing.warehouse_det.onnx_meta/1",
+    "name": "yolov8n_4c_480",
+    "onnx_file": "yolov8n_4c_480.onnx",
+    "bytes": 12650019,
+    "sha256": "c60dfc73c0738d49690bcae4787dcb996402e5f1d9bd332edc7be65f03c7fec9",
+    "opset": 12,
+    "export": "ultralytics export format=onnx simplify=True dynamic=False nms=False half=False opset=12; fixed square input",
+    "input": {
+     "name": "images",
+     "shape": [
+      1,
+      3,
+      480,
+      480
+     ],
+     "note": "float32 [1,3,480,480] RGB /255, square letterbox (aspect-preserving resize + pad 114)"
+    },
+    "output": {
+     "name": "output0",
+     "shape": [
+      1,
+      8,
+      4725
+     ],
+     "raw": "YOLOv8 detect head raw output [1,4+nc,N]; boxes in input-pixel coords (xywh), class scores already sigmoid; no NMS"
+    },
+    "postprocess": "conf>=thr -> class=argmax(scores); xywh->xyxy; class-aware greedy NMS IoU iou_thr; map boxes back: x=(x-pad_left)/scale, y=(y-pad_top)/scale; boxes in original 640x480",
+    "labels": [
+     {
+      "model_class_id": 0,
+      "original_class_id": 3,
+      "en": "shelf",
+      "zh": "货架",
+      "color": "#E08A2E",
+      "rgb": [
+       224,
+       138,
+       46
+      ]
+     },
+     {
+      "model_class_id": 1,
+      "original_class_id": 4,
+      "en": "pallet",
+      "zh": "托盘",
+      "color": "#9C6B3C",
+      "rgb": [
+       156,
+       107,
+       60
+      ]
+     },
+     {
+      "model_class_id": 2,
+      "original_class_id": 5,
+      "en": "carton",
+      "zh": "纸箱",
+      "color": "#F2D16B",
+      "rgb": [
+       242,
+       209,
+       107
+      ]
+     },
+     {
+      "model_class_id": 3,
+      "original_class_id": 6,
+      "en": "other",
+      "zh": "其他",
+      "color": "#A78BFA",
+      "rgb": [
+       167,
+       139,
+       250
+      ]
+     }
+    ],
+    "training_data": "isaac_semantic/data_rl (task-38 RL masks -> boxes2d -> YOLO det labels; train70/val15/test15)",
+    "imgsz": 480,
+    "ort_verification": {
+     "sample": "test frame 000085",
+     "onnx_raw_out_shape": [
+      1,
+      8,
+      4725
+     ],
+     "onnx_dets_conf0.001": 1581,
+     "ultralytics_dets": 300,
+     "matched_iou>=0.5": 275,
+     "onnx_ms_1call": 8.84,
+     "ultralytics_predict_ms": 991.3,
+     "box_scale_check_note": "decode assumes input-pixel coords; matched count verifies mapping",
+     "match_fraction_of_ultralytics": 0.917,
+     "match_top300_of_ultralytics300": 268,
+     "note": "ultralytics predict capped at max_det=300; ONNX raw decode at conf .001 gives all (e.g., 1615). Matched>=0.5 vs ultralytics 300 is the meaningful figure."
+    },
+    "license": "Ultralytics YOLOv8n/YOLO11n fine-tuned weight derived from Ultralytics pretrained COCO weights -> AGPL-3.0 (same as v3 OIV7/COCO assets). Training data synthetic Isaac P0 per task-38; see models/pretrained/THIRD_PARTY_LICENSES.md.",
+    "weights_source": "results\\runs\\yolov8n_4c_480\\weights\\best.pt"
+   },
+   "labels": {
+    "schema": "xunjing.warehouse_det.labels/1",
+    "num_classes": 4,
+    "classes": [
+     {
+      "model_class_id": 0,
+      "original_class_id": 3,
+      "en": "shelf",
+      "zh": "货架",
+      "color": "#E08A2E",
+      "rgb": [
+       224,
+       138,
+       46
+      ]
+     },
+     {
+      "model_class_id": 1,
+      "original_class_id": 4,
+      "en": "pallet",
+      "zh": "托盘",
+      "color": "#9C6B3C",
+      "rgb": [
+       156,
+       107,
+       60
+      ]
+     },
+     {
+      "model_class_id": 2,
+      "original_class_id": 5,
+      "en": "carton",
+      "zh": "纸箱",
+      "color": "#F2D16B",
+      "rgb": [
+       242,
+       209,
+       107
+      ]
+     },
+     {
+      "model_class_id": 3,
+      "original_class_id": 6,
+      "en": "other",
+      "zh": "其他",
+      "color": "#A78BFA",
+      "rgb": [
+       167,
+       139,
+       250
+      ]
+     }
+    ],
+    "note": "model class ids 0..nc-1; 7c: 0..6 = floor/wall/ceiling/shelf/pallet/carton/other; 4c: 0..3 = shelf/pallet/carton/other (original ids 3..6)"
+   },
+   "eval_all7": null,
+   "eval_object4": {
+    "classes": [
+     "shelf",
+     "pallet",
+     "carton",
+     "other"
+    ],
+    "per_class": {
+     "shelf": {
+      "n_gt": 150,
+      "ap50": 1.0,
+      "ap50_95": 0.7813
+     },
+     "pallet": {
+      "n_gt": 60,
+      "ap50": 1.0,
+      "ap50_95": 0.7211
+     },
+     "carton": {
+      "n_gt": 900,
+      "ap50": 0.8486,
+      "ap50_95": 0.5974
+     },
+     "other": {
+      "n_gt": 90,
+      "ap50": 1.0,
+      "ap50_95": 0.8703
+     }
+    },
+    "mAP50": 0.9622,
+    "mAP50_95": 0.7425,
+    "pr_at_conf": {
+     "0.25": {
+      "tp": 1050,
+      "fp": 231,
+      "fn": 150,
+      "precision": 0.8197,
+      "recall": 0.875,
+      "per_class": {
+       "shelf": {
+        "tp": 150,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       },
+       "pallet": {
+        "tp": 60,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       },
+       "carton": {
+        "tp": 750,
+        "fp": 231,
+        "fn": 150,
+        "precision": 0.7645,
+        "recall": 0.8333
+       },
+       "other": {
+        "tp": 90,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       }
+      }
+     },
+     "0.5": {
+      "tp": 974,
+      "fp": 127,
+      "fn": 226,
+      "precision": 0.8847,
+      "recall": 0.8117,
+      "per_class": {
+       "shelf": {
+        "tp": 150,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       },
+       "pallet": {
+        "tp": 60,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       },
+       "carton": {
+        "tp": 674,
+        "fp": 127,
+        "fn": 226,
+        "precision": 0.8414,
+        "recall": 0.7489
+       },
+       "other": {
+        "tp": 90,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       }
+      }
+     }
+    },
+    "schema": "xunjing.warehouse_det.eval_custom/1",
+    "mode": "ultralytics_predict",
+    "weights": "results\\runs\\yolov8n_4c_480\\weights\\best.pt",
+    "det_json": null,
+    "imgsz": 480,
+    "conf": 0.001,
+    "iou": 0.6,
+    "max_det": 300,
+    "min_px": 64,
+    "test_ids": [
+     85,
+     86,
+     87,
+     88,
+     89,
+     90,
+     91,
+     92,
+     93,
+     94,
+     95,
+     96,
+     97,
+     98,
+     99
+    ],
+    "eval_note": "GT = boxes2d (visible tight boxes, pixel_count filter); greedy IoU matching per frame/class; all-point AP; AP50:95 over IoU .50:.05:.95. 7-class/all boxes is comparable to Ultralytics val; object-only aligned (classes 3-6, min_px 64) is comparable to task-39 UNet-derived mAP50 0.422 & zero-shot OIV7 0.0417.",
+    "raw_det_counts": {
+     "other": 548,
+     "shelf": 379,
+     "carton": 3148,
+     "pallet": 425
+    }
+   },
+   "eval_cpp_all7": null,
+   "eval_cpp_object4": {
+    "classes": [
+     "shelf",
+     "pallet",
+     "carton",
+     "other"
+    ],
+    "per_class": {
+     "shelf": {
+      "n_gt": 150,
+      "ap50": 1.0,
+      "ap50_95": 0.796
+     },
+     "pallet": {
+      "n_gt": 60,
+      "ap50": 1.0,
+      "ap50_95": 0.7102
+     },
+     "carton": {
+      "n_gt": 900,
+      "ap50": 0.8584,
+      "ap50_95": 0.5954
+     },
+     "other": {
+      "n_gt": 90,
+      "ap50": 1.0,
+      "ap50_95": 0.8744
+     }
+    },
+    "mAP50": 0.9646,
+    "mAP50_95": 0.744,
+    "pr_at_conf": {
+     "0.25": {
+      "tp": 1063,
+      "fp": 202,
+      "fn": 137,
+      "precision": 0.8403,
+      "recall": 0.8858,
+      "per_class": {
+       "shelf": {
+        "tp": 150,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       },
+       "pallet": {
+        "tp": 60,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       },
+       "carton": {
+        "tp": 763,
+        "fp": 202,
+        "fn": 137,
+        "precision": 0.7907,
+        "recall": 0.8478
+       },
+       "other": {
+        "tp": 90,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       }
+      }
+     },
+     "0.5": {
+      "tp": 969,
+      "fp": 104,
+      "fn": 231,
+      "precision": 0.9031,
+      "recall": 0.8075,
+      "per_class": {
+       "shelf": {
+        "tp": 150,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       },
+       "pallet": {
+        "tp": 60,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       },
+       "carton": {
+        "tp": 669,
+        "fp": 104,
+        "fn": 231,
+        "precision": 0.8655,
+        "recall": 0.7433
+       },
+       "other": {
+        "tp": 90,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+       }
+      }
+     }
+    },
+    "schema": "xunjing.warehouse_det.eval_custom/1",
+    "mode": "det_json",
+    "weights": null,
+    "det_json": "results\\cpp_yolov8n_4c_480_eval\\detections.json",
+    "imgsz": 480,
+    "conf": 0.001,
+    "iou": 0.6,
+    "max_det": 300,
+    "min_px": 64,
+    "test_ids": [
+     85,
+     86,
+     87,
+     88,
+     89,
+     90,
+     91,
+     92,
+     93,
+     94,
+     95,
+     96,
+     97,
+     98,
+     99
+    ],
+    "eval_note": "GT = boxes2d (visible tight boxes, pixel_count filter); greedy IoU matching per frame/class; all-point AP; AP50:95 over IoU .50:.05:.95. 7-class/all boxes is comparable to Ultralytics val; object-only aligned (classes 3-6, min_px 64) is comparable to task-39 UNet-derived mAP50 0.422 & zero-shot OIV7 0.0417."
+   },
+   "cpp_bench_t1": {
+    "schema": "xunjing.warehouse_det.cpp_bench/1",
+    "model": "models/yolov8n_4c_480.onnx",
+    "imgsz": 480,
+    "conf": 0.25,
+    "iou": 0.45,
+    "threads": 1,
+    "images": 15,
+    "total_dets": 1174,
+    "preprocess_forward_post_ms": {
+     "mean": 48.08,
+     "median": 48.04,
+     "p95": 49.07,
+     "min": 46.83,
+     "max": 49.48
+    },
+    "fps_mean": 20.8,
+    "bench_forward_ms": {
+     "iters": 20,
+     "mean": 44.97,
+     "median": 44.91,
+     "p95": 46.32
+    },
+    "total_s": 2.213
+   },
+   "cpp_bench_t2": {
+    "schema": "xunjing.warehouse_det.cpp_bench/1",
+    "model": "models/yolov8n_4c_480.onnx",
+    "imgsz": 480,
+    "conf": 0.25,
+    "iou": 0.45,
+    "threads": 2,
+    "images": 15,
+    "total_dets": 1174,
+    "preprocess_forward_post_ms": {
+     "mean": 27.97,
+     "median": 27.96,
+     "p95": 28.32,
+     "min": 27.59,
+     "max": 28.38
+    },
+    "fps_mean": 35.75,
+    "bench_forward_ms": {
+     "iters": 20,
+     "mean": 25.7,
+     "median": 25.5,
+     "p95": 26.61
+    },
+    "total_s": 1.649
+   },
+   "cpp_eval_bench": {
+    "schema": "xunjing.warehouse_det.cpp_bench/1",
+    "model": "models/yolov8n_4c_480.onnx",
+    "imgsz": 480,
+    "conf": 0.0,
+    "iou": 0.6,
+    "threads": 1,
+    "images": 15,
+    "total_dets": 9301,
+    "preprocess_forward_post_ms": {
+     "mean": 50.97,
+     "median": 50.42,
+     "p95": 54.23,
+     "min": 49.02,
+     "max": 55.32
+    },
+    "fps_mean": 19.62,
+    "bench_forward_ms": {
+     "iters": 5,
+     "mean": 44.95,
+     "median": 45.21,
+     "p95": 46.21
+    },
+    "total_s": 1.807
+   },
+   "train": {
+    "model": "models\\pretrained\\yolov8n.pt",
+    "data": "data_4c.yaml",
+    "imgsz": 480,
+    "epochs": 45,
+    "batch": 8,
+    "seed": 0,
+    "workers": 0,
+    "device": "cpu",
+    "train_seconds": 305.5,
+    "weights": "D:\\视觉仓储\\xunjing\\slam-research\\warehouse_det\\results\\runs\\yolov8n_4c_480\\weights\\best.pt",
+    "run_dir": "D:\\视觉仓储\\xunjing\\slam-research\\warehouse_det\\results\\runs/yolov8n_4c_480",
+    "results_csv": "D:\\视觉仓储\\xunjing\\slam-research\\warehouse_det\\results\\runs\\yolov8n_4c_480\\results.csv"
+   },
+   "weights": "results/runs/yolov8n_4c_480/weights/best.pt",
+   "cpp_rss_kb": {
+    "t1": 120120,
+    "t2": 120168,
+    "eval": 123916
+   }
+  }
+ ],
+ "reference_zero_shot_and_unet": {
+  "zero_oiv7_object": {
+   "classes": [
+    "shelf",
+    "pallet",
+    "carton",
+    "other"
+   ],
+   "per_class": {
+    "shelf": {
+     "n_gt": 150,
+     "ap50": 0.1667,
+     "ap50_95": 0.0333
+    },
+    "pallet": {
+     "n_gt": 60,
+     "ap50": 0.0,
+     "ap50_95": 0.0
+    },
+    "carton": {
+     "n_gt": 900,
+     "ap50": 0.0,
+     "ap50_95": 0.0
+    },
+    "other": {
+     "n_gt": 90,
+     "ap50": 0.0,
+     "ap50_95": 0.0
+    }
+   },
+   "mAP50": 0.0417,
+   "mAP50_95": 0.0083,
+   "pr_at_conf": {
+    "0.25": {
+     "tp": 30,
+     "fp": 15,
+     "fn": 1170,
+     "precision": 0.6667,
+     "recall": 0.025,
+     "per_class": {
+      "shelf": {
+       "tp": 30,
+       "fp": 15,
+       "fn": 120,
+       "precision": 0.6667,
+       "recall": 0.2
+      },
+      "pallet": {
+       "tp": 0,
+       "fp": 0,
+       "fn": 60,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "carton": {
+       "tp": 0,
+       "fp": 0,
+       "fn": 900,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "other": {
+       "tp": 0,
+       "fp": 0,
+       "fn": 90,
+       "precision": 0.0,
+       "recall": 0.0
+      }
+     }
+    },
+    "0.5": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 1200,
+     "precision": 0.0,
+     "recall": 0.0,
+     "per_class": {
+      "shelf": {
+       "tp": 0,
+       "fp": 0,
+       "fn": 150,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "pallet": {
+       "tp": 0,
+       "fp": 0,
+       "fn": 60,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "carton": {
+       "tp": 0,
+       "fp": 0,
+       "fn": 900,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "other": {
+       "tp": 0,
+       "fp": 0,
+       "fn": 90,
+       "precision": 0.0,
+       "recall": 0.0
+      }
+     }
+    }
+   },
+   "schema": "xunjing.warehouse_det.eval_custom/1",
+   "mode": "det_json",
+   "weights": null,
+   "det_json": "D:\\视觉仓储\\xunjing\\slam-research\\warehouse_semantic\\results\\zeroshot\\det_oiv7416.json",
+   "imgsz": 480,
+   "conf": 0.001,
+   "iou": 0.6,
+   "max_det": 300,
+   "min_px": 64,
+   "test_ids": [
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99
+   ],
+   "eval_note": "GT = boxes2d (visible tight boxes, pixel_count filter); greedy IoU matching per frame/class; all-point AP; AP50:95 over IoU .50:.05:.95. 7-class/all boxes is comparable to Ultralytics val; object-only aligned (classes 3-6, min_px 64) is comparable to task-39 UNet-derived mAP50 0.422 & zero-shot OIV7 0.0417."
+  },
+  "zero_coco_object": {
+   "classes": [
+    "shelf",
+    "pallet",
+    "carton",
+    "other"
+   ],
+   "per_class": {
+    "shelf": {
+     "n_gt": 150,
+     "ap50": 0.0,
+     "ap50_95": 0.0
+    },
+    "pallet": {
+     "n_gt": 60,
+     "ap50": 0.0,
+     "ap50_95": 0.0
+    },
+    "carton": {
+     "n_gt": 900,
+     "ap50": 0.0,
+     "ap50_95": 0.0
+    },
+    "other": {
+     "n_gt": 90,
+     "ap50": 0.0,
+     "ap50_95": 0.0
+    }
+   },
+   "mAP50": 0.0,
+   "mAP50_95": 0.0,
+   "pr_at_conf": {
+    "0.25": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 1200,
+     "precision": 0.0,
+     "recall": 0.0,
+     "per_class": {
+      "shelf": {
+       "tp": 0,
+       "fp": 0,
+       "fn": 150,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "pallet": {
+       "tp": 0,
+       "fp": 0,
+       "fn": 60,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "carton": {
+       "tp": 0,
+       "fp": 0,
+       "fn": 900,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "other": {
+       "tp": 0,
+       "fp": 0,
+       "fn": 90,
+       "precision": 0.0,
+       "recall": 0.0
+      }
+     }
+    },
+    "0.5": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 1200,
+     "precision": 0.0,
+     "recall": 0.0,
+     "per_class": {
+      "shelf": {
+       "tp": 0,
+       "fp": 0,
+       "fn": 150,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "pallet": {
+       "tp": 0,
+       "fp": 0,
+       "fn": 60,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "carton": {
+       "tp": 0,
+       "fp": 0,
+       "fn": 900,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "other": {
+       "tp": 0,
+       "fp": 0,
+       "fn": 90,
+       "precision": 0.0,
+       "recall": 0.0
+      }
+     }
+    }
+   },
+   "schema": "xunjing.warehouse_det.eval_custom/1",
+   "mode": "det_json",
+   "weights": null,
+   "det_json": "D:\\视觉仓储\\xunjing\\slam-research\\warehouse_semantic\\results\\zeroshot\\det_coco320.json",
+   "imgsz": 480,
+   "conf": 0.001,
+   "iou": 0.6,
+   "max_det": 300,
+   "min_px": 64,
+   "test_ids": [
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99
+   ],
+   "eval_note": "GT = boxes2d (visible tight boxes, pixel_count filter); greedy IoU matching per frame/class; all-point AP; AP50:95 over IoU .50:.05:.95. 7-class/all boxes is comparable to Ultralytics val; object-only aligned (classes 3-6, min_px 64) is comparable to task-39 UNet-derived mAP50 0.422 & zero-shot OIV7 0.0417."
+  },
+  "task39_derived_instance": {
+   "schema": "xunjing.warehouse_semantic.instance_eval/1",
+   "run_dir": "results\\unet_small_rl",
+   "data_root": "D:\\视觉仓储\\xunjing\\slam-research\\isaac_semantic\\data_rl",
+   "test_ids": [
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99
+   ],
+   "min_px": 64,
+   "iou_thr": 0.5,
+   "classes": [
+    "shelf",
+    "pallet",
+    "carton",
+    "other"
+   ],
+   "note": "Supplementary: derived boxes from semantic segmentation connected components (not an instance detector); zero-shot OIV7 mapped boxes. floor/wall/ceiling (stuff) excluded; AP50 all-point, greedy IoU>=0.5 per frame/class.",
+   "derived_from_segmentation": {
+    "shelf": {
+     "ap50": 0.2,
+     "tp": 30,
+     "fp": 0,
+     "fn": 120,
+     "n_gt": 150,
+     "n_pred": 30,
+     "precision": 1.0,
+     "recall": 0.2
+    },
+    "pallet": {
+     "ap50": 1.0,
+     "tp": 60,
+     "fp": 0,
+     "fn": 0,
+     "n_gt": 60,
+     "n_pred": 60,
+     "precision": 1.0,
+     "recall": 1.0
+    },
+    "carton": {
+     "ap50": 0.0832,
+     "tp": 165,
+     "fp": 345,
+     "fn": 735,
+     "n_gt": 900,
+     "n_pred": 510,
+     "precision": 0.3235,
+     "recall": 0.1833
+    },
+    "other": {
+     "ap50": 0.4048,
+     "tp": 45,
+     "fp": 60,
+     "fn": 45,
+     "n_gt": 90,
+     "n_pred": 105,
+     "precision": 0.4286,
+     "recall": 0.5
+    }
+   },
+   "zeroshot_oiv7416": {
+    "shelf": {
+     "ap50": 0.1667,
+     "tp": 30,
+     "fp": 15,
+     "fn": 120,
+     "n_gt": 150,
+     "n_pred": 45,
+     "precision": 0.6667,
+     "recall": 0.2
+    },
+    "pallet": {
+     "ap50": 0.0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 60,
+     "n_gt": 60,
+     "n_pred": 0,
+     "precision": 0.0,
+     "recall": 0.0
+    },
+    "carton": {
+     "ap50": 0.0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 900,
+     "n_gt": 900,
+     "n_pred": 0,
+     "precision": 0.0,
+     "recall": 0.0
+    },
+    "other": {
+     "ap50": 0.0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 90,
+     "n_gt": 90,
+     "n_pred": 0,
+     "precision": 0.0,
+     "recall": 0.0
+    }
+   },
+   "derived_from_segmentation_mAP50": 0.422,
+   "zeroshot_oiv7416_mAP50": 0.0417
+  },
+  "task39_metrics": {
+   "schema": "xunjing.warehouse_semantic.metrics/1",
+   "task": "task-39",
+   "primary_model": {
+    "file": "models/warehouse_unet_small.onnx",
+    "bytes": 4832612,
+    "sha256": "cad73939371e73e75a7b70f6e7b8e6f0856d0efe75d8825487a45ccfbb93fa89",
+    "params": 1205399,
+    "input": [
+     1,
+     3,
+     240,
+     320
+    ],
+    "output": [
+     1,
+     7,
+     240,
+     320
+    ],
+    "output_type": "softmax probs"
+   },
+   "heldout_test_full_640x480": {
+    "pixel_miou": 0.9385,
+    "pixel_accuracy": 0.9788,
+    "per_class_iou": {
+     "floor": 0.9861,
+     "wall": 0.8468,
+     "ceiling": 0.9834,
+     "shelf": 0.9458,
+     "pallet": 0.8966,
+     "carton": 0.9498,
+     "other": 0.9608
+    }
+   },
+   "val_full_miou": 0.9432,
+   "onnx_runtime_test_miou": 0.9372,
+   "opencv410_cpp": {
+    "test_miou": 0.9358,
+    "test_acc": 0.9778,
+    "argmax_agreement_vs_pytorch": 0.9908,
+    "threads1": {
+     "schema": "xunjing.warehouse_semantic.cpp_bench/1",
+     "model": "models/warehouse_unet_small.onnx",
+     "images": 15,
+     "threads": 1,
+     "input_w": 320,
+     "input_h": 240,
+     "out_c": 7,
+     "out_w": 320,
+     "out_h": 240,
+     "preprocess_forward_post_ms": {
+      "mean": 36.11,
+      "median": 35.94,
+      "p95": 38.91,
+      "min": 33.34,
+      "max": 39.8
+     },
+     "fps_mean": 27.69,
+     "bench_forward_ms": {
+      "iters": 15,
+      "mean": 30.56,
+      "median": 30.41,
+      "p95": 31.71
+     },
+     "total_s": 1.164
+    },
+    "threads2": {
+     "schema": "xunjing.warehouse_semantic.cpp_bench/1",
+     "model": "models/warehouse_unet_small.onnx",
+     "images": 15,
+     "threads": 2,
+     "input_w": 320,
+     "input_h": 240,
+     "out_c": 7,
+     "out_w": 320,
+     "out_h": 240,
+     "preprocess_forward_post_ms": {
+      "mean": 20.19,
+      "median": 19.89,
+      "p95": 22.16,
+      "min": 19.13,
+      "max": 22.18
+     },
+     "fps_mean": 49.54,
+     "bench_forward_ms": {
+      "iters": 15,
+      "mean": 21.84,
+      "median": 18.61,
+      "p95": 30.76
+     },
+     "total_s": 0.673
+    }
+   },
+   "zero_shot": {
+    "coco320": {
+     "miou": 0.0121,
+     "raw_dets": {},
+     "mapped": {}
+    },
+    "oiv7416": {
+     "miou": 0.0869,
+     "raw_dets": {
+      "Bookcase": 15,
+      "Shelf": 30,
+      "Building": 15
+     },
+     "mapped": {
+      "shelf": 45
+     },
+     "per_class_iou": {
+      "floor": 0.0,
+      "wall": 0.0,
+      "ceiling": 0.0,
+      "shelf": 0.3143,
+      "pallet": 0.0,
+      "carton": 0.0,
+      "other": 0.2944
+     }
+    }
+   },
+   "derived_instance_mAP50": {
+    "segmentation_components": 0.422,
+    "per_class": {
+     "shelf": 0.2,
+     "pallet": 1.0,
+     "carton": 0.0832,
+     "other": 0.4048
+    },
+    "zeroshot_oiv7416_mAP50": 0.0417,
+    "note": "supplementary; NOT an instance detector; floor/wall/ceiling excluded"
+   },
+   "label_version_robustness": {
+    "rl_model_on_fallback_gt_miou": 0.9411,
+    "geom_model_on_rl_gt_miou": 0.9382,
+    "geom_model_on_fallback_gt_miou": 0.9414,
+    "independent_geom_fallback_vs_rl_agreement": 0.999861,
+    "task38_rl_vs_fallback_agreement": {
+     "schema": "xj-sim/warehouse_semantic_crosscheck/1.0",
+     "task": "task-38 C1 cross-validation: RL annotator (data_rl) vs prim-path/AABB geometry z-buffer fallback (data)",
+     "created_utc": "2026-12-28T15:38:48.450998+00:00",
+     "frames": 100,
+     "pixels_total": 30720000,
+     "semantic": {
+      "valid_pixels_both": 30676481,
+      "agree_pixels": 30652240,
+      "agreement": 0.9992097855031026,
+      "mismatch_pixels": 24241,
+      "note": "RL semantic_segmentation (RTX ID pass) vs geometry fallback semantic masks; both independently derived from scene geometry, different mechanisms (RL rasterization vs P0-depth backprojection + AABB SDF)"
+     },
+     "instance": {
+      "pixels_both_instance_gt0": 30531203,
+      "agree_pixels": 30505391,
+      "agreement": 0.9991545698346704,
+      "mismatch_pixels": 25812,
+      "rl_instance_gap_pixels": 145278,
+      "rl_instance_gap_fraction_of_all_pixels": 0.0047291015625,
+      "gap_by_rl_semantic_class": {
+       "floor": 488,
+       "shelf": 116277,
+       "carton": 1511,
+       "other": 27002
+      },
+      "fallback_class_equals_rl_semantic_on_gap_px": true,
+      "final_instance_mask": "RL instance where available; geometric fallback instance for 145,278 gap px; after fill semantic<->instance mismatch = 0"
+     },
+     "rl_vs_fallback_class_pixel_deltas": null,
+     "frames_with_instance_gap": 76,
+     "gaps_per_frame": {
+      "0": 0,
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 0,
+      "7": 0,
+      "8": 0,
+      "9": 0,
+      "10": 0,
+      "11": 0,
+      "12": 0,
+      "13": 0,
+      "14": 0,
+      "15": 0,
+      "16": 0,
+      "17": 0,
+      "18": 0,
+      "19": 0,
+      "20": 0,
+      "21": 0,
+      "22": 0,
+      "23": 0,
+      "24": 10,
+      "25": 11,
+      "26": 21,
+      "27": 52,
+      "28": 45,
+      "29": 91,
+      "30": 99,
+      "31": 133,
+      "32": 124,
+      "33": 173,
+      "34": 197,
+      "35": 244,
+      "36": 243,
+      "37": 306,
+      "38": 360,
+      "39": 416,
+      "40": 472,
+      "41": 487,
+      "42": 539,
+      "43": 590,
+      "44": 666,
+      "45": 698,
+      "46": 747,
+      "47": 802,
+      "48": 900,
+      "49": 936,
+      "50": 994,
+      "51": 1086,
+      "52": 1156,
+      "53": 1258,
+      "54": 1359,
+      "55": 1498,
+      "56": 1618,
+      "57": 1811,
+      "58": 1963,
+      "59": 2141,
+      "60": 2402,
+      "61": 2640,
+      "62": 2837,
+      "63": 3146,
+      "64": 3488,
+      "65": 3718,
+      "66": 3936,
+      "67": 3879,
+      "68": 3764,
+      "69": 3655,
+      "70": 3577,
+      "71": 3487,
+      "72": 3385,
+      "73": 3335,
+      "74": 3225,
+      "75": 3148,
+      "76": 3047,
+      "77": 2971,
+      "78": 2936,
+      "79": 2898,
+      "80": 2819,
+      "81": 2819,
+      "82": 2754,
+      "83": 2734,
+      "84": 2777,
+      "85": 2777,
+      "86": 2777,
+      "87": 2777,
+      "88": 2777,
+      "89": 2777,
+      "90": 2777,
+      "91": 2777,
+      "92": 2777,
+      "93": 2777,
+      "94": 2777,
+      "95": 2777,
+      "96": 2777,
+      "97": 2777,
+      "98": 2777,
+      "99": 2777
+     },
+     "final_rl_totals": {
+      "semantic_instance_mismatch_px": 0
+     },
+     "wall_s": 12.28
+    }
+   },
+   "data": {
+    "root": "isaac_semantic/data_rl (task-38 RL annotator masks; primary)",
+    "frames": 100,
+    "cam": "cam0 640x480",
+    "classes": [
+     "floor",
+     "wall",
+     "ceiling",
+     "shelf",
+     "pallet",
+     "carton",
+     "other"
+    ],
+    "split": {
+     "train": "0..69 (70)",
+     "val": "70..84 (15)",
+     "test": "85..99 (15)",
+     "policy": "chronological temporal split, same scene -> optimistic"
+    },
+    "mask_source": "Isaac Sim 6.2 RTX semantic/instance annotators (data_rl); semantic pure RL; instance 0.473% geom gap-fill (not used in semantic training)",
+    "ignore_px_pct": 0.142,
+    "class_pct_labeled": {
+     "floor": 22.61,
+     "wall": 4.12,
+     "ceiling": 19.37,
+     "shelf": 20.59,
+     "pallet": 1.38,
+     "carton": 24.68,
+     "other": 7.26
+    },
+    "nos": "single synthetic scene; no augmentation dataset; no real warehouse images; no cam1; no cross-scene split"
+   },
+   "android": {
+    "onnx": "models/warehouse_unet_small.onnx (4.83 MB)",
+    "opencv410_verified": true,
+    "host_1t_ms": 36.11,
+    "host_2t_ms": 20.19,
+    "rss_mb": 108.4,
+    "device_tested": "API35 x86_64 AVD (android-build v6.0.0/code15; on-device OpenCV DNN CPU); physical device & arm64 NOT tested",
+    "integration_doc": "INTEGRATION.md",
+    "recommendation": "optional experimental 'warehouse semantic' 2D overlay mode (implemented by android-build in v6.0.0); default off; do not replace OIV7/COCO main pipeline; no on-device mesh semantic/projection voting",
+    "on_device_avd": {
+     "by": "android-build (task-27 v6.0.0 / code15)",
+     "avd": "API35 x86_64 bench (Android 15, 2048MB, 1080x2340)",
+     "entry": "More -> 仓库语义识别（Isaac 微调）",
+     "model_sha256_prefix": "cad73939",
+     "model_bytes": 4832612,
+     "samples": {
+      "085_first_uncached": {
+       "total_ms": 294.2,
+       "load_ms": 148.4,
+       "pre_ms": 4.8,
+       "fwd_ms": 127.9,
+       "post_ms": 13.1,
+       "cached": false,
+       "mean_conf": 0.897
+      },
+      "092_cached": {
+       "total_ms": 58.0,
+       "pre_ms": 1.2,
+       "fwd_ms": 53.8,
+       "post_ms": 2.9,
+       "cached": true
+      },
+      "099_cached": {
+       "total_ms": 49.6,
+       "pre_ms": 0.7,
+       "fwd_ms": 45.1,
+       "post_ms": 3.8,
+       "cached": true
+      }
+     },
+     "page_pss_kb": 187781,
+     "rss_kb": 284804,
+     "gt_scoring_on_device": false,
+     "evidence_dir": "xunjing/android/artifacts/v6.0.0-warehouse-semantic-nearfield/device-run/",
+     "evidence_files": [
+      "v60-02-warehouse-seg-sample085.png",
+      "v60-03-warehouse-seg-sample092.png",
+      "v60-04-warehouse-seg-sample099.png",
+      "v60-04b-warehouse-limits.png",
+      "v60-session-slamv2.log",
+      "v60-logcat-slamv2.txt",
+      "v60-meminfo-warehouse.txt",
+      "README_V6_SEMANTIC_NEARFIELD.md §2"
+     ],
+     "not_done": [
+      "physical phone / arm64 run",
+      "on-device mesh semantic colouring / projection voting (2D pixels only; v4 overlay not applied)",
+      "live per-frame camera inference",
+      "quantization/NCNN/TFLite"
+     ],
+     "note": "On-device numbers are from AVD (not host, not physical phone); no GT mIoU was computed on AVD; mIoU 0.9385/0.9358 are host PyTorch/OpenCV-C++ vs GT."
+    }
+   },
+   "generalization": {
+    "source_file": "results/generalization/eval_unet_rl_on_multi_ood.json",
+    "evaluated_by": "lead/root using our best.pt (results/unet_small_rl/best.pt); semantic-dev verified/file-recorded; NOT used for training",
+    "protocol": "full 640x480, ignore 255, no TTA; task-45 data_multi (290 frames; seqC val 60 closeup, seqD test 70 reverse; semantic GT=RL annotator) and data_multi_ood (40 frames new layout/recolor/brighter; semantic GT=RL); data_multi/OOD instance masks are geometric-fallback hybrid (not used in semantic eval); this checkpoint never saw multi/OOD",
+    "unet_rl_trained_on_data_rl": {
+     "multi_val": {
+      "n": 60,
+      "miou": 0.7276590113516639,
+      "pixel_acc": 0.865029278197835,
+      "per_class": {
+       "floor": 0.8209,
+       "wall": 0.525,
+       "ceiling": 0.8924,
+       "shelf": 0.7543,
+       "pallet": 0.5431,
+       "carton": 0.7297,
+       "other": 0.8282
+      },
+      "seconds": 4.4
+     },
+     "multi_test": {
+      "n": 70,
+      "miou": 0.5351823455814382,
+      "pixel_acc": 0.5773005564531742,
+      "per_class": {
+       "floor": 0.3918,
+       "wall": 0.0688,
+       "ceiling": 0.5938,
+       "shelf": 0.779,
+       "pallet": 0.5056,
+       "carton": 0.8077,
+       "other": 0.5997
+      },
+      "seconds": 5.1
+     },
+     "ood_test": {
+      "n": 40,
+      "miou": 0.48356013193246977,
+      "pixel_acc": 0.7065014379649494,
+      "per_class": {
+       "floor": 0.8049,
+       "wall": 0.1219,
+       "ceiling": 0.5976,
+       "shelf": 0.576,
+       "pallet": 0.0904,
+       "carton": 0.5295,
+       "other": 0.6646
+      },
+      "seconds": 3.0
+     }
+    },
+    "p0_test_reference": {
+     "miou": 0.9385,
+     "pixel_accuracy": 0.9788
+    },
+    "yolo_task44_same_data_rl_training": {
+     "object4_AP50_AP50_95": {
+      "p0_test": [
+       0.9622,
+       0.7425
+      ],
+      "seqC_val": [
+       0.8302,
+       0.5701
+      ],
+      "seqD_test": [
+       0.7584,
+       0.4688
+      ],
+      "seqD_reverse_core": [
+       0.7673,
+       0.4781
+      ],
+      "ood_test": [
+       0.6046,
+       0.4186
+      ]
+     },
+     "note": "4c YOLOv8n (shelf/pallet/carton/other); see ../warehouse_det/REPORT.md; 7c all7: P0 .9709 -> seqC .7870 / seqD .7915 / reverse-core .8367 / OOD .6256"
+    },
+    "conclusion": "0.9385 (UNet) and 0.96-0.97 (YOLO) are ONLY on the same-scene temporal P0 test. The same UNet checkpoint drops to mIoU .7277 (seqC) / .5352 (seqD reverse) / .4836 (OOD) (acc .8650/.5773/.7065); per-class wall .525/.0688/.1219, pallet OOD .0904. Large OOD/new-view drop confirms synthetic-domain overfit; NOT real-warehouse generalization. v6 UI should add this limitation."
+   },
+   "limitations": [
+    "Small synthetic single-scene dataset (Isaac Sim P0, one straight aisle, 100 frames); temporal split 70/15/15 -> near-domain held-out frames, optimistic vs real warehouse.",
+    "Metrics are pixel semantic segmentation (mIoU over classes present in GT); no instance mAP for this segmentation model (see zeroshot baseline / derived instance note).",
+    "No GT depth/labels from real warehouse; masks are synthetic GT from task-38 (isaac_semantic).",
+    "100-frame single synthetic scene (Isaac P0 straight aisle) with temporal 70/15/15 split: held-out frames are later, visually near-identical views -> mIoU 0.94 is optimistic and NOT evidence of real-warehouse generalization.",
+    "Labels = Isaac RTX RL semantic annotator (semantic pure RL; instance 0.473% geometric gap-fill, not used by semantic training); not human/sensor annotations; independent geometric fallback agrees 99.986% with data_rl.",
+    "Only 7 classes (floor/wall/ceiling stuff; shelf/pallet/carton/other); other is heterogeneous; wall IoU lowest 0.847; thin shelf beams/small cartons/edges are main errors.",
+    "No instance head / YOLO-seg trained; derived connected-component instance mAP50 0.422 is supplementary only (carton 0.083, shelf 0.20 due merging). No detection mAP claim for the seg model.",
+    "No augmentation dataset, no cam1, no cross-scene/cross-layout test, single seed, no TTA/hyperparameter search/quantization/NCNN/TFLite/JNI/Android device test. Host OpenCV 4.10 C++ verified only; host numbers are WSL2 2-vCPU, not phone FPS.",
+    "Earlier base24/384x288 training attempt OOM-aborted after ~8 epochs under machine memory pressure (not used); final base16/320x240 28-epoch run completed; per-epoch best.pt checkpointing added.",
+    "License: from-scratch project weights; training data synthetic Isaac Sim per task-38; no external pretrained weights; PyTorch/torchvision BSD-3 toolchain, OpenCV Apache-2.0 runtime. Synthetic labels; do not claim real warehouse accuracy."
+   ]
+  }
+ },
+ "limitations": [
+  "Single synthetic Isaac P0 scene, 100 frames, one straight aisle, same camera trajectory; temporal 70/15/15 split => test frames are near-duplicates of train views; mAP50 0.97 / object mAP50 0.96 are OPTIMISTIC and NOT real-warehouse generalization.",
+  "GT boxes2d are tight visible-instance boxes from RL-annotator masks (not human boxes); floor/wall/ceiling are large stuff regions (AP50 1.0 easy; wall AP50:95 0.648); carton is hardest (AP50 ~0.77-0.83, AP50:95 ~0.58) due tiny/occluded/adjacent boxes.",
+  "No cross-scene/cross-camera/cam1/layout/lighting test; no real photos; no augmentation dataset; single seed; no TTA; no hyperparameter search; evaluation at train imgsz 480 only.",
+  "Custom all-point AP vs Ultralytics pycocotools val differ slightly (0.9709 vs 0.9674 mAP50; 0.7848 vs 0.8266 mAP50:95) because of evaluator/matching/conf handling; both reported. C++ ONNX path matches custom eval within ~0.001-0.002 AP50 but differs from Ultralytics by box decoding/letterbox; use official Ultralytics test val as primary 7-class numbers.",
+  "UNet-derived 0.422 was from connected components of segmentation masks (not a detector, only 4 object classes, no stuff) — YOLO vs derived compare in aligned object-only setting; YOLO mAP50 0.95 not directly comparable to pixel mIoU 0.9385; zero-shot 0.0417 same evaluator/GT.",
+  "Host latency only (OpenCV 4.10 C++ on WSL2 2 vCPU: 1T 61ms, 2T 49ms, RSS 120MB); no Android/AVD on-device test for detection; ONNX raw output [1,4+nc,4725], must decode/NMS on device; no Android JNI integration by semantic-dev.",
+  "Ultralytics-exported ONNX verified in ONNX Runtime (9ms warm forward on Windows 24-thread; not host) and OpenCV 4.10 C++ (host numbers). No quantization/NCNN/TFLite. AGPL-3.0 weights (fine-tuned derivative)."
+ ],
+ "artifacts": {
+  "README.md": {
+   "path": "README.md",
+   "bytes": 11670,
+   "sha256": "24865734d2beee7043e1283f292fab05ffae3ed580f1db6ed02aa78e92cb5817"
+  },
+  "REPORT.md": {
+   "path": "REPORT.md",
+   "bytes": 17983,
+   "sha256": "f88404140e1c4e52c55e8cfc599e0982b044b143211e2ad64746b65ee88ab239"
+  },
+  "INTEGRATION.md": {
+   "path": "INTEGRATION.md",
+   "bytes": 13552,
+   "sha256": "be61a841eef5d994f7f0deac8e4564c376b0c1a83d735a52eb0198d1e7743c83"
+  },
+  "scripts/train_yolo.py": {
+   "path": "scripts/train_yolo.py",
+   "bytes": 5647,
+   "sha256": "70c0bcb72d02e5f66aa683ee0ccbe32e53aba47e021796bdd66c801601b1aa8f"
+  },
+  "scripts/export_yolo_onnx.py": {
+   "path": "scripts/export_yolo_onnx.py",
+   "bytes": 10511,
+   "sha256": "372565e181df93391daa1d061ab4382571eb2cb37776f09d796e65ff217ccb15"
+  },
+  "scripts/eval_det_custom.py": {
+   "path": "scripts/eval_det_custom.py",
+   "bytes": 13049,
+   "sha256": "444963063ea1093f899cc657db3db89dc7cc06beaa684ca0f9f8a23d53faf41e"
+  },
+  "scripts/run_cpp_verify.sh": {
+   "path": "scripts/run_cpp_verify.sh",
+   "bytes": 1471,
+   "sha256": "8a2cef0ba502392a67b49bf546f6943d00573fad622e51eab9743943f7942222"
+  },
+  "scripts/build_host.sh": {
+   "path": "scripts/build_host.sh",
+   "bytes": 461,
+   "sha256": "d8650fe84b9da8aae643a61837586a3fdcf2d0e090bf017c2f3aa486c3cd8825"
+  },
+  "scripts/make_figures.py": {
+   "path": "scripts/make_figures.py",
+   "bytes": 6323,
+   "sha256": "def85ea166b41aa28a374fd1193d7066c528d6f816a98bdcd886c12e1f417bf8"
+  },
+  "scripts/assemble_benchmark.py": {
+   "path": "scripts/assemble_benchmark.py",
+   "bytes": 19164,
+   "sha256": "213b0f32602f18d42bf4766f9354c6434ae82790453d841cf2983cdd766dcc23"
+  },
+  "src/yolo_det_onnx_cli.cpp": {
+   "path": "src/yolo_det_onnx_cli.cpp",
+   "bytes": 13068,
+   "sha256": "2a3fab999b3cabba0b3f48dd201f7151be1648707b34913cd2daa375ff0655ac"
+  },
+  "models/pretrained/THIRD_PARTY_LICENSES.md": {
+   "path": "models/pretrained/THIRD_PARTY_LICENSES.md",
+   "bytes": 1493,
+   "sha256": "2c9cde8a5512ab51e01fecb8a79898ff67454165d447e6f09d4f9f1b30a44cc7"
+  },
+  "models/pretrained/AGPL-3.0.txt": {
+   "path": "models/pretrained/AGPL-3.0.txt",
+   "bytes": 34523,
+   "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
+  },
+  "data_7c.yaml": {
+   "path": "data_7c.yaml",
+   "bytes": 226,
+   "sha256": "d9b366ec185a22dacd3ee2b4e76d075d0f228532d770adfd4209561ca45b1b86"
+  },
+  "data_4c.yaml": {
+   "path": "data_4c.yaml",
+   "bytes": 192,
+   "sha256": "33d91e2fbffeff748a481985cecc09692e9a8a8ddd2df4025ccb4bd7e51c6dc5"
+  },
+  "figures/object_mAP50_comparison.png": {
+   "path": "figures/object_mAP50_comparison.png",
+   "bytes": 40565,
+   "sha256": "6ae4b1535a20572fe4f23f3b177e684d28cabd263993fa6ac38768930a2a03d4"
+  },
+  "figures/yolov8n_7c_480_contact_sheet.jpg": {
+   "path": "figures/yolov8n_7c_480_contact_sheet.jpg",
+   "bytes": 659738,
+   "sha256": "f62a6efa6e1d41ba264024e5e38b7faf0c32203677dd8b5b6653bb678acb5251"
+  },
+  "figures/yolov8n_4c_480_contact_sheet.jpg": {
+   "path": "figures/yolov8n_4c_480_contact_sheet.jpg",
+   "bytes": 642183,
+   "sha256": "c471bed82cd4740bca837a1b6cbf61f3bf09129e03ee3d2c1478e189df2e0622"
+  },
+  "models/yolov8n_7c_480.onnx": {
+   "path": "models/yolov8n_7c_480.onnx",
+   "bytes": 12652972,
+   "sha256": "7a77c8875f5b94bef4d6c0e347e35bec9214d54cf412c584c145a3bbfdcd4e14"
+  },
+  "models/yolov8n_7c_480_meta.json": {
+   "path": "models/yolov8n_7c_480_meta.json",
+   "bytes": 3258,
+   "sha256": "bff4149d1a5ecb47e6721621f5fdf078f6ed3e35efb9a5f41721f6c07f8d82b0"
+  },
+  "models/yolov8n_7c_480_labels.json": {
+   "path": "models/yolov8n_7c_480_labels.json",
+   "bytes": 1465,
+   "sha256": "be024ccb0cbc898a9bbda79c53ec3aa4da010a233ceac7ceb4920b09c71c8059"
+  },
+  "results/test_yolov8n_7c_480.json": {
+   "path": "results/test_yolov8n_7c_480.json",
+   "bytes": 1402,
+   "sha256": "43e0c0bfc80da580d201ea92124d17be4c0a450b0b415e2e56fcfd148158e115"
+  },
+  "results/train_yolov8n_7c_480.json": {
+   "path": "results/train_yolov8n_7c_480.json",
+   "bytes": 573,
+   "sha256": "61ae9e4b88b2449be56d2a9632033e0730b940c22827232803413fadb78bfa41"
+  },
+  "models/yolov8n_7c_480.pt": {
+   "path": "models/yolov8n_7c_480.pt",
+   "bytes": 6494897,
+   "sha256": "dd667517216a3d2b2120df5e18ea26eb95f6dbe9db7897d236a84965df2a257f"
+  },
+  "results/cpp_yolov8n_7c_480_t1/bench.json": {
+   "path": "results/cpp_yolov8n_7c_480_t1/bench.json",
+   "bytes": 418,
+   "sha256": "0e889426aa068697565ba0351c13194897a6b5927aec1e85740be88c758a1773"
+  },
+  "results/cpp_yolov8n_7c_480_t1.log": {
+   "path": "results/cpp_yolov8n_7c_480_t1.log",
+   "bytes": 1602,
+   "sha256": "6137b4ef4f83cfebe7f62e3353c055a3cec310837571aa1bb40a382d13e32b09"
+  },
+  "results/cpp_yolov8n_7c_480_t2/bench.json": {
+   "path": "results/cpp_yolov8n_7c_480_t2/bench.json",
+   "bytes": 418,
+   "sha256": "894f2b434f682749a9cd0866389b7d8dd5409fbe3613f970f2c2475d78826905"
+  },
+  "results/cpp_yolov8n_7c_480_t2.log": {
+   "path": "results/cpp_yolov8n_7c_480_t2.log",
+   "bytes": 1605,
+   "sha256": "00cca6875ddc1cde13e8bb7e045d8ce6fd971ab6b033d90237a77c7c75107251"
+  },
+  "results/runs/yolov8n_7c_480/figures/training_curve.png": {
+   "path": "results/runs/yolov8n_7c_480/figures/training_curve.png",
+   "bytes": 64060,
+   "sha256": "0b5773d63fc528b6c5271acaaa4c30400c2150131e0f1e6187c0c6678f6457d2"
+  },
+  "results/runs/yolov8n_7c_480/figures/per_class_ap.png": {
+   "path": "results/runs/yolov8n_7c_480/figures/per_class_ap.png",
+   "bytes": 30709,
+   "sha256": "75a8ec0c5338ed7e1388c93d1090bd9c046dbd828c652f11ce6c77f1c6b64390"
+  },
+  "results/runs/yolov8n_7c_480/results.csv": {
+   "path": "results/runs/yolov8n_7c_480/results.csv",
+   "bytes": 5900,
+   "sha256": "250cd70d7454e789a4dd1c64c66d376fdbac3efe17b0d38bf7b93f89e21301c2"
+  },
+  "results/eval/yolov8n_7c_480__all7.json": {
+   "path": "results/eval/yolov8n_7c_480__all7.json",
+   "bytes": 3471,
+   "sha256": "526c8ea8bfd49d0625e12e23b5479073979432a1cff9a34cb4a8b275d8ab500e"
+  },
+  "results/eval/yolov8n_7c_480__object4.json": {
+   "path": "results/eval/yolov8n_7c_480__object4.json",
+   "bytes": 2531,
+   "sha256": "6b4015a6ca6d7c444763629d1013552a122b64be25cea88cbb4009f5d51aca8f"
+  },
+  "results/eval/cpp_yolov8n_7c_480__all7.json": {
+   "path": "results/eval/cpp_yolov8n_7c_480__all7.json",
+   "bytes": 3320,
+   "sha256": "49f8700ef13ccaf346a38946d950d14108d16524b14dc2f43b1553b9b79b412f"
+  },
+  "results/eval/cpp_yolov8n_7c_480__object4.json": {
+   "path": "results/eval/cpp_yolov8n_7c_480__object4.json",
+   "bytes": 2376,
+   "sha256": "68eb987f4a182495a21c2cfc01de0bb90b5e61f2c5abb1d45d6708ca21fe026a"
+  },
+  "models/yolov8n_4c_480.onnx": {
+   "path": "models/yolov8n_4c_480.onnx",
+   "bytes": 12650019,
+   "sha256": "c60dfc73c0738d49690bcae4787dcb996402e5f1d9bd332edc7be65f03c7fec9"
+  },
+  "models/yolov8n_4c_480_meta.json": {
+   "path": "models/yolov8n_4c_480_meta.json",
+   "bytes": 2731,
+   "sha256": "2de71e828e794acfc75a6040ab560dd163dcae28ee2a581ef978cba11c2724f6"
+  },
+  "models/yolov8n_4c_480_labels.json": {
+   "path": "models/yolov8n_4c_480_labels.json",
+   "bytes": 940,
+   "sha256": "ba40d7cf099e43443277b4706a044403708c4ab1e2ae4c6a903d3150b670f800"
+  },
+  "results/test_yolov8n_4c_480.json": {
+   "path": "results/test_yolov8n_4c_480.json",
+   "bytes": 1119,
+   "sha256": "a9d1f883ebc219c70bc9e7bbd9ad86621c1a301486ea775495e23a880006d514"
+  },
+  "results/train_yolov8n_4c_480.json": {
+   "path": "results/train_yolov8n_4c_480.json",
+   "bytes": 573,
+   "sha256": "553687286c546119cb546d59165057bce74cf9a929079c6d91df8edbd774e45e"
+  },
+  "models/yolov8n_4c_480.pt": {
+   "path": "models/yolov8n_4c_480.pt",
+   "bytes": 6493553,
+   "sha256": "af2e8c705dc9ae4d9cea86280e41c812c3378d3006421c21c496fd6795eae8db"
+  },
+  "results/cpp_yolov8n_4c_480_t1/bench.json": {
+   "path": "results/cpp_yolov8n_4c_480_t1/bench.json",
+   "bytes": 418,
+   "sha256": "1c62ff0a0e22cb80899e68f0e847832db76bc11b329f30ea9e6e6bdb9bedd050"
+  },
+  "results/cpp_yolov8n_4c_480_t1.log": {
+   "path": "results/cpp_yolov8n_4c_480_t1.log",
+   "bytes": 1580,
+   "sha256": "8951641ac6cf1378169c1a56023faccbd4300fa6f0e237dc8446e2151400eeb3"
+  },
+  "results/cpp_yolov8n_4c_480_t2/bench.json": {
+   "path": "results/cpp_yolov8n_4c_480_t2/bench.json",
+   "bytes": 418,
+   "sha256": "b4e3a847eb74d39a9b61d6d66d0ee1df231878f8c3349c71465f014dfba6651f"
+  },
+  "results/cpp_yolov8n_4c_480_t2.log": {
+   "path": "results/cpp_yolov8n_4c_480_t2.log",
+   "bytes": 1581,
+   "sha256": "99759c9359ed83807e07e69979916970963b3f225d471ef48df8dee8e67f7957"
+  },
+  "results/runs/yolov8n_4c_480/figures/training_curve.png": {
+   "path": "results/runs/yolov8n_4c_480/figures/training_curve.png",
+   "bytes": 59758,
+   "sha256": "e3aaacef8ae07664ee8db39760e41ab3f7052084a06643965c72a053290d3dff"
+  },
+  "results/runs/yolov8n_4c_480/figures/per_class_ap.png": {
+   "path": "results/runs/yolov8n_4c_480/figures/per_class_ap.png",
+   "bytes": 26961,
+   "sha256": "affdd852df519fe0c2606ca199666052a026a99f558ab7ca155dea1225235285"
+  },
+  "results/runs/yolov8n_4c_480/results.csv": {
+   "path": "results/runs/yolov8n_4c_480/results.csv",
+   "bytes": 5846,
+   "sha256": "c7112ac1aef608ea944479b289356e6fed87575a94f0202b0a6f73baef6b312d"
+  },
+  "results/eval/yolov8n_4c_480__object4.json": {
+   "path": "results/eval/yolov8n_4c_480__object4.json",
+   "bytes": 2470,
+   "sha256": "ea87313cb613997fc9ecbef2bc4effcc135200a42be712890abb6f58bce5097e"
+  },
+  "results/eval/cpp_yolov8n_4c_480__object4.json": {
+   "path": "results/eval/cpp_yolov8n_4c_480__object4.json",
+   "bytes": 2363,
+   "sha256": "4bd5351486e2bc263e5f86be3885cd19a70fb85f7e0be23f2c59470b2e4dfea8"
+  },
+  "results/eval/zero_oiv7_obj.json": {
+   "path": "results/eval/zero_oiv7_obj.json",
+   "bytes": 2377,
+   "sha256": "126a5221252e8074ba3988cc41502206ca5d13d3bca1e5b8dfa7f7988698085d"
+  },
+  "results/eval/zero_coco_obj.json": {
+   "path": "results/eval/zero_coco_obj.json",
+   "bytes": 2353,
+   "sha256": "4ccca1dd5e8e47a918aa51c4141b0bde493fc97acd66913f51f351d079260b6c"
+  },
+  "results/eval/yolov8n_7c_480__seqC_val__object4.json": {
+   "path": "results/eval/yolov8n_7c_480__seqC_val__object4.json",
+   "bytes": 2965,
+   "sha256": "604d259f19994dc9b2f485c8790d8bded540c5179477fc4078df600f94dbf951"
+  },
+  "results/eval/yolov8n_7c_480__seqC_val__all7.json": {
+   "path": "results/eval/yolov8n_7c_480__seqC_val__all7.json",
+   "bytes": 3963,
+   "sha256": "168345ef287226fd78b0edba915c20793fa18b39d006f66a32a25f98f9eb765c"
+  },
+  "results/eval/yolov8n_4c_480__seqC_val__object4.json": {
+   "path": "results/eval/yolov8n_4c_480__seqC_val__object4.json",
+   "bytes": 2914,
+   "sha256": "e9968a1e8aa56a1d9a957094e225d998ac23f1d8b34e59f554420c7022fa850f"
+  },
+  "results/eval/yolov8n_7c_480__seqD_test__object4.json": {
+   "path": "results/eval/yolov8n_7c_480__seqD_test__object4.json",
+   "bytes": 3035,
+   "sha256": "5dd60cf2574fdfe98e9d5a3f66000eb6f3f1f7ab871672cf48a2dc1830b895ae"
+  },
+  "results/eval/yolov8n_7c_480__seqD_test__all7.json": {
+   "path": "results/eval/yolov8n_7c_480__seqD_test__all7.json",
+   "bytes": 4038,
+   "sha256": "152c6a8fbe12e64702cc81b8157106307965415d985c6de2f6d81658654ca7ec"
+  },
+  "results/eval/yolov8n_4c_480__seqD_test__object4.json": {
+   "path": "results/eval/yolov8n_4c_480__seqD_test__object4.json",
+   "bytes": 2982,
+   "sha256": "fac2c069f35b07b70849c912621dc17c859c86ced353dbdbdf79279eb23c4c82"
+  },
+  "results/eval/yolov8n_7c_480__seqD_reverse_core__object4.json": {
+   "path": "results/eval/yolov8n_7c_480__seqD_reverse_core__object4.json",
+   "bytes": 2791,
+   "sha256": "144d52b2090fdc610735a5bf5cfab5c46b2de950a8c5b1e99b567f9f528a20be"
+  },
+  "results/eval/yolov8n_7c_480__seqD_reverse_core__all7.json": {
+   "path": "results/eval/yolov8n_7c_480__seqD_reverse_core__all7.json",
+   "bytes": 3782,
+   "sha256": "a724b133570dab08f42c80869df263ca0aa5f2f0b1455275b1ec817ecf4b0618"
+  },
+  "results/eval/yolov8n_4c_480__seqD_reverse_core__object4.json": {
+   "path": "results/eval/yolov8n_4c_480__seqD_reverse_core__object4.json",
+   "bytes": 2742,
+   "sha256": "a919dfd8820ef90557f67f835258c703223aa08b15f9b4fa770a7e1366a6af0e"
+  },
+  "results/eval/yolov8n_7c_480__ood_test__object4.json": {
+   "path": "results/eval/yolov8n_7c_480__ood_test__object4.json",
+   "bytes": 2744,
+   "sha256": "099ebbf786dc089c711162e7dd2cc0eb0b9c1d737031a349321c61e86d10c26b"
+  },
+  "results/eval/yolov8n_7c_480__ood_test__all7.json": {
+   "path": "results/eval/yolov8n_7c_480__ood_test__all7.json",
+   "bytes": 3737,
+   "sha256": "137a066c8ad9c30293ca43ad9a899a6b72fd3d8fada377fa9daafb47e158b0c9"
+  },
+  "results/eval/yolov8n_4c_480__ood_test__object4.json": {
+   "path": "results/eval/yolov8n_4c_480__ood_test__object4.json",
+   "bytes": 2694,
+   "sha256": "eb3cfade1e1a32b96684a781aef575ac1176c3e8da56f519ff757c33e3a44f00"
+  },
+  "results/eval/yolov8n_7c_480__preds.json": {
+   "path": "results/eval/yolov8n_7c_480__preds.json",
+   "bytes": 620413,
+   "sha256": "437642adc817c53c139559f89a104d291951ba0664aa86d5cf395c6e7b16b984"
+  }
+ },
+ "android_ready": "warehouse_det/android_ready/ (not yet populated by this script)"
+}

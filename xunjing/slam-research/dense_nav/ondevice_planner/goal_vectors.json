@@ -1,0 +1,6496 @@
+{
+  "schema": "xunjing.dense_nav.ondevice_goal_vectors.v1",
+  "version": "1.0",
+  "generated_at": "2026-12-29T14:53:01",
+  "task": "task-74 (Round13 C10): interactive multi-goal vectors + optional clearance-preserving smoothing reference",
+  "input": {
+    "assets_dir": "D:\\视觉仓储\\xunjing\\android\\app\\src\\main\\assets\\dense_nav_nearfield",
+    "scene_hashes": {
+      "nearfield_scene_safe_subarea.json": "af15a8547d9dc5ff768b63c44e5b2fdf86ec15e5a9abdf6aeb0e2b22d124813b",
+      "nearfield_scene_camera_start_refused.json": "89c3880152f8ba7fe60c85b0b9c543a5ed89b6d39a4c363238fd8e7274d1fa8c",
+      "nearfield_scene_camera_v3_unsafe.json": "408663a868871a195167c42ee301082d3ef79fa2522b342301245587cd7937f1"
+    },
+    "occupancy_sha256": "f451d1fe97efa7104c00c4c53cf2c7e4cf64f6dfba785453e2a0c6a19fcc9ecb",
+    "scene_occupancy_identical": true,
+    "grid_sha": {
+      "cols": 94,
+      "rows": 89,
+      "cell_units": 0.5,
+      "cell_m": 0.07985,
+      "cell_m_exact": 0.079855,
+      "scale_m_per_unit": 0.15971
+    },
+    "note": "Independent A* from occupancy/states only (same params as v16); asset current_path / host ESDF NOT used as input; old reconstruction.json/expected_vectors.json untouched."
+  },
+  "planner_params": {
+    "edt": "exact Euclidean distance transform (Felzenszwalb 1D row then column) to nearest occupied cell CENTRE; units=cells; occupied=0; orth neighbour=1; diag=sqrt(2); INF=1e9; sqrt at end",
+    "clearance": "clearance_m = edt_cells * cell_units * scale_m_per_unit (0.079855); clearance_cells = edt_cells",
+    "robot_radius": {
+      "r_m": 0.3,
+      "r_units": 1.878405,
+      "r_cells": 3.756809,
+      "passable": "state==1 (free) AND edt_cells > r_cells (STRICT >; 3.7568 cells). unknown/occupied/other all blocked"
+    },
+    "astar": {
+      "connectivity": 8,
+      "step_cost": "1.0 orth / sqrt(2) diag",
+      "corner_cutting": "forbidden: diagonal requires both orthogonal neighbours allowed",
+      "clearance_cost": "penalty(to) = 1 + 2.0*clip((pref-edt)/pref,0,1)^2 ; pref = r_cells + 3 = 6.7568; cost=step*penalty(to); unknown disallowed",
+      "heuristic": "octile: (dx+dy)+(sqrt(2)-2)*min(dx,dy)",
+      "heap_key": "(f, g, seq, x, y); seq increments on each successful relax; closed-on-pop; relax only if ng < g - 1e-12; stop when goal popped",
+      "neighbours_order": [
+        [
+          -1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          -1,
+          -1
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          1,
+          -1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "max_expansions": 300000,
+      "start_goal_checks": [
+        "out_of_bounds",
+        "start_not_passable (expanded=0)",
+        "goal_not_passable (expanded=0)"
+      ]
+    },
+    "v3_style": {
+      "allowed": "state != 2 (unknown allowed)",
+      "unknown_cost_multiplier": 1.5,
+      "clearance_cost": null,
+      "no_inflation": true,
+      "same_neighbours_tiebreak_octile": true
+    },
+    "smoothing": {
+      "esdf": "optional, clearance-preserving: greedy line-of-sight only through passable cells with edt >= raw-path min edt (host smoothed_length_m 5.9923; raw is authoritative)",
+      "v3": "line-of-sight through state != 2 (host smoothed 2.7347)"
+    },
+    "metrics": {
+      "path_length": "sum sqrt(di^2+dj^2) over cells * cell_units * scale (m)",
+      "min_clearance": "min edt_cells over path cells * cell_units * scale",
+      "unknown": "count state==0 on path",
+      "expanded": "closed-on-pop count"
+    }
+  },
+  "decision_order": [
+    "1 out_of_bounds: start OR goal outside 0<=i<94, 0<=j<89 (host A* bounds check first; applies to camera start too)",
+    "2 start_not_passable: start state!=free OR edt_cells <= r_cells (expanded=0) — priority over any goal issue, including goal unknown/occupied/inflated and start==goal (camera start!)",
+    "3 goal_not_passable: goal state!=free OR edt_cells <= r_cells (expanded=0); UI detail = goal_inflated / goal_unknown / goal_occupied",
+    "4 start==goal (both passable) -> ok, 1 cell, 0 m, expanded 0",
+    "5 A*: ok or unreachable (other passable component); expanded = closed-on-pop count (reference; tie-break dependent)"
+  ],
+  "reason_codes": [
+    "ok_safe",
+    "ok_same_cell",
+    "unreachable_other_component",
+    "unreachable",
+    "goal_inflated",
+    "goal_unknown",
+    "goal_occupied",
+    "start_insufficient_clearance",
+    "start_unknown",
+    "start_occupied",
+    "out_of_bounds"
+  ],
+  "ui_copy_templates_zh": {
+    "ok_safe": "✓ 安全路径：{n_cells} 格 · {path_length_m:.2f} m · 最小间距 {min_clearance_m:.2f} m · 未观测 0",
+    "ok_same_cell": "✓ 已在目标格（无需移动）。",
+    "start_insufficient_clearance": "✕ 无法从当前位置安全规划：距障碍仅 {clearance_m:.3f} m < 机器人半径 0.30 m（相机位于托盘/格栅上方）。请移至安全子区（S0 距相机 1.615 m）或调整视角。",
+    "goal_inflated": "✕ 目标不可安全到达：离障碍仅 {clearance_m:.3f} m < 机器人半径 0.30 m（free 但已膨胀）。",
+    "goal_unknown": "✕ 目标不可达：该格未观测（unknown）；安全规划不穿越未知区域。",
+    "goal_occupied": "✕ 目标不可达：该格为障碍/占据（occupied）。",
+    "unreachable_other_component": "✕ 不可达：目标位于另一块已观测可通行区域（comp{goal_comp}/{goal_comp_size} cells，与起点 comp{start_comp}/{start_comp_size} 不连通）；未生成路径。需要更多视角/连通区域。",
+    "out_of_bounds": "✕ 目标/起点超出地图范围（合法 i∈[0,93], j∈[0,88]）；未规划。",
+    "start_unknown": "✕ 起点未观测（unknown），无法安全规划。",
+    "start_occupied": "✕ 起点位于障碍/占据格（occupied），无法安全规划。"
+  },
+  "touch_mapping": {
+    "note": "SpatialGridView.onTarget(world) already gives cell-centre world: world = origin + (i+0.5)*cell_units*u + (j+0.5)*cell_units*v (VO world units, ground plane). Back-map: s=(p-origin)·u; t=(p-origin)·v; if s<0 or s>=cols*cell_units or t<0 or t>=rows*cell_units -> out_of_bounds; i=floor(s/cell_units); j=floor(t/cell_units). Same formula as tap->cell; do not clamp out-of-grid taps into a valid cell.",
+    "world_to_cell": "i=floor(((p-origin)·u)/cell_units); j=floor(((p-origin)·v)/cell_units); out_of_bounds if p outside grid extents",
+    "cell_to_world": "p = origin + (i+0.5)*cell_units*u + (j+0.5)*cell_units*v",
+    "tests_roundtrip": [
+      {
+        "cell": [
+          35,
+          22
+        ],
+        "world": [
+          1.67885,
+          2.41219,
+          11.39193
+        ],
+        "back": [
+          35,
+          22
+        ],
+        "ok": true,
+        "center_error_cells": 0.0
+      },
+      {
+        "cell": [
+          93,
+          64
+        ],
+        "world": [
+          30.66424,
+          -5.03877,
+          31.04725
+        ],
+        "back": [
+          93,
+          64
+        ],
+        "ok": true,
+        "center_error_cells": 0.0001
+      },
+      {
+        "cell": [
+          60,
+          30
+        ],
+        "world": [
+          14.17255,
+          0.78261,
+          15.06644
+        ],
+        "back": [
+          60,
+          30
+        ],
+        "ok": true,
+        "center_error_cells": 0.0
+      },
+      {
+        "cell": [
+          80,
+          50
+        ],
+        "world": [
+          24.16751,
+          -2.6506,
+          24.46399
+        ],
+        "back": [
+          80,
+          50
+        ],
+        "ok": true,
+        "center_error_cells": 0.0
+      },
+      {
+        "cell": [
+          40,
+          30
+        ],
+        "world": [
+          4.17759,
+          1.08414,
+          15.16587
+        ],
+        "back": [
+          40,
+          30
+        ],
+        "ok": true,
+        "center_error_cells": 0.0
+      },
+      {
+        "cell": [
+          55,
+          30
+        ],
+        "world": [
+          11.67381,
+          0.85799,
+          15.0913
+        ],
+        "back": [
+          55,
+          30
+        ],
+        "ok": true,
+        "center_error_cells": 0.0
+      },
+      {
+        "cell": [
+          32,
+          2
+        ],
+        "world": [
+          0.17961,
+          5.5891,
+          1.90987
+        ],
+        "back": [
+          32,
+          2
+        ],
+        "ok": true,
+        "center_error_cells": 0.0
+      },
+      {
+        "cell": [
+          0,
+          0
+        ],
+        "world": [
+          -15.81233,
+          6.38472,
+          1.11926
+        ],
+        "back": [
+          0,
+          0
+        ],
+        "ok": true,
+        "center_error_cells": 0.0
+      },
+      {
+        "cell": [
+          93,
+          88
+        ],
+        "world": [
+          30.66424,
+          -8.79679,
+          42.44362
+        ],
+        "back": [
+          93,
+          88
+        ],
+        "ok": true,
+        "center_error_cells": 0.0001
+      },
+      {
+        "cell": [
+          0,
+          88
+        ],
+        "world": [
+          -15.81233,
+          -7.39467,
+          42.90597
+        ],
+        "back": [
+          0,
+          88
+        ],
+        "ok": true,
+        "center_error_cells": 0.0
+      },
+      {
+        "cell": [
+          18,
+          13
+        ],
+        "world": [
+          -6.81686,
+          4.07775,
+          7.20281
+        ],
+        "back": [
+          18,
+          13
+        ],
+        "ok": true,
+        "center_error_cells": 0.0
+      },
+      {
+        "cell": [
+          50,
+          88
+        ],
+        "world": [
+          9.17507,
+          -8.1485,
+          42.6574
+        ],
+        "back": [
+          50,
+          88
+        ],
+        "ok": true,
+        "center_error_cells": 0.0001
+      }
+    ],
+    "out_of_bounds_tests": [
+      {
+        "world": [
+          -16.07219,
+          6.47085,
+          0.88442
+        ],
+        "expected_out_of_bounds": true,
+        "result": {
+          "cell": null,
+          "out_of_bounds": true,
+          "s_units": -0.01,
+          "t_units": -0.0
+        }
+      },
+      {
+        "world": [
+          30.91911,
+          5.05321,
+          0.41695
+        ],
+        "expected_out_of_bounds": true,
+        "result": {
+          "cell": null,
+          "out_of_bounds": true,
+          "s_units": 47.00502,
+          "t_units": 1e-05
+        }
+      }
+    ]
+  },
+  "groups": {
+    "reachable_same_comp": [
+      "R1_G0",
+      "R2_60_30",
+      "R3_80_50",
+      "R4_40_30",
+      "R5_55_30"
+    ],
+    "unreachable_other_comp": [
+      "U1_comp211_20_57",
+      "U2_comp211_0_67",
+      "U3_comp83_18_13",
+      "U4_comp9_50_88"
+    ],
+    "goal_not_passable": [
+      "C1_inflated_34_22",
+      "C2_inflated_93_65",
+      "C3_inflated_33_2",
+      "C4_inflated_32_2_CAM",
+      "C5_unknown_64_29",
+      "C6_unknown_43_9",
+      "C7_occupied_50_40",
+      "C8_occupied_35_40",
+      "C9_occupied_41_45",
+      "C10_occupied_47_44"
+    ],
+    "camera_start_priority": [
+      "D0_cam_to_S0",
+      "D1_cam_to_G0",
+      "D2_cam_to_unknown",
+      "D3_cam_to_occupied",
+      "D4_cam_to_inflated",
+      "D5_cam_to_CAM",
+      "D6_cam_to_comp1",
+      "D7_cam_to_OOB"
+    ],
+    "boundary": [
+      "E1_S0_to_S0",
+      "E2_S0_to_OOB",
+      "E3_OOBstart_to_G0",
+      "E4_unknown_start_to_G0",
+      "E5_occupied_start_to_G0"
+    ]
+  },
+  "vectors": [
+    {
+      "id": "R1_G0",
+      "group": "reachable_same_comp",
+      "scene": "nearfield_scene_safe_subarea",
+      "start": [
+        35,
+        22
+      ],
+      "goal": [
+        93,
+        64
+      ],
+      "start_label": "S0",
+      "goal_label": "G0 (原固定目标)",
+      "start_info": {
+        "cell": [
+          35,
+          22
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 4.2426,
+        "clearance_m": 0.3388,
+        "clearance_m_3dp": 0.339,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 0,
+          "size_cells": 414
+        }
+      },
+      "goal_info": {
+        "cell": [
+          93,
+          64
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 4.4721,
+        "clearance_m": 0.3571,
+        "clearance_m_3dp": 0.357,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 0,
+          "size_cells": 414
+        }
+      },
+      "note": "默认 S0→G0；应与 task-70/v16 完全一致",
+      "expected_esdf": {
+        "reached": true,
+        "status": "ok",
+        "n_cells": 64,
+        "cells": [
+          [
+            35,
+            22
+          ],
+          [
+            36,
+            23
+          ],
+          [
+            37,
+            24
+          ],
+          [
+            38,
+            25
+          ],
+          [
+            39,
+            26
+          ],
+          [
+            40,
+            27
+          ],
+          [
+            41,
+            28
+          ],
+          [
+            42,
+            28
+          ],
+          [
+            43,
+            28
+          ],
+          [
+            44,
+            29
+          ],
+          [
+            45,
+            29
+          ],
+          [
+            46,
+            29
+          ],
+          [
+            47,
+            29
+          ],
+          [
+            48,
+            30
+          ],
+          [
+            49,
+            30
+          ],
+          [
+            50,
+            30
+          ],
+          [
+            51,
+            30
+          ],
+          [
+            52,
+            30
+          ],
+          [
+            53,
+            30
+          ],
+          [
+            54,
+            30
+          ],
+          [
+            55,
+            30
+          ],
+          [
+            56,
+            30
+          ],
+          [
+            57,
+            30
+          ],
+          [
+            58,
+            30
+          ],
+          [
+            59,
+            30
+          ],
+          [
+            60,
+            30
+          ],
+          [
+            61,
+            30
+          ],
+          [
+            62,
+            30
+          ],
+          [
+            63,
+            30
+          ],
+          [
+            64,
+            31
+          ],
+          [
+            65,
+            31
+          ],
+          [
+            66,
+            32
+          ],
+          [
+            67,
+            33
+          ],
+          [
+            68,
+            34
+          ],
+          [
+            69,
+            35
+          ],
+          [
+            70,
+            36
+          ],
+          [
+            71,
+            37
+          ],
+          [
+            72,
+            38
+          ],
+          [
+            73,
+            39
+          ],
+          [
+            74,
+            40
+          ],
+          [
+            75,
+            41
+          ],
+          [
+            76,
+            42
+          ],
+          [
+            77,
+            43
+          ],
+          [
+            78,
+            44
+          ],
+          [
+            79,
+            45
+          ],
+          [
+            80,
+            46
+          ],
+          [
+            81,
+            47
+          ],
+          [
+            81,
+            48
+          ],
+          [
+            82,
+            49
+          ],
+          [
+            83,
+            50
+          ],
+          [
+            84,
+            51
+          ],
+          [
+            85,
+            52
+          ],
+          [
+            86,
+            53
+          ],
+          [
+            87,
+            54
+          ],
+          [
+            88,
+            55
+          ],
+          [
+            89,
+            56
+          ],
+          [
+            90,
+            57
+          ],
+          [
+            91,
+            58
+          ],
+          [
+            92,
+            59
+          ],
+          [
+            93,
+            60
+          ],
+          [
+            93,
+            61
+          ],
+          [
+            93,
+            62
+          ],
+          [
+            93,
+            63
+          ],
+          [
+            93,
+            64
+          ]
+        ],
+        "expanded": 324,
+        "path_sha16": "8e25429adb8e834a",
+        "path_length_m": 6.2547,
+        "min_clearance_m": 0.3388,
+        "min_clearance_cells": 4.243,
+        "unknown_cells_on_path": 0,
+        "unknown_fraction": 0.0
+      },
+      "smoothed": {
+        "cells": [
+          [
+            35,
+            22
+          ],
+          [
+            52,
+            30
+          ],
+          [
+            66,
+            32
+          ],
+          [
+            93,
+            63
+          ],
+          [
+            93,
+            64
+          ]
+        ],
+        "n_waypoints": 5,
+        "n_line_cells": 82,
+        "path_length_m": 5.9923,
+        "min_clearance_m": 0.3388,
+        "min_clearance_cells": 4.243,
+        "unknown_fraction": 0.0,
+        "path_sha16": "78912936ef7aa2ac",
+        "raw_path_length_m": 6.2547,
+        "raw_min_clearance_m": 0.3388,
+        "length_change_m": -0.2624,
+        "preserves_min_clearance": true,
+        "unknown_zero": true,
+        "note": "optional; clearance-preserving greedy LOS; raw path authoritative"
+      },
+      "v3_unsafe_reference": {
+        "reached": true,
+        "status": "ok",
+        "n_cells": 59,
+        "cells": [
+          [
+            35,
+            22
+          ],
+          [
+            36,
+            23
+          ],
+          [
+            37,
+            24
+          ],
+          [
+            38,
+            25
+          ],
+          [
+            39,
+            26
+          ],
+          [
+            40,
+            27
+          ],
+          [
+            41,
+            28
+          ],
+          [
+            42,
+            29
+          ],
+          [
+            43,
+            30
+          ],
+          [
+            44,
+            31
+          ],
+          [
+            45,
+            32
+          ],
+          [
+            46,
+            33
+          ],
+          [
+            47,
+            33
+          ],
+          [
+            48,
+            33
+          ],
+          [
+            49,
+            33
+          ],
+          [
+            50,
+            33
+          ],
+          [
+            51,
+            33
+          ],
+          [
+            52,
+            33
+          ],
+          [
+            53,
+            33
+          ],
+          [
+            54,
+            33
+          ],
+          [
+            55,
+            33
+          ],
+          [
+            56,
+            33
+          ],
+          [
+            57,
+            33
+          ],
+          [
+            58,
+            33
+          ],
+          [
+            59,
+            33
+          ],
+          [
+            60,
+            33
+          ],
+          [
+            61,
+            33
+          ],
+          [
+            62,
+            33
+          ],
+          [
+            63,
+            34
+          ],
+          [
+            64,
+            35
+          ],
+          [
+            65,
+            36
+          ],
+          [
+            66,
+            37
+          ],
+          [
+            67,
+            38
+          ],
+          [
+            68,
+            39
+          ],
+          [
+            69,
+            40
+          ],
+          [
+            70,
+            41
+          ],
+          [
+            71,
+            42
+          ],
+          [
+            72,
+            43
+          ],
+          [
+            73,
+            44
+          ],
+          [
+            74,
+            45
+          ],
+          [
+            75,
+            46
+          ],
+          [
+            76,
+            47
+          ],
+          [
+            77,
+            48
+          ],
+          [
+            78,
+            49
+          ],
+          [
+            79,
+            50
+          ],
+          [
+            80,
+            51
+          ],
+          [
+            81,
+            52
+          ],
+          [
+            82,
+            53
+          ],
+          [
+            83,
+            54
+          ],
+          [
+            84,
+            55
+          ],
+          [
+            85,
+            56
+          ],
+          [
+            86,
+            57
+          ],
+          [
+            87,
+            58
+          ],
+          [
+            88,
+            59
+          ],
+          [
+            89,
+            60
+          ],
+          [
+            90,
+            61
+          ],
+          [
+            91,
+            62
+          ],
+          [
+            92,
+            63
+          ],
+          [
+            93,
+            64
+          ]
+        ],
+        "expanded": 164,
+        "path_sha16": "53317f51cddbf03e",
+        "path_length_m": 6.0208,
+        "min_clearance_m": 0.1786,
+        "min_clearance_cells": 2.236,
+        "unknown_cells_on_path": 0,
+        "unknown_fraction": 0.0,
+        "note": "v3 allow_unknown 1.5x, no clearance/no r filter; UNSAFE comparison only; never default"
+      },
+      "ui": {
+        "reason_code": "ok_safe",
+        "severity": "ok",
+        "message_zh": "✓ 安全路径：64 格 · 6.25 m · 最小间距 0.34 m · 未观测 0"
+      }
+    },
+    {
+      "id": "R2_60_30",
+      "group": "reachable_same_comp",
+      "scene": "nearfield_scene_safe_subarea",
+      "start": [
+        35,
+        22
+      ],
+      "goal": [
+        60,
+        30
+      ],
+      "start_label": "S0",
+      "goal_label": "mid 60,30",
+      "start_info": {
+        "cell": [
+          35,
+          22
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 4.2426,
+        "clearance_m": 0.3388,
+        "clearance_m_3dp": 0.339,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 0,
+          "size_cells": 414
+        }
+      },
+      "goal_info": {
+        "cell": [
+          60,
+          30
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 6.0,
+        "clearance_m": 0.4791,
+        "clearance_m_3dp": 0.479,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 0,
+          "size_cells": 414
+        }
+      },
+      "note": "同 comp0 中段；建议预设可达目标",
+      "expected_esdf": {
+        "reached": true,
+        "status": "ok",
+        "n_cells": 26,
+        "cells": [
+          [
+            35,
+            22
+          ],
+          [
+            36,
+            23
+          ],
+          [
+            37,
+            24
+          ],
+          [
+            38,
+            25
+          ],
+          [
+            39,
+            26
+          ],
+          [
+            40,
+            27
+          ],
+          [
+            41,
+            28
+          ],
+          [
+            42,
+            28
+          ],
+          [
+            43,
+            28
+          ],
+          [
+            44,
+            29
+          ],
+          [
+            45,
+            29
+          ],
+          [
+            46,
+            29
+          ],
+          [
+            47,
+            29
+          ],
+          [
+            48,
+            30
+          ],
+          [
+            49,
+            30
+          ],
+          [
+            50,
+            30
+          ],
+          [
+            51,
+            30
+          ],
+          [
+            52,
+            30
+          ],
+          [
+            53,
+            30
+          ],
+          [
+            54,
+            30
+          ],
+          [
+            55,
+            30
+          ],
+          [
+            56,
+            30
+          ],
+          [
+            57,
+            30
+          ],
+          [
+            58,
+            30
+          ],
+          [
+            59,
+            30
+          ],
+          [
+            60,
+            30
+          ]
+        ],
+        "expanded": 82,
+        "path_sha16": "7058d70628fbd2fa",
+        "path_length_m": 2.261,
+        "min_clearance_m": 0.3388,
+        "min_clearance_cells": 4.243,
+        "unknown_cells_on_path": 0,
+        "unknown_fraction": 0.0
+      },
+      "smoothed": {
+        "cells": [
+          [
+            35,
+            22
+          ],
+          [
+            52,
+            30
+          ],
+          [
+            60,
+            30
+          ]
+        ],
+        "n_waypoints": 3,
+        "n_line_cells": 32,
+        "path_length_m": 2.1392,
+        "min_clearance_m": 0.3388,
+        "min_clearance_cells": 4.243,
+        "unknown_fraction": 0.0,
+        "path_sha16": "de7085ee6694a6ed",
+        "raw_path_length_m": 2.261,
+        "raw_min_clearance_m": 0.3388,
+        "length_change_m": -0.1218,
+        "preserves_min_clearance": true,
+        "unknown_zero": true,
+        "note": "optional; clearance-preserving greedy LOS; raw path authoritative"
+      },
+      "v3_unsafe_reference": {
+        "reached": true,
+        "status": "ok",
+        "n_cells": 26,
+        "cells": [
+          [
+            35,
+            22
+          ],
+          [
+            36,
+            22
+          ],
+          [
+            37,
+            23
+          ],
+          [
+            38,
+            24
+          ],
+          [
+            39,
+            24
+          ],
+          [
+            40,
+            24
+          ],
+          [
+            41,
+            24
+          ],
+          [
+            42,
+            24
+          ],
+          [
+            43,
+            24
+          ],
+          [
+            44,
+            24
+          ],
+          [
+            45,
+            24
+          ],
+          [
+            46,
+            24
+          ],
+          [
+            47,
+            24
+          ],
+          [
+            48,
+            24
+          ],
+          [
+            49,
+            24
+          ],
+          [
+            50,
+            25
+          ],
+          [
+            51,
+            25
+          ],
+          [
+            52,
+            25
+          ],
+          [
+            53,
+            25
+          ],
+          [
+            54,
+            26
+          ],
+          [
+            55,
+            26
+          ],
+          [
+            56,
+            26
+          ],
+          [
+            57,
+            27
+          ],
+          [
+            58,
+            28
+          ],
+          [
+            59,
+            29
+          ],
+          [
+            60,
+            30
+          ]
+        ],
+        "expanded": 144,
+        "path_sha16": "a9c83baa347dd7f2",
+        "path_length_m": 2.261,
+        "min_clearance_m": 0.0799,
+        "min_clearance_cells": 1.0,
+        "unknown_cells_on_path": 0,
+        "unknown_fraction": 0.0,
+        "note": "v3 allow_unknown 1.5x, no clearance/no r filter; UNSAFE comparison only; never default"
+      },
+      "ui": {
+        "reason_code": "ok_safe",
+        "severity": "ok",
+        "message_zh": "✓ 安全路径：26 格 · 2.26 m · 最小间距 0.34 m · 未观测 0"
+      }
+    },
+    {
+      "id": "R3_80_50",
+      "group": "reachable_same_comp",
+      "scene": "nearfield_scene_safe_subarea",
+      "start": [
+        35,
+        22
+      ],
+      "goal": [
+        80,
+        50
+      ],
+      "start_label": "S0",
+      "goal_label": "80,50",
+      "start_info": {
+        "cell": [
+          35,
+          22
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 4.2426,
+        "clearance_m": 0.3388,
+        "clearance_m_3dp": 0.339,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 0,
+          "size_cells": 414
+        }
+      },
+      "goal_info": {
+        "cell": [
+          80,
+          50
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 4.1231,
+        "clearance_m": 0.3293,
+        "clearance_m_3dp": 0.329,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 0,
+          "size_cells": 414
+        }
+      },
+      "note": "同 comp0 远段；建议预设可达目标",
+      "expected_esdf": {
+        "reached": true,
+        "status": "ok",
+        "n_cells": 50,
+        "cells": [
+          [
+            35,
+            22
+          ],
+          [
+            36,
+            23
+          ],
+          [
+            37,
+            24
+          ],
+          [
+            38,
+            25
+          ],
+          [
+            39,
+            26
+          ],
+          [
+            40,
+            27
+          ],
+          [
+            41,
+            28
+          ],
+          [
+            42,
+            29
+          ],
+          [
+            43,
+            29
+          ],
+          [
+            44,
+            29
+          ],
+          [
+            45,
+            29
+          ],
+          [
+            46,
+            29
+          ],
+          [
+            47,
+            29
+          ],
+          [
+            48,
+            30
+          ],
+          [
+            49,
+            30
+          ],
+          [
+            50,
+            30
+          ],
+          [
+            51,
+            30
+          ],
+          [
+            52,
+            30
+          ],
+          [
+            53,
+            30
+          ],
+          [
+            54,
+            30
+          ],
+          [
+            55,
+            30
+          ],
+          [
+            56,
+            30
+          ],
+          [
+            57,
+            30
+          ],
+          [
+            58,
+            30
+          ],
+          [
+            59,
+            30
+          ],
+          [
+            60,
+            30
+          ],
+          [
+            61,
+            30
+          ],
+          [
+            62,
+            30
+          ],
+          [
+            63,
+            30
+          ],
+          [
+            64,
+            31
+          ],
+          [
+            65,
+            31
+          ],
+          [
+            66,
+            32
+          ],
+          [
+            67,
+            33
+          ],
+          [
+            68,
+            34
+          ],
+          [
+            69,
+            35
+          ],
+          [
+            70,
+            36
+          ],
+          [
+            71,
+            37
+          ],
+          [
+            72,
+            38
+          ],
+          [
+            73,
+            39
+          ],
+          [
+            74,
+            40
+          ],
+          [
+            75,
+            41
+          ],
+          [
+            76,
+            42
+          ],
+          [
+            77,
+            43
+          ],
+          [
+            78,
+            44
+          ],
+          [
+            79,
+            45
+          ],
+          [
+            80,
+            46
+          ],
+          [
+            80,
+            47
+          ],
+          [
+            80,
+            48
+          ],
+          [
+            80,
+            49
+          ],
+          [
+            80,
+            50
+          ]
+        ],
+        "expanded": 260,
+        "path_sha16": "da29671c5268e5d6",
+        "path_length_m": 4.7067,
+        "min_clearance_m": 0.3293,
+        "min_clearance_cells": 4.123,
+        "unknown_cells_on_path": 0,
+        "unknown_fraction": 0.0
+      },
+      "smoothed": {
+        "cells": [
+          [
+            35,
+            22
+          ],
+          [
+            54,
+            30
+          ],
+          [
+            66,
+            32
+          ],
+          [
+            80,
+            50
+          ]
+        ],
+        "n_waypoints": 4,
+        "n_line_cells": 60,
+        "path_length_m": 4.4387,
+        "min_clearance_m": 0.3293,
+        "min_clearance_cells": 4.123,
+        "unknown_fraction": 0.0,
+        "path_sha16": "cac06871f13f5280",
+        "raw_path_length_m": 4.7067,
+        "raw_min_clearance_m": 0.3293,
+        "length_change_m": -0.268,
+        "preserves_min_clearance": true,
+        "unknown_zero": true,
+        "note": "optional; clearance-preserving greedy LOS; raw path authoritative"
+      },
+      "v3_unsafe_reference": {
+        "reached": true,
+        "status": "ok",
+        "n_cells": 46,
+        "cells": [
+          [
+            35,
+            22
+          ],
+          [
+            36,
+            23
+          ],
+          [
+            37,
+            24
+          ],
+          [
+            38,
+            25
+          ],
+          [
+            39,
+            26
+          ],
+          [
+            40,
+            27
+          ],
+          [
+            41,
+            27
+          ],
+          [
+            42,
+            27
+          ],
+          [
+            43,
+            27
+          ],
+          [
+            44,
+            27
+          ],
+          [
+            45,
+            27
+          ],
+          [
+            46,
+            27
+          ],
+          [
+            47,
+            27
+          ],
+          [
+            48,
+            27
+          ],
+          [
+            49,
+            27
+          ],
+          [
+            50,
+            27
+          ],
+          [
+            51,
+            27
+          ],
+          [
+            52,
+            27
+          ],
+          [
+            53,
+            27
+          ],
+          [
+            54,
+            27
+          ],
+          [
+            55,
+            27
+          ],
+          [
+            56,
+            27
+          ],
+          [
+            57,
+            28
+          ],
+          [
+            58,
+            29
+          ],
+          [
+            59,
+            30
+          ],
+          [
+            60,
+            31
+          ],
+          [
+            61,
+            32
+          ],
+          [
+            62,
+            33
+          ],
+          [
+            63,
+            34
+          ],
+          [
+            64,
+            35
+          ],
+          [
+            65,
+            36
+          ],
+          [
+            66,
+            37
+          ],
+          [
+            67,
+            38
+          ],
+          [
+            68,
+            39
+          ],
+          [
+            69,
+            40
+          ],
+          [
+            70,
+            41
+          ],
+          [
+            71,
+            42
+          ],
+          [
+            72,
+            43
+          ],
+          [
+            73,
+            44
+          ],
+          [
+            74,
+            45
+          ],
+          [
+            75,
+            46
+          ],
+          [
+            76,
+            47
+          ],
+          [
+            77,
+            48
+          ],
+          [
+            78,
+            49
+          ],
+          [
+            79,
+            49
+          ],
+          [
+            80,
+            50
+          ]
+        ],
+        "expanded": 259,
+        "path_sha16": "c0bb4da8bfa13808",
+        "path_length_m": 4.5196,
+        "min_clearance_m": 0.1597,
+        "min_clearance_cells": 2.0,
+        "unknown_cells_on_path": 0,
+        "unknown_fraction": 0.0,
+        "note": "v3 allow_unknown 1.5x, no clearance/no r filter; UNSAFE comparison only; never default"
+      },
+      "ui": {
+        "reason_code": "ok_safe",
+        "severity": "ok",
+        "message_zh": "✓ 安全路径：50 格 · 4.71 m · 最小间距 0.33 m · 未观测 0"
+      }
+    },
+    {
+      "id": "R4_40_30",
+      "group": "reachable_same_comp",
+      "scene": "nearfield_scene_safe_subarea",
+      "start": [
+        35,
+        22
+      ],
+      "goal": [
+        40,
+        30
+      ],
+      "start_label": "S0",
+      "goal_label": "near 40,30",
+      "start_info": {
+        "cell": [
+          35,
+          22
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 4.2426,
+        "clearance_m": 0.3388,
+        "clearance_m_3dp": 0.339,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 0,
+          "size_cells": 414
+        }
+      },
+      "goal_info": {
+        "cell": [
+          40,
+          30
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 6.0,
+        "clearance_m": 0.4791,
+        "clearance_m_3dp": 0.479,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 0,
+          "size_cells": 414
+        }
+      },
+      "note": "同 comp0 近端；短路径",
+      "expected_esdf": {
+        "reached": true,
+        "status": "ok",
+        "n_cells": 9,
+        "cells": [
+          [
+            35,
+            22
+          ],
+          [
+            36,
+            23
+          ],
+          [
+            36,
+            24
+          ],
+          [
+            36,
+            25
+          ],
+          [
+            37,
+            26
+          ],
+          [
+            38,
+            27
+          ],
+          [
+            39,
+            28
+          ],
+          [
+            40,
+            29
+          ],
+          [
+            40,
+            30
+          ]
+        ],
+        "expanded": 19,
+        "path_sha16": "4a4168e150197eb6",
+        "path_length_m": 0.8042,
+        "min_clearance_m": 0.3388,
+        "min_clearance_cells": 4.243,
+        "unknown_cells_on_path": 0,
+        "unknown_fraction": 0.0
+      },
+      "smoothed": {
+        "cells": [
+          [
+            35,
+            22
+          ],
+          [
+            40,
+            30
+          ]
+        ],
+        "n_waypoints": 2,
+        "n_line_cells": 10,
+        "path_length_m": 0.7534,
+        "min_clearance_m": 0.3388,
+        "min_clearance_cells": 4.243,
+        "unknown_fraction": 0.0,
+        "path_sha16": "57538238211eed54",
+        "raw_path_length_m": 0.8042,
+        "raw_min_clearance_m": 0.3388,
+        "length_change_m": -0.0508,
+        "preserves_min_clearance": true,
+        "unknown_zero": true,
+        "note": "optional; clearance-preserving greedy LOS; raw path authoritative"
+      },
+      "v3_unsafe_reference": {
+        "reached": true,
+        "status": "ok",
+        "n_cells": 9,
+        "cells": [
+          [
+            35,
+            22
+          ],
+          [
+            35,
+            23
+          ],
+          [
+            35,
+            24
+          ],
+          [
+            35,
+            25
+          ],
+          [
+            36,
+            26
+          ],
+          [
+            37,
+            27
+          ],
+          [
+            38,
+            28
+          ],
+          [
+            39,
+            29
+          ],
+          [
+            40,
+            30
+          ]
+        ],
+        "expanded": 24,
+        "path_sha16": "7142089d82975926",
+        "path_length_m": 0.8042,
+        "min_clearance_m": 0.3388,
+        "min_clearance_cells": 4.243,
+        "unknown_cells_on_path": 0,
+        "unknown_fraction": 0.0,
+        "note": "v3 allow_unknown 1.5x, no clearance/no r filter; UNSAFE comparison only; never default"
+      },
+      "ui": {
+        "reason_code": "ok_safe",
+        "severity": "ok",
+        "message_zh": "✓ 安全路径：9 格 · 0.80 m · 最小间距 0.34 m · 未观测 0"
+      }
+    },
+    {
+      "id": "R5_55_30",
+      "group": "reachable_same_comp",
+      "scene": "nearfield_scene_safe_subarea",
+      "start": [
+        35,
+        22
+      ],
+      "goal": [
+        55,
+        30
+      ],
+      "start_label": "S0",
+      "goal_label": "55,30",
+      "start_info": {
+        "cell": [
+          35,
+          22
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 4.2426,
+        "clearance_m": 0.3388,
+        "clearance_m_3dp": 0.339,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 0,
+          "size_cells": 414
+        }
+      },
+      "goal_info": {
+        "cell": [
+          55,
+          30
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 5.0,
+        "clearance_m": 0.3993,
+        "clearance_m_3dp": 0.399,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 0,
+          "size_cells": 414
+        }
+      },
+      "note": "同 comp0 中段",
+      "expected_esdf": {
+        "reached": true,
+        "status": "ok",
+        "n_cells": 21,
+        "cells": [
+          [
+            35,
+            22
+          ],
+          [
+            36,
+            23
+          ],
+          [
+            37,
+            24
+          ],
+          [
+            38,
+            25
+          ],
+          [
+            39,
+            26
+          ],
+          [
+            40,
+            27
+          ],
+          [
+            41,
+            28
+          ],
+          [
+            42,
+            28
+          ],
+          [
+            43,
+            28
+          ],
+          [
+            44,
+            29
+          ],
+          [
+            45,
+            29
+          ],
+          [
+            46,
+            29
+          ],
+          [
+            47,
+            29
+          ],
+          [
+            48,
+            30
+          ],
+          [
+            49,
+            30
+          ],
+          [
+            50,
+            30
+          ],
+          [
+            51,
+            30
+          ],
+          [
+            52,
+            30
+          ],
+          [
+            53,
+            30
+          ],
+          [
+            54,
+            30
+          ],
+          [
+            55,
+            30
+          ]
+        ],
+        "expanded": 61,
+        "path_sha16": "c559fec672979532",
+        "path_length_m": 1.8617,
+        "min_clearance_m": 0.3388,
+        "min_clearance_cells": 4.243,
+        "unknown_cells_on_path": 0,
+        "unknown_fraction": 0.0
+      },
+      "smoothed": {
+        "cells": [
+          [
+            35,
+            22
+          ],
+          [
+            52,
+            30
+          ],
+          [
+            55,
+            30
+          ]
+        ],
+        "n_waypoints": 3,
+        "n_line_cells": 27,
+        "path_length_m": 1.7399,
+        "min_clearance_m": 0.3388,
+        "min_clearance_cells": 4.243,
+        "unknown_fraction": 0.0,
+        "path_sha16": "3034904eacb7a86f",
+        "raw_path_length_m": 1.8617,
+        "raw_min_clearance_m": 0.3388,
+        "length_change_m": -0.1218,
+        "preserves_min_clearance": true,
+        "unknown_zero": true,
+        "note": "optional; clearance-preserving greedy LOS; raw path authoritative"
+      },
+      "v3_unsafe_reference": {
+        "reached": true,
+        "status": "ok",
+        "n_cells": 21,
+        "cells": [
+          [
+            35,
+            22
+          ],
+          [
+            36,
+            22
+          ],
+          [
+            37,
+            23
+          ],
+          [
+            38,
+            24
+          ],
+          [
+            39,
+            24
+          ],
+          [
+            40,
+            24
+          ],
+          [
+            41,
+            24
+          ],
+          [
+            42,
+            24
+          ],
+          [
+            43,
+            24
+          ],
+          [
+            44,
+            24
+          ],
+          [
+            45,
+            24
+          ],
+          [
+            46,
+            24
+          ],
+          [
+            47,
+            24
+          ],
+          [
+            48,
+            24
+          ],
+          [
+            49,
+            24
+          ],
+          [
+            50,
+            25
+          ],
+          [
+            51,
+            26
+          ],
+          [
+            52,
+            27
+          ],
+          [
+            53,
+            28
+          ],
+          [
+            54,
+            29
+          ],
+          [
+            55,
+            30
+          ]
+        ],
+        "expanded": 116,
+        "path_sha16": "6931970a8769e567",
+        "path_length_m": 1.8617,
+        "min_clearance_m": 0.1129,
+        "min_clearance_cells": 1.414,
+        "unknown_cells_on_path": 0,
+        "unknown_fraction": 0.0,
+        "note": "v3 allow_unknown 1.5x, no clearance/no r filter; UNSAFE comparison only; never default"
+      },
+      "ui": {
+        "reason_code": "ok_safe",
+        "severity": "ok",
+        "message_zh": "✓ 安全路径：21 格 · 1.86 m · 最小间距 0.34 m · 未观测 0"
+      }
+    },
+    {
+      "id": "U1_comp211_20_57",
+      "group": "unreachable_other_comp",
+      "scene": "nearfield_scene_safe_subarea",
+      "start": [
+        35,
+        22
+      ],
+      "goal": [
+        20,
+        57
+      ],
+      "start_label": "S0",
+      "goal_label": "comp1 211",
+      "start_info": {
+        "cell": [
+          35,
+          22
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 4.2426,
+        "clearance_m": 0.3388,
+        "clearance_m_3dp": 0.339,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 0,
+          "size_cells": 414
+        }
+      },
+      "goal_info": {
+        "cell": [
+          20,
+          57
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 4.0,
+        "clearance_m": 0.3194,
+        "clearance_m_3dp": 0.319,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 1,
+          "size_cells": 211
+        }
+      },
+      "note": "comp1（最近 cell 距相机 4.495m）；ESDF reachable? no → unreachable",
+      "expected_esdf": {
+        "reached": false,
+        "status": "unreachable",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 414,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null
+      },
+      "smoothed": null,
+      "v3_unsafe_reference": {
+        "reached": false,
+        "status": "unreachable",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 3537,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null,
+        "note": "v3 allow_unknown 1.5x, no clearance/no r filter; UNSAFE comparison only; never default"
+      },
+      "ui": {
+        "reason_code": "unreachable_other_component",
+        "severity": "error",
+        "message_zh": "✕ 不可达：目标位于另一块已观测可通行区域（comp1/211 cells，与起点 comp0/414 不连通）；未生成路径。需要更多视角/连通区域。"
+      }
+    },
+    {
+      "id": "U2_comp211_0_67",
+      "group": "unreachable_other_comp",
+      "scene": "nearfield_scene_safe_subarea",
+      "start": [
+        35,
+        22
+      ],
+      "goal": [
+        0,
+        67
+      ],
+      "start_label": "S0",
+      "goal_label": "comp1 G1",
+      "start_info": {
+        "cell": [
+          35,
+          22
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 4.2426,
+        "clearance_m": 0.3388,
+        "clearance_m_3dp": 0.339,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 0,
+          "size_cells": 414
+        }
+      },
+      "goal_info": {
+        "cell": [
+          0,
+          67
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 7.0,
+        "clearance_m": 0.559,
+        "clearance_m_3dp": 0.559,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 1,
+          "size_cells": 211
+        }
+      },
+      "note": "comp1 远端；ESDF unreachable",
+      "expected_esdf": {
+        "reached": false,
+        "status": "unreachable",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 414,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null
+      },
+      "smoothed": null,
+      "v3_unsafe_reference": {
+        "reached": false,
+        "status": "unreachable",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 3537,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null,
+        "note": "v3 allow_unknown 1.5x, no clearance/no r filter; UNSAFE comparison only; never default"
+      },
+      "ui": {
+        "reason_code": "unreachable_other_component",
+        "severity": "error",
+        "message_zh": "✕ 不可达：目标位于另一块已观测可通行区域（comp1/211 cells，与起点 comp0/414 不连通）；未生成路径。需要更多视角/连通区域。"
+      }
+    },
+    {
+      "id": "U3_comp83_18_13",
+      "group": "unreachable_other_comp",
+      "scene": "nearfield_scene_safe_subarea",
+      "start": [
+        35,
+        22
+      ],
+      "goal": [
+        18,
+        13
+      ],
+      "start_label": "S0",
+      "goal_label": "comp2 83 (最近 strict-passable)",
+      "start_info": {
+        "cell": [
+          35,
+          22
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 4.2426,
+        "clearance_m": 0.3388,
+        "clearance_m_3dp": 0.339,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 0,
+          "size_cells": 414
+        }
+      },
+      "goal_info": {
+        "cell": [
+          18,
+          13
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 4.0,
+        "clearance_m": 0.3194,
+        "clearance_m_3dp": 0.319,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 2,
+          "size_cells": 83
+        }
+      },
+      "note": "comp2；v3 可经 unknown 到（20 cells），ESDF 仍 unreachable",
+      "expected_esdf": {
+        "reached": false,
+        "status": "unreachable",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 414,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null
+      },
+      "smoothed": null,
+      "v3_unsafe_reference": {
+        "reached": true,
+        "status": "ok",
+        "n_cells": 20,
+        "cells": [
+          [
+            35,
+            22
+          ],
+          [
+            34,
+            22
+          ],
+          [
+            33,
+            22
+          ],
+          [
+            32,
+            22
+          ],
+          [
+            31,
+            22
+          ],
+          [
+            30,
+            22
+          ],
+          [
+            29,
+            22
+          ],
+          [
+            28,
+            22
+          ],
+          [
+            27,
+            22
+          ],
+          [
+            27,
+            21
+          ],
+          [
+            26,
+            20
+          ],
+          [
+            25,
+            19
+          ],
+          [
+            24,
+            18
+          ],
+          [
+            23,
+            17
+          ],
+          [
+            23,
+            16
+          ],
+          [
+            22,
+            16
+          ],
+          [
+            21,
+            16
+          ],
+          [
+            20,
+            15
+          ],
+          [
+            19,
+            14
+          ],
+          [
+            18,
+            13
+          ]
+        ],
+        "expanded": 57,
+        "path_sha16": "60590a65de6ff01e",
+        "path_length_m": 1.7488,
+        "min_clearance_m": 0.0799,
+        "min_clearance_cells": 1.0,
+        "unknown_cells_on_path": 0,
+        "unknown_fraction": 0.0,
+        "note": "v3 allow_unknown 1.5x, no clearance/no r filter; UNSAFE comparison only; never default"
+      },
+      "ui": {
+        "reason_code": "unreachable_other_component",
+        "severity": "error",
+        "message_zh": "✕ 不可达：目标位于另一块已观测可通行区域（comp2/83 cells，与起点 comp0/414 不连通）；未生成路径。需要更多视角/连通区域。"
+      }
+    },
+    {
+      "id": "U4_comp9_50_88",
+      "group": "unreachable_other_comp",
+      "scene": "nearfield_scene_safe_subarea",
+      "start": [
+        35,
+        22
+      ],
+      "goal": [
+        50,
+        88
+      ],
+      "start_label": "S0",
+      "goal_label": "comp3 9",
+      "start_info": {
+        "cell": [
+          35,
+          22
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 4.2426,
+        "clearance_m": 0.3388,
+        "clearance_m_3dp": 0.339,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 0,
+          "size_cells": 414
+        }
+      },
+      "goal_info": {
+        "cell": [
+          50,
+          88
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 4.2426,
+        "clearance_m": 0.3388,
+        "clearance_m_3dp": 0.339,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 3,
+          "size_cells": 9
+        }
+      },
+      "note": "comp3 小岛；ESDF unreachable",
+      "expected_esdf": {
+        "reached": false,
+        "status": "unreachable",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 414,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null
+      },
+      "smoothed": null,
+      "v3_unsafe_reference": {
+        "reached": false,
+        "status": "unreachable",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 3537,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null,
+        "note": "v3 allow_unknown 1.5x, no clearance/no r filter; UNSAFE comparison only; never default"
+      },
+      "ui": {
+        "reason_code": "unreachable_other_component",
+        "severity": "error",
+        "message_zh": "✕ 不可达：目标位于另一块已观测可通行区域（comp3/9 cells，与起点 comp0/414 不连通）；未生成路径。需要更多视角/连通区域。"
+      }
+    },
+    {
+      "id": "C1_inflated_34_22",
+      "group": "goal_not_passable",
+      "scene": "nearfield_scene_safe_subarea",
+      "start": [
+        35,
+        22
+      ],
+      "goal": [
+        34,
+        22
+      ],
+      "start_label": "S0",
+      "goal_label": "free但inflated 34,22",
+      "start_info": {
+        "cell": [
+          35,
+          22
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 4.2426,
+        "clearance_m": 0.3388,
+        "clearance_m_3dp": 0.339,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 0,
+          "size_cells": 414
+        }
+      },
+      "goal_info": {
+        "cell": [
+          34,
+          22
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 3.6056,
+        "clearance_m": 0.2879,
+        "clearance_m_3dp": 0.288,
+        "passable": false,
+        "class": "inflated",
+        "component": null
+      },
+      "note": "free, edt 3.606<3.757 → goal_inflated（贴近 S0 的可点示例）",
+      "expected_esdf": {
+        "reached": false,
+        "status": "goal_not_passable",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 0,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null
+      },
+      "smoothed": null,
+      "v3_unsafe_reference": {
+        "reached": true,
+        "status": "ok",
+        "n_cells": 2,
+        "cells": [
+          [
+            35,
+            22
+          ],
+          [
+            34,
+            22
+          ]
+        ],
+        "expanded": 2,
+        "path_sha16": "0fd8965beb387941",
+        "path_length_m": 0.0799,
+        "min_clearance_m": 0.2879,
+        "min_clearance_cells": 3.606,
+        "unknown_cells_on_path": 0,
+        "unknown_fraction": 0.0,
+        "note": "v3 allow_unknown 1.5x, no clearance/no r filter; UNSAFE comparison only; never default"
+      },
+      "ui": {
+        "reason_code": "goal_inflated",
+        "severity": "error",
+        "message_zh": "✕ 目标不可安全到达：离障碍仅 0.288 m < 机器人半径 0.30 m（free 但已膨胀）。"
+      }
+    },
+    {
+      "id": "C2_inflated_93_65",
+      "group": "goal_not_passable",
+      "scene": "nearfield_scene_safe_subarea",
+      "start": [
+        35,
+        22
+      ],
+      "goal": [
+        93,
+        65
+      ],
+      "start_label": "S0",
+      "goal_label": "free但inflated 93,65",
+      "start_info": {
+        "cell": [
+          35,
+          22
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 4.2426,
+        "clearance_m": 0.3388,
+        "clearance_m_3dp": 0.339,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 0,
+          "size_cells": 414
+        }
+      },
+      "goal_info": {
+        "cell": [
+          93,
+          65
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 3.6056,
+        "clearance_m": 0.2879,
+        "clearance_m_3dp": 0.288,
+        "passable": false,
+        "class": "inflated",
+        "component": null
+      },
+      "note": "G0 邻格；free, edt 3.606 → goal_inflated",
+      "expected_esdf": {
+        "reached": false,
+        "status": "goal_not_passable",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 0,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null
+      },
+      "smoothed": null,
+      "v3_unsafe_reference": {
+        "reached": true,
+        "status": "ok",
+        "n_cells": 59,
+        "cells": [
+          [
+            35,
+            22
+          ],
+          [
+            36,
+            23
+          ],
+          [
+            37,
+            23
+          ],
+          [
+            38,
+            23
+          ],
+          [
+            39,
+            23
+          ],
+          [
+            40,
+            23
+          ],
+          [
+            41,
+            23
+          ],
+          [
+            42,
+            23
+          ],
+          [
+            43,
+            23
+          ],
+          [
+            44,
+            23
+          ],
+          [
+            45,
+            23
+          ],
+          [
+            46,
+            23
+          ],
+          [
+            47,
+            23
+          ],
+          [
+            48,
+            23
+          ],
+          [
+            49,
+            24
+          ],
+          [
+            50,
+            25
+          ],
+          [
+            51,
+            25
+          ],
+          [
+            52,
+            25
+          ],
+          [
+            53,
+            26
+          ],
+          [
+            54,
+            27
+          ],
+          [
+            55,
+            28
+          ],
+          [
+            56,
+            29
+          ],
+          [
+            57,
+            30
+          ],
+          [
+            58,
+            31
+          ],
+          [
+            59,
+            32
+          ],
+          [
+            60,
+            33
+          ],
+          [
+            61,
+            34
+          ],
+          [
+            62,
+            35
+          ],
+          [
+            63,
+            36
+          ],
+          [
+            64,
+            37
+          ],
+          [
+            65,
+            38
+          ],
+          [
+            66,
+            39
+          ],
+          [
+            67,
+            39
+          ],
+          [
+            68,
+            40
+          ],
+          [
+            69,
+            41
+          ],
+          [
+            70,
+            42
+          ],
+          [
+            71,
+            43
+          ],
+          [
+            72,
+            44
+          ],
+          [
+            73,
+            45
+          ],
+          [
+            74,
+            46
+          ],
+          [
+            75,
+            47
+          ],
+          [
+            76,
+            48
+          ],
+          [
+            77,
+            49
+          ],
+          [
+            78,
+            50
+          ],
+          [
+            79,
+            51
+          ],
+          [
+            80,
+            52
+          ],
+          [
+            81,
+            53
+          ],
+          [
+            82,
+            54
+          ],
+          [
+            83,
+            55
+          ],
+          [
+            84,
+            56
+          ],
+          [
+            85,
+            57
+          ],
+          [
+            86,
+            58
+          ],
+          [
+            87,
+            59
+          ],
+          [
+            88,
+            60
+          ],
+          [
+            89,
+            61
+          ],
+          [
+            90,
+            62
+          ],
+          [
+            91,
+            63
+          ],
+          [
+            92,
+            64
+          ],
+          [
+            93,
+            65
+          ]
+        ],
+        "expanded": 251,
+        "path_sha16": "b3439896908a6ca0",
+        "path_length_m": 6.0539,
+        "min_clearance_m": 0.0799,
+        "min_clearance_cells": 1.0,
+        "unknown_cells_on_path": 0,
+        "unknown_fraction": 0.0,
+        "note": "v3 allow_unknown 1.5x, no clearance/no r filter; UNSAFE comparison only; never default"
+      },
+      "ui": {
+        "reason_code": "goal_inflated",
+        "severity": "error",
+        "message_zh": "✕ 目标不可安全到达：离障碍仅 0.288 m < 机器人半径 0.30 m（free 但已膨胀）。"
+      }
+    },
+    {
+      "id": "C3_inflated_33_2",
+      "group": "goal_not_passable",
+      "scene": "nearfield_scene_safe_subarea",
+      "start": [
+        35,
+        22
+      ],
+      "goal": [
+        33,
+        2
+      ],
+      "start_label": "S0",
+      "goal_label": "free但inflated 33,2 (CAM 邻格)",
+      "start_info": {
+        "cell": [
+          35,
+          22
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 4.2426,
+        "clearance_m": 0.3388,
+        "clearance_m_3dp": 0.339,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 0,
+          "size_cells": 414
+        }
+      },
+      "goal_info": {
+        "cell": [
+          33,
+          2
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 2.0,
+        "clearance_m": 0.1597,
+        "clearance_m_3dp": 0.16,
+        "passable": false,
+        "class": "inflated",
+        "component": null
+      },
+      "note": "相机邻格；free, edt 2.0 → goal_inflated",
+      "expected_esdf": {
+        "reached": false,
+        "status": "goal_not_passable",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 0,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null
+      },
+      "smoothed": null,
+      "v3_unsafe_reference": {
+        "reached": true,
+        "status": "ok",
+        "n_cells": 33,
+        "cells": [
+          [
+            35,
+            22
+          ],
+          [
+            34,
+            22
+          ],
+          [
+            33,
+            22
+          ],
+          [
+            32,
+            22
+          ],
+          [
+            31,
+            22
+          ],
+          [
+            30,
+            22
+          ],
+          [
+            29,
+            22
+          ],
+          [
+            28,
+            22
+          ],
+          [
+            27,
+            22
+          ],
+          [
+            27,
+            21
+          ],
+          [
+            27,
+            20
+          ],
+          [
+            26,
+            19
+          ],
+          [
+            25,
+            18
+          ],
+          [
+            24,
+            17
+          ],
+          [
+            23,
+            16
+          ],
+          [
+            22,
+            15
+          ],
+          [
+            21,
+            14
+          ],
+          [
+            21,
+            13
+          ],
+          [
+            21,
+            12
+          ],
+          [
+            22,
+            11
+          ],
+          [
+            23,
+            10
+          ],
+          [
+            24,
+            9
+          ],
+          [
+            24,
+            8
+          ],
+          [
+            25,
+            7
+          ],
+          [
+            26,
+            6
+          ],
+          [
+            27,
+            5
+          ],
+          [
+            28,
+            4
+          ],
+          [
+            29,
+            4
+          ],
+          [
+            30,
+            3
+          ],
+          [
+            30,
+            2
+          ],
+          [
+            31,
+            2
+          ],
+          [
+            32,
+            2
+          ],
+          [
+            33,
+            2
+          ]
+        ],
+        "expanded": 272,
+        "path_sha16": "0b9fddfe2d3588b7",
+        "path_length_m": 3.0184,
+        "min_clearance_m": 0.0799,
+        "min_clearance_cells": 1.0,
+        "unknown_cells_on_path": 1,
+        "unknown_fraction": 0.0303,
+        "note": "v3 allow_unknown 1.5x, no clearance/no r filter; UNSAFE comparison only; never default"
+      },
+      "ui": {
+        "reason_code": "goal_inflated",
+        "severity": "error",
+        "message_zh": "✕ 目标不可安全到达：离障碍仅 0.160 m < 机器人半径 0.30 m（free 但已膨胀）。"
+      }
+    },
+    {
+      "id": "C4_inflated_32_2_CAM",
+      "group": "goal_not_passable",
+      "scene": "nearfield_scene_safe_subarea",
+      "start": [
+        35,
+        22
+      ],
+      "goal": [
+        32,
+        2
+      ],
+      "start_label": "S0",
+      "goal_label": "相机 cell 32,2",
+      "start_info": {
+        "cell": [
+          35,
+          22
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 4.2426,
+        "clearance_m": 0.3388,
+        "clearance_m_3dp": 0.339,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 0,
+          "size_cells": 414
+        }
+      },
+      "goal_info": {
+        "cell": [
+          32,
+          2
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 1.4142,
+        "clearance_m": 0.1129,
+        "clearance_m_3dp": 0.113,
+        "passable": false,
+        "class": "inflated",
+        "component": null
+      },
+      "note": "相机 cell 当 goal（S0 出发）→ goal_inflated；从相机出发则 start_not_passable",
+      "expected_esdf": {
+        "reached": false,
+        "status": "goal_not_passable",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 0,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null
+      },
+      "smoothed": null,
+      "v3_unsafe_reference": {
+        "reached": true,
+        "status": "ok",
+        "n_cells": 32,
+        "cells": [
+          [
+            35,
+            22
+          ],
+          [
+            34,
+            22
+          ],
+          [
+            33,
+            22
+          ],
+          [
+            32,
+            22
+          ],
+          [
+            31,
+            22
+          ],
+          [
+            30,
+            22
+          ],
+          [
+            29,
+            22
+          ],
+          [
+            28,
+            22
+          ],
+          [
+            27,
+            22
+          ],
+          [
+            27,
+            21
+          ],
+          [
+            27,
+            20
+          ],
+          [
+            26,
+            19
+          ],
+          [
+            25,
+            18
+          ],
+          [
+            24,
+            17
+          ],
+          [
+            23,
+            16
+          ],
+          [
+            22,
+            15
+          ],
+          [
+            21,
+            14
+          ],
+          [
+            21,
+            13
+          ],
+          [
+            21,
+            12
+          ],
+          [
+            22,
+            11
+          ],
+          [
+            23,
+            10
+          ],
+          [
+            24,
+            9
+          ],
+          [
+            24,
+            8
+          ],
+          [
+            25,
+            7
+          ],
+          [
+            26,
+            6
+          ],
+          [
+            27,
+            5
+          ],
+          [
+            28,
+            4
+          ],
+          [
+            29,
+            4
+          ],
+          [
+            30,
+            3
+          ],
+          [
+            30,
+            2
+          ],
+          [
+            31,
+            2
+          ],
+          [
+            32,
+            2
+          ]
+        ],
+        "expanded": 259,
+        "path_sha16": "404c4a3419654d96",
+        "path_length_m": 2.9386,
+        "min_clearance_m": 0.0799,
+        "min_clearance_cells": 1.0,
+        "unknown_cells_on_path": 1,
+        "unknown_fraction": 0.0312,
+        "note": "v3 allow_unknown 1.5x, no clearance/no r filter; UNSAFE comparison only; never default"
+      },
+      "ui": {
+        "reason_code": "goal_inflated",
+        "severity": "error",
+        "message_zh": "✕ 目标不可安全到达：离障碍仅 0.113 m < 机器人半径 0.30 m（free 但已膨胀）。"
+      }
+    },
+    {
+      "id": "C5_unknown_64_29",
+      "group": "goal_not_passable",
+      "scene": "nearfield_scene_safe_subarea",
+      "start": [
+        35,
+        22
+      ],
+      "goal": [
+        64,
+        29
+      ],
+      "start_label": "S0",
+      "goal_label": "unknown 64,29",
+      "start_info": {
+        "cell": [
+          35,
+          22
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 4.2426,
+        "clearance_m": 0.3388,
+        "clearance_m_3dp": 0.339,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 0,
+          "size_cells": 414
+        }
+      },
+      "goal_info": {
+        "cell": [
+          64,
+          29
+        ],
+        "out_of_bounds": false,
+        "state": 0,
+        "edt_cells": 7.6158,
+        "clearance_m": 0.6082,
+        "clearance_m_3dp": 0.608,
+        "passable": false,
+        "class": "unknown",
+        "component": null
+      },
+      "note": "路径旁 unknown；goal_unknown",
+      "expected_esdf": {
+        "reached": false,
+        "status": "goal_not_passable",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 0,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null
+      },
+      "smoothed": null,
+      "v3_unsafe_reference": {
+        "reached": true,
+        "status": "ok",
+        "n_cells": 30,
+        "cells": [
+          [
+            35,
+            22
+          ],
+          [
+            36,
+            22
+          ],
+          [
+            37,
+            23
+          ],
+          [
+            38,
+            24
+          ],
+          [
+            39,
+            25
+          ],
+          [
+            40,
+            25
+          ],
+          [
+            41,
+            25
+          ],
+          [
+            42,
+            25
+          ],
+          [
+            43,
+            25
+          ],
+          [
+            44,
+            25
+          ],
+          [
+            45,
+            25
+          ],
+          [
+            46,
+            25
+          ],
+          [
+            47,
+            25
+          ],
+          [
+            48,
+            25
+          ],
+          [
+            49,
+            25
+          ],
+          [
+            50,
+            25
+          ],
+          [
+            51,
+            25
+          ],
+          [
+            52,
+            25
+          ],
+          [
+            53,
+            25
+          ],
+          [
+            54,
+            26
+          ],
+          [
+            55,
+            26
+          ],
+          [
+            56,
+            26
+          ],
+          [
+            57,
+            26
+          ],
+          [
+            58,
+            26
+          ],
+          [
+            59,
+            26
+          ],
+          [
+            60,
+            26
+          ],
+          [
+            61,
+            27
+          ],
+          [
+            62,
+            28
+          ],
+          [
+            63,
+            29
+          ],
+          [
+            64,
+            29
+          ]
+        ],
+        "expanded": 149,
+        "path_sha16": "ed2cb83ad2a6cf06",
+        "path_length_m": 2.5473,
+        "min_clearance_m": 0.0799,
+        "min_clearance_cells": 1.0,
+        "unknown_cells_on_path": 1,
+        "unknown_fraction": 0.0333,
+        "note": "v3 allow_unknown 1.5x, no clearance/no r filter; UNSAFE comparison only; never default"
+      },
+      "ui": {
+        "reason_code": "goal_unknown",
+        "severity": "error",
+        "message_zh": "✕ 目标不可达：该格未观测（unknown）；安全规划不穿越未知区域。"
+      }
+    },
+    {
+      "id": "C6_unknown_43_9",
+      "group": "goal_not_passable",
+      "scene": "nearfield_scene_safe_subarea",
+      "start": [
+        35,
+        22
+      ],
+      "goal": [
+        43,
+        9
+      ],
+      "start_label": "S0",
+      "goal_label": "unknown 43,9",
+      "start_info": {
+        "cell": [
+          35,
+          22
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 4.2426,
+        "clearance_m": 0.3388,
+        "clearance_m_3dp": 0.339,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 0,
+          "size_cells": 414
+        }
+      },
+      "goal_info": {
+        "cell": [
+          43,
+          9
+        ],
+        "out_of_bounds": false,
+        "state": 0,
+        "edt_cells": 2.0,
+        "clearance_m": 0.1597,
+        "clearance_m_3dp": 0.16,
+        "passable": false,
+        "class": "unknown",
+        "component": null
+      },
+      "note": "S0 附近 unknown；goal_unknown",
+      "expected_esdf": {
+        "reached": false,
+        "status": "goal_not_passable",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 0,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null
+      },
+      "smoothed": null,
+      "v3_unsafe_reference": {
+        "reached": true,
+        "status": "ok",
+        "n_cells": 38,
+        "cells": [
+          [
+            35,
+            22
+          ],
+          [
+            36,
+            22
+          ],
+          [
+            37,
+            22
+          ],
+          [
+            38,
+            22
+          ],
+          [
+            39,
+            22
+          ],
+          [
+            40,
+            22
+          ],
+          [
+            41,
+            22
+          ],
+          [
+            42,
+            22
+          ],
+          [
+            43,
+            22
+          ],
+          [
+            44,
+            22
+          ],
+          [
+            45,
+            22
+          ],
+          [
+            46,
+            23
+          ],
+          [
+            47,
+            23
+          ],
+          [
+            48,
+            23
+          ],
+          [
+            49,
+            24
+          ],
+          [
+            50,
+            25
+          ],
+          [
+            51,
+            25
+          ],
+          [
+            52,
+            25
+          ],
+          [
+            53,
+            25
+          ],
+          [
+            54,
+            25
+          ],
+          [
+            54,
+            24
+          ],
+          [
+            54,
+            23
+          ],
+          [
+            55,
+            22
+          ],
+          [
+            55,
+            21
+          ],
+          [
+            55,
+            20
+          ],
+          [
+            54,
+            19
+          ],
+          [
+            53,
+            18
+          ],
+          [
+            52,
+            17
+          ],
+          [
+            51,
+            16
+          ],
+          [
+            51,
+            15
+          ],
+          [
+            50,
+            15
+          ],
+          [
+            49,
+            14
+          ],
+          [
+            48,
+            13
+          ],
+          [
+            47,
+            12
+          ],
+          [
+            46,
+            12
+          ],
+          [
+            45,
+            11
+          ],
+          [
+            44,
+            10
+          ],
+          [
+            43,
+            9
+          ]
+        ],
+        "expanded": 517,
+        "path_sha16": "87f6a816f9dfb086",
+        "path_length_m": 3.4177,
+        "min_clearance_m": 0.0799,
+        "min_clearance_cells": 1.0,
+        "unknown_cells_on_path": 5,
+        "unknown_fraction": 0.1316,
+        "note": "v3 allow_unknown 1.5x, no clearance/no r filter; UNSAFE comparison only; never default"
+      },
+      "ui": {
+        "reason_code": "goal_unknown",
+        "severity": "error",
+        "message_zh": "✕ 目标不可达：该格未观测（unknown）；安全规划不穿越未知区域。"
+      }
+    },
+    {
+      "id": "C7_occupied_50_40",
+      "group": "goal_not_passable",
+      "scene": "nearfield_scene_safe_subarea",
+      "start": [
+        35,
+        22
+      ],
+      "goal": [
+        50,
+        40
+      ],
+      "start_label": "S0",
+      "goal_label": "occupied 50,40",
+      "start_info": {
+        "cell": [
+          35,
+          22
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 4.2426,
+        "clearance_m": 0.3388,
+        "clearance_m_3dp": 0.339,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 0,
+          "size_cells": 414
+        }
+      },
+      "goal_info": {
+        "cell": [
+          50,
+          40
+        ],
+        "out_of_bounds": false,
+        "state": 2,
+        "edt_cells": 0.0,
+        "clearance_m": 0.0,
+        "clearance_m_3dp": 0.0,
+        "passable": false,
+        "class": "occupied",
+        "component": null
+      },
+      "note": "任务建议候选，实测 occupied → goal_occupied",
+      "expected_esdf": {
+        "reached": false,
+        "status": "goal_not_passable",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 0,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null
+      },
+      "smoothed": null,
+      "v3_unsafe_reference": {
+        "reached": false,
+        "status": "goal_not_passable",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 0,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null,
+        "note": "v3 allow_unknown 1.5x, no clearance/no r filter; UNSAFE comparison only; never default"
+      },
+      "ui": {
+        "reason_code": "goal_occupied",
+        "severity": "error",
+        "message_zh": "✕ 目标不可达：该格为障碍/占据（occupied）。"
+      }
+    },
+    {
+      "id": "C8_occupied_35_40",
+      "group": "goal_not_passable",
+      "scene": "nearfield_scene_safe_subarea",
+      "start": [
+        35,
+        22
+      ],
+      "goal": [
+        35,
+        40
+      ],
+      "start_label": "S0",
+      "goal_label": "occupied 35,40",
+      "start_info": {
+        "cell": [
+          35,
+          22
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 4.2426,
+        "clearance_m": 0.3388,
+        "clearance_m_3dp": 0.339,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 0,
+          "size_cells": 414
+        }
+      },
+      "goal_info": {
+        "cell": [
+          35,
+          40
+        ],
+        "out_of_bounds": false,
+        "state": 2,
+        "edt_cells": 0.0,
+        "clearance_m": 0.0,
+        "clearance_m_3dp": 0.0,
+        "passable": false,
+        "class": "occupied",
+        "component": null
+      },
+      "note": "任务建议候选，实测 occupied → goal_occupied",
+      "expected_esdf": {
+        "reached": false,
+        "status": "goal_not_passable",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 0,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null
+      },
+      "smoothed": null,
+      "v3_unsafe_reference": {
+        "reached": false,
+        "status": "goal_not_passable",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 0,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null,
+        "note": "v3 allow_unknown 1.5x, no clearance/no r filter; UNSAFE comparison only; never default"
+      },
+      "ui": {
+        "reason_code": "goal_occupied",
+        "severity": "error",
+        "message_zh": "✕ 目标不可达：该格为障碍/占据（occupied）。"
+      }
+    },
+    {
+      "id": "C9_occupied_41_45",
+      "group": "goal_not_passable",
+      "scene": "nearfield_scene_safe_subarea",
+      "start": [
+        35,
+        22
+      ],
+      "goal": [
+        41,
+        45
+      ],
+      "start_label": "S0",
+      "goal_label": "occupied 41,45",
+      "start_info": {
+        "cell": [
+          35,
+          22
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 4.2426,
+        "clearance_m": 0.3388,
+        "clearance_m_3dp": 0.339,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 0,
+          "size_cells": 414
+        }
+      },
+      "goal_info": {
+        "cell": [
+          41,
+          45
+        ],
+        "out_of_bounds": false,
+        "state": 2,
+        "edt_cells": 0.0,
+        "clearance_m": 0.0,
+        "clearance_m_3dp": 0.0,
+        "passable": false,
+        "class": "occupied",
+        "component": null
+      },
+      "note": "重力地面 inlier 质心投影；occupied → goal_occupied",
+      "expected_esdf": {
+        "reached": false,
+        "status": "goal_not_passable",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 0,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null
+      },
+      "smoothed": null,
+      "v3_unsafe_reference": {
+        "reached": false,
+        "status": "goal_not_passable",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 0,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null,
+        "note": "v3 allow_unknown 1.5x, no clearance/no r filter; UNSAFE comparison only; never default"
+      },
+      "ui": {
+        "reason_code": "goal_occupied",
+        "severity": "error",
+        "message_zh": "✕ 目标不可达：该格为障碍/占据（occupied）。"
+      }
+    },
+    {
+      "id": "C10_occupied_47_44",
+      "group": "goal_not_passable",
+      "scene": "nearfield_scene_safe_subarea",
+      "start": [
+        35,
+        22
+      ],
+      "goal": [
+        47,
+        44
+      ],
+      "start_label": "S0",
+      "goal_label": "occupied 47,44",
+      "start_info": {
+        "cell": [
+          35,
+          22
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 4.2426,
+        "clearance_m": 0.3388,
+        "clearance_m_3dp": 0.339,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 0,
+          "size_cells": 414
+        }
+      },
+      "goal_info": {
+        "cell": [
+          47,
+          44
+        ],
+        "out_of_bounds": false,
+        "state": 2,
+        "edt_cells": 0.0,
+        "clearance_m": 0.0,
+        "clearance_m_3dp": 0.0,
+        "passable": false,
+        "class": "occupied",
+        "component": null
+      },
+      "note": "occupied → goal_occupied",
+      "expected_esdf": {
+        "reached": false,
+        "status": "goal_not_passable",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 0,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null
+      },
+      "smoothed": null,
+      "v3_unsafe_reference": {
+        "reached": false,
+        "status": "goal_not_passable",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 0,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null,
+        "note": "v3 allow_unknown 1.5x, no clearance/no r filter; UNSAFE comparison only; never default"
+      },
+      "ui": {
+        "reason_code": "goal_occupied",
+        "severity": "error",
+        "message_zh": "✕ 目标不可达：该格为障碍/占据（occupied）。"
+      }
+    },
+    {
+      "id": "D0_cam_to_S0",
+      "group": "camera_start_priority",
+      "scene": "nearfield_scene_camera_start_refused",
+      "start": [
+        32,
+        2
+      ],
+      "goal": [
+        35,
+        22
+      ],
+      "start_label": "CAM",
+      "goal_label": "S0",
+      "start_info": {
+        "cell": [
+          32,
+          2
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 1.4142,
+        "clearance_m": 0.1129,
+        "clearance_m_3dp": 0.113,
+        "passable": false,
+        "class": "inflated",
+        "component": null
+      },
+      "goal_info": {
+        "cell": [
+          35,
+          22
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 4.2426,
+        "clearance_m": 0.3388,
+        "clearance_m_3dp": 0.339,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 0,
+          "size_cells": 414
+        }
+      },
+      "note": "相机起点拒绝（task-70 已测）；v3 ref 32cells/2.9386/0.0799/1unk/237",
+      "expected_esdf": {
+        "reached": false,
+        "status": "start_not_passable",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 0,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null
+      },
+      "smoothed": null,
+      "v3_unsafe_reference": {
+        "reached": true,
+        "status": "ok",
+        "n_cells": 32,
+        "cells": [
+          [
+            32,
+            2
+          ],
+          [
+            31,
+            2
+          ],
+          [
+            30,
+            2
+          ],
+          [
+            30,
+            3
+          ],
+          [
+            29,
+            4
+          ],
+          [
+            28,
+            4
+          ],
+          [
+            27,
+            5
+          ],
+          [
+            26,
+            6
+          ],
+          [
+            25,
+            7
+          ],
+          [
+            24,
+            8
+          ],
+          [
+            24,
+            9
+          ],
+          [
+            23,
+            10
+          ],
+          [
+            22,
+            11
+          ],
+          [
+            21,
+            12
+          ],
+          [
+            21,
+            13
+          ],
+          [
+            21,
+            14
+          ],
+          [
+            22,
+            15
+          ],
+          [
+            23,
+            16
+          ],
+          [
+            24,
+            17
+          ],
+          [
+            25,
+            18
+          ],
+          [
+            26,
+            19
+          ],
+          [
+            27,
+            20
+          ],
+          [
+            27,
+            21
+          ],
+          [
+            27,
+            22
+          ],
+          [
+            28,
+            22
+          ],
+          [
+            29,
+            22
+          ],
+          [
+            30,
+            22
+          ],
+          [
+            31,
+            22
+          ],
+          [
+            32,
+            22
+          ],
+          [
+            33,
+            22
+          ],
+          [
+            34,
+            22
+          ],
+          [
+            35,
+            22
+          ]
+        ],
+        "expanded": 237,
+        "path_sha16": "9f4378d64836a1d5",
+        "path_length_m": 2.9386,
+        "min_clearance_m": 0.0799,
+        "min_clearance_cells": 1.0,
+        "unknown_cells_on_path": 1,
+        "unknown_fraction": 0.0312,
+        "note": "v3 allow_unknown 1.5x, no clearance/no r filter; UNSAFE comparison only; never default"
+      },
+      "ui": {
+        "reason_code": "start_insufficient_clearance",
+        "severity": "error",
+        "message_zh": "✕ 无法从当前位置安全规划：距障碍仅 0.113 m < 机器人半径 0.30 m（相机位于托盘/格栅上方）。请移至安全子区（S0 距相机 1.615 m）或调整视角。"
+      }
+    },
+    {
+      "id": "D1_cam_to_G0",
+      "group": "camera_start_priority",
+      "scene": "nearfield_scene_camera_start_refused",
+      "start": [
+        32,
+        2
+      ],
+      "goal": [
+        93,
+        64
+      ],
+      "start_label": "CAM",
+      "goal_label": "G0",
+      "start_info": {
+        "cell": [
+          32,
+          2
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 1.4142,
+        "clearance_m": 0.1129,
+        "clearance_m_3dp": 0.113,
+        "passable": false,
+        "class": "inflated",
+        "component": null
+      },
+      "goal_info": {
+        "cell": [
+          93,
+          64
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 4.4721,
+        "clearance_m": 0.3571,
+        "clearance_m_3dp": 0.357,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 0,
+          "size_cells": 414
+        }
+      },
+      "note": "相机起点拒绝优先于可达目标",
+      "expected_esdf": {
+        "reached": false,
+        "status": "start_not_passable",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 0,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null
+      },
+      "smoothed": null,
+      "v3_unsafe_reference": {
+        "reached": true,
+        "status": "ok",
+        "n_cells": 69,
+        "cells": [
+          [
+            32,
+            2
+          ],
+          [
+            33,
+            3
+          ],
+          [
+            34,
+            3
+          ],
+          [
+            35,
+            4
+          ],
+          [
+            36,
+            5
+          ],
+          [
+            37,
+            6
+          ],
+          [
+            38,
+            7
+          ],
+          [
+            39,
+            8
+          ],
+          [
+            40,
+            9
+          ],
+          [
+            41,
+            9
+          ],
+          [
+            42,
+            10
+          ],
+          [
+            43,
+            10
+          ],
+          [
+            44,
+            10
+          ],
+          [
+            45,
+            11
+          ],
+          [
+            46,
+            12
+          ],
+          [
+            47,
+            12
+          ],
+          [
+            48,
+            13
+          ],
+          [
+            49,
+            14
+          ],
+          [
+            50,
+            15
+          ],
+          [
+            51,
+            15
+          ],
+          [
+            51,
+            16
+          ],
+          [
+            52,
+            17
+          ],
+          [
+            53,
+            18
+          ],
+          [
+            54,
+            19
+          ],
+          [
+            55,
+            20
+          ],
+          [
+            56,
+            21
+          ],
+          [
+            57,
+            22
+          ],
+          [
+            57,
+            23
+          ],
+          [
+            58,
+            24
+          ],
+          [
+            59,
+            25
+          ],
+          [
+            60,
+            26
+          ],
+          [
+            61,
+            27
+          ],
+          [
+            62,
+            28
+          ],
+          [
+            63,
+            29
+          ],
+          [
+            64,
+            30
+          ],
+          [
+            65,
+            31
+          ],
+          [
+            66,
+            32
+          ],
+          [
+            67,
+            33
+          ],
+          [
+            68,
+            34
+          ],
+          [
+            69,
+            35
+          ],
+          [
+            70,
+            36
+          ],
+          [
+            71,
+            37
+          ],
+          [
+            72,
+            38
+          ],
+          [
+            73,
+            39
+          ],
+          [
+            74,
+            40
+          ],
+          [
+            75,
+            41
+          ],
+          [
+            76,
+            42
+          ],
+          [
+            77,
+            43
+          ],
+          [
+            78,
+            44
+          ],
+          [
+            79,
+            45
+          ],
+          [
+            80,
+            46
+          ],
+          [
+            81,
+            47
+          ],
+          [
+            82,
+            48
+          ],
+          [
+            83,
+            49
+          ],
+          [
+            84,
+            50
+          ],
+          [
+            85,
+            51
+          ],
+          [
+            86,
+            52
+          ],
+          [
+            87,
+            53
+          ],
+          [
+            88,
+            54
+          ],
+          [
+            89,
+            55
+          ],
+          [
+            90,
+            56
+          ],
+          [
+            91,
+            57
+          ],
+          [
+            91,
+            58
+          ],
+          [
+            91,
+            59
+          ],
+          [
+            91,
+            60
+          ],
+          [
+            91,
+            61
+          ],
+          [
+            91,
+            62
+          ],
+          [
+            92,
+            63
+          ],
+          [
+            93,
+            64
+          ]
+        ],
+        "expanded": 274,
+        "path_sha16": "f7652254da65ae7e",
+        "path_length_m": 7.2494,
+        "min_clearance_m": 0.0799,
+        "min_clearance_cells": 1.0,
+        "unknown_cells_on_path": 4,
+        "unknown_fraction": 0.058,
+        "note": "v3 allow_unknown 1.5x, no clearance/no r filter; UNSAFE comparison only; never default"
+      },
+      "ui": {
+        "reason_code": "start_insufficient_clearance",
+        "severity": "error",
+        "message_zh": "✕ 无法从当前位置安全规划：距障碍仅 0.113 m < 机器人半径 0.30 m（相机位于托盘/格栅上方）。请移至安全子区（S0 距相机 1.615 m）或调整视角。"
+      }
+    },
+    {
+      "id": "D2_cam_to_unknown",
+      "group": "camera_start_priority",
+      "scene": "nearfield_scene_camera_start_refused",
+      "start": [
+        32,
+        2
+      ],
+      "goal": [
+        64,
+        29
+      ],
+      "start_label": "CAM",
+      "goal_label": "unknown 64,29",
+      "start_info": {
+        "cell": [
+          32,
+          2
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 1.4142,
+        "clearance_m": 0.1129,
+        "clearance_m_3dp": 0.113,
+        "passable": false,
+        "class": "inflated",
+        "component": null
+      },
+      "goal_info": {
+        "cell": [
+          64,
+          29
+        ],
+        "out_of_bounds": false,
+        "state": 0,
+        "edt_cells": 7.6158,
+        "clearance_m": 0.6082,
+        "clearance_m_3dp": 0.608,
+        "passable": false,
+        "class": "unknown",
+        "component": null
+      },
+      "note": "相机起点拒绝优先于 goal unknown",
+      "expected_esdf": {
+        "reached": false,
+        "status": "start_not_passable",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 0,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null
+      },
+      "smoothed": null,
+      "v3_unsafe_reference": {
+        "reached": true,
+        "status": "ok",
+        "n_cells": 34,
+        "cells": [
+          [
+            32,
+            2
+          ],
+          [
+            33,
+            3
+          ],
+          [
+            34,
+            3
+          ],
+          [
+            35,
+            4
+          ],
+          [
+            36,
+            5
+          ],
+          [
+            37,
+            6
+          ],
+          [
+            38,
+            7
+          ],
+          [
+            39,
+            8
+          ],
+          [
+            40,
+            8
+          ],
+          [
+            41,
+            8
+          ],
+          [
+            42,
+            9
+          ],
+          [
+            43,
+            10
+          ],
+          [
+            44,
+            10
+          ],
+          [
+            45,
+            11
+          ],
+          [
+            46,
+            12
+          ],
+          [
+            47,
+            12
+          ],
+          [
+            48,
+            13
+          ],
+          [
+            49,
+            14
+          ],
+          [
+            50,
+            15
+          ],
+          [
+            51,
+            15
+          ],
+          [
+            51,
+            16
+          ],
+          [
+            52,
+            17
+          ],
+          [
+            53,
+            18
+          ],
+          [
+            54,
+            19
+          ],
+          [
+            55,
+            20
+          ],
+          [
+            56,
+            21
+          ],
+          [
+            57,
+            22
+          ],
+          [
+            58,
+            23
+          ],
+          [
+            59,
+            24
+          ],
+          [
+            60,
+            25
+          ],
+          [
+            61,
+            26
+          ],
+          [
+            62,
+            27
+          ],
+          [
+            63,
+            28
+          ],
+          [
+            64,
+            29
+          ]
+        ],
+        "expanded": 140,
+        "path_sha16": "c7eda080d0c2c3a9",
+        "path_length_m": 3.4952,
+        "min_clearance_m": 0.0799,
+        "min_clearance_cells": 1.0,
+        "unknown_cells_on_path": 5,
+        "unknown_fraction": 0.1471,
+        "note": "v3 allow_unknown 1.5x, no clearance/no r filter; UNSAFE comparison only; never default"
+      },
+      "ui": {
+        "reason_code": "start_insufficient_clearance",
+        "severity": "error",
+        "message_zh": "✕ 无法从当前位置安全规划：距障碍仅 0.113 m < 机器人半径 0.30 m（相机位于托盘/格栅上方）。请移至安全子区（S0 距相机 1.615 m）或调整视角。"
+      }
+    },
+    {
+      "id": "D3_cam_to_occupied",
+      "group": "camera_start_priority",
+      "scene": "nearfield_scene_camera_start_refused",
+      "start": [
+        32,
+        2
+      ],
+      "goal": [
+        41,
+        45
+      ],
+      "start_label": "CAM",
+      "goal_label": "occupied 41,45",
+      "start_info": {
+        "cell": [
+          32,
+          2
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 1.4142,
+        "clearance_m": 0.1129,
+        "clearance_m_3dp": 0.113,
+        "passable": false,
+        "class": "inflated",
+        "component": null
+      },
+      "goal_info": {
+        "cell": [
+          41,
+          45
+        ],
+        "out_of_bounds": false,
+        "state": 2,
+        "edt_cells": 0.0,
+        "clearance_m": 0.0,
+        "clearance_m_3dp": 0.0,
+        "passable": false,
+        "class": "occupied",
+        "component": null
+      },
+      "note": "相机起点拒绝优先于 goal occupied（ESDF start_not_passable；v3 为 goal_not_passable）",
+      "expected_esdf": {
+        "reached": false,
+        "status": "start_not_passable",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 0,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null
+      },
+      "smoothed": null,
+      "v3_unsafe_reference": {
+        "reached": false,
+        "status": "goal_not_passable",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 0,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null,
+        "note": "v3 allow_unknown 1.5x, no clearance/no r filter; UNSAFE comparison only; never default"
+      },
+      "ui": {
+        "reason_code": "start_insufficient_clearance",
+        "severity": "error",
+        "message_zh": "✕ 无法从当前位置安全规划：距障碍仅 0.113 m < 机器人半径 0.30 m（相机位于托盘/格栅上方）。请移至安全子区（S0 距相机 1.615 m）或调整视角。"
+      }
+    },
+    {
+      "id": "D4_cam_to_inflated",
+      "group": "camera_start_priority",
+      "scene": "nearfield_scene_camera_start_refused",
+      "start": [
+        32,
+        2
+      ],
+      "goal": [
+        34,
+        22
+      ],
+      "start_label": "CAM",
+      "goal_label": "inflated 34,22",
+      "start_info": {
+        "cell": [
+          32,
+          2
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 1.4142,
+        "clearance_m": 0.1129,
+        "clearance_m_3dp": 0.113,
+        "passable": false,
+        "class": "inflated",
+        "component": null
+      },
+      "goal_info": {
+        "cell": [
+          34,
+          22
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 3.6056,
+        "clearance_m": 0.2879,
+        "clearance_m_3dp": 0.288,
+        "passable": false,
+        "class": "inflated",
+        "component": null
+      },
+      "note": "相机起点拒绝优先于 goal inflated",
+      "expected_esdf": {
+        "reached": false,
+        "status": "start_not_passable",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 0,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null
+      },
+      "smoothed": null,
+      "v3_unsafe_reference": {
+        "reached": true,
+        "status": "ok",
+        "n_cells": 31,
+        "cells": [
+          [
+            32,
+            2
+          ],
+          [
+            31,
+            2
+          ],
+          [
+            30,
+            2
+          ],
+          [
+            30,
+            3
+          ],
+          [
+            29,
+            4
+          ],
+          [
+            28,
+            4
+          ],
+          [
+            27,
+            5
+          ],
+          [
+            26,
+            6
+          ],
+          [
+            25,
+            7
+          ],
+          [
+            24,
+            8
+          ],
+          [
+            24,
+            9
+          ],
+          [
+            23,
+            10
+          ],
+          [
+            22,
+            11
+          ],
+          [
+            21,
+            12
+          ],
+          [
+            21,
+            13
+          ],
+          [
+            21,
+            14
+          ],
+          [
+            22,
+            15
+          ],
+          [
+            23,
+            16
+          ],
+          [
+            24,
+            17
+          ],
+          [
+            25,
+            18
+          ],
+          [
+            26,
+            19
+          ],
+          [
+            27,
+            20
+          ],
+          [
+            27,
+            21
+          ],
+          [
+            27,
+            22
+          ],
+          [
+            28,
+            22
+          ],
+          [
+            29,
+            22
+          ],
+          [
+            30,
+            22
+          ],
+          [
+            31,
+            22
+          ],
+          [
+            32,
+            22
+          ],
+          [
+            33,
+            22
+          ],
+          [
+            34,
+            22
+          ]
+        ],
+        "expanded": 222,
+        "path_sha16": "5090a2b47ff76295",
+        "path_length_m": 2.8587,
+        "min_clearance_m": 0.0799,
+        "min_clearance_cells": 1.0,
+        "unknown_cells_on_path": 1,
+        "unknown_fraction": 0.0323,
+        "note": "v3 allow_unknown 1.5x, no clearance/no r filter; UNSAFE comparison only; never default"
+      },
+      "ui": {
+        "reason_code": "start_insufficient_clearance",
+        "severity": "error",
+        "message_zh": "✕ 无法从当前位置安全规划：距障碍仅 0.113 m < 机器人半径 0.30 m（相机位于托盘/格栅上方）。请移至安全子区（S0 距相机 1.615 m）或调整视角。"
+      }
+    },
+    {
+      "id": "D5_cam_to_CAM",
+      "group": "camera_start_priority",
+      "scene": "nearfield_scene_camera_start_refused",
+      "start": [
+        32,
+        2
+      ],
+      "goal": [
+        32,
+        2
+      ],
+      "start_label": "CAM",
+      "goal_label": "CAM 自身",
+      "start_info": {
+        "cell": [
+          32,
+          2
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 1.4142,
+        "clearance_m": 0.1129,
+        "clearance_m_3dp": 0.113,
+        "passable": false,
+        "class": "inflated",
+        "component": null
+      },
+      "goal_info": {
+        "cell": [
+          32,
+          2
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 1.4142,
+        "clearance_m": 0.1129,
+        "clearance_m_3dp": 0.113,
+        "passable": false,
+        "class": "inflated",
+        "component": null
+      },
+      "note": "start==goal 但 start 非 passable → start_not_passable（先于同格）",
+      "expected_esdf": {
+        "reached": false,
+        "status": "start_not_passable",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 0,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null
+      },
+      "smoothed": null,
+      "v3_unsafe_reference": {
+        "reached": true,
+        "status": "ok",
+        "n_cells": 1,
+        "cells": [
+          [
+            32,
+            2
+          ]
+        ],
+        "expanded": 0,
+        "path_sha16": "84eee334bc6a269e",
+        "path_length_m": 0.0,
+        "min_clearance_m": 0.1129,
+        "min_clearance_cells": 1.414,
+        "unknown_cells_on_path": 0,
+        "unknown_fraction": 0.0,
+        "note": "v3 allow_unknown 1.5x, no clearance/no r filter; UNSAFE comparison only; never default"
+      },
+      "ui": {
+        "reason_code": "start_insufficient_clearance",
+        "severity": "error",
+        "message_zh": "✕ 无法从当前位置安全规划：距障碍仅 0.113 m < 机器人半径 0.30 m（相机位于托盘/格栅上方）。请移至安全子区（S0 距相机 1.615 m）或调整视角。"
+      }
+    },
+    {
+      "id": "D6_cam_to_comp1",
+      "group": "camera_start_priority",
+      "scene": "nearfield_scene_camera_start_refused",
+      "start": [
+        32,
+        2
+      ],
+      "goal": [
+        20,
+        57
+      ],
+      "start_label": "CAM",
+      "goal_label": "comp1 20,57",
+      "start_info": {
+        "cell": [
+          32,
+          2
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 1.4142,
+        "clearance_m": 0.1129,
+        "clearance_m_3dp": 0.113,
+        "passable": false,
+        "class": "inflated",
+        "component": null
+      },
+      "goal_info": {
+        "cell": [
+          20,
+          57
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 4.0,
+        "clearance_m": 0.3194,
+        "clearance_m_3dp": 0.319,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 1,
+          "size_cells": 211
+        }
+      },
+      "note": "相机起点拒绝优先于异comp unreachable",
+      "expected_esdf": {
+        "reached": false,
+        "status": "start_not_passable",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 0,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null
+      },
+      "smoothed": null,
+      "v3_unsafe_reference": {
+        "reached": false,
+        "status": "unreachable",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 3537,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null,
+        "note": "v3 allow_unknown 1.5x, no clearance/no r filter; UNSAFE comparison only; never default"
+      },
+      "ui": {
+        "reason_code": "start_insufficient_clearance",
+        "severity": "error",
+        "message_zh": "✕ 无法从当前位置安全规划：距障碍仅 0.113 m < 机器人半径 0.30 m（相机位于托盘/格栅上方）。请移至安全子区（S0 距相机 1.615 m）或调整视角。"
+      }
+    },
+    {
+      "id": "D7_cam_to_OOB",
+      "group": "camera_start_priority",
+      "scene": "nearfield_scene_camera_start_refused",
+      "start": [
+        32,
+        2
+      ],
+      "goal": [
+        94,
+        30
+      ],
+      "start_label": "CAM",
+      "goal_label": "OOB 94,30",
+      "start_info": {
+        "cell": [
+          32,
+          2
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 1.4142,
+        "clearance_m": 0.1129,
+        "clearance_m_3dp": 0.113,
+        "passable": false,
+        "class": "inflated",
+        "component": null
+      },
+      "goal_info": {
+        "cell": [
+          94,
+          30
+        ],
+        "out_of_bounds": true,
+        "state": null,
+        "edt_cells": null,
+        "clearance_m": null,
+        "clearance_m_3dp": null,
+        "passable": false,
+        "class": "out_of_bounds",
+        "component": null
+      },
+      "note": "越界检查先于 start_not_passable → out_of_bounds",
+      "expected_esdf": {
+        "reached": false,
+        "status": "out_of_bounds",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 0,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null
+      },
+      "smoothed": null,
+      "v3_unsafe_reference": {
+        "reached": false,
+        "status": "out_of_bounds",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 0,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null,
+        "note": "v3 allow_unknown 1.5x, no clearance/no r filter; UNSAFE comparison only; never default"
+      },
+      "ui": {
+        "reason_code": "out_of_bounds",
+        "severity": "error",
+        "message_zh": "✕ 目标/起点超出地图范围（合法 i∈[0,93], j∈[0,88]）；未规划。"
+      }
+    },
+    {
+      "id": "E1_S0_to_S0",
+      "group": "boundary",
+      "scene": "nearfield_scene_safe_subarea",
+      "start": [
+        35,
+        22
+      ],
+      "goal": [
+        35,
+        22
+      ],
+      "start_label": "S0",
+      "goal_label": "S0 自身",
+      "start_info": {
+        "cell": [
+          35,
+          22
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 4.2426,
+        "clearance_m": 0.3388,
+        "clearance_m_3dp": 0.339,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 0,
+          "size_cells": 414
+        }
+      },
+      "goal_info": {
+        "cell": [
+          35,
+          22
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 4.2426,
+        "clearance_m": 0.3388,
+        "clearance_m_3dp": 0.339,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 0,
+          "size_cells": 414
+        }
+      },
+      "note": "start==goal 且 passable → ok 1 cell, 0 m, expanded 0",
+      "expected_esdf": {
+        "reached": true,
+        "status": "ok",
+        "n_cells": 1,
+        "cells": [
+          [
+            35,
+            22
+          ]
+        ],
+        "expanded": 0,
+        "path_sha16": "2f5e5ceb3200d519",
+        "path_length_m": 0.0,
+        "min_clearance_m": 0.3388,
+        "min_clearance_cells": 4.243,
+        "unknown_cells_on_path": 0,
+        "unknown_fraction": 0.0
+      },
+      "smoothed": null,
+      "v3_unsafe_reference": {
+        "reached": true,
+        "status": "ok",
+        "n_cells": 1,
+        "cells": [
+          [
+            35,
+            22
+          ]
+        ],
+        "expanded": 0,
+        "path_sha16": "2f5e5ceb3200d519",
+        "path_length_m": 0.0,
+        "min_clearance_m": 0.3388,
+        "min_clearance_cells": 4.243,
+        "unknown_cells_on_path": 0,
+        "unknown_fraction": 0.0,
+        "note": "v3 allow_unknown 1.5x, no clearance/no r filter; UNSAFE comparison only; never default"
+      },
+      "ui": {
+        "reason_code": "ok_same_cell",
+        "severity": "ok",
+        "message_zh": "✓ 已在目标格（无需移动）。"
+      }
+    },
+    {
+      "id": "E2_S0_to_OOB",
+      "group": "boundary",
+      "scene": "nearfield_scene_safe_subarea",
+      "start": [
+        35,
+        22
+      ],
+      "goal": [
+        94,
+        30
+      ],
+      "start_label": "S0",
+      "goal_label": "OOB 94,30",
+      "start_info": {
+        "cell": [
+          35,
+          22
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 4.2426,
+        "clearance_m": 0.3388,
+        "clearance_m_3dp": 0.339,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 0,
+          "size_cells": 414
+        }
+      },
+      "goal_info": {
+        "cell": [
+          94,
+          30
+        ],
+        "out_of_bounds": true,
+        "state": null,
+        "edt_cells": null,
+        "clearance_m": null,
+        "clearance_m_3dp": null,
+        "passable": false,
+        "class": "out_of_bounds",
+        "component": null
+      },
+      "note": "goal 越界 → out_of_bounds",
+      "expected_esdf": {
+        "reached": false,
+        "status": "out_of_bounds",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 0,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null
+      },
+      "smoothed": null,
+      "v3_unsafe_reference": {
+        "reached": false,
+        "status": "out_of_bounds",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 0,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null,
+        "note": "v3 allow_unknown 1.5x, no clearance/no r filter; UNSAFE comparison only; never default"
+      },
+      "ui": {
+        "reason_code": "out_of_bounds",
+        "severity": "error",
+        "message_zh": "✕ 目标/起点超出地图范围（合法 i∈[0,93], j∈[0,88]）；未规划。"
+      }
+    },
+    {
+      "id": "E3_OOBstart_to_G0",
+      "group": "boundary",
+      "scene": "nearfield_scene_safe_subarea",
+      "start": [
+        -1,
+        22
+      ],
+      "goal": [
+        93,
+        64
+      ],
+      "start_label": "OOB start -1,22",
+      "goal_label": "G0",
+      "start_info": {
+        "cell": [
+          -1,
+          22
+        ],
+        "out_of_bounds": true,
+        "state": null,
+        "edt_cells": null,
+        "clearance_m": null,
+        "clearance_m_3dp": null,
+        "passable": false,
+        "class": "out_of_bounds",
+        "component": null
+      },
+      "goal_info": {
+        "cell": [
+          93,
+          64
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 4.4721,
+        "clearance_m": 0.3571,
+        "clearance_m_3dp": 0.357,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 0,
+          "size_cells": 414
+        }
+      },
+      "note": "start 越界 → out_of_bounds",
+      "expected_esdf": {
+        "reached": false,
+        "status": "out_of_bounds",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 0,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null
+      },
+      "smoothed": null,
+      "v3_unsafe_reference": {
+        "reached": false,
+        "status": "out_of_bounds",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 0,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null,
+        "note": "v3 allow_unknown 1.5x, no clearance/no r filter; UNSAFE comparison only; never default"
+      },
+      "ui": {
+        "reason_code": "out_of_bounds",
+        "severity": "error",
+        "message_zh": "✕ 目标/起点超出地图范围（合法 i∈[0,93], j∈[0,88]）；未规划。"
+      }
+    },
+    {
+      "id": "E4_unknown_start_to_G0",
+      "group": "boundary",
+      "scene": "nearfield_scene_safe_subarea",
+      "start": [
+        64,
+        29
+      ],
+      "goal": [
+        93,
+        64
+      ],
+      "start_label": "unknown start 64,29",
+      "goal_label": "G0",
+      "start_info": {
+        "cell": [
+          64,
+          29
+        ],
+        "out_of_bounds": false,
+        "state": 0,
+        "edt_cells": 7.6158,
+        "clearance_m": 0.6082,
+        "clearance_m_3dp": 0.608,
+        "passable": false,
+        "class": "unknown",
+        "component": null
+      },
+      "goal_info": {
+        "cell": [
+          93,
+          64
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 4.4721,
+        "clearance_m": 0.3571,
+        "clearance_m_3dp": 0.357,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 0,
+          "size_cells": 414
+        }
+      },
+      "note": "unknown start → start_not_passable",
+      "expected_esdf": {
+        "reached": false,
+        "status": "start_not_passable",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 0,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null
+      },
+      "smoothed": null,
+      "v3_unsafe_reference": {
+        "reached": true,
+        "status": "ok",
+        "n_cells": 36,
+        "cells": [
+          [
+            64,
+            29
+          ],
+          [
+            64,
+            30
+          ],
+          [
+            65,
+            31
+          ],
+          [
+            66,
+            32
+          ],
+          [
+            67,
+            33
+          ],
+          [
+            68,
+            34
+          ],
+          [
+            69,
+            35
+          ],
+          [
+            70,
+            36
+          ],
+          [
+            71,
+            37
+          ],
+          [
+            72,
+            38
+          ],
+          [
+            73,
+            39
+          ],
+          [
+            74,
+            40
+          ],
+          [
+            75,
+            41
+          ],
+          [
+            76,
+            42
+          ],
+          [
+            77,
+            43
+          ],
+          [
+            78,
+            44
+          ],
+          [
+            79,
+            45
+          ],
+          [
+            80,
+            46
+          ],
+          [
+            80,
+            47
+          ],
+          [
+            80,
+            48
+          ],
+          [
+            80,
+            49
+          ],
+          [
+            81,
+            50
+          ],
+          [
+            82,
+            51
+          ],
+          [
+            83,
+            52
+          ],
+          [
+            84,
+            53
+          ],
+          [
+            85,
+            54
+          ],
+          [
+            86,
+            55
+          ],
+          [
+            87,
+            56
+          ],
+          [
+            88,
+            57
+          ],
+          [
+            89,
+            58
+          ],
+          [
+            90,
+            59
+          ],
+          [
+            91,
+            60
+          ],
+          [
+            92,
+            61
+          ],
+          [
+            92,
+            62
+          ],
+          [
+            92,
+            63
+          ],
+          [
+            93,
+            64
+          ]
+        ],
+        "expanded": 142,
+        "path_sha16": "eca7ef6c036e0e87",
+        "path_length_m": 3.7542,
+        "min_clearance_m": 0.3388,
+        "min_clearance_cells": 4.243,
+        "unknown_cells_on_path": 1,
+        "unknown_fraction": 0.0278,
+        "note": "v3 allow_unknown 1.5x, no clearance/no r filter; UNSAFE comparison only; never default"
+      },
+      "ui": {
+        "reason_code": "start_unknown",
+        "severity": "error",
+        "message_zh": "✕ 起点未观测（unknown），无法安全规划。"
+      }
+    },
+    {
+      "id": "E5_occupied_start_to_G0",
+      "group": "boundary",
+      "scene": "nearfield_scene_safe_subarea",
+      "start": [
+        50,
+        40
+      ],
+      "goal": [
+        93,
+        64
+      ],
+      "start_label": "occupied start 50,40",
+      "goal_label": "G0",
+      "start_info": {
+        "cell": [
+          50,
+          40
+        ],
+        "out_of_bounds": false,
+        "state": 2,
+        "edt_cells": 0.0,
+        "clearance_m": 0.0,
+        "clearance_m_3dp": 0.0,
+        "passable": false,
+        "class": "occupied",
+        "component": null
+      },
+      "goal_info": {
+        "cell": [
+          93,
+          64
+        ],
+        "out_of_bounds": false,
+        "state": 1,
+        "edt_cells": 4.4721,
+        "clearance_m": 0.3571,
+        "clearance_m_3dp": 0.357,
+        "passable": true,
+        "class": "passable",
+        "component": {
+          "index": 0,
+          "size_cells": 414
+        }
+      },
+      "note": "occupied start → start_not_passable",
+      "expected_esdf": {
+        "reached": false,
+        "status": "start_not_passable",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 0,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null
+      },
+      "smoothed": null,
+      "v3_unsafe_reference": {
+        "reached": false,
+        "status": "start_not_passable",
+        "n_cells": 0,
+        "cells": [],
+        "expanded": 0,
+        "path_sha16": "4f53cda18c2baa0c",
+        "path_length_m": null,
+        "min_clearance_m": null,
+        "min_clearance_cells": null,
+        "unknown_cells_on_path": null,
+        "unknown_fraction": null,
+        "note": "v3 allow_unknown 1.5x, no clearance/no r filter; UNSAFE comparison only; never default"
+      },
+      "ui": {
+        "reason_code": "start_occupied",
+        "severity": "error",
+        "message_zh": "✕ 起点位于障碍/占据格（occupied），无法安全规划。"
+      }
+    }
+  ],
+  "smoothed_reference": [
+    {
+      "id": "R1_G0",
+      "goal": [
+        93,
+        64
+      ],
+      "raw": {
+        "n_cells": 64,
+        "path_length_m": 6.2547,
+        "min_clearance_m": 0.3388,
+        "unknown_cells_on_path": 0,
+        "expanded": 324,
+        "path_sha16": "8e25429adb8e834a"
+      },
+      "smoothed": {
+        "n_waypoints": 5,
+        "n_line_cells": 82,
+        "path_length_m": 5.9923,
+        "min_clearance_m": 0.3388,
+        "unknown_fraction": 0.0,
+        "path_sha16": "78912936ef7aa2ac",
+        "preserves_min_clearance": true,
+        "unknown_zero": true
+      }
+    },
+    {
+      "id": "R2_60_30",
+      "goal": [
+        60,
+        30
+      ],
+      "raw": {
+        "n_cells": 26,
+        "path_length_m": 2.261,
+        "min_clearance_m": 0.3388,
+        "unknown_cells_on_path": 0,
+        "expanded": 82,
+        "path_sha16": "7058d70628fbd2fa"
+      },
+      "smoothed": {
+        "n_waypoints": 3,
+        "n_line_cells": 32,
+        "path_length_m": 2.1392,
+        "min_clearance_m": 0.3388,
+        "unknown_fraction": 0.0,
+        "path_sha16": "de7085ee6694a6ed",
+        "preserves_min_clearance": true,
+        "unknown_zero": true
+      }
+    },
+    {
+      "id": "R3_80_50",
+      "goal": [
+        80,
+        50
+      ],
+      "raw": {
+        "n_cells": 50,
+        "path_length_m": 4.7067,
+        "min_clearance_m": 0.3293,
+        "unknown_cells_on_path": 0,
+        "expanded": 260,
+        "path_sha16": "da29671c5268e5d6"
+      },
+      "smoothed": {
+        "n_waypoints": 4,
+        "n_line_cells": 60,
+        "path_length_m": 4.4387,
+        "min_clearance_m": 0.3293,
+        "unknown_fraction": 0.0,
+        "path_sha16": "cac06871f13f5280",
+        "preserves_min_clearance": true,
+        "unknown_zero": true
+      }
+    },
+    {
+      "id": "R4_40_30",
+      "goal": [
+        40,
+        30
+      ],
+      "raw": {
+        "n_cells": 9,
+        "path_length_m": 0.8042,
+        "min_clearance_m": 0.3388,
+        "unknown_cells_on_path": 0,
+        "expanded": 19,
+        "path_sha16": "4a4168e150197eb6"
+      },
+      "smoothed": {
+        "n_waypoints": 2,
+        "n_line_cells": 10,
+        "path_length_m": 0.7534,
+        "min_clearance_m": 0.3388,
+        "unknown_fraction": 0.0,
+        "path_sha16": "57538238211eed54",
+        "preserves_min_clearance": true,
+        "unknown_zero": true
+      }
+    },
+    {
+      "id": "R5_55_30",
+      "goal": [
+        55,
+        30
+      ],
+      "raw": {
+        "n_cells": 21,
+        "path_length_m": 1.8617,
+        "min_clearance_m": 0.3388,
+        "unknown_cells_on_path": 0,
+        "expanded": 61,
+        "path_sha16": "c559fec672979532"
+      },
+      "smoothed": {
+        "n_waypoints": 3,
+        "n_line_cells": 27,
+        "path_length_m": 1.7399,
+        "min_clearance_m": 0.3388,
+        "unknown_fraction": 0.0,
+        "path_sha16": "3034904eacb7a86f",
+        "preserves_min_clearance": true,
+        "unknown_zero": true
+      }
+    }
+  ],
+  "smoothed_algorithm": {
+    "type": "optional clearance-preserving greedy line-of-sight shortcut",
+    "allowed_smooth": "passable AND edt_cells >= raw_path_min_edt - 1e-9  (so min clearance preserved, unknown never entered)",
+    "line_cells": "n=int(max(|dx|,|dy|)*2)+1; for k=0..n: t=k/n; x=round(x0+(x1-x0)*t); y=round(y0+(y1-y0)*t); dedupe consecutive; (Python round = half-even; Java Math.round may differ on ties)",
+    "greedy": "out=[start]; i=0; while i<n-1: j=n-1; while j>i+1 and not all(allowed[y][x] for line_cells(i,j)): j--; out.append(j); i=j",
+    "audit": "min clearance & unknown are computed over ALL cells on the smoothed line (not only waypoints); v3 waypoint min 0.1129 vs line min 0.0799 (must use line)",
+    "authority": "raw path is authoritative for v16/v17 acceptance; smoothed optional; if Java smoothing differs slightly, do not fail raw"
+  },
+  "checks": {
+    "R1_G0_status": true,
+    "R1_G0_n_cells": true,
+    "R1_G0_len": true,
+    "R1_G0_clr": true,
+    "R1_G0_unknown0": true,
+    "R1_G0_expanded": true,
+    "R1_G0_sha": true,
+    "R1_G0_minclr_ge_r": true,
+    "R1_G0_smoothed_len": true,
+    "R1_G0_smoothed_clr": true,
+    "R1_G0_smoothed_unknown0": true,
+    "R1_G0_smoothed_sha": true,
+    "R1_G0_smoothed_preserves": true,
+    "R1_G0_ends": true,
+    "R1_G0_raw_unknown0": true,
+    "R1_G0_raw_clr_ge_r": true,
+    "R1_G0_v3_sha_consistent": true,
+    "R2_60_30_status": true,
+    "R2_60_30_n_cells": true,
+    "R2_60_30_len": true,
+    "R2_60_30_clr": true,
+    "R2_60_30_unknown0": true,
+    "R2_60_30_expanded": true,
+    "R2_60_30_sha": true,
+    "R2_60_30_minclr_ge_r": true,
+    "R2_60_30_smoothed_len": true,
+    "R2_60_30_smoothed_clr": true,
+    "R2_60_30_smoothed_unknown0": true,
+    "R2_60_30_smoothed_sha": true,
+    "R2_60_30_smoothed_preserves": true,
+    "R2_60_30_ends": true,
+    "R2_60_30_raw_unknown0": true,
+    "R2_60_30_raw_clr_ge_r": true,
+    "R2_60_30_v3_sha_consistent": true,
+    "R3_80_50_status": true,
+    "R3_80_50_n_cells": true,
+    "R3_80_50_len": true,
+    "R3_80_50_clr": true,
+    "R3_80_50_unknown0": true,
+    "R3_80_50_expanded": true,
+    "R3_80_50_sha": true,
+    "R3_80_50_minclr_ge_r": true,
+    "R3_80_50_smoothed_len": true,
+    "R3_80_50_smoothed_clr": true,
+    "R3_80_50_smoothed_unknown0": true,
+    "R3_80_50_smoothed_sha": true,
+    "R3_80_50_smoothed_preserves": true,
+    "R3_80_50_ends": true,
+    "R3_80_50_raw_unknown0": true,
+    "R3_80_50_raw_clr_ge_r": true,
+    "R3_80_50_v3_sha_consistent": true,
+    "R4_40_30_status": true,
+    "R4_40_30_n_cells": true,
+    "R4_40_30_len": true,
+    "R4_40_30_clr": true,
+    "R4_40_30_unknown0": true,
+    "R4_40_30_expanded": true,
+    "R4_40_30_sha": true,
+    "R4_40_30_minclr_ge_r": true,
+    "R4_40_30_smoothed_len": true,
+    "R4_40_30_smoothed_clr": true,
+    "R4_40_30_smoothed_unknown0": true,
+    "R4_40_30_smoothed_sha": true,
+    "R4_40_30_smoothed_preserves": true,
+    "R4_40_30_ends": true,
+    "R4_40_30_raw_unknown0": true,
+    "R4_40_30_raw_clr_ge_r": true,
+    "R4_40_30_v3_sha_consistent": true,
+    "R5_55_30_status": true,
+    "R5_55_30_n_cells": true,
+    "R5_55_30_len": true,
+    "R5_55_30_clr": true,
+    "R5_55_30_unknown0": true,
+    "R5_55_30_expanded": true,
+    "R5_55_30_sha": true,
+    "R5_55_30_minclr_ge_r": true,
+    "R5_55_30_smoothed_len": true,
+    "R5_55_30_smoothed_clr": true,
+    "R5_55_30_smoothed_unknown0": true,
+    "R5_55_30_smoothed_sha": true,
+    "R5_55_30_smoothed_preserves": true,
+    "R5_55_30_ends": true,
+    "R5_55_30_raw_unknown0": true,
+    "R5_55_30_raw_clr_ge_r": true,
+    "R5_55_30_v3_sha_consistent": true,
+    "U1_comp211_20_57_status": true,
+    "U1_comp211_20_57_goal_passable": true,
+    "U1_comp211_20_57_expanded": true,
+    "U1_comp211_20_57_path_empty": true,
+    "U2_comp211_0_67_status": true,
+    "U2_comp211_0_67_goal_passable": true,
+    "U2_comp211_0_67_expanded": true,
+    "U2_comp211_0_67_path_empty": true,
+    "U3_comp83_18_13_status": true,
+    "U3_comp83_18_13_goal_passable": true,
+    "U3_comp83_18_13_expanded": true,
+    "U3_comp83_18_13_path_empty": true,
+    "U3_comp83_18_13_v3_sha_consistent": true,
+    "U4_comp9_50_88_status": true,
+    "U4_comp9_50_88_goal_passable": true,
+    "U4_comp9_50_88_expanded": true,
+    "U4_comp9_50_88_path_empty": true,
+    "C1_inflated_34_22_status": true,
+    "C1_inflated_34_22_goal_not_passable": true,
+    "C1_inflated_34_22_expanded0": true,
+    "C1_inflated_34_22_v3_sha_consistent": true,
+    "C2_inflated_93_65_status": true,
+    "C2_inflated_93_65_goal_not_passable": true,
+    "C2_inflated_93_65_expanded0": true,
+    "C2_inflated_93_65_v3_sha_consistent": true,
+    "C3_inflated_33_2_status": true,
+    "C3_inflated_33_2_goal_not_passable": true,
+    "C3_inflated_33_2_expanded0": true,
+    "C3_inflated_33_2_v3_sha_consistent": true,
+    "C4_inflated_32_2_CAM_status": true,
+    "C4_inflated_32_2_CAM_goal_not_passable": true,
+    "C4_inflated_32_2_CAM_expanded0": true,
+    "C4_inflated_32_2_CAM_v3_sha_consistent": true,
+    "C5_unknown_64_29_status": true,
+    "C5_unknown_64_29_goal_not_passable": true,
+    "C5_unknown_64_29_expanded0": true,
+    "C5_unknown_64_29_v3_sha_consistent": true,
+    "C6_unknown_43_9_status": true,
+    "C6_unknown_43_9_goal_not_passable": true,
+    "C6_unknown_43_9_expanded0": true,
+    "C6_unknown_43_9_v3_sha_consistent": true,
+    "C7_occupied_50_40_status": true,
+    "C7_occupied_50_40_goal_not_passable": true,
+    "C7_occupied_50_40_expanded0": true,
+    "C8_occupied_35_40_status": true,
+    "C8_occupied_35_40_goal_not_passable": true,
+    "C8_occupied_35_40_expanded0": true,
+    "C9_occupied_41_45_status": true,
+    "C9_occupied_41_45_goal_not_passable": true,
+    "C9_occupied_41_45_expanded0": true,
+    "C10_occupied_47_44_status": true,
+    "C10_occupied_47_44_goal_not_passable": true,
+    "C10_occupied_47_44_expanded0": true,
+    "D0_cam_to_S0_status": true,
+    "D0_cam_to_S0_expanded0": true,
+    "D0_cam_to_S0_start_first": true,
+    "D0_cam_to_S0_v3_sha_consistent": true,
+    "D1_cam_to_G0_status": true,
+    "D1_cam_to_G0_expanded0": true,
+    "D1_cam_to_G0_start_first": true,
+    "D1_cam_to_G0_v3_sha_consistent": true,
+    "D2_cam_to_unknown_status": true,
+    "D2_cam_to_unknown_expanded0": true,
+    "D2_cam_to_unknown_start_first": true,
+    "D2_cam_to_unknown_v3_sha_consistent": true,
+    "D3_cam_to_occupied_status": true,
+    "D3_cam_to_occupied_expanded0": true,
+    "D3_cam_to_occupied_start_first": true,
+    "D4_cam_to_inflated_status": true,
+    "D4_cam_to_inflated_expanded0": true,
+    "D4_cam_to_inflated_start_first": true,
+    "D4_cam_to_inflated_v3_sha_consistent": true,
+    "D5_cam_to_CAM_status": true,
+    "D5_cam_to_CAM_expanded0": true,
+    "D5_cam_to_CAM_start_first": true,
+    "D5_cam_to_CAM_v3_sha_consistent": true,
+    "D6_cam_to_comp1_status": true,
+    "D6_cam_to_comp1_expanded0": true,
+    "D6_cam_to_comp1_start_first": true,
+    "D7_cam_to_OOB_status": true,
+    "D7_cam_to_OOB_expanded0": true,
+    "D7_cam_to_OOB_oob": true,
+    "E1_S0_to_S0_status": true,
+    "E1_S0_to_S0_samecell": true,
+    "E1_S0_to_S0_ends": true,
+    "E1_S0_to_S0_raw_unknown0": true,
+    "E1_S0_to_S0_raw_clr_ge_r": true,
+    "E1_S0_to_S0_v3_sha_consistent": true,
+    "E2_S0_to_OOB_status": true,
+    "E2_S0_to_OOB_oob": true,
+    "E3_OOBstart_to_G0_status": true,
+    "E3_OOBstart_to_G0_oob": true,
+    "E4_unknown_start_to_G0_status": true,
+    "E4_unknown_start_to_G0_start_reason": true,
+    "E4_unknown_start_to_G0_v3_sha_consistent": true,
+    "E5_occupied_start_to_G0_status": true,
+    "E5_occupied_start_to_G0_start_reason": true,
+    "default_s0_g0_64_6.2547_0.3388_0_324": true,
+    "default_s0_g0_smoothed_5.9923_0.3388_0": true,
+    "v3_cam_s0_32_2.9386_0.0799_1_237": true,
+    "suggest_50_40_occupied": true,
+    "suggest_35_40_occupied": true,
+    "touch_roundtrip_all": true,
+    "touch_oob": true
+  },
+  "all_match": true,
+  "failed_checks": [],
+  "v3_warning": "v3_unsafe_reference (allow_unknown 1.5x, no clearance) is NOT safe and must never be the default; it is provided only for contrast (e.g., v3 reaches comp2/targets while ESDF refuses/unreachable)."
+}

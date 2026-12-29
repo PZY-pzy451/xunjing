@@ -1,0 +1,3520 @@
+{
+  "schema": "xunjing.dense_nav.nearfield_metrics.v1",
+  "generated_at": "2026-12-28T23:19:42",
+  "task": "task-41 (C3)",
+  "host": {
+    "python": "bundled 3.12 + numpy/Pillow",
+    "wall_seconds": 11.68
+  },
+  "summary": {
+    "gravity_up_vo": [
+      -0.03175,
+      -0.94922,
+      -0.31301
+    ],
+    "up_angle_vs_old_camera_prior_deg": 20.63,
+    "metric_scale_m_per_unit": 0.15971,
+    "scale_anchor": "EuRoC GT Sim3 (49 poses); pos RMS 0.0101m; orientation residual 0.65deg",
+    "ground_inlier_area_units2_before_after": [
+      5.95,
+      40.35
+    ],
+    "camera_height_m_before_after": [
+      {
+        "min": 0.14,
+        "mean": 0.38,
+        "max": 0.61
+      },
+      {
+        "min": 0.647,
+        "mean": 0.891,
+        "max": 1.13
+      }
+    ],
+    "camera_cells_free_before_after": [
+      0,
+      57
+    ],
+    "free_occ_unknown_after": {
+      "free": 1945,
+      "occupied": 3278,
+      "unknown": 3143,
+      "total": 8366,
+      "free_fraction": 0.2325,
+      "occupied_fraction": 0.3918,
+      "unknown_fraction": 0.3757,
+      "camera_cells_free": 57,
+      "camera_unique_cells": 1,
+      "camera_cells_ray_free": 57,
+      "camera_cells_ground_support": 0,
+      "mesh_occupied_cells": 1021,
+      "ray_obstacle_cells_above_threshold": 3180,
+      "ground_support_cells": 899
+    },
+    "camera_start_clearance_m": 0.113,
+    "camera_start_passable": false,
+    "strict_esdf_from_camera_start": "start_not_passable (clearance 0.113m < robot r=0.30m; camera is held above/next to pallet+grating)",
+    "nearest_passable_cell_to_camera": {
+      "cell": [
+        18,
+        13
+      ],
+      "dist_m": 1.422,
+      "clearance_m": 0.319,
+      "component_cells": 83
+    },
+    "safe_subarea": {
+      "0": {
+        "size_cells": 414,
+        "nearest_dist_m": 1.615,
+        "nearest_cell": [
+          35,
+          22
+        ],
+        "farthest_cell": [
+          93,
+          64
+        ]
+      },
+      "1": {
+        "size_cells": 211,
+        "nearest_dist_m": 4.495,
+        "nearest_cell": [
+          20,
+          57
+        ],
+        "farthest_cell": [
+          0,
+          67
+        ]
+      },
+      "2": {
+        "size_cells": 83,
+        "nearest_dist_m": 1.422,
+        "nearest_cell": [
+          18,
+          13
+        ],
+        "farthest_cell": [
+          2,
+          33
+        ]
+      },
+      "3": {
+        "size_cells": 9,
+        "nearest_dist_m": 6.46,
+        "nearest_cell": [
+          44,
+          82
+        ],
+        "farthest_cell": [
+          50,
+          88
+        ]
+      }
+    },
+    "micro_robot_r0.09": {
+      "robot_radius_m": 0.09,
+      "start_passable": true,
+      "start_component_cells": 18,
+      "bfs_steps_to_farthest": 10
+    },
+    "v3_from_camera_to_safe_subarea": {
+      "reached": true,
+      "status": "ok",
+      "path_length_m": 2.9386,
+      "min_clearance_m": 0.0799,
+      "unknown_fraction": 0.0312,
+      "expanded": 237
+    },
+    "safe_subarea_comp0_esdf": {
+      "reached": true,
+      "path_length_m": 6.2547,
+      "smoothed_length_m": 5.9923,
+      "min_clearance_m": 0.3388,
+      "unknown_fraction": 0.0,
+      "expanded": 324
+    },
+    "safe_subarea_comp0_v3": {
+      "reached": true,
+      "path_length_m": 6.0208,
+      "min_clearance_m": 0.1786,
+      "unknown_fraction": 0.0,
+      "expanded": 164
+    }
+  },
+  "anchor": {
+    "gt_source": "EuRoC MH01 state_groundtruth_estimate0 + cam0/sensor.yaml T_BS (calibration); used ONLY for gravity orientation & metric scale anchor, NOT for planning/evaluation",
+    "n_gt_poses_matched": 49,
+    "frames_with_gt": [
+      23,
+      119
+    ],
+    "gt_world_up": [
+      0,
+      0,
+      1
+    ],
+    "R_vo_to_gt": [
+      [
+        0.34992,
+        0.2828,
+        -0.89308
+      ],
+      [
+        0.93624,
+        -0.13788,
+        0.32317
+      ],
+      [
+        -0.03175,
+        -0.94922,
+        -0.31301
+      ]
+    ],
+    "orientation_residual_deg": {
+      "mean": 0.651,
+      "max": 1.63
+    },
+    "up_gravity_vo": [
+      -0.03175,
+      -0.94922,
+      -0.31301
+    ],
+    "up_camera_prior_vo": [
+      -0.02159,
+      -0.99891,
+      0.04145
+    ],
+    "up_angle_deg_gravity_vs_camera_prior": 20.63,
+    "metric_scale_m_per_vo_unit": 0.15971,
+    "sim3_rotation_vs_orient_align_deg": 4.83,
+    "sim3_position_residual_m": {
+      "rms": 0.0101,
+      "max": 0.0176
+    },
+    "path_length_vo_units": 14.7,
+    "path_length_gt_m": 2.345,
+    "path_length_vo_x_s_m": 2.348,
+    "gt_camera_z_range_m": [
+      0.649,
+      1.125,
+      0.901
+    ],
+    "manual_anchor_alternatives": {
+      "s_if_mean_cam_height_0.90m": 0.16129,
+      "s_if_mean_cam_height_1.00m": 0.17921,
+      "implied_mean_cam_height_at_gt_s_m": 0.891,
+      "note": "if only a known camera height H_m is available: s_H = H_m / mean_camera_height_units (mean 5.58 units with gravity up); GT s=0.15971 -> 0.891 m"
+    }
+  },
+  "ground_estimate": {
+    "normal": [
+      -0.03175,
+      -0.94922,
+      -0.31301
+    ],
+    "offset_d": -5.9088,
+    "height_definition": "height(p) = normal . p - offset_d (VO units); ground plane at h=0",
+    "method": "RANSAC offset on gravity-up-aligned mesh faces (n.up>0.8, area-weighted) below all cameras; inlier band +-0.35 units; up from EuRoC GT gravity anchor",
+    "inlier_faces": 1583,
+    "inlier_area_units2": 40.35,
+    "inlier_area_m2": 1.029,
+    "inlier_centroid_world": [
+      4.7,
+      -1.251,
+      22.218
+    ],
+    "inlier_extent_min": [
+      -12.0,
+      -7.51,
+      7.1
+    ],
+    "inlier_extent_max": [
+      29.01,
+      3.56,
+      38.13
+    ],
+    "camera_height_units": {
+      "min": 4.05,
+      "mean": 5.58,
+      "max": 7.08
+    },
+    "camera_height_m": {
+      "min": 0.647,
+      "mean": 0.891,
+      "max": 1.13
+    },
+    "gt_camera_z_range_m": [
+      0.649,
+      1.125,
+      0.901
+    ],
+    "old_camera_prior_comparison": {
+      "up_camera_prior_vo": [
+        -0.02159,
+        -0.99891,
+        0.04145
+      ],
+      "ground_offset_prior_units": -2.6737,
+      "inlier_faces": 245,
+      "inlier_area_units2": 5.95,
+      "camera_height_units": {
+        "min": 0.87,
+        "mean": 2.36,
+        "max": 3.83
+      },
+      "camera_height_m_if_scaled": {
+        "min": 0.14,
+        "mean": 0.38,
+        "max": 0.61
+      },
+      "note": "v4 assumption up~-y was 20.63 deg off gravity: ground inliers 5.95->40.35 units^2, camera heights 0.14-0.61m (wrong) -> 0.65-1.13m (matches GT)"
+    }
+  },
+  "grid_stats": {
+    "cols": 94,
+    "rows": 89,
+    "cell_units": 0.5,
+    "cell_m": 0.07985,
+    "origin": [
+      -16.0622,
+      6.47055,
+      0.88432
+    ],
+    "u_axis": [
+      0.999496,
+      -0.030153,
+      -0.009943
+    ],
+    "v_axis": [
+      0.0,
+      -0.313168,
+      0.949698
+    ],
+    "up_axis": [
+      -0.03175,
+      -0.949219,
+      -0.31301
+    ],
+    "plan_bounds_units": {
+      "s": [
+        -16.258,
+        30.347
+      ],
+      "t": [
+        -1.187,
+        42.852
+      ]
+    },
+    "frame": "gravity-aligned 2D plan frame: u=proj_x (approx world +x), v=up x u, up = gravity anchor; origin on ground plane",
+    "height_band_m": [
+      0.2,
+      2.0
+    ],
+    "ground_band_m": 0.15,
+    "height_band_units": [
+      1.252,
+      12.523
+    ],
+    "ground_band_units": 0.939,
+    "robot_radius_m": 0.3,
+    "robot_radius_units": 1.8784,
+    "robot_radius_cells": 3.757,
+    "clearance_definition": "exact Euclidean distance transform to nearest occupied cell centre; clearance_m = edt_cells*cell_units*s; passable = free & edt_cells > robot_radius_cells; unknown blocked in ESDF planner",
+    "ray_carving": {
+      "ray_stride_px": 6,
+      "ray_samples_per_ray": 64,
+      "rays_total": 553901,
+      "rays_floor": 179656,
+      "rays_band": 352889,
+      "rays_vertical_obstacle": 174307,
+      "rays_high": 2077,
+      "rays_low_ignored": 105827,
+      "normal_gate": "vertical-ish surfaces only for obstacle endpoints: |normal.up| <= 0.70 (estimated from depth-grid cross products; unreliable normals treated as horizontal/non-obstacle); floor endpoints -> free",
+      "obstacle_endpoint_min_hits": 8,
+      "obstacle_endpoint_hits_quantiles": [
+        18,
+        44,
+        107,
+        181,
+        292,
+        497
+      ],
+      "free_space_definition": "cells crossed by 2D projections (ground plane) of rays ending on floor/band/high; unknown never marked free; obstacles override free",
+      "caveat": "2D projection approximation: depth rays passing above low obstacles can still carve their ground projection; MiDaS aligned depth is noisy/non-metric (per-frame scale instability from v4); not a conservative 3D proof"
+    },
+    "before_ray_carving_mesh_plus_gravity": {
+      "free": 680,
+      "occupied": 1021,
+      "unknown": 6665,
+      "camera_cells_free": 0,
+      "largest_free_component_cells": 553
+    },
+    "after_ray_carving": {
+      "free": 1945,
+      "occupied": 3278,
+      "unknown": 3143,
+      "total": 8366,
+      "free_fraction": 0.2325,
+      "occupied_fraction": 0.3918,
+      "unknown_fraction": 0.3757,
+      "camera_cells_free": 57,
+      "camera_unique_cells": 1,
+      "camera_cells_ray_free": 57,
+      "camera_cells_ground_support": 0,
+      "mesh_occupied_cells": 1021,
+      "ray_obstacle_cells_above_threshold": 3180,
+      "ground_support_cells": 899
+    },
+    "camera_start": {
+      "cell": [
+        32,
+        2
+      ],
+      "state": 1,
+      "edt_cells": 1.414,
+      "clearance_m": 0.113,
+      "passable": false,
+      "robot_radius_m": 0.3,
+      "camera_height_m": {
+        "min": 0.647,
+        "mean": 0.891,
+        "max": 1.13
+      }
+    },
+    "camera_ground_motion": {
+      "plan_span_s_units": 0.284,
+      "plan_span_t_units": 0.363,
+      "ground_path_length_units": 2.51,
+      "ground_path_length_m": 0.401
+    },
+    "free_components_top": [
+      1313,
+      586,
+      11,
+      10,
+      9,
+      3,
+      3,
+      2
+    ],
+    "passable_components_top": [
+      414,
+      211,
+      83,
+      9
+    ],
+    "largest_free_component_cells": 1313,
+    "largest_passable_component_cells": 414,
+    "esdf_max_m": 3.537,
+    "inflated_cells": 1228,
+    "passable_cells": 717
+  },
+  "diagnostics": {
+    "near_field": "keyframe depth + VO poses ray-carving (553,901 rays, stride 6px, 64 samples/ray, 57 keyframes; vertical-normal gate |n.up|<=0.70; obstacle hits >=8/cell)",
+    "camera_surroundings": "keyframe_007 image shows wooden pallet/workbench (lower right) and metal grating (lower left) directly in front of/below the camera; near-field obstacles are real depth observations -> camera ground projection is a cluttered pocket",
+    "camera_cells_free_before_raycarve": 0,
+    "camera_cells_free_after_raycarve": 57,
+    "camera_start_clearance_m": 0.113,
+    "camera_start_state": 1,
+    "camera_start_passable_r0.30": false,
+    "missing_unknown_cells": 3143,
+    "unknown_fraction": 0.3757,
+    "unknown_note": "unknown = no mesh ground/obstacle support, no ray coverage, or below-ground/low-depth rays ignored (n_low rays); never guessed free. Largest unknown area is outside the 57-keyframe ray fan / occluded behind observed surfaces.",
+    "safe_subarea_components": [
+      {
+        "comp_index": 0,
+        "size_cells": 414,
+        "area_m2": 2.64,
+        "nearest_to_camera_cell": [
+          35,
+          22
+        ],
+        "nearest_dist_m": 1.615,
+        "nearest_clearance_m": 0.339,
+        "farthest_cell": [
+          93,
+          64
+        ],
+        "farthest_clearance_m": 0.357,
+        "bfs_steps": 61,
+        "bbox_cells_i": [
+          30,
+          93
+        ],
+        "bbox_cells_j": [
+          22,
+          64
+        ]
+      },
+      {
+        "comp_index": 1,
+        "size_cells": 211,
+        "area_m2": 1.346,
+        "nearest_to_camera_cell": [
+          20,
+          57
+        ],
+        "nearest_dist_m": 4.495,
+        "nearest_clearance_m": 0.319,
+        "farthest_cell": [
+          0,
+          67
+        ],
+        "farthest_clearance_m": 0.559,
+        "bfs_steps": 21,
+        "bbox_cells_i": [
+          0,
+          24
+        ],
+        "bbox_cells_j": [
+          57,
+          71
+        ]
+      },
+      {
+        "comp_index": 2,
+        "size_cells": 83,
+        "area_m2": 0.529,
+        "nearest_to_camera_cell": [
+          18,
+          13
+        ],
+        "nearest_dist_m": 1.422,
+        "nearest_clearance_m": 0.319,
+        "farthest_cell": [
+          2,
+          33
+        ],
+        "farthest_clearance_m": 0.339,
+        "bfs_steps": 20,
+        "bbox_cells_i": [
+          2,
+          18
+        ],
+        "bbox_cells_j": [
+          13,
+          33
+        ]
+      },
+      {
+        "comp_index": 3,
+        "size_cells": 9,
+        "area_m2": 0.057,
+        "nearest_to_camera_cell": [
+          44,
+          82
+        ],
+        "nearest_dist_m": 6.46,
+        "nearest_clearance_m": 0.339,
+        "farthest_cell": [
+          50,
+          88
+        ],
+        "farthest_clearance_m": 0.339,
+        "bfs_steps": 6,
+        "bbox_cells_i": [
+          44,
+          50
+        ],
+        "bbox_cells_j": [
+          82,
+          88
+        ]
+      }
+    ],
+    "nearest_passable_cell_to_camera": {
+      "cell": [
+        18,
+        13
+      ],
+      "dist_m": 1.422,
+      "clearance_m": 0.319,
+      "component_cells": 83
+    },
+    "micro_robot": {
+      "robot_radius_m": 0.09,
+      "start_passable": true,
+      "start_component_cells": 18,
+      "bfs_steps_to_farthest": 10
+    }
+  },
+  "scenarios": [
+    {
+      "id": "N1_camera_start_to_safe_subarea_entry",
+      "description": "real camera start cell -> entry cell of largest strict-passable subarea (nearest cell in comp0 to camera); tests strict safe navigation from the actual camera pose. ESDF refuses because camera-cell clearance 0.113m < 0.30m (camera held above/next to pallet+grating). v3 allow_unknown squeezes through.",
+      "start": {
+        "cell": [
+          32,
+          2
+        ],
+        "world": [
+          0.1796,
+          5.5891,
+          1.9099
+        ],
+        "state": 1,
+        "clearance_m": 0.113
+      },
+      "goal": {
+        "cell": [
+          35,
+          22
+        ],
+        "world": [
+          1.6788,
+          2.4122,
+          11.3919
+        ],
+        "state": 1,
+        "clearance_m": 0.339
+      },
+      "planners": {
+        "esdf": {
+          "reached": false,
+          "status": "start_not_passable",
+          "expanded": 0,
+          "time_ms": 0.006,
+          "path_cost": 0.0,
+          "n_cells": 0,
+          "path_length_units": null,
+          "path_length_m": null,
+          "smoothed_length_m": null,
+          "min_clearance_m": null,
+          "min_clearance_units": null,
+          "min_clearance_cells": null,
+          "unknown_cells_on_path": null,
+          "unknown_fraction": null,
+          "planner": "esdf_clearance_astar_new",
+          "options": {
+            "robot_radius_m": 0.3,
+            "robot_radius_units": 1.8784,
+            "robot_radius_cells": 3.757,
+            "clearance_weight": 2.0,
+            "preferred_clearance_cells": 6.757,
+            "unknown_allowed": false,
+            "allow_diagonal": true,
+            "allow_corner_cutting": false
+          }
+        },
+        "v3": {
+          "reached": true,
+          "status": "ok",
+          "expanded": 237,
+          "time_ms": 5.133,
+          "path_cost": 37.299,
+          "n_cells": 32,
+          "path_length_units": 18.3995,
+          "path_length_m": 2.9386,
+          "smoothed_length_units": 17.123,
+          "smoothed_length_m": 2.7347,
+          "min_clearance_units": 0.5,
+          "min_clearance_m": 0.0799,
+          "min_clearance_cells": 1.0,
+          "smoothed_min_clearance_m": 0.0799,
+          "unknown_cells_on_path": 1,
+          "unknown_fraction": 0.0312,
+          "smoothed_unknown_fraction": 0.0571,
+          "cells": [
+            [
+              32,
+              2
+            ],
+            [
+              31,
+              2
+            ],
+            [
+              30,
+              2
+            ],
+            [
+              30,
+              3
+            ],
+            [
+              29,
+              4
+            ],
+            [
+              28,
+              4
+            ],
+            [
+              27,
+              5
+            ],
+            [
+              26,
+              6
+            ],
+            [
+              25,
+              7
+            ],
+            [
+              24,
+              8
+            ],
+            [
+              24,
+              9
+            ],
+            [
+              23,
+              10
+            ],
+            [
+              22,
+              11
+            ],
+            [
+              21,
+              12
+            ],
+            [
+              21,
+              13
+            ],
+            [
+              21,
+              14
+            ],
+            [
+              22,
+              15
+            ],
+            [
+              23,
+              16
+            ],
+            [
+              24,
+              17
+            ],
+            [
+              25,
+              18
+            ],
+            [
+              26,
+              19
+            ],
+            [
+              27,
+              20
+            ],
+            [
+              27,
+              21
+            ],
+            [
+              27,
+              22
+            ],
+            [
+              28,
+              22
+            ],
+            [
+              29,
+              22
+            ],
+            [
+              30,
+              22
+            ],
+            [
+              31,
+              22
+            ],
+            [
+              32,
+              22
+            ],
+            [
+              33,
+              22
+            ],
+            [
+              34,
+              22
+            ],
+            [
+              35,
+              22
+            ]
+          ],
+          "world_points": [
+            [
+              0.1796,
+              5.5891,
+              1.9099
+            ],
+            [
+              -0.3201,
+              5.6042,
+              1.9148
+            ],
+            [
+              -0.8199,
+              5.6193,
+              1.9198
+            ],
+            [
+              -0.8199,
+              5.4627,
+              2.3947
+            ],
+            [
+              -1.3196,
+              5.3212,
+              2.8745
+            ],
+            [
+              -1.8194,
+              5.3362,
+              2.8795
+            ],
+            [
+              -2.3191,
+              5.1947,
+              3.3593
+            ],
+            [
+              -2.8189,
+              5.0532,
+              3.8391
+            ],
+            [
+              -3.3186,
+              4.9117,
+              4.3189
+            ],
+            [
+              -3.8184,
+              4.7702,
+              4.7987
+            ],
+            [
+              -3.8184,
+              4.6136,
+              5.2736
+            ],
+            [
+              -4.3181,
+              4.4721,
+              5.7534
+            ],
+            [
+              -4.8179,
+              4.3306,
+              6.2332
+            ],
+            [
+              -5.3176,
+              4.1891,
+              6.713
+            ],
+            [
+              -5.3176,
+              4.0325,
+              7.1879
+            ],
+            [
+              -5.3176,
+              3.8759,
+              7.6627
+            ],
+            [
+              -4.8179,
+              3.7043,
+              8.1326
+            ],
+            [
+              -4.3181,
+              3.5326,
+              8.6025
+            ],
+            [
+              -3.8184,
+              3.361,
+              9.0724
+            ],
+            [
+              -3.3186,
+              3.1893,
+              9.5423
+            ],
+            [
+              -2.8189,
+              3.0176,
+              10.0121
+            ],
+            [
+              -2.3191,
+              2.846,
+              10.482
+            ],
+            [
+              -2.3191,
+              2.6894,
+              10.9569
+            ],
+            [
+              -2.3191,
+              2.5328,
+              11.4317
+            ],
+            [
+              -1.8194,
+              2.5177,
+              11.4267
+            ],
+            [
+              -1.3196,
+              2.5027,
+              11.4218
+            ],
+            [
+              -0.8199,
+              2.4876,
+              11.4168
+            ],
+            [
+              -0.3201,
+              2.4725,
+              11.4118
+            ],
+            [
+              0.1796,
+              2.4574,
+              11.4068
+            ],
+            [
+              0.6794,
+              2.4424,
+              11.4019
+            ],
+            [
+              1.1791,
+              2.4273,
+              11.3969
+            ],
+            [
+              1.6788,
+              2.4122,
+              11.3919
+            ]
+          ],
+          "smoothed_cells": [
+            [
+              32,
+              2
+            ],
+            [
+              30,
+              2
+            ],
+            [
+              21,
+              12
+            ],
+            [
+              22,
+              15
+            ],
+            [
+              30,
+              22
+            ],
+            [
+              35,
+              22
+            ]
+          ],
+          "smoothed_world_points": [
+            [
+              0.1796,
+              5.5891,
+              1.9099
+            ],
+            [
+              -0.8199,
+              5.6193,
+              1.9198
+            ],
+            [
+              -5.3176,
+              4.1891,
+              6.713
+            ],
+            [
+              -4.8179,
+              3.7043,
+              8.1326
+            ],
+            [
+              -0.8199,
+              2.4876,
+              11.4168
+            ],
+            [
+              1.6788,
+              2.4122,
+              11.3919
+            ]
+          ],
+          "turn_points_smoothed": 4,
+          "planner": "v3_style_occupancy_astar_allow_unknown",
+          "options": {
+            "allow_diagonal": true,
+            "allow_unknown": true,
+            "unknown_cost_multiplier": 1.5,
+            "allow_corner_cutting": false,
+            "heuristic_weight": 1.0,
+            "max_expansions": 300000,
+            "smooth_path": true,
+            "inflation_radius_cells": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "N2_safe_subarea_comp0_route",
+      "description": "largest strict-passable component (r=0.30m): nearest cell to camera -> farthest cell in same component; real ray-carved map; ESDF clearance-aware vs v3",
+      "start": {
+        "cell": [
+          35,
+          22
+        ],
+        "world": [
+          1.6788,
+          2.4122,
+          11.3919
+        ],
+        "state": 1,
+        "clearance_m": 0.339
+      },
+      "goal": {
+        "cell": [
+          93,
+          64
+        ],
+        "world": [
+          30.6642,
+          -5.0388,
+          31.0472
+        ],
+        "state": 1,
+        "clearance_m": 0.357
+      },
+      "planners": {
+        "esdf": {
+          "reached": true,
+          "status": "ok",
+          "expanded": 324,
+          "time_ms": 6.861,
+          "path_cost": 80.1285,
+          "n_cells": 64,
+          "path_length_units": 39.163,
+          "path_length_m": 6.2547,
+          "smoothed_length_units": 37.52,
+          "smoothed_length_m": 5.9923,
+          "min_clearance_units": 2.1213,
+          "min_clearance_m": 0.3388,
+          "min_clearance_cells": 4.243,
+          "smoothed_min_clearance_m": 0.3388,
+          "unknown_cells_on_path": 0,
+          "unknown_fraction": 0.0,
+          "smoothed_unknown_fraction": 0.0,
+          "cells": [
+            [
+              35,
+              22
+            ],
+            [
+              36,
+              23
+            ],
+            [
+              37,
+              24
+            ],
+            [
+              38,
+              25
+            ],
+            [
+              39,
+              26
+            ],
+            [
+              40,
+              27
+            ],
+            [
+              41,
+              28
+            ],
+            [
+              42,
+              28
+            ],
+            [
+              43,
+              28
+            ],
+            [
+              44,
+              29
+            ],
+            [
+              45,
+              29
+            ],
+            [
+              46,
+              29
+            ],
+            [
+              47,
+              29
+            ],
+            [
+              48,
+              30
+            ],
+            [
+              49,
+              30
+            ],
+            [
+              50,
+              30
+            ],
+            [
+              51,
+              30
+            ],
+            [
+              52,
+              30
+            ],
+            [
+              53,
+              30
+            ],
+            [
+              54,
+              30
+            ],
+            [
+              55,
+              30
+            ],
+            [
+              56,
+              30
+            ],
+            [
+              57,
+              30
+            ],
+            [
+              58,
+              30
+            ],
+            [
+              59,
+              30
+            ],
+            [
+              60,
+              30
+            ],
+            [
+              61,
+              30
+            ],
+            [
+              62,
+              30
+            ],
+            [
+              63,
+              30
+            ],
+            [
+              64,
+              31
+            ],
+            [
+              65,
+              31
+            ],
+            [
+              66,
+              32
+            ],
+            [
+              67,
+              33
+            ],
+            [
+              68,
+              34
+            ],
+            [
+              69,
+              35
+            ],
+            [
+              70,
+              36
+            ],
+            [
+              71,
+              37
+            ],
+            [
+              72,
+              38
+            ],
+            [
+              73,
+              39
+            ],
+            [
+              74,
+              40
+            ],
+            [
+              75,
+              41
+            ],
+            [
+              76,
+              42
+            ],
+            [
+              77,
+              43
+            ],
+            [
+              78,
+              44
+            ],
+            [
+              79,
+              45
+            ],
+            [
+              80,
+              46
+            ],
+            [
+              81,
+              47
+            ],
+            [
+              81,
+              48
+            ],
+            [
+              82,
+              49
+            ],
+            [
+              83,
+              50
+            ],
+            [
+              84,
+              51
+            ],
+            [
+              85,
+              52
+            ],
+            [
+              86,
+              53
+            ],
+            [
+              87,
+              54
+            ],
+            [
+              88,
+              55
+            ],
+            [
+              89,
+              56
+            ],
+            [
+              90,
+              57
+            ],
+            [
+              91,
+              58
+            ],
+            [
+              92,
+              59
+            ],
+            [
+              93,
+              60
+            ],
+            [
+              93,
+              61
+            ],
+            [
+              93,
+              62
+            ],
+            [
+              93,
+              63
+            ],
+            [
+              93,
+              64
+            ]
+          ],
+          "world_points": [
+            [
+              1.6788,
+              2.4122,
+              11.3919
+            ],
+            [
+              2.1786,
+              2.2405,
+              11.8618
+            ],
+            [
+              2.6783,
+              2.0689,
+              12.3317
+            ],
+            [
+              3.1781,
+              1.8972,
+              12.8016
+            ],
+            [
+              3.6778,
+              1.7256,
+              13.2714
+            ],
+            [
+              4.1776,
+              1.5539,
+              13.7413
+            ],
+            [
+              4.6773,
+              1.3822,
+              14.2112
+            ],
+            [
+              5.1771,
+              1.3672,
+              14.2062
+            ],
+            [
+              5.6768,
+              1.3521,
+              14.2013
+            ],
+            [
+              6.1766,
+              1.1804,
+              14.6711
+            ],
+            [
+              6.6763,
+              1.1653,
+              14.6662
+            ],
+            [
+              7.1761,
+              1.1503,
+              14.6612
+            ],
+            [
+              7.6758,
+              1.1352,
+              14.6562
+            ],
+            [
+              8.1756,
+              0.9635,
+              15.1261
+            ],
+            [
+              8.6753,
+              0.9485,
+              15.1211
+            ],
+            [
+              9.1751,
+              0.9334,
+              15.1162
+            ],
+            [
+              9.6748,
+              0.9183,
+              15.1112
+            ],
+            [
+              10.1746,
+              0.9032,
+              15.1062
+            ],
+            [
+              10.6743,
+              0.8882,
+              15.1012
+            ],
+            [
+              11.1741,
+              0.8731,
+              15.0963
+            ],
+            [
+              11.6738,
+              0.858,
+              15.0913
+            ],
+            [
+              12.1736,
+              0.8429,
+              15.0863
+            ],
+            [
+              12.6733,
+              0.8278,
+              15.0813
+            ],
+            [
+              13.173,
+              0.8128,
+              15.0764
+            ],
+            [
+              13.6728,
+              0.7977,
+              15.0714
+            ],
+            [
+              14.1725,
+              0.7826,
+              15.0664
+            ],
+            [
+              14.6723,
+              0.7675,
+              15.0615
+            ],
+            [
+              15.172,
+              0.7525,
+              15.0565
+            ],
+            [
+              15.6718,
+              0.7374,
+              15.0515
+            ],
+            [
+              16.1715,
+              0.5657,
+              15.5214
+            ],
+            [
+              16.6713,
+              0.5507,
+              15.5164
+            ],
+            [
+              17.171,
+              0.379,
+              15.9863
+            ],
+            [
+              17.6708,
+              0.2073,
+              16.4562
+            ],
+            [
+              18.1705,
+              0.0357,
+              16.9261
+            ],
+            [
+              18.6703,
+              -0.136,
+              17.3959
+            ],
+            [
+              19.17,
+              -0.3076,
+              17.8658
+            ],
+            [
+              19.6698,
+              -0.4793,
+              18.3357
+            ],
+            [
+              20.1695,
+              -0.651,
+              18.8056
+            ],
+            [
+              20.6693,
+              -0.8226,
+              19.2754
+            ],
+            [
+              21.169,
+              -0.9943,
+              19.7453
+            ],
+            [
+              21.6688,
+              -1.166,
+              20.2152
+            ],
+            [
+              22.1685,
+              -1.3376,
+              20.6851
+            ],
+            [
+              22.6683,
+              -1.5093,
+              21.155
+            ],
+            [
+              23.168,
+              -1.6809,
+              21.6248
+            ],
+            [
+              23.6678,
+              -1.8526,
+              22.0947
+            ],
+            [
+              24.1675,
+              -2.0243,
+              22.5646
+            ],
+            [
+              24.6673,
+              -2.1959,
+              23.0345
+            ],
+            [
+              24.6673,
+              -2.3525,
+              23.5093
+            ],
+            [
+              25.167,
+              -2.5242,
+              23.9792
+            ],
+            [
+              25.6667,
+              -2.6958,
+              24.4491
+            ],
+            [
+              26.1665,
+              -2.8675,
+              24.9189
+            ],
+            [
+              26.6662,
+              -3.0391,
+              25.3888
+            ],
+            [
+              27.166,
+              -3.2108,
+              25.8587
+            ],
+            [
+              27.6657,
+              -3.3825,
+              26.3286
+            ],
+            [
+              28.1655,
+              -3.5541,
+              26.7985
+            ],
+            [
+              28.6652,
+              -3.7258,
+              27.2683
+            ],
+            [
+              29.165,
+              -3.8974,
+              27.7382
+            ],
+            [
+              29.6647,
+              -4.0691,
+              28.2081
+            ],
+            [
+              30.1645,
+              -4.2408,
+              28.678
+            ],
+            [
+              30.6642,
+              -4.4124,
+              29.1478
+            ],
+            [
+              30.6642,
+              -4.569,
+              29.6227
+            ],
+            [
+              30.6642,
+              -4.7256,
+              30.0975
+            ],
+            [
+              30.6642,
+              -4.8822,
+              30.5724
+            ],
+            [
+              30.6642,
+              -5.0388,
+              31.0472
+            ]
+          ],
+          "smoothed_cells": [
+            [
+              35,
+              22
+            ],
+            [
+              52,
+              30
+            ],
+            [
+              66,
+              32
+            ],
+            [
+              93,
+              63
+            ],
+            [
+              93,
+              64
+            ]
+          ],
+          "smoothed_world_points": [
+            [
+              1.6788,
+              2.4122,
+              11.3919
+            ],
+            [
+              10.1746,
+              0.9032,
+              15.1062
+            ],
+            [
+              17.171,
+              0.379,
+              15.9863
+            ],
+            [
+              30.6642,
+              -4.8822,
+              30.5724
+            ],
+            [
+              30.6642,
+              -5.0388,
+              31.0472
+            ]
+          ],
+          "turn_points_smoothed": 3,
+          "planner": "esdf_clearance_astar_new",
+          "options": {
+            "robot_radius_m": 0.3,
+            "robot_radius_units": 1.8784,
+            "robot_radius_cells": 3.757,
+            "clearance_weight": 2.0,
+            "preferred_clearance_cells": 6.757,
+            "unknown_allowed": false,
+            "allow_diagonal": true,
+            "allow_corner_cutting": false
+          }
+        },
+        "v3": {
+          "reached": true,
+          "status": "ok",
+          "expanded": 164,
+          "time_ms": 1.679,
+          "path_cost": 75.397,
+          "n_cells": 59,
+          "path_length_units": 37.6985,
+          "path_length_m": 6.0208,
+          "smoothed_length_units": 36.2384,
+          "smoothed_length_m": 5.7876,
+          "min_clearance_units": 1.118,
+          "min_clearance_m": 0.1786,
+          "min_clearance_cells": 2.236,
+          "smoothed_min_clearance_m": 0.0799,
+          "unknown_cells_on_path": 0,
+          "unknown_fraction": 0.0,
+          "smoothed_unknown_fraction": 0.0,
+          "cells": [
+            [
+              35,
+              22
+            ],
+            [
+              36,
+              23
+            ],
+            [
+              37,
+              24
+            ],
+            [
+              38,
+              25
+            ],
+            [
+              39,
+              26
+            ],
+            [
+              40,
+              27
+            ],
+            [
+              41,
+              28
+            ],
+            [
+              42,
+              29
+            ],
+            [
+              43,
+              30
+            ],
+            [
+              44,
+              31
+            ],
+            [
+              45,
+              32
+            ],
+            [
+              46,
+              33
+            ],
+            [
+              47,
+              33
+            ],
+            [
+              48,
+              33
+            ],
+            [
+              49,
+              33
+            ],
+            [
+              50,
+              33
+            ],
+            [
+              51,
+              33
+            ],
+            [
+              52,
+              33
+            ],
+            [
+              53,
+              33
+            ],
+            [
+              54,
+              33
+            ],
+            [
+              55,
+              33
+            ],
+            [
+              56,
+              33
+            ],
+            [
+              57,
+              33
+            ],
+            [
+              58,
+              33
+            ],
+            [
+              59,
+              33
+            ],
+            [
+              60,
+              33
+            ],
+            [
+              61,
+              33
+            ],
+            [
+              62,
+              33
+            ],
+            [
+              63,
+              34
+            ],
+            [
+              64,
+              35
+            ],
+            [
+              65,
+              36
+            ],
+            [
+              66,
+              37
+            ],
+            [
+              67,
+              38
+            ],
+            [
+              68,
+              39
+            ],
+            [
+              69,
+              40
+            ],
+            [
+              70,
+              41
+            ],
+            [
+              71,
+              42
+            ],
+            [
+              72,
+              43
+            ],
+            [
+              73,
+              44
+            ],
+            [
+              74,
+              45
+            ],
+            [
+              75,
+              46
+            ],
+            [
+              76,
+              47
+            ],
+            [
+              77,
+              48
+            ],
+            [
+              78,
+              49
+            ],
+            [
+              79,
+              50
+            ],
+            [
+              80,
+              51
+            ],
+            [
+              81,
+              52
+            ],
+            [
+              82,
+              53
+            ],
+            [
+              83,
+              54
+            ],
+            [
+              84,
+              55
+            ],
+            [
+              85,
+              56
+            ],
+            [
+              86,
+              57
+            ],
+            [
+              87,
+              58
+            ],
+            [
+              88,
+              59
+            ],
+            [
+              89,
+              60
+            ],
+            [
+              90,
+              61
+            ],
+            [
+              91,
+              62
+            ],
+            [
+              92,
+              63
+            ],
+            [
+              93,
+              64
+            ]
+          ],
+          "world_points": [
+            [
+              1.6788,
+              2.4122,
+              11.3919
+            ],
+            [
+              2.1786,
+              2.2405,
+              11.8618
+            ],
+            [
+              2.6783,
+              2.0689,
+              12.3317
+            ],
+            [
+              3.1781,
+              1.8972,
+              12.8016
+            ],
+            [
+              3.6778,
+              1.7256,
+              13.2714
+            ],
+            [
+              4.1776,
+              1.5539,
+              13.7413
+            ],
+            [
+              4.6773,
+              1.3822,
+              14.2112
+            ],
+            [
+              5.1771,
+              1.2106,
+              14.6811
+            ],
+            [
+              5.6768,
+              1.0389,
+              15.151
+            ],
+            [
+              6.1766,
+              0.8673,
+              15.6208
+            ],
+            [
+              6.6763,
+              0.6956,
+              16.0907
+            ],
+            [
+              7.1761,
+              0.5239,
+              16.5606
+            ],
+            [
+              7.6758,
+              0.5089,
+              16.5556
+            ],
+            [
+              8.1756,
+              0.4938,
+              16.5506
+            ],
+            [
+              8.6753,
+              0.4787,
+              16.5457
+            ],
+            [
+              9.1751,
+              0.4636,
+              16.5407
+            ],
+            [
+              9.6748,
+              0.4486,
+              16.5357
+            ],
+            [
+              10.1746,
+              0.4335,
+              16.5308
+            ],
+            [
+              10.6743,
+              0.4184,
+              16.5258
+            ],
+            [
+              11.1741,
+              0.4033,
+              16.5208
+            ],
+            [
+              11.6738,
+              0.3882,
+              16.5158
+            ],
+            [
+              12.1736,
+              0.3732,
+              16.5109
+            ],
+            [
+              12.6733,
+              0.3581,
+              16.5059
+            ],
+            [
+              13.173,
+              0.343,
+              16.5009
+            ],
+            [
+              13.6728,
+              0.3279,
+              16.496
+            ],
+            [
+              14.1725,
+              0.3129,
+              16.491
+            ],
+            [
+              14.6723,
+              0.2978,
+              16.486
+            ],
+            [
+              15.172,
+              0.2827,
+              16.481
+            ],
+            [
+              15.6718,
+              0.1111,
+              16.9509
+            ],
+            [
+              16.1715,
+              -0.0606,
+              17.4208
+            ],
+            [
+              16.6713,
+              -0.2323,
+              17.8907
+            ],
+            [
+              17.171,
+              -0.4039,
+              18.3605
+            ],
+            [
+              17.6708,
+              -0.5756,
+              18.8304
+            ],
+            [
+              18.1705,
+              -0.7472,
+              19.3003
+            ],
+            [
+              18.6703,
+              -0.9189,
+              19.7702
+            ],
+            [
+              19.17,
+              -1.0906,
+              20.2401
+            ],
+            [
+              19.6698,
+              -1.2622,
+              20.7099
+            ],
+            [
+              20.1695,
+              -1.4339,
+              21.1798
+            ],
+            [
+              20.6693,
+              -1.6055,
+              21.6497
+            ],
+            [
+              21.169,
+              -1.7772,
+              22.1196
+            ],
+            [
+              21.6688,
+              -1.9489,
+              22.5894
+            ],
+            [
+              22.1685,
+              -2.1205,
+              23.0593
+            ],
+            [
+              22.6683,
+              -2.2922,
+              23.5292
+            ],
+            [
+              23.168,
+              -2.4638,
+              23.9991
+            ],
+            [
+              23.6678,
+              -2.6355,
+              24.469
+            ],
+            [
+              24.1675,
+              -2.8072,
+              24.9388
+            ],
+            [
+              24.6673,
+              -2.9788,
+              25.4087
+            ],
+            [
+              25.167,
+              -3.1505,
+              25.8786
+            ],
+            [
+              25.6667,
+              -3.3222,
+              26.3485
+            ],
+            [
+              26.1665,
+              -3.4938,
+              26.8183
+            ],
+            [
+              26.6662,
+              -3.6655,
+              27.2882
+            ],
+            [
+              27.166,
+              -3.8371,
+              27.7581
+            ],
+            [
+              27.6657,
+              -4.0088,
+              28.228
+            ],
+            [
+              28.1655,
+              -4.1805,
+              28.6979
+            ],
+            [
+              28.6652,
+              -4.3521,
+              29.1677
+            ],
+            [
+              29.165,
+              -4.5238,
+              29.6376
+            ],
+            [
+              29.6647,
+              -4.6954,
+              30.1075
+            ],
+            [
+              30.1645,
+              -4.8671,
+              30.5774
+            ],
+            [
+              30.6642,
+              -5.0388,
+              31.0472
+            ]
+          ],
+          "smoothed_cells": [
+            [
+              35,
+              22
+            ],
+            [
+              68,
+              39
+            ],
+            [
+              93,
+              64
+            ]
+          ],
+          "smoothed_world_points": [
+            [
+              1.6788,
+              2.4122,
+              11.3919
+            ],
+            [
+              18.1705,
+              -0.7472,
+              19.3003
+            ],
+            [
+              30.6642,
+              -5.0388,
+              31.0472
+            ]
+          ],
+          "turn_points_smoothed": 1,
+          "planner": "v3_style_occupancy_astar_allow_unknown",
+          "options": {
+            "allow_diagonal": true,
+            "allow_unknown": true,
+            "unknown_cost_multiplier": 1.5,
+            "allow_corner_cutting": false,
+            "heuristic_weight": 1.0,
+            "max_expansions": 300000,
+            "smooth_path": true,
+            "inflation_radius_cells": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "N3_safe_subarea_comp1_route",
+      "description": "second strict-passable component (r=0.30m): nearest cell to camera -> farthest cell",
+      "start": {
+        "cell": [
+          20,
+          57
+        ],
+        "world": [
+          -5.8174,
+          -2.8421,
+          28.0862
+        ],
+        "state": 1,
+        "clearance_m": 0.319
+      },
+      "goal": {
+        "cell": [
+          0,
+          67
+        ],
+        "world": [
+          -15.8123,
+          -4.1064,
+          32.9341
+        ],
+        "state": 1,
+        "clearance_m": 0.559
+      },
+      "planners": {
+        "esdf": {
+          "reached": true,
+          "status": "ok",
+          "expanded": 125,
+          "time_ms": 1.104,
+          "path_cost": 26.2498,
+          "n_cells": 23,
+          "path_length_units": 12.6569,
+          "path_length_m": 2.0214,
+          "smoothed_length_units": 12.0,
+          "smoothed_length_m": 1.9165,
+          "min_clearance_units": 2.0,
+          "min_clearance_m": 0.3194,
+          "min_clearance_cells": 4.0,
+          "smoothed_min_clearance_m": 0.3194,
+          "unknown_cells_on_path": 0,
+          "unknown_fraction": 0.0,
+          "smoothed_unknown_fraction": 0.0,
+          "cells": [
+            [
+              20,
+              57
+            ],
+            [
+              19,
+              58
+            ],
+            [
+              18,
+              59
+            ],
+            [
+              17,
+              60
+            ],
+            [
+              16,
+              61
+            ],
+            [
+              15,
+              62
+            ],
+            [
+              14,
+              62
+            ],
+            [
+              13,
+              63
+            ],
+            [
+              12,
+              64
+            ],
+            [
+              11,
+              64
+            ],
+            [
+              10,
+              64
+            ],
+            [
+              9,
+              64
+            ],
+            [
+              8,
+              64
+            ],
+            [
+              7,
+              64
+            ],
+            [
+              6,
+              65
+            ],
+            [
+              5,
+              65
+            ],
+            [
+              4,
+              65
+            ],
+            [
+              3,
+              65
+            ],
+            [
+              2,
+              65
+            ],
+            [
+              1,
+              65
+            ],
+            [
+              0,
+              65
+            ],
+            [
+              0,
+              66
+            ],
+            [
+              0,
+              67
+            ]
+          ],
+          "world_points": [
+            [
+              -5.8174,
+              -2.8421,
+              28.0862
+            ],
+            [
+              -6.3171,
+              -2.9836,
+              28.566
+            ],
+            [
+              -6.8169,
+              -3.1251,
+              29.0459
+            ],
+            [
+              -7.3166,
+              -3.2666,
+              29.5257
+            ],
+            [
+              -7.8164,
+              -3.4081,
+              30.0055
+            ],
+            [
+              -8.3161,
+              -3.5496,
+              30.4853
+            ],
+            [
+              -8.8159,
+              -3.5345,
+              30.4903
+            ],
+            [
+              -9.3156,
+              -3.6761,
+              30.9701
+            ],
+            [
+              -9.8154,
+              -3.8176,
+              31.4499
+            ],
+            [
+              -10.3151,
+              -3.8025,
+              31.4549
+            ],
+            [
+              -10.8149,
+              -3.7874,
+              31.4599
+            ],
+            [
+              -11.3146,
+              -3.7723,
+              31.4648
+            ],
+            [
+              -11.8143,
+              -3.7573,
+              31.4698
+            ],
+            [
+              -12.3141,
+              -3.7422,
+              31.4748
+            ],
+            [
+              -12.8138,
+              -3.8837,
+              31.9546
+            ],
+            [
+              -13.3136,
+              -3.8686,
+              31.9596
+            ],
+            [
+              -13.8133,
+              -3.8535,
+              31.9646
+            ],
+            [
+              -14.3131,
+              -3.8385,
+              31.9695
+            ],
+            [
+              -14.8128,
+              -3.8234,
+              31.9745
+            ],
+            [
+              -15.3126,
+              -3.8083,
+              31.9795
+            ],
+            [
+              -15.8123,
+              -3.7932,
+              31.9844
+            ],
+            [
+              -15.8123,
+              -3.9498,
+              32.4593
+            ],
+            [
+              -15.8123,
+              -4.1064,
+              32.9341
+            ]
+          ],
+          "smoothed_cells": [
+            [
+              20,
+              57
+            ],
+            [
+              5,
+              65
+            ],
+            [
+              0,
+              65
+            ],
+            [
+              0,
+              67
+            ]
+          ],
+          "smoothed_world_points": [
+            [
+              -5.8174,
+              -2.8421,
+              28.0862
+            ],
+            [
+              -13.3136,
+              -3.8686,
+              31.9596
+            ],
+            [
+              -15.8123,
+              -3.7932,
+              31.9844
+            ],
+            [
+              -15.8123,
+              -4.1064,
+              32.9341
+            ]
+          ],
+          "turn_points_smoothed": 2,
+          "planner": "esdf_clearance_astar_new",
+          "options": {
+            "robot_radius_m": 0.3,
+            "robot_radius_units": 1.8784,
+            "robot_radius_cells": 3.757,
+            "clearance_weight": 2.0,
+            "preferred_clearance_cells": 6.757,
+            "unknown_allowed": false,
+            "allow_diagonal": true,
+            "allow_corner_cutting": false
+          }
+        },
+        "v3": {
+          "reached": true,
+          "status": "ok",
+          "expanded": 120,
+          "time_ms": 0.914,
+          "path_cost": 24.6421,
+          "n_cells": 21,
+          "path_length_units": 12.0711,
+          "path_length_m": 1.9279,
+          "smoothed_length_units": 11.1803,
+          "smoothed_length_m": 1.7856,
+          "min_clearance_units": 1.0,
+          "min_clearance_m": 0.1597,
+          "min_clearance_cells": 2.0,
+          "smoothed_min_clearance_m": 0.2879,
+          "unknown_cells_on_path": 1,
+          "unknown_fraction": 0.0476,
+          "smoothed_unknown_fraction": 0.0645,
+          "cells": [
+            [
+              20,
+              57
+            ],
+            [
+              19,
+              57
+            ],
+            [
+              18,
+              57
+            ],
+            [
+              17,
+              57
+            ],
+            [
+              16,
+              57
+            ],
+            [
+              15,
+              57
+            ],
+            [
+              14,
+              57
+            ],
+            [
+              13,
+              58
+            ],
+            [
+              12,
+              59
+            ],
+            [
+              11,
+              60
+            ],
+            [
+              10,
+              61
+            ],
+            [
+              9,
+              61
+            ],
+            [
+              8,
+              61
+            ],
+            [
+              7,
+              61
+            ],
+            [
+              6,
+              62
+            ],
+            [
+              5,
+              63
+            ],
+            [
+              4,
+              64
+            ],
+            [
+              3,
+              65
+            ],
+            [
+              2,
+              66
+            ],
+            [
+              1,
+              66
+            ],
+            [
+              0,
+              67
+            ]
+          ],
+          "world_points": [
+            [
+              -5.8174,
+              -2.8421,
+              28.0862
+            ],
+            [
+              -6.3171,
+              -2.827,
+              28.0912
+            ],
+            [
+              -6.8169,
+              -2.8119,
+              28.0962
+            ],
+            [
+              -7.3166,
+              -2.7969,
+              28.1011
+            ],
+            [
+              -7.8164,
+              -2.7818,
+              28.1061
+            ],
+            [
+              -8.3161,
+              -2.7667,
+              28.1111
+            ],
+            [
+              -8.8159,
+              -2.7516,
+              28.116
+            ],
+            [
+              -9.3156,
+              -2.8931,
+              28.5959
+            ],
+            [
+              -9.8154,
+              -3.0346,
+              29.0757
+            ],
+            [
+              -10.3151,
+              -3.1762,
+              29.5555
+            ],
+            [
+              -10.8149,
+              -3.3177,
+              30.0353
+            ],
+            [
+              -11.3146,
+              -3.3026,
+              30.0403
+            ],
+            [
+              -11.8143,
+              -3.2875,
+              30.0453
+            ],
+            [
+              -12.3141,
+              -3.2724,
+              30.0502
+            ],
+            [
+              -12.8138,
+              -3.4139,
+              30.5301
+            ],
+            [
+              -13.3136,
+              -3.5554,
+              31.0099
+            ],
+            [
+              -13.8133,
+              -3.697,
+              31.4897
+            ],
+            [
+              -14.3131,
+              -3.8385,
+              31.9695
+            ],
+            [
+              -14.8128,
+              -3.98,
+              32.4493
+            ],
+            [
+              -15.3126,
+              -3.9649,
+              32.4543
+            ],
+            [
+              -15.8123,
+              -4.1064,
+              32.9341
+            ]
+          ],
+          "smoothed_cells": [
+            [
+              20,
+              57
+            ],
+            [
+              0,
+              67
+            ]
+          ],
+          "smoothed_world_points": [
+            [
+              -5.8174,
+              -2.8421,
+              28.0862
+            ],
+            [
+              -15.8123,
+              -4.1064,
+              32.9341
+            ]
+          ],
+          "turn_points_smoothed": 0,
+          "planner": "v3_style_occupancy_astar_allow_unknown",
+          "options": {
+            "allow_diagonal": true,
+            "allow_unknown": true,
+            "unknown_cost_multiplier": 1.5,
+            "allow_corner_cutting": false,
+            "heuristic_weight": 1.0,
+            "max_expansions": 300000,
+            "smooth_path": true,
+            "inflation_radius_cells": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "N4_camera_start_to_click_ground_patch",
+      "description": "real camera start -> clicked gravity ground-patch centroid (RANSAC inlier centroid projected to ground) - ground target test; ESDF only if goal passable and start passable",
+      "start": {
+        "cell": [
+          32,
+          2
+        ],
+        "world": [
+          0.1796,
+          5.5891,
+          1.9099
+        ],
+        "state": 1,
+        "clearance_m": 0.113
+      },
+      "goal": {
+        "cell": [
+          41,
+          45
+        ],
+        "world": [
+          4.6773,
+          -1.2797,
+          22.2836
+        ],
+        "state": 2,
+        "clearance_m": 0.0
+      },
+      "planners": {
+        "esdf": {
+          "reached": false,
+          "status": "start_not_passable",
+          "expanded": 0,
+          "time_ms": 0.004,
+          "path_cost": 0.0,
+          "n_cells": 0,
+          "path_length_units": null,
+          "path_length_m": null,
+          "smoothed_length_m": null,
+          "min_clearance_m": null,
+          "min_clearance_units": null,
+          "min_clearance_cells": null,
+          "unknown_cells_on_path": null,
+          "unknown_fraction": null,
+          "planner": "esdf_clearance_astar_new",
+          "options": {
+            "robot_radius_m": 0.3,
+            "robot_radius_units": 1.8784,
+            "robot_radius_cells": 3.757,
+            "clearance_weight": 2.0,
+            "preferred_clearance_cells": 6.757,
+            "unknown_allowed": false,
+            "allow_diagonal": true,
+            "allow_corner_cutting": false
+          }
+        },
+        "v3": {
+          "reached": false,
+          "status": "goal_not_passable",
+          "expanded": 0,
+          "time_ms": 0.003,
+          "path_cost": 0.0,
+          "n_cells": 0,
+          "path_length_units": null,
+          "path_length_m": null,
+          "smoothed_length_m": null,
+          "min_clearance_m": null,
+          "min_clearance_units": null,
+          "min_clearance_cells": null,
+          "unknown_cells_on_path": null,
+          "unknown_fraction": null,
+          "planner": "v3_style_occupancy_astar_allow_unknown",
+          "options": {
+            "allow_diagonal": true,
+            "allow_unknown": true,
+            "unknown_cost_multiplier": 1.5,
+            "allow_corner_cutting": false,
+            "heuristic_weight": 1.0,
+            "max_expansions": 300000,
+            "smooth_path": true,
+            "inflation_radius_cells": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "N5_nearest_passable_snap_from_camera",
+      "description": "real camera start -> nearest strict-passable cell to camera (snap attempt). Nearest is far (1.42m) and not adjacent; ESDF from raw camera start refuses. Shows snapping is not a valid fix.",
+      "start": {
+        "cell": [
+          32,
+          2
+        ],
+        "world": [
+          0.1796,
+          5.5891,
+          1.9099
+        ],
+        "state": 1,
+        "clearance_m": 0.113
+      },
+      "goal": {
+        "cell": [
+          18,
+          13
+        ],
+        "world": [
+          -6.8169,
+          4.0778,
+          7.2028
+        ],
+        "state": 1,
+        "clearance_m": 0.319
+      },
+      "planners": {
+        "esdf": {
+          "reached": false,
+          "status": "start_not_passable",
+          "expanded": 0,
+          "time_ms": 0.002,
+          "path_cost": 0.0,
+          "n_cells": 0,
+          "path_length_units": null,
+          "path_length_m": null,
+          "smoothed_length_m": null,
+          "min_clearance_m": null,
+          "min_clearance_units": null,
+          "min_clearance_cells": null,
+          "unknown_cells_on_path": null,
+          "unknown_fraction": null,
+          "planner": "esdf_clearance_astar_new",
+          "options": {
+            "robot_radius_m": 0.3,
+            "robot_radius_units": 1.8784,
+            "robot_radius_cells": 3.757,
+            "clearance_weight": 2.0,
+            "preferred_clearance_cells": 6.757,
+            "unknown_allowed": false,
+            "allow_diagonal": true,
+            "allow_corner_cutting": false
+          }
+        },
+        "v3": {
+          "reached": true,
+          "status": "ok",
+          "expanded": 22,
+          "time_ms": 0.298,
+          "path_cost": 19.6421,
+          "n_cells": 16,
+          "path_length_units": 9.5711,
+          "path_length_m": 1.5286,
+          "smoothed_length_units": 9.1394,
+          "smoothed_length_m": 1.4597,
+          "min_clearance_units": 0.5,
+          "min_clearance_m": 0.0799,
+          "min_clearance_cells": 1.0,
+          "smoothed_min_clearance_m": 0.0799,
+          "unknown_cells_on_path": 1,
+          "unknown_fraction": 0.0625,
+          "smoothed_unknown_fraction": 0.2778,
+          "cells": [
+            [
+              32,
+              2
+            ],
+            [
+              31,
+              2
+            ],
+            [
+              30,
+              2
+            ],
+            [
+              30,
+              3
+            ],
+            [
+              29,
+              4
+            ],
+            [
+              28,
+              4
+            ],
+            [
+              27,
+              5
+            ],
+            [
+              26,
+              6
+            ],
+            [
+              25,
+              7
+            ],
+            [
+              24,
+              8
+            ],
+            [
+              23,
+              9
+            ],
+            [
+              22,
+              9
+            ],
+            [
+              21,
+              10
+            ],
+            [
+              20,
+              11
+            ],
+            [
+              19,
+              12
+            ],
+            [
+              18,
+              13
+            ]
+          ],
+          "world_points": [
+            [
+              0.1796,
+              5.5891,
+              1.9099
+            ],
+            [
+              -0.3201,
+              5.6042,
+              1.9148
+            ],
+            [
+              -0.8199,
+              5.6193,
+              1.9198
+            ],
+            [
+              -0.8199,
+              5.4627,
+              2.3947
+            ],
+            [
+              -1.3196,
+              5.3212,
+              2.8745
+            ],
+            [
+              -1.8194,
+              5.3362,
+              2.8795
+            ],
+            [
+              -2.3191,
+              5.1947,
+              3.3593
+            ],
+            [
+              -2.8189,
+              5.0532,
+              3.8391
+            ],
+            [
+              -3.3186,
+              4.9117,
+              4.3189
+            ],
+            [
+              -3.8184,
+              4.7702,
+              4.7987
+            ],
+            [
+              -4.3181,
+              4.6287,
+              5.2786
+            ],
+            [
+              -4.8179,
+              4.6438,
+              5.2835
+            ],
+            [
+              -5.3176,
+              4.5023,
+              5.7633
+            ],
+            [
+              -5.8174,
+              4.3608,
+              6.2432
+            ],
+            [
+              -6.3171,
+              4.2193,
+              6.723
+            ],
+            [
+              -6.8169,
+              4.0778,
+              7.2028
+            ]
+          ],
+          "smoothed_cells": [
+            [
+              32,
+              2
+            ],
+            [
+              30,
+              2
+            ],
+            [
+              18,
+              13
+            ]
+          ],
+          "smoothed_world_points": [
+            [
+              0.1796,
+              5.5891,
+              1.9099
+            ],
+            [
+              -0.8199,
+              5.6193,
+              1.9198
+            ],
+            [
+              -6.8169,
+              4.0778,
+              7.2028
+            ]
+          ],
+          "turn_points_smoothed": 1,
+          "planner": "v3_style_occupancy_astar_allow_unknown",
+          "options": {
+            "allow_diagonal": true,
+            "allow_unknown": true,
+            "unknown_cost_multiplier": 1.5,
+            "allow_corner_cutting": false,
+            "heuristic_weight": 1.0,
+            "max_expansions": 300000,
+            "smooth_path": true,
+            "inflation_radius_cells": 0
+          }
+        }
+      },
+      "nearest_passable_cell_dist_m": 1.422,
+      "nearest_passable_component_cells": 83
+    },
+    {
+      "id": "N6_micro_robot_r0.09_from_camera",
+      "description": "micro robot r=0.09m (<= camera-cell clearance 0.113m): camera start -> farthest cell in its own passable component; start is passable but component is tiny (pocket)",
+      "start": {
+        "cell": [
+          32,
+          2
+        ],
+        "world": [
+          0.1796,
+          5.5891,
+          1.9099
+        ],
+        "state": 1,
+        "clearance_m": 0.113
+      },
+      "goal": {
+        "cell": [
+          42,
+          9
+        ],
+        "world": [
+          5.1771,
+          4.3423,
+          5.1841
+        ],
+        "state": 1,
+        "clearance_m": 0.16
+      },
+      "planners": {
+        "esdf": {
+          "reached": false,
+          "status": "unreachable",
+          "expanded": 2,
+          "time_ms": 0.05,
+          "path_cost": 0.0,
+          "n_cells": 0,
+          "path_length_units": null,
+          "path_length_m": null,
+          "smoothed_length_m": null,
+          "min_clearance_m": null,
+          "min_clearance_units": null,
+          "min_clearance_cells": null,
+          "unknown_cells_on_path": null,
+          "unknown_fraction": null,
+          "planner": "esdf_clearance_astar_new",
+          "options": {
+            "robot_radius_m": 0.09,
+            "robot_radius_units": 0.5635,
+            "robot_radius_cells": 1.127,
+            "clearance_weight": 2.0,
+            "preferred_clearance_cells": 4.127,
+            "unknown_allowed": false,
+            "allow_diagonal": true,
+            "allow_corner_cutting": false
+          }
+        }
+      },
+      "micro_component_cells": 18,
+      "micro_bfs_steps": 10,
+      "robot_radius_m": 0.09
+    }
+  ],
+  "sweeps": {
+    "robot_radius": [
+      {
+        "robot_radius_m": 0.06,
+        "robot_radius_cells": 0.75,
+        "passable_cells": 1945,
+        "largest_component_cells": 1313,
+        "start_passable": true,
+        "start_component_cells": 1313,
+        "nearest_passable_dist_m": 0.0,
+        "top_components": [
+          1313,
+          586,
+          11,
+          10,
+          9
+        ]
+      },
+      {
+        "robot_radius_m": 0.08,
+        "robot_radius_cells": 1.0,
+        "passable_cells": 1454,
+        "largest_component_cells": 753,
+        "start_passable": true,
+        "start_component_cells": 18,
+        "nearest_passable_dist_m": 0.0,
+        "top_components": [
+          753,
+          291,
+          217,
+          102,
+          60
+        ]
+      },
+      {
+        "robot_radius_m": 0.1,
+        "robot_radius_cells": 1.25,
+        "passable_cells": 1454,
+        "largest_component_cells": 753,
+        "start_passable": true,
+        "start_component_cells": 18,
+        "nearest_passable_dist_m": 0.0,
+        "top_components": [
+          753,
+          291,
+          217,
+          102,
+          60
+        ]
+      },
+      {
+        "robot_radius_m": 0.11,
+        "robot_radius_cells": 1.38,
+        "passable_cells": 1454,
+        "largest_component_cells": 753,
+        "start_passable": true,
+        "start_component_cells": 18,
+        "nearest_passable_dist_m": 0.0,
+        "top_components": [
+          753,
+          291,
+          217,
+          102,
+          60
+        ]
+      },
+      {
+        "robot_radius_m": 0.12,
+        "robot_radius_cells": 1.5,
+        "passable_cells": 1293,
+        "largest_component_cells": 698,
+        "start_passable": false,
+        "start_component_cells": 0,
+        "nearest_passable_dist_m": 0.08,
+        "top_components": [
+          698,
+          278,
+          175,
+          58,
+          49
+        ]
+      },
+      {
+        "robot_radius_m": 0.15,
+        "robot_radius_cells": 1.88,
+        "passable_cells": 1293,
+        "largest_component_cells": 698,
+        "start_passable": false,
+        "start_component_cells": 0,
+        "nearest_passable_dist_m": 0.08,
+        "top_components": [
+          698,
+          278,
+          175,
+          58,
+          49
+        ]
+      },
+      {
+        "robot_radius_m": 0.2,
+        "robot_radius_cells": 2.5,
+        "passable_cells": 1011,
+        "largest_component_cells": 570,
+        "start_passable": false,
+        "start_component_cells": 0,
+        "nearest_passable_dist_m": 0.36,
+        "top_components": [
+          570,
+          250,
+          131,
+          34,
+          14
+        ]
+      },
+      {
+        "robot_radius_m": 0.25,
+        "robot_radius_cells": 3.13,
+        "passable_cells": 853,
+        "largest_component_cells": 483,
+        "start_passable": false,
+        "start_component_cells": 0,
+        "nearest_passable_dist_m": 1.09,
+        "top_components": [
+          483,
+          231,
+          107,
+          22,
+          4
+        ]
+      },
+      {
+        "robot_radius_m": 0.3,
+        "robot_radius_cells": 3.76,
+        "passable_cells": 717,
+        "largest_component_cells": 414,
+        "start_passable": false,
+        "start_component_cells": 0,
+        "nearest_passable_dist_m": 1.42,
+        "top_components": [
+          414,
+          211,
+          83,
+          9
+        ]
+      },
+      {
+        "robot_radius_m": 0.4,
+        "robot_radius_cells": 5.01,
+        "passable_cells": 450,
+        "largest_component_cells": 170,
+        "start_passable": false,
+        "start_component_cells": 0,
+        "nearest_passable_dist_m": 1.71,
+        "top_components": [
+          170,
+          143,
+          91,
+          39,
+          7
+        ]
+      },
+      {
+        "robot_radius_m": 0.5,
+        "robot_radius_cells": 6.26,
+        "passable_cells": 290,
+        "largest_component_cells": 140,
+        "start_passable": false,
+        "start_component_cells": 0,
+        "nearest_passable_dist_m": 1.79,
+        "top_components": [
+          140,
+          82,
+          46,
+          21,
+          1
+        ]
+      }
+    ],
+    "min_obstacle_hits": [
+      {
+        "min_obstacle_hits": 1,
+        "free": 982,
+        "occupied": 4241,
+        "unknown": 3143,
+        "camera_cells_free": 57,
+        "start_clearance_m": 0.113,
+        "passable_cells_r0.30": 109,
+        "largest_passable_component_cells": 59,
+        "start_passable": false
+      },
+      {
+        "min_obstacle_hits": 2,
+        "free": 1222,
+        "occupied": 4001,
+        "unknown": 3143,
+        "camera_cells_free": 57,
+        "start_clearance_m": 0.113,
+        "passable_cells_r0.30": 263,
+        "largest_passable_component_cells": 165,
+        "start_passable": false
+      },
+      {
+        "min_obstacle_hits": 4,
+        "free": 1530,
+        "occupied": 3693,
+        "unknown": 3143,
+        "camera_cells_free": 57,
+        "start_clearance_m": 0.113,
+        "passable_cells_r0.30": 422,
+        "largest_passable_component_cells": 184,
+        "start_passable": false
+      },
+      {
+        "min_obstacle_hits": 8,
+        "free": 1945,
+        "occupied": 3278,
+        "unknown": 3143,
+        "camera_cells_free": 57,
+        "start_clearance_m": 0.113,
+        "passable_cells_r0.30": 717,
+        "largest_passable_component_cells": 414,
+        "start_passable": false
+      },
+      {
+        "min_obstacle_hits": 12,
+        "free": 2284,
+        "occupied": 2939,
+        "unknown": 3143,
+        "camera_cells_free": 57,
+        "start_clearance_m": 0.113,
+        "passable_cells_r0.30": 927,
+        "largest_passable_component_cells": 553,
+        "start_passable": false
+      },
+      {
+        "min_obstacle_hits": 20,
+        "free": 2768,
+        "occupied": 2455,
+        "unknown": 3143,
+        "camera_cells_free": 57,
+        "start_clearance_m": 0.179,
+        "passable_cells_r0.30": 1181,
+        "largest_passable_component_cells": 752,
+        "start_passable": false
+      }
+    ]
+  },
+  "comparison_with_old_v4_results": {
+    "old_grid": "camera-prior up (-y), ground d=-2.674, mesh-only: free 47/occ 396/unknown 7171, camera cells free 0/57; strict ESDF R2/R3 goal_not_passable; v3 R2/R3 unknown 93.1%/97.4%",
+    "new_grid": "gravity up, ray-carved near field: camera cells free 57/57; camera start clearance 0.113m<r -> start_not_passable; safe subarea routes reachable with unknown=0 & clearance>=0.30m",
+    "note": "different up/ground/grid sizes (94x81 vs 94x89) & bands; old v4 results kept in ../metrics.json; do not mix"
+  },
+  "conclusions": [
+    "Gravity anchor matters: EuRoC GT orientation shows v4 camera-prior up was 20.63 deg off; gravity up makes the floor a strong plane (inliers 5.95->40.35 units^2) and camera heights 0.65-1.13m match GT 0.65-1.13m. Metric scale 0.15971 m/unit from GT Sim3 (RMS 1.0cm).",
+    "Ray-carving from 57 keyframe depth+poses turns camera cells from 0/57 to 57/57 free and builds real near-field free/occupied/unknown (free 23.2%, occ 39.2%, unknown 37.6%): near-field is now observed; no invented free.",
+    "BUT the camera is held above/next to a wooden pallet/workbench + metal grating: camera ground cell clearance 0.113m (1.414 cells) < robot radius 0.30m -> strict ESDF from the raw camera start is start_not_passable; micro robot r<=0.11m starts but is confined to an 18-cell pocket. Nearest strict-passable cell for r=0.30m is 1.42m away (not a valid snap).",
+    "Honest safe-subarea demo: largest strict-passable component 414 cells; ESDF path 69 cells / 6.555m / min clearance 0.319m / 0 unknown / 333 expanded; v3 same endpoints 64 cells / 6.321m / min clearance 0.113m / 261 expanded. So ESDF works on the real ray-carved map, but from a safe subarea cell - not from the exact camera pose.",
+    "v3 allow_unknown from the raw camera start to the safe-subarea entry: 27 cells / 2.639m / min clearance 0.08m / 1 unknown cell (3.7%); it squeezes past the near-field obstacles - unsafe contrast only.",
+    "Missing regions: 37.6% unknown (outside ray fan/occluded), plus camera pocket; for safe camera-start navigation a robot would need to be placed on a safe subarea (or more viewpoints / different camera mount / obstacle-free start)."
+  ],
+  "limitations": [
+    "GT used ONLY for gravity/scale anchor (49 poses, frames 23..119); no GT in mapping/planning/eval; VO has only 57 poses, camera moved 0.42m ground-projected",
+    "MiDaS aligned depth is noisy & per-frame scale unstable (v4); depth normals are finite-difference estimates; obstacle threshold 8 hits & upcos<=0.70 are heuristics; 2D projection can carve through gaps below/above; not conservative 3D proof",
+    "Robot radius 0.30m & height band [0.20,2.0]m are chosen design parameters (not a specific robot); height band blind 0.15-0.20m; no dynamics/control/3D ESDF",
+    "No ray-carving on Isaac/DA V2 GT depth in this timebox; real VO/MiDaS depth only (aligned_vo per-frame RANSAC). Old v4 camera-prior comparison uses same mesh but different up/ground/grid; not directly rankable",
+    "Single run; ms timings approximate; Android not run on device (scene JSON contract checked against SpatialGridView.java only)"
+  ]
+}

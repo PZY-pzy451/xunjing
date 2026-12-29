@@ -1,0 +1,739 @@
+{
+ "schema": "xunjing.dense_depth.benchmark/1",
+ "task": "task-25: monocular depth foundation model evaluation + dense depth for v4 dense reconstruction",
+ "generated_utc": "2026-12-28T11:26:45Z",
+ "summary": {
+  "one_line": "MiDaS v2.1 small 256 is the practical default: 63.7MB MIT, loads and runs in OpenCV 4.10 DNN C++ at 80ms/frame (1T) / 48ms (2T) on host WSL2, dense 100% valid, and per-frame VO alignment gives median |rel err| ~0.105-0.108 (inlier-only, Pearson 0.93-0.97). Depth Anything V2 Small is visibly sharper and slightly better aligned (median err 0.096, Pearson 0.970 on 28 keyframes) but costs 1.06-1.59s/frame on host CPU (19-33x slower) and 99MB; use for offline keyframes / optional quality mode, not real-time phone depth. Per-frame VO alignment is mandatory: raw relative scale varies ~2.9x (p90/p10) across frames.",
+  "recommended_android_host_default": "MiDaS v2.1 small 256 ONNX (models/midas_v21_small.onnx, OpenCV 4.10 DNN compatible, 64MB, MIT)",
+  "optional_quality_mode": "Depth Anything V2 Small static 518 ONNX (models/depth_anything_v2_small_static518.onnx, 99MB, Apache-2.0; OpenCV 4.10 compatible ONLY after static-shape fold; 1.06s/frame 2T / 1.59s 1T host; use keyframes/host; quantized 27MB needs ORT, not OpenCV)",
+  "not_recommended": "Depth Anything V2 Small fp32 as real-time Android OpenCV DNN depth (too slow + 99MB); quantized ONNX unverified on device; FastDepth not evaluated (no reliable official ONNX obtained in timebox)",
+  "key_numbers": {
+   "midas_host_ms_1t": 80.1,
+   "midas_host_fps_1t_infer": 12.5,
+   "midas_host_ms_2t": 48.0,
+   "midas_host_fps_2t_infer": 20.8,
+   "dav2_host_ms_1t": 1589.6,
+   "dav2_host_ms_2t": 1065.1,
+   "midas_valid_pixel_ratio": 1.0,
+   "dav2_valid_pixel_ratio": 1.0,
+   "midas_vo_align_median_abs_rel_err_inliers": 0.108,
+   "midas_vo_align_median_inlier_ratio": 0.52,
+   "dav2_vo_align_median_abs_rel_err_inliers": 0.096,
+   "dav2_vo_align_median_inlier_ratio": 0.56,
+   "midas_scale_s_eff_p10_median_p90": [
+    2196.1,
+    4836.9,
+    6300.1
+   ],
+   "midas_scale_p90_over_p10": 2.87,
+   "midas_scale_cv": 0.325,
+   "euroc120_frames_generated": 120,
+   "euroc120_aligned_frames": 113,
+   "dav2_keyframes_generated": 30,
+   "dav2_keyframes_aligned": 28
+  }
+ },
+ "environment": {
+  "host": "WSL2 Ubuntu 20.04.5, 2 logical CPUs (1 core x2 threads of Intel i9-14900KF), 1904MB RAM + 5GB swap; g++ 9.4.0; OpenCV 4.10.0 source build /opt/opencv-4.10.0",
+  "windows_aux": "Windows Python 3.11 + onnxruntime 1.32 (model export/validation/plots), Python 3.13 (numpy/PIL/matplotlib); ultralytics 8.4.264 venv only for ONNX inspection/export; OpenCV Python 5.1 only for ad-hoc checks (not used for reported host latency)",
+  "latency_protocol": "OpenCV 4.10 DNN CPU, -O2, full depth_cli detect path (imread excluded: model output + preprocess + forward + upsample + z_rel + npy/png write in full runs; bench_ms in meta is forward-only on preprocessed blob, 30 iters for MiDaS 1T/2T, 2 iters for DA; infer_ms in meta includes preprocess+forward per frame across dataset). Host numbers are NOT phone FPS. RSS from /usr/bin/time -v (whole process incl. OpenCV+model)."
+ },
+ "models": {
+  "midas_v21_small": {
+   "file": "models/midas_v21_small.onnx",
+   "path": "models/midas_v21_small.onnx",
+   "bytes": 66764249,
+   "sha256": "2d8c6cb8f415229daf1eb041024208e2608c9f98e17c81cc7c6ecb449c56fd58",
+   "role": "PRIMARY (host + Android OpenCV DNN)",
+   "license": "MIT (Intel ISL MiDaS)",
+   "source": "https://github.com/isl-org/MiDaS/releases/download/v2_1/model-small.onnx (MiDaS v2.1 small, 256x256 input; repo https://github.com/isl-org/MiDaS)",
+   "opset": 10,
+   "input": "[1,3,256,256] RGB float32, ImageNet mean [0.485,0.456,0.406] std [0.229,0.224,0.225], resize 256x256 bicubic",
+   "output": "[1,256,256] float32 relative inverse depth (disparity-like; higher=closer; arbitrary per-frame scale; NOT metric)",
+   "opencv_4_10_dnn": "loads and runs OK (readNetFromONNX + forward); 97 Conv + BatchNorm + Resize/Clip ops",
+   "notes": "post: upsample disp to 480x752 bilinear -> z_rel = 1/max(disp,1e-3) (larger=farther); raw saved too. Trained by Intel ISL on mixed datasets (MiDaS v2.1); NOT metric, NOT fine-tuned on EuRoC."
+  },
+  "dav2_small_static518": {
+   "file": "models/depth_anything_v2_small_static518.onnx",
+   "path": "models/depth_anything_v2_small_static518.onnx",
+   "bytes": 99004206,
+   "sha256": "96c9bc32a35f0dc2f50d752c81b0adf951af44e782b41919c061a60d859783ff",
+   "role": "OPTIONAL quality mode (keyframes/host; Android OpenCV DNN possible but slow)",
+   "license": "Apache-2.0 (Depth Anything V2 Small; onnx-community export)",
+   "source": "https://huggingface.co/onnx-community/depth-anything-v2-small (onnx/model.onnx, 99,060,839B) — static 518 derived: set input [1,3,518,518], ONNX shape inference + onnxslim 0.1.101 simplify (1.1s); verified static vs dynamic output max abs diff 4.4e-5",
+   "opset": 14,
+   "input": "[1,3,518,518] RGB float32, ImageNet mean/std, resize 518x518 bicubic (518=37*14); preprocessor_config: do_resize/keep_aspect_ratio/ensure_multiple_of 14, size 518",
+   "output": "[1,518,518] float32 relative inverse depth (higher=closer; empirically Pearson 0.958 vs MiDaS raw; arbitrary per-frame scale; NOT metric)",
+   "opencv_4_10_dnn": "original dynamic-shape ONNX FAILS in OpenCV 4.10 (Shape: dynamic zero shapes not supported). static518 derivative loads and runs in OpenCV 4.10 C++ OK (verified); OpenCV 5.1 Python also loads original dynamic.",
+   "notes": "visibly sharper structure than MiDaS; better VO consistency (median err 0.096, Pearson 0.970 on 28 keyframes); 19-33x slower than MiDaS on host CPU; 99MB fp32. Not fine-tuned on EuRoC."
+  },
+  "dav2_small_original_dynamic": {
+   "file": "models/depth_anything_v2_small.onnx",
+   "path": "models/depth_anything_v2_small.onnx",
+   "bytes": 99060839,
+   "sha256": "afb6a5c28f3b6bf1618c6e43f02073ef9dfdc70e937502d51603e57b0a1df10c",
+   "role": "source artifact only (dynamic shapes; not OpenCV 4.10 compatible)",
+   "license": "Apache-2.0",
+   "source": "https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model.onnx",
+   "input": "[batch,3,H,W] dynamic, H/W multiples of 14",
+   "output": "[batch,H,14*floor(H/14),14*floor(W/14)]",
+   "notes": "kept for provenance/ORT; use static518 with OpenCV 4.10."
+  },
+  "dav2_small_quantized": {
+   "file": "models/depth_anything_v2_small_quantized.onnx",
+   "path": "models/depth_anything_v2_small_quantized.onnx",
+   "bytes": 27258801,
+   "sha256": "fcf51f1b230362b28690bb9d1809bf0431f29cad20534e3f589bd7285547f20d",
+   "role": "NOT validated for Android — ORT-only candidate (27.3MB)",
+   "license": "Apache-2.0",
+   "source": "https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model_quantized.onnx",
+   "notes": "Contains DynamicQuantizeLinear/ConvInteger/MatMulInteger/Cast/Erf — OpenCV 4.10 DNN does not support these ops (not loaded); requires onnxruntime (mobile). Not benchmarked on host/device; do not treat as validated."
+  },
+  "fastdepth": {
+   "role": "candidate considered, NOT evaluated",
+   "notes": "No reliable official ONNX found/obtained within timebox; FastDepth is NYUv2 224x224 metric-depth oriented (not suitable for EuRoC/warehouse directly); not counted in comparison."
+  },
+  "coco_yolo": {
+   "notes": "Task-21 YOLO models are not depth models and are not used for depth; see ../semantic_mvp_v3."
+  }
+ },
+ "datasets": {
+  "euroc_mh01_frames": {
+   "path": "xunjing/android/app/src/main/assets/mono/replay_euroc_mh01/frame_000.jpg..frame_119.jpg",
+   "num_images": 120,
+   "width": 752,
+   "height": 480,
+   "gray": true,
+   "note": "real EuRoC MH01 cam0 first 120 frames (752x480 grayscale), replay.json fx/fy/cx/cy=[458.654,457.296,367.215,248.375] D=[-0.28340811,0.07395907,0.00019359,1.76187114e-05]"
+  },
+  "isaac_warehouse_rgb": {
+   "path": "xunjing/slam-research/isaac_sim/out/warehouse_smoke_01/cam0/000000.png..",
+   "used": 9,
+   "note": "RGB colour-path validation only (every 12th frame); no depth GT used; no VO alignment for Isaac (not requested in task-25)."
+  },
+  "vo_map": {
+   "path": "xunjing/android/artifacts/v3.1.0-hybrid-detector/device-run/mono_maps/map_20261228_102517/map.json",
+   "trajectory_frames": "7..119 (113 poses, Rwc/twc camera->world, relative VO units)",
+   "map_points": 780,
+   "K": [
+    [
+     458.654,
+     0,
+     367.215
+    ],
+    [
+     0,
+     457.296,
+     248.375
+    ],
+    [
+     0,
+     0,
+     1
+    ]
+   ],
+   "D": [
+    -0.28340811,
+    0.07395907,
+    0.00019359,
+    1.76187114e-05
+   ],
+   "note": "VO-only; relative scale (not metric); no GT used anywhere in alignment."
+  },
+  "ground_truth": "NONE for EuRoC MH01 depth. All 'accuracy' numbers are VO sparse-point consistency / alignment residuals, NOT depth accuracy vs GT, and not metric accuracy."
+ },
+ "runs": {
+  "euroc120_midas": {
+   "model": "midas_v21_small",
+   "out_dir": "out/euroc120/midas_v21_small_256",
+   "num_frames": 120,
+   "threads": 1,
+   "valid_pixel_ratio": 1.0,
+   "invalid_pixels": 0,
+   "infer_ms": {
+    "mean": 80.096,
+    "median": 79.359,
+    "p95": 86.78,
+    "min": 74.875,
+    "max": 90.91,
+    "stddev": 3.254
+   },
+   "bench_ms": {
+    "iters": 20,
+    "mean": 75.882,
+    "median": 75.964,
+    "p95": 77.734,
+    "min": 73.45,
+    "max": 78.346,
+    "stddev": 1.12
+   },
+   "bench_fps_mean": 13.178,
+   "total_s": 23.096,
+   "raw_disp_range": {
+    "min_frame_min": 0.0,
+    "max_frame_max": 1668.272,
+    "median_of_frame_medians": 404.5
+   },
+   "outputs": {
+    "raw": "raw/frame_XXX.npy [256,256] relative inverse depth",
+    "depth_rel": "depth_rel/frame_XXX.npy [480,752] z_rel=1/disp (larger=farther, arbitrary per-frame scale)",
+    "depth_png": "depth_png/frame_XXX.png INFERNO (bright=close) + frame_XXX_gray_src.png",
+    "meta": "meta.json",
+    "scale_params": "scale_params.json",
+    "aligned_vo": "aligned_vo/frame_007..119.npy [480,752] float32 VO relative_unit (larger=farther), clipped [~0.9,100], 113 files"
+   },
+   "aligned_files": 113,
+   "aligned_forms": {
+    "pure_scale": 64,
+    "affine_depth": 36,
+    "inverse_depth": 13
+   }
+  },
+  "euroc120_midas_2t_bench": {
+   "threads": 2,
+   "num_frames": 120,
+   "infer_ms": {
+    "mean": 48.022,
+    "median": 47.821,
+    "p95": 50.75
+   },
+   "bench_ms": 47.828,
+   "bench_fps_mean": 20.908,
+   "total_s": 8.77,
+   "rss_kb": 281860,
+   "note": "from results/bench_midas_full_t2.log (no-write run); 1T RSS 281976 KB (bench_midas_t1.log)"
+  },
+  "euroc_key4_dav2": {
+   "model": "dav2_small_static518",
+   "out_dir": "out/euroc_key4/dav2_small_static518",
+   "num_frames": 30,
+   "frame_stride": 4,
+   "threads": 2,
+   "valid_pixel_ratio": 1.0,
+   "infer_ms": {
+    "mean": 1065.129,
+    "median": 1104.253,
+    "p95": 1158.533,
+    "min": 945.499,
+    "max": 1218.499,
+    "stddev": 86.126
+   },
+   "bench_ms": {
+    "iters": 2,
+    "mean": 1123.319,
+    "median": 1123.319,
+    "p95": 1131.431,
+    "min": 1114.306,
+    "max": 1132.333,
+    "stddev": 9.013
+   },
+   "total_s": 36.086,
+   "rss_kb": 754704,
+   "aligned_files": 28,
+   "aligned_forms": {
+    "inverse_depth": 9,
+    "affine_depth": 6,
+    "pure_scale": 13
+   },
+   "bench_1t": {
+    "bench_ms": 1589.62,
+    "rss_kb": 754848,
+    "source": "results/bench_dav2_t1.log"
+   },
+   "bench_2t": {
+    "bench_ms": 1038.28,
+    "rss_kb": 754704,
+    "source": "results/bench_dav2_t2.log"
+   },
+   "note": "output raw [518,518] disp; depth_rel [480,752]; raw disp has ~0 values (0.0007% pixels <1e-3) -> z_rel clamped max 1000; aligned clipped <=100."
+  },
+  "isaac_rgb_midas": {
+   "out_dir": "out/isaac_key/midas_v21_small_256",
+   "num_frames": 9,
+   "threads": 1,
+   "infer_ms": {
+    "mean": 83.367,
+    "median": 83.963,
+    "p95": 88.514,
+    "min": 77.287,
+    "max": 89.318,
+    "stddev": 3.587
+   },
+   "valid_pixel_ratio": 1.0,
+   "note": "colour-path validation; output visually plausible warehouse pallets/racks; no GT consistency."
+  }
+ },
+ "latency": {
+  "midas_v21_small": {
+   "1t": {
+    "infer_ms_mean": 80.096,
+    "infer_ms_median": 79.359,
+    "infer_ms_p95": 86.78,
+    "bench_ms": 79.24,
+    "fps_bench": 12.6,
+    "fps_infer": 12.5,
+    "rss_mb": 275.4
+   },
+   "2t": {
+    "infer_ms_mean": 48.022,
+    "infer_ms_median": 47.821,
+    "infer_ms_p95": 50.75,
+    "bench_ms": 47.828,
+    "fps_infer": 20.8,
+    "rss_mb": 275.3
+   },
+   "params/notes": "80.1ms mean over 120 frames at 1T (total 23.1s); 48.0ms at 2T (total 8.77s); 2T ~1.67x speedup"
+  },
+  "dav2_small_static518": {
+   "1t": {
+    "bench_ms": 1589.62,
+    "fps": 0.63,
+    "rss_mb": 737.1
+   },
+   "2t": {
+    "infer_ms_mean": 1065.129,
+    "infer_ms_median": 1104.253,
+    "bench_ms": {
+     "iters": 2,
+     "mean": 1123.319,
+     "median": 1123.319,
+     "p95": 1131.431,
+     "min": 1114.306,
+     "max": 1132.333,
+     "stddev": 9.013
+    },
+    "fps": 0.94,
+    "rss_mb": 737.0
+   },
+   "params/notes": "2T: 30 keyframes 36.1s (mean 1065ms); 1T single bench 1590ms; ~19-33x slower than MiDaS; RSS ~755MB (OpenCV DNN transformer buffers)"
+  },
+  "takeaway": "MiDaS is the only candidate that fits real-time-ish host/phone budgets with OpenCV DNN (13 fps 1T / 21 fps 2T on 2-vCPU host). DA V2 is offline/keyframe quality mode on host; real-time phone use would need ORT Mobile/quantization/NCNN and is unverified."
+ },
+ "vo_consistency": {
+  "method": "Project 780 VO map points with K/D (radtan) & trajectory pose per frame; bilinear-sample model depth; robust RANSAC (25% rel error inlier) + LS refit for forms affine_depth(z_vo=s*z_rel+t), pure_scale(z_vo=s*z_rel), inverse_depth(disp=a/z_vo+b -> z=a/(disp-b)); require positive scale, Pearson>=0.5 & err<=0.25 for 'best'; good = inliers>=8, med|rel err|<=0.30, Pearson>=0.5. No GT used.",
+  "midas_euroc113": {
+   "frames_with_pose": 113,
+   "frames_ok": 113,
+   "frames_good": 113,
+   "forms_chosen": {
+    "pure_scale": 64,
+    "affine_depth": 36,
+    "inverse_depth": 13
+   },
+   "form_stats": {
+    "affine_depth": {
+     "frames_with_fit": 105,
+     "chosen_as_best": 36,
+     "median_inliers": 386.0,
+     "median_inlier_ratio": 0.5055,
+     "median_abs_rel_err": 0.108,
+     "p90_abs_rel_err": 0.1233,
+     "median_pearson": 0.9256
+    },
+    "pure_scale": {
+     "frames_with_fit": 113,
+     "chosen_as_best": 64,
+     "median_inliers": 403.0,
+     "median_inlier_ratio": 0.5193,
+     "median_abs_rel_err": 0.1084,
+     "p90_abs_rel_err": 0.1487,
+     "median_pearson": 0.946
+    },
+    "inverse_depth": {
+     "frames_with_fit": 106,
+     "chosen_as_best": 13,
+     "median_inliers": 386.5,
+     "median_inlier_ratio": 0.5003,
+     "median_abs_rel_err": 0.1052,
+     "p90_abs_rel_err": 0.1419,
+     "median_pearson": 0.9663
+    }
+   },
+   "per_frame_scale": {
+    "s_median": 4836.905894696283,
+    "s_p10": 2196.0986643080714,
+    "s_p90": 6300.056888225828,
+    "s_cv": 0.3251022072288094,
+    "s_p90_over_p10": 2.8687494740637245,
+    "t_median": 0.0
+   },
+   "global_fits": {
+    "affine_depth": {
+     "s": 165.50849430950848,
+     "t": 17.85290369850372,
+     "inliers": 41599,
+     "inlier_ratio": 0.48397943037974683,
+     "median_abs_rel_err": 0.10069624735488794,
+     "rmse_vo": 2.4473338554578192,
+     "pearson": 0.28386521813731136,
+     "spearman": 0.25962042509500227
+    },
+    "pure_scale": {
+     "s": 4899.555043760423,
+     "t": 0.0,
+     "inliers": 37999,
+     "inlier_ratio": 0.4420955882352941,
+     "median_abs_rel_err": 0.12209900913433172,
+     "rmse_vo": 2.719954162121307,
+     "pearson": 0.9336078300402951,
+     "spearman": 0.8723971602926119
+    },
+    "inverse_depth": {
+     "a": 1709.4448478244276,
+     "b": 184.13561187306618,
+     "inliers": 19431,
+     "inlier_ratio": 0.22606803797468356,
+     "median_abs_rel_err": 0.13305033577312012,
+     "rmse_vo": 2.2859719863747605,
+     "pearson": 0.9589908352791476,
+     "spearman": 0.9470464981494606
+    }
+   }
+  },
+  "dav2_euroc_keyframes28": {
+   "frames_with_pose": 28,
+   "keyframes_total": 30,
+   "frames_ok": 28,
+   "frames_good": 28,
+   "forms_chosen": {
+    "inverse_depth": 9,
+    "affine_depth": 6,
+    "pure_scale": 13
+   },
+   "form_stats": {
+    "affine_depth": {
+     "frames_with_fit": 28,
+     "chosen_as_best": 6,
+     "median_inliers": 379.5,
+     "median_inlier_ratio": 0.4994,
+     "median_abs_rel_err": 0.1262,
+     "p90_abs_rel_err": 0.1465,
+     "median_pearson": 0.8735
+    },
+    "pure_scale": {
+     "frames_with_fit": 28,
+     "chosen_as_best": 13,
+     "median_inliers": 414.5,
+     "median_inlier_ratio": 0.5395,
+     "median_abs_rel_err": 0.1138,
+     "p90_abs_rel_err": 0.1311,
+     "median_pearson": 0.9571
+    },
+    "inverse_depth": {
+     "frames_with_fit": 28,
+     "chosen_as_best": 9,
+     "median_inliers": 424.5,
+     "median_inlier_ratio": 0.5574,
+     "median_abs_rel_err": 0.0964,
+     "p90_abs_rel_err": 0.1139,
+     "median_pearson": 0.9698
+    }
+   },
+   "per_frame_scale": {
+    "s_median": 19.93501796718795,
+    "s_p10": 11.02951515970238,
+    "s_p90": 33.740618145697646,
+    "s_cv": 0.39826727984024846,
+    "s_p90_over_p10": 3.0591207008783967,
+    "t_median": 0.0
+   },
+   "global_fits": {
+    "affine_depth": {
+     "s": 0.7685468829953016,
+     "t": 17.68029691613492,
+     "inliers": 10395,
+     "inlier_ratio": 0.4886705528394133,
+     "median_abs_rel_err": 0.10418002980583112,
+     "rmse_vo": 2.5261308274136853,
+     "pearson": 0.5779291089314225,
+     "spearman": 0.3196886604324213
+    },
+    "pure_scale": {
+     "s": 26.450861033842678,
+     "t": 0.0,
+     "inliers": 7187,
+     "inlier_ratio": 0.33786197818728847,
+     "median_abs_rel_err": 0.11964517287712036,
+     "rmse_vo": 2.311881029371022,
+     "pearson": 0.9494148037215911,
+     "spearman": 0.9081788878020547
+    },
+    "inverse_depth": {
+     "a": 10.220066990956953,
+     "b": 0.6985513446749912,
+     "inliers": 3416,
+     "inlier_ratio": 0.16058668672433246,
+     "median_abs_rel_err": 0.12769070859193446,
+     "rmse_vo": 2.1949015493706714,
+     "pearson": 0.9524264294410474,
+     "spearman": 0.9340443517790383
+    }
+   }
+  },
+  "same_28_keyframes_best_any": {
+   "midas": {
+    "frames": 28,
+    "median_abs_rel_err": 0.1143,
+    "p90_abs_rel_err": 0.1424,
+    "median_pearson": 0.9397,
+    "median_inlier_ratio": 0.5124
+   },
+   "dav2": {
+    "frames": 28,
+    "median_abs_rel_err": 0.1065,
+    "p90_abs_rel_err": 0.1288,
+    "median_pearson": 0.9545,
+    "median_inlier_ratio": 0.5747
+   }
+  },
+  "scale_inconsistency": {
+   "midas_s_eff_p10_median_p90": [
+    2196.1,
+    4836.9,
+    6300.1
+   ],
+   "p90_over_p10": 2.87,
+   "cv": 0.325,
+   "dav2_s_eff_p10_median_p90": [
+    11.03,
+    19.94,
+    33.74
+   ],
+   "dav2_p90_over_p10": 3.06,
+   "dav2_cv": 0.398,
+   "interpretation": "Raw relative scale is NOT constant across frames (~2.9-3.1x p90/p10, CV 0.33-0.40): global single scale insufficient for TSDF; per-frame VO alignment required. Relative depth ordering is still consistent (per-frame Pearson ~0.95-0.97; global pure-scale Pearson 0.934 MiDaS)."
+  },
+  "aligned_vs_vo_all_visible_sample": {
+   "note": "MiDaS aligned_vo sampled at ALL visible map points (including occluded/non-inlier); 8 frames; value = [median abs rel err, fraction within 25%]. Higher than inlier-only metrics as expected.",
+   "frames": {
+    "8": [
+     0.285,
+     0.45
+    ],
+    "20": [
+     0.255,
+     0.49
+    ],
+    "40": [
+     0.211,
+     0.69
+    ],
+    "60": [
+     0.183,
+     0.71
+    ],
+    "80": [
+     0.26,
+     0.49
+    ],
+    "100": [
+     0.145,
+     0.83
+    ],
+    "116": [
+     0.201,
+     0.62
+    ],
+    "119": [
+     0.352,
+     0.41
+    ]
+   }
+  },
+  "cpp_core_task26_cross_check": {
+   "note": "From cpp-core message / dense_recon REPORT §2.3 (task-26); read-only comparison, not our own TSDF run.",
+   "aligned_vo_input": {
+    "resample_thresh": 0.18,
+    "mean_inlier_pct": 44.9,
+    "median_rel_err_pct": 8.82
+   },
+   "cpp_core_depth_rel_linear_ransac": {
+    "mean_inlier_pct": 47.9,
+    "median_rel_err_pct": 8.29
+   },
+   "tsdf_aligned": {
+    "vertices": 41533,
+    "triangles": 70188,
+    "points": 41533,
+    "boundary": 10900,
+    "nonmanifold": 114,
+    "time_s": 3.16
+   },
+   "tsdf_final_depth_rel": {
+    "vertices": 42025,
+    "triangles": 70735,
+    "points": 42025,
+    "boundary": 11563,
+    "nonmanifold": 40,
+    "time_s": "3.0-3.9",
+    "rss_mib": 107,
+    "keyframes": 57
+   }
+  }
+ },
+ "android_recommendation": {
+  "default": "Use MiDaS v2.1 small 256 ONNX with OpenCV 4.10 DNN; preprocess RGB 256x256 ImageNet norm; output relative inverse depth (higher=closer); upsample to input res & invert to z_rel; per-frame VO scale alignment REQUIRED before TSDF; for live phone use run every N frames (e.g., every 4-6 keyframes) and TSDF only on keyframes; 80ms/frame host 1T => phone likely slower (measure!).",
+  "optional_quality": "DA V2 small static518 ONNX (99MB) for host/offline keyframes; OpenCV 4.10 loads/runs but 1.06-1.59s/frame host; not for live phone unless using ORT Mobile/int8 (unverified) or NCNN/TFLite conversion (not done).",
+  "do_not": "Do not feed raw relative depth directly to TSDF without per-frame scale alignment; do not claim metric depth; do not call FastDepth/quantized DA 'tested' (they are not); do not expect OIV7 YOLO to give depth.",
+  "model_delivery": {
+   "primary": "models/midas_v21_small.onnx (63.7MB, MIT)",
+   "optional": "models/depth_anything_v2_small_static518.onnx (99MB, Apache-2.0); quantized 27.3MB needs ORT (not validated)"
+  },
+  "c++_reference": "src/depth_cli.cpp (OpenCV DNN; MiDaS + DA static; outputs npy/png/meta); build: scripts/build_host.sh; Android port: replace filesystem/npy IO with JNI buffer in/out (core ~60 lines: cvtColor, resize, /255, mean/std, blobFromImage, forward, resize, 1/disp).",
+  "apk_size_note": "MiDaS 64MB ONNX is too large to silently bundle in <100MB APK; consider optional download or convert to NCNN/TFLite/int8 (not done, must be measured). Host-side is ready now."
+ },
+ "caveats": [
+  "NO depth ground truth for EuRoC MH01 or Isaac was used. All alignment errors are internal consistency vs VO sparse map points (which themselves are noisy, relative-scale, partly occluded, and not all observed in a frame); they are NOT accuracy against GT and not metric depth accuracy.",
+  "Sparse VO map points (780 total; ~720-780 visible per frame incl. out-of-view/occluded points) are biased toward textured/observed features; alignment inlier rate ~50% at 25% threshold; all-visible residuals are larger (~0.15-0.35 median).",
+  "Per-frame alignment was fitted on the same map points used to evaluate it (in-sample); no held-out VO points split was done. Values are optimistic; cpp-core independent TSDF check is a complementary sanity check.",
+  "Both models are public pretrained relative-depth models; may have seen overlapping imagery; no fine-tuning on EuRoC/warehouse; domain shift (indoor lab/warehouse, grayscale, motion blur, metal reflections, moving person) and monocular scale ambiguity limit quality. Depth maps are smooth/blurry and fragmented on thin structures / railings / wire mesh; MiDaS especially coarse (256), DA sharper but still monocular.",
+  "MiDaS 256 input loses detail; depth_rel has arbitrary per-frame scale; the per-frame scale s varies ~2.9x p90/p10; aligned_vo uses different best forms (pure 64 / affine 36 / inverse 13) per frame; this is post-hoc alignment for evaluation/TSDF, not a metric calibration.",
+  "DA V2 static518 conversion: input shape fixed [1,3,518,518]; output verified within 4.4e-5 of dynamic ORT output on frame_000; only 30 keyframes (every 4th) were run, not all 120; latency measured 1T/2T on WSL2 2vCPU; RSS ~755MB may be too high for phones.",
+  "No Android device/emulator depth inference was run by semantic-dev (only host WSL2 + NDK-untested C++ reference); Android feasibility judged from OpenCV 4.10 DNN load/run, model size, host latency & memory. android-build must measure on device.",
+  "Quantized DA ONNX (27MB) was downloaded and inspected (MatMulInteger/ConvInteger/DynamicQuantizeLinear) but NOT loaded in OpenCV or run; only ORT-compatible in principle. FastDepth was not evaluated.",
+  "Host timings are WSL2 2-vCPU, not phone FPS; OpenCV DNN CPU transformer path for DA is very slow; 2T speedups differ by model (MiDaS 1.67x, DA 1.53x).",
+  "YOLO semantic objects (task-21) and monocular depth are separate; no fusion of semantic masks/depth was done here; depth of dynamic objects (person) is unreliable and can corrupt TSDF without masking."
+ ],
+ "artifacts": {
+  "models/midas_v21_small.onnx": {
+   "path": "models/midas_v21_small.onnx",
+   "bytes": 66764249,
+   "sha256": "2d8c6cb8f415229daf1eb041024208e2608c9f98e17c81cc7c6ecb449c56fd58"
+  },
+  "models/depth_anything_v2_small_static518.onnx": {
+   "path": "models/depth_anything_v2_small_static518.onnx",
+   "bytes": 99004206,
+   "sha256": "96c9bc32a35f0dc2f50d752c81b0adf951af44e782b41919c061a60d859783ff"
+  },
+  "models/depth_anything_v2_small.onnx": {
+   "path": "models/depth_anything_v2_small.onnx",
+   "bytes": 99060839,
+   "sha256": "afb6a5c28f3b6bf1618c6e43f02073ef9dfdc70e937502d51603e57b0a1df10c"
+  },
+  "models/depth_anything_v2_small_quantized.onnx": {
+   "path": "models/depth_anything_v2_small_quantized.onnx",
+   "bytes": 27258801,
+   "sha256": "fcf51f1b230362b28690bb9d1809bf0431f29cad20534e3f589bd7285547f20d"
+  },
+  "models/MODEL_MANIFEST.json": {
+   "path": "models/MODEL_MANIFEST.json",
+   "bytes": 4804,
+   "sha256": "066ec6b25abbaaee3cf65fea951216c7160686a69a8dafdf42abe2d747938d45"
+  },
+  "models/LICENSE-MiDaS-MIT.txt": {
+   "path": "models/LICENSE-MiDaS-MIT.txt",
+   "bytes": 1098,
+   "sha256": "99ec0b9f9bcc9234b649787b8f03b07dbece95764b7879e1e72fb76cb0f96876"
+  },
+  "models/LICENSE-DepthAnythingV2-Apache2.txt": {
+   "path": "models/LICENSE-DepthAnythingV2-Apache2.txt",
+   "bytes": 11358,
+   "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  "src/depth_cli.cpp": {
+   "path": "src/depth_cli.cpp",
+   "bytes": 15296,
+   "sha256": "e49a54df7aba148523a9f0e6c3f56eb0e93f3283f1ff74932f7929655207126e"
+  },
+  "scripts/build_host.sh": {
+   "path": "scripts/build_host.sh",
+   "bytes": 437,
+   "sha256": "78f730f6d5fc9194d1bb516c41abf9f893a8abd4b16cd9465ba6b3e11ab7d526"
+  },
+  "scripts/vo_consistency.py": {
+   "path": "scripts/vo_consistency.py",
+   "bytes": 23626,
+   "sha256": "b54a967bb4bde56966f2c367075f1ad8b48443c4228a97687adc875cecfda4f8"
+  },
+  "scripts/make_plots.py": {
+   "path": "scripts/make_plots.py",
+   "bytes": 14365,
+   "sha256": "84e30e10568a5a53577740f60d054e23ec9e4b78eadcd3e91d12ba04fd0f6dd4"
+  },
+  "scripts/assemble_benchmark.py": {
+   "path": "scripts/assemble_benchmark.py",
+   "bytes": 25958,
+   "sha256": "a2ba53d79049f493ce1ded9e5d59158f8d0a0da49e39d3b32684482308011c1e"
+  },
+  "out/euroc120/midas_v21_small_256/meta.json": {
+   "path": "out/euroc120/midas_v21_small_256/meta.json",
+   "bytes": 28057,
+   "sha256": "e7a658fefa2e369ea5ba06eff748e243e4d80d7577e85a668a249a1fe8938f6e"
+  },
+  "out/euroc120/midas_v21_small_256/scale_params.json": {
+   "path": "out/euroc120/midas_v21_small_256/scale_params.json",
+   "bytes": 39685,
+   "sha256": "90c412612540dd2bf9d00889e8bd426c33e40029d23a643fe28c4de9e5d0ff63"
+  },
+  "out/euroc120/midas_v21_small_256/aligned_vo/frame_060.npy": {
+   "path": "out/euroc120/midas_v21_small_256/aligned_vo/frame_060.npy",
+   "bytes": 1443968,
+   "sha256": "fffe84bacdb21c6062928e47cca543b9f7595acd7e7b4df185aa7042fbbbc979"
+  },
+  "out/euroc120/midas_v21_small_256/depth_rel/frame_060.npy": {
+   "path": "out/euroc120/midas_v21_small_256/depth_rel/frame_060.npy",
+   "bytes": 1443968,
+   "sha256": "2193affdb0fe5c6db5172c84a0659c5ae8f49651e829896ff12e0055850f338c"
+  },
+  "out/euroc_key4/dav2_small_static518/meta.json": {
+   "path": "out/euroc_key4/dav2_small_static518/meta.json",
+   "bytes": 7719,
+   "sha256": "ecdaddf54f65a1e78d7b0feb1ff7d9d2a95298b12788ef7ce495df0198332609"
+  },
+  "out/euroc_key4/dav2_small_static518/scale_params.json": {
+   "path": "out/euroc_key4/dav2_small_static518/scale_params.json",
+   "bytes": 10577,
+   "sha256": "6c17aba328492c9551b35ac7fcda84e737d7a6e95f026d2d6fe9e234797e2d6a"
+  },
+  "results/vo_consistency/midas_v21_small_256/vo_consistency.json": {
+   "path": "results/vo_consistency/midas_v21_small_256/vo_consistency.json",
+   "bytes": 154324,
+   "sha256": "14b99ca231dcbb8ded78c5cb3ff351b09bf34bb698ad6110ad684f8192f7ba03"
+  },
+  "results/vo_consistency/dav2_small_static518_key4/vo_consistency.json": {
+   "path": "results/vo_consistency/dav2_small_static518_key4/vo_consistency.json",
+   "bytes": 41575,
+   "sha256": "b046eb30b7d2f8dfcb8a0f39cbec63581e4aa579618ef96b82517561feeb1ca5"
+  },
+  "results/samples/euroc_midas_contact.jpg": {
+   "path": "results/samples/euroc_midas_contact.jpg",
+   "bytes": 338382,
+   "sha256": "df64e467d9c69a4557df8703448e13e284cbd678764340e90dad11db039af7fc"
+  },
+  "results/samples/euroc_midas_vs_dav2.jpg": {
+   "path": "results/samples/euroc_midas_vs_dav2.jpg",
+   "bytes": 277019,
+   "sha256": "b3ca6d29c2654d1419691dce1fda1ad8e6a60f2fce334efd65d2d9802a78422e"
+  },
+  "results/samples/depth_vs_vo_scatter.png": {
+   "path": "results/samples/depth_vs_vo_scatter.png",
+   "bytes": 270549,
+   "sha256": "12f81894370f14f370ab2f53ca412df59fd75ca4fe75df546242e5b3adaa53a4"
+  },
+  "results/samples/scale_per_frame.png": {
+   "path": "results/samples/scale_per_frame.png",
+   "bytes": 76165,
+   "sha256": "091fceffc2f0da30a70f9f16a345e8da1db392c02142cfb79f6661f1ebb420d0"
+  },
+  "results/samples/midas_vs_dav2_keyframes.png": {
+   "path": "results/samples/midas_vs_dav2_keyframes.png",
+   "bytes": 35902,
+   "sha256": "e26877e7f6cff733c2984e30fc06b525943247ad644d83e3cfadc7e7f45a41d8"
+  },
+  "results/samples/aligned_vs_raw_frame060.png": {
+   "path": "results/samples/aligned_vs_raw_frame060.png",
+   "bytes": 277844,
+   "sha256": "635120878e7d7b25f896c76fa637a63eefadd0e20e09bb49b1f5334a22e6b0cf"
+  },
+  "README.md": {
+   "path": "README.md",
+   "bytes": 15511,
+   "sha256": "bc8574762d6ceaf2cc8bd95566c87b02387190fa5e937660e59ffbe1c2a8e64f"
+  },
+  "REPORT.md": {
+   "path": "REPORT.md",
+   "bytes": 21581,
+   "sha256": "8dfb72842a06670cb136541504daea172b0fe1fa3554dcbd1f549f045207ad7d"
+  }
+ }
+}

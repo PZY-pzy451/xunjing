@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simple route/picking-path glyph; purely decorative for the scaffold. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M34,44 L34,66 L70,66"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="6" />
+    <path
+        android:fillColor="#7FE3D4"
+        android:pathData="M34,34 A9,9 0 1,0 34,52 A9,9 0 1,0 34,34 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,58 A8,8 0 1,0 34,74 A8,8 0 1,0 34,58 Z" />
+    <path
+        android:fillColor="#FFC857"
+        android:pathData="M70,56 A10,10 0 1,0 70,76 A10,10 0 1,0 70,56 Z" />
+</vector>

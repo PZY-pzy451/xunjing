@@ -1,0 +1,1471 @@
+{
+ "schema": "xunjing.home_indoor_seg.metrics/1",
+ "task": "task-50",
+ "summary": {
+  "recommendation": {
+   "choice": "B1_experimental_pretrained_deeplab_mobilenet",
+   "publish_threshold_miou_target24": 0.15,
+   "reason": "DeepLab transfer test mIoU_target24 >= 0.15: may be offered as EXPERIMENTAL moderate-mIoU replacement; 44MB fp32 ONNX may exceed '≈v8' APK budget -> lead/android-build decide A vs B1.",
+   "deeplab_test": {
+    "m24": 0.1623,
+    "m25": 0.1835,
+    "acc": 0.6871,
+    "bg": 0.6917,
+    "fg": 0.2962,
+    "onnx_bytes": 44133115,
+    "onnx_sha256": "88decb7f314be93b9a8319f4c123d3dc752de9055420fc59a45688cd00a39792"
+   },
+   "unet_from_scratch_negative": {
+    "m24": 0.0048,
+    "m25": 0.0308,
+    "acc": 0.6357,
+    "bg": 0.6549,
+    "fg": 0.0255,
+    "best_epoch": 1
+   },
+   "deployment_status": "v9.0.0/code18 B1 experimental optional build integrated by android-build and API35 AVD-tested (57/57); v8 remains recommended stable latest; from-scratch UNet NOT in APK"
+  },
+  "deeplab_transfer": {
+   "status": "PRETRAINED TRANSFER: torchvision deeplabv3_mobilenet_v3_large COCO/VOC weights; backbone frozen; 25-class head/ASPP/decoder fine-tuned",
+   "test_full": {
+    "miou_target24": 0.1623,
+    "miou_all25": 0.1835,
+    "pixel_accuracy": 0.6871,
+    "bg_iou": 0.6917,
+    "fg_iou": 0.2962,
+    "fwiou": 0.5619,
+    "per_class_iou": {
+     "chair": 0.1828,
+     "couch": 0.2176,
+     "potted plant": 0.2402,
+     "bed": 0.4067,
+     "dining table": 0.4423,
+     "toilet": 0.0,
+     "tv": 0.3729,
+     "laptop": 0.1078,
+     "mouse": 0.0007,
+     "remote": 0.0,
+     "keyboard": 0.3009,
+     "cell phone": 0.0149,
+     "microwave": 0.039,
+     "oven": 0.2132,
+     "toaster": 0.0,
+     "sink": 0.2042,
+     "refrigerator": 0.263,
+     "book": 0.0185,
+     "clock": 0.0,
+     "vase": 0.0712,
+     "teddy bear": 0.2726,
+     "bottle": 0.1009,
+     "cup": 0.1671,
+     "bowl": 0.2584,
+     "background": 0.6917
+    }
+   },
+   "per_frame_target24": {
+    "n": 106,
+    "min": 0.0,
+    "mean": 0.1604,
+    "max": 0.6337
+   },
+   "val": {
+    "best_epoch": 5,
+    "best_val_miou_target24": 0.1886,
+    "val_full_target24": 0.1886,
+    "val_full_all25": 0.2088
+   },
+   "training": {
+    "epochs": 9,
+    "batch": 8,
+    "lr": 0.001,
+    "seed": 20261229,
+    "threads": 8,
+    "freeze_backbone": true,
+    "train_time_s": 518.2,
+    "params_total": 11030400,
+    "params_trainable": 8058448,
+    "pretrained": "D:\\视觉仓储\\xunjing\\slam-research\\home_indoor_seg\\models\\pretrained\\deeplabv3_mobilenet_v3_large_coco_voc.pth",
+    "history": [
+     {
+      "epoch": 1,
+      "val_miou_target24": 0.1444,
+      "val_miou_all25": 0.1664,
+      "val_pixel_accuracy": 0.6879,
+      "epoch_s": 53.78
+     },
+     {
+      "epoch": 2,
+      "val_miou_target24": 0.1634,
+      "val_miou_all25": 0.1854,
+      "val_pixel_accuracy": 0.6965,
+      "epoch_s": 47.81
+     },
+     {
+      "epoch": 3,
+      "val_miou_target24": 0.181,
+      "val_miou_all25": 0.2014,
+      "val_pixel_accuracy": 0.6744,
+      "epoch_s": 55.46
+     },
+     {
+      "epoch": 4,
+      "val_miou_target24": 0.1521,
+      "val_miou_all25": 0.1739,
+      "val_pixel_accuracy": 0.6784,
+      "epoch_s": 58.65
+     },
+     {
+      "epoch": 5,
+      "val_miou_target24": 0.1886,
+      "val_miou_all25": 0.2088,
+      "val_pixel_accuracy": 0.6886,
+      "epoch_s": 58.46
+     },
+     {
+      "epoch": 6,
+      "val_miou_target24": 0.1754,
+      "val_miou_all25": 0.1967,
+      "val_pixel_accuracy": 0.7003,
+      "epoch_s": 70.48
+     },
+     {
+      "epoch": 7,
+      "val_miou_target24": 0.1813,
+      "val_miou_all25": 0.2025,
+      "val_pixel_accuracy": 0.7073,
+      "epoch_s": 57.53
+     },
+     {
+      "epoch": 8,
+      "val_miou_target24": 0.1801,
+      "val_miou_all25": 0.2015,
+      "val_pixel_accuracy": 0.7085,
+      "epoch_s": 57.39
+     },
+     {
+      "epoch": 9,
+      "val_miou_target24": 0.1751,
+      "val_miou_all25": 0.1965,
+      "val_pixel_accuracy": 0.7051,
+      "epoch_s": 57.45
+     }
+    ]
+   },
+   "onnx": {
+    "schema": "xunjing.home_indoor_seg.onnx_meta/1",
+    "task": "task-50",
+    "model": "torchvision deeplabv3_mobilenet_v3_large (COCO/VOC pretrained; backbone frozen; 25-class head fine-tuned)",
+    "onnx_file": "home_deeplab_mobilenet.onnx",
+    "bytes": 44133115,
+    "sha256": "88decb7f314be93b9a8319f4c123d3dc752de9055420fc59a45688cd00a39792",
+    "opset": 13,
+    "arch": "deeplabv3_mobilenet_v3_large",
+    "params_total": 11030400,
+    "train_size_wh": [
+     320,
+     240
+    ],
+    "input": {
+     "name": "images",
+     "shape": [
+      1,
+      3,
+      240,
+      320
+     ],
+     "dtype": "float32",
+     "note": "RGB 320x240, /255, ImageNet mean [.485,.456,.406]/std [.229,.224,.225]; NCHW"
+    },
+    "output": {
+     "name": "probs",
+     "shape": [
+      1,
+      25,
+      240,
+      320
+     ],
+     "note": "softmax probs [1,25,240,320]; argmax after bilinear prob upsample to source; 0..23 targets, 24 background"
+    },
+    "classes": [
+     {
+      "id": 0,
+      "en": "chair",
+      "zh": "椅子",
+      "color": "#E08A2E",
+      "coco_id": 62
+     },
+     {
+      "id": 1,
+      "en": "couch",
+      "zh": "沙发",
+      "color": "#5B7DB1",
+      "coco_id": 63
+     },
+     {
+      "id": 2,
+      "en": "potted plant",
+      "zh": "盆栽",
+      "color": "#4B9B58",
+      "coco_id": 64
+     },
+     {
+      "id": 3,
+      "en": "bed",
+      "zh": "床",
+      "color": "#9C6B3C",
+      "coco_id": 65
+     },
+     {
+      "id": 4,
+      "en": "dining table",
+      "zh": "餐桌",
+      "color": "#B86B9B",
+      "coco_id": 67
+     },
+     {
+      "id": 5,
+      "en": "toilet",
+      "zh": "马桶",
+      "color": "#7E8CA0",
+      "coco_id": 70
+     },
+     {
+      "id": 6,
+      "en": "tv",
+      "zh": "电视",
+      "color": "#3C6E9E",
+      "coco_id": 72
+     },
+     {
+      "id": 7,
+      "en": "laptop",
+      "zh": "笔记本电脑",
+      "color": "#C75B5B",
+      "coco_id": 73
+     },
+     {
+      "id": 8,
+      "en": "mouse",
+      "zh": "鼠标",
+      "color": "#8A6FB0",
+      "coco_id": 74
+     },
+     {
+      "id": 9,
+      "en": "remote",
+      "zh": "遥控器",
+      "color": "#D4A017",
+      "coco_id": 75
+     },
+     {
+      "id": 10,
+      "en": "keyboard",
+      "zh": "键盘",
+      "color": "#5E8C61",
+      "coco_id": 76
+     },
+     {
+      "id": 11,
+      "en": "cell phone",
+      "zh": "手机",
+      "color": "#D06A8E",
+      "coco_id": 77
+     },
+     {
+      "id": 12,
+      "en": "microwave",
+      "zh": "微波炉",
+      "color": "#A07850",
+      "coco_id": 78
+     },
+     {
+      "id": 13,
+      "en": "oven",
+      "zh": "烤箱",
+      "color": "#B24C3D",
+      "coco_id": 79
+     },
+     {
+      "id": 14,
+      "en": "toaster",
+      "zh": "烤面包机",
+      "color": "#E0A96D",
+      "coco_id": 80
+     },
+     {
+      "id": 15,
+      "en": "sink",
+      "zh": "水槽",
+      "color": "#58A6A6",
+      "coco_id": 81
+     },
+     {
+      "id": 16,
+      "en": "refrigerator",
+      "zh": "冰箱",
+      "color": "#6C8EBF",
+      "coco_id": 82
+     },
+     {
+      "id": 17,
+      "en": "book",
+      "zh": "书",
+      "color": "#C9A227",
+      "coco_id": 84
+     },
+     {
+      "id": 18,
+      "en": "clock",
+      "zh": "时钟",
+      "color": "#8C6D62",
+      "coco_id": 85
+     },
+     {
+      "id": 19,
+      "en": "vase",
+      "zh": "花瓶",
+      "color": "#7FA37A",
+      "coco_id": 86
+     },
+     {
+      "id": 20,
+      "en": "teddy bear",
+      "zh": "泰迪熊",
+      "color": "#C98B5A",
+      "coco_id": 88
+     },
+     {
+      "id": 21,
+      "en": "bottle",
+      "zh": "瓶子",
+      "color": "#3B8EA5",
+      "coco_id": 44
+     },
+     {
+      "id": 22,
+      "en": "cup",
+      "zh": "杯子",
+      "color": "#D98B5F",
+      "coco_id": 47
+     },
+     {
+      "id": 23,
+      "en": "bowl",
+      "zh": "碗",
+      "color": "#9B7EBD",
+      "coco_id": 51
+     },
+     {
+      "id": 24,
+      "en": "background",
+      "zh": "背景/其他",
+      "color": "#202020",
+      "coco_id": null,
+      "note": "not covered by any COCO annotation (walls/floor/misc stuff); non-target COCO objects are ignore 255"
+     }
+    ],
+    "ignore": 255,
+    "ort_verification_test": {
+     "n": 106,
+     "miou_target24": 0.1623,
+     "miou_all25": 0.1835,
+     "pixel_accuracy": 0.6871
+    },
+    "training": {
+     "data": "COCO val2017 home-indoor 24+background GT (same 699 images/split)",
+     "epochs": 9,
+     "best_epoch": 5,
+     "best_val_miou_target24": 0.1886399749572026,
+     "freeze_backbone": true,
+     "pretrained": "D:\\视觉仓储\\xunjing\\slam-research\\home_indoor_seg\\models\\pretrained\\deeplabv3_mobilenet_v3_large_coco_voc.pth",
+     "loss": "CE(weight,ignore255,ls.03)+0.5 Dice+0.4 aux CE"
+    },
+    "license": "torchvision DeepLabV3-MobileNetV3-Large pretrained COCO_WITH_VOC_LABELS_V1 weights (BSD-3-Clause torchvision; weights trained on COCO/VOC); fine-tuned on COCO val2017 segmentation annotations (CC BY 4.0; images Flickr per-image); OpenCV Apache-2.0."
+   },
+   "ort": {
+    "n": 106,
+    "miou_target24": 0.1623,
+    "miou_all25": 0.1835,
+    "pixel_accuracy": 0.6871
+   },
+   "cpp": {
+    "schema": "xunjing.home_indoor_seg.cpp_eval/1",
+    "task": "task-50",
+    "cpp_dir": "results/cpp_deeplab_t1",
+    "frames": 106,
+    "opencv": "4.10.0",
+    "cpp_vs_pytorch_argmax_agreement": {
+     "mean": 0.93292,
+     "min": 0.68532,
+     "max": 1.0
+    },
+    "cpp_opencv_vs_gt": {
+     "miou_all25": 0.1832,
+     "miou_target24": 0.1619,
+     "pixel_accuracy": 0.6889,
+     "bg_iou": 0.6945,
+     "per_class_iou": {
+      "chair": 0.1895,
+      "couch": 0.2208,
+      "potted plant": 0.2163,
+      "bed": 0.3969,
+      "dining table": 0.4308,
+      "toilet": 0.0,
+      "tv": 0.3636,
+      "laptop": 0.1189,
+      "mouse": 0.0025,
+      "remote": 0.0,
+      "keyboard": 0.2843,
+      "cell phone": 0.0054,
+      "microwave": 0.0376,
+      "oven": 0.1989,
+      "toaster": 0.0,
+      "sink": 0.2005,
+      "refrigerator": 0.3119,
+      "book": 0.0132,
+      "clock": 0.0,
+      "vase": 0.0844,
+      "teddy bear": 0.2435,
+      "bottle": 0.1153,
+      "cup": 0.1881,
+      "bowl": 0.2624,
+      "background": 0.6945
+     }
+    },
+    "bench": {
+     "schema": "xunjing.home_indoor_seg.cpp_bench/1",
+     "model": "models/home_deeplab_mobilenet.onnx",
+     "images": 106,
+     "threads": 1,
+     "input_w": 320,
+     "input_h": 240,
+     "out_c": 25,
+     "out_w": 320,
+     "out_h": 240,
+     "preprocess_forward_post_ms": {
+      "mean": 77.96,
+      "median": 78.16,
+      "p95": 82.32,
+      "min": 67.75,
+      "max": 87.71
+     },
+     "fps_mean": 12.83,
+     "bench_forward_ms": {
+      "iters": 20,
+      "mean": 68.47,
+      "median": 68.66,
+      "p95": 69.75
+     },
+     "total_s": 10.253
+    },
+    "note": "C++ path: RGB resize 320x240 bilinear -> /255 -> ImageNet mean/std -> OpenCV 4.10 DNN forward -> softmax probs [1,25,240,320] -> bilinear upsample each prob channel to source size -> argmax -> class map. Small argmax differences vs PyTorch (~<1%) from resize/interpolation."
+   },
+   "cpp_t1": {
+    "schema": "xunjing.home_indoor_seg.cpp_bench/1",
+    "model": "models/home_deeplab_mobilenet.onnx",
+    "images": 106,
+    "threads": 1,
+    "input_w": 320,
+    "input_h": 240,
+    "out_c": 25,
+    "out_w": 320,
+    "out_h": 240,
+    "preprocess_forward_post_ms": {
+     "mean": 77.96,
+     "median": 78.16,
+     "p95": 82.32,
+     "min": 67.75,
+     "max": 87.71
+    },
+    "fps_mean": 12.83,
+    "bench_forward_ms": {
+     "iters": 20,
+     "mean": 68.47,
+     "median": 68.66,
+     "p95": 69.75
+    },
+    "total_s": 10.253
+   },
+   "cpp_t2": {
+    "schema": "xunjing.home_indoor_seg.cpp_bench/1",
+    "model": "models/home_deeplab_mobilenet.onnx",
+    "images": 106,
+    "threads": 2,
+    "input_w": 320,
+    "input_h": 240,
+    "out_c": 25,
+    "out_w": 320,
+    "out_h": 240,
+    "preprocess_forward_post_ms": {
+     "mean": 45.21,
+     "median": 45.32,
+     "p95": 48.11,
+     "min": 38.93,
+     "max": 55.63
+    },
+    "fps_mean": 22.12,
+    "bench_forward_ms": {
+     "iters": 20,
+     "mean": 36.81,
+     "median": 36.73,
+     "p95": 37.78
+    },
+    "total_s": 6.56
+   },
+   "cpp_rss_kb": {
+    "t1": 188600,
+    "t2": 188544
+   }
+  },
+  "unet_from_scratch_negative": {
+   "status": "NEGATIVE (from-scratch UNetSmall collapsed to background; early-stopped at epoch 3-4; best.pt=epoch1)",
+   "test_full": {
+    "miou_target24": 0.0048,
+    "miou_all25": 0.0308,
+    "pixel_accuracy": 0.6357,
+    "bg_iou": 0.6549,
+    "fg_iou": 0.0255,
+    "fwiou": 0.4417,
+    "per_class_iou": {
+     "chair": 0.0,
+     "couch": 0.0002,
+     "potted plant": 0.0,
+     "bed": 0.0,
+     "dining table": 0.0355,
+     "toilet": 0.0,
+     "tv": 0.0786,
+     "laptop": 0.0,
+     "mouse": 0.0,
+     "remote": 0.0,
+     "keyboard": 0.0,
+     "cell phone": 0.0,
+     "microwave": 0.0,
+     "oven": 0.0,
+     "toaster": 0.0,
+     "sink": 0.0,
+     "refrigerator": 0.0,
+     "book": 0.0,
+     "clock": 0.0,
+     "vase": 0.0,
+     "teddy bear": 0.0,
+     "bottle": 0.0,
+     "cup": 0.0,
+     "bowl": 0.0,
+     "background": 0.6549
+    }
+   },
+   "history": [
+    {
+     "epoch": 1,
+     "val_miou_target24": 0.0064,
+     "val_miou_all25": 0.0325,
+     "val_pixel_accuracy": 0.6438
+    },
+    {
+     "epoch": 2,
+     "val_miou_target24": 0.0047,
+     "val_miou_all25": 0.0313,
+     "val_pixel_accuracy": 0.6659
+    },
+    {
+     "epoch": 3,
+     "val_miou_target24": 0.0064,
+     "val_miou_all25": 0.033,
+     "val_pixel_accuracy": 0.6661
+    }
+   ],
+   "onnx": {
+    "schema": "xunjing.home_indoor_seg.onnx_meta/1",
+    "task": "task-50",
+    "onnx_file": "home_unet_small.onnx",
+    "bytes": 4833836,
+    "sha256": "c4a65e1135f61cdbd37c3c53542dc2d4000798dd2d71c4dfee5979f2ddb58f90",
+    "opset": 13,
+    "arch": "unet",
+    "base": 16,
+    "params": 1205705,
+    "train_size_wh": [
+     320,
+     240
+    ],
+    "input": {
+     "name": "images",
+     "shape": [
+      1,
+      3,
+      240,
+      320
+     ],
+     "dtype": "float32",
+     "range": [
+      0,
+      1
+     ],
+     "note": "RGB, resize 320x240 bilinear, /255, ImageNet mean [.485,.456,.406] / std [.229,.224,.225]; NCHW"
+    },
+    "output": {
+     "name": "probs",
+     "shape": [
+      1,
+      25,
+      240,
+      320
+     ],
+     "note": "softmax probabilities [1,25,240,320]; argmax -> class id 0..24 (0..23 target, 24 background); upsample probability channels bilinear to source size then argmax recommended"
+    },
+    "classes": [
+     {
+      "id": 0,
+      "en": "chair",
+      "zh": "椅子",
+      "color": "#E08A2E",
+      "coco_id": 62
+     },
+     {
+      "id": 1,
+      "en": "couch",
+      "zh": "沙发",
+      "color": "#5B7DB1",
+      "coco_id": 63
+     },
+     {
+      "id": 2,
+      "en": "potted plant",
+      "zh": "盆栽",
+      "color": "#4B9B58",
+      "coco_id": 64
+     },
+     {
+      "id": 3,
+      "en": "bed",
+      "zh": "床",
+      "color": "#9C6B3C",
+      "coco_id": 65
+     },
+     {
+      "id": 4,
+      "en": "dining table",
+      "zh": "餐桌",
+      "color": "#B86B9B",
+      "coco_id": 67
+     },
+     {
+      "id": 5,
+      "en": "toilet",
+      "zh": "马桶",
+      "color": "#7E8CA0",
+      "coco_id": 70
+     },
+     {
+      "id": 6,
+      "en": "tv",
+      "zh": "电视",
+      "color": "#3C6E9E",
+      "coco_id": 72
+     },
+     {
+      "id": 7,
+      "en": "laptop",
+      "zh": "笔记本电脑",
+      "color": "#C75B5B",
+      "coco_id": 73
+     },
+     {
+      "id": 8,
+      "en": "mouse",
+      "zh": "鼠标",
+      "color": "#8A6FB0",
+      "coco_id": 74
+     },
+     {
+      "id": 9,
+      "en": "remote",
+      "zh": "遥控器",
+      "color": "#D4A017",
+      "coco_id": 75
+     },
+     {
+      "id": 10,
+      "en": "keyboard",
+      "zh": "键盘",
+      "color": "#5E8C61",
+      "coco_id": 76
+     },
+     {
+      "id": 11,
+      "en": "cell phone",
+      "zh": "手机",
+      "color": "#D06A8E",
+      "coco_id": 77
+     },
+     {
+      "id": 12,
+      "en": "microwave",
+      "zh": "微波炉",
+      "color": "#A07850",
+      "coco_id": 78
+     },
+     {
+      "id": 13,
+      "en": "oven",
+      "zh": "烤箱",
+      "color": "#B24C3D",
+      "coco_id": 79
+     },
+     {
+      "id": 14,
+      "en": "toaster",
+      "zh": "烤面包机",
+      "color": "#E0A96D",
+      "coco_id": 80
+     },
+     {
+      "id": 15,
+      "en": "sink",
+      "zh": "水槽",
+      "color": "#58A6A6",
+      "coco_id": 81
+     },
+     {
+      "id": 16,
+      "en": "refrigerator",
+      "zh": "冰箱",
+      "color": "#6C8EBF",
+      "coco_id": 82
+     },
+     {
+      "id": 17,
+      "en": "book",
+      "zh": "书",
+      "color": "#C9A227",
+      "coco_id": 84
+     },
+     {
+      "id": 18,
+      "en": "clock",
+      "zh": "时钟",
+      "color": "#8C6D62",
+      "coco_id": 85
+     },
+     {
+      "id": 19,
+      "en": "vase",
+      "zh": "花瓶",
+      "color": "#7FA37A",
+      "coco_id": 86
+     },
+     {
+      "id": 20,
+      "en": "teddy bear",
+      "zh": "泰迪熊",
+      "color": "#C98B5A",
+      "coco_id": 88
+     },
+     {
+      "id": 21,
+      "en": "bottle",
+      "zh": "瓶子",
+      "color": "#3B8EA5",
+      "coco_id": 44
+     },
+     {
+      "id": 22,
+      "en": "cup",
+      "zh": "杯子",
+      "color": "#D98B5F",
+      "coco_id": 47
+     },
+     {
+      "id": 23,
+      "en": "bowl",
+      "zh": "碗",
+      "color": "#9B7EBD",
+      "coco_id": 51
+     },
+     {
+      "id": 24,
+      "en": "background",
+      "zh": "背景/其他",
+      "color": "#202020",
+      "coco_id": null,
+      "note": "not covered by any COCO annotation (walls/floor/misc stuff); non-target COCO objects are ignore 255"
+     }
+    ],
+    "ignore": 255,
+    "ort_verification_test": {
+     "n": 106,
+     "miou_all25": 0.0308,
+     "miou_target24": 0.0048,
+     "pixel_accuracy": 0.6357,
+     "note": "ORT full-res, ignore 255"
+    },
+    "training": {
+     "data": "COCO val2017 instances segmentation polygons/RLE -> real semantic GT, 24 home-indoor classes + background; 699 images split 489/104/106 (same as home_indoor_det)",
+     "epochs": 16,
+     "best_epoch": 1,
+     "best_val_miou_target24": 0.0064207679929399,
+     "loss": "CE(weight, ignore 255, ls .03)+0.5 Dice",
+     "pretrained": false,
+     "seed": 20261229
+    },
+    "license": "From-scratch UNet weights trained on COCO val2017 segmentation annotations; COCO annotations CC BY 4.0; images Flickr per-image (only 5 sample test images copied for demo); no AGPL/Ultralytics code involved in this model; PyTorch/torchvision BSD-3, OpenCV Apache-2.0.",
+    "android": {
+     "replace": "v6/v8 warehouse UNet semantic page (old demo)",
+     "input_size": [
+      320,
+      240
+     ],
+     "num_classes": 25,
+     "preprocess": "RGB resize 320x240 bilinear; /255; ImageNet mean/std; NCHW",
+     "postprocess": "probs [1,25,240,320] -> bilinear upsample each prob channel to source image size -> argmax -> class id; palette 24 target + background #202020; ignore never output at inference"
+    }
+   },
+   "cpp": {
+    "schema": "xunjing.home_indoor_seg.cpp_eval/1",
+    "task": "task-50",
+    "cpp_dir": "results/cpp_t1",
+    "frames": 106,
+    "opencv": "4.10.0",
+    "cpp_vs_pytorch_argmax_agreement": {
+     "mean": 0.98414,
+     "min": 0.89992,
+     "max": 1.0
+    },
+    "cpp_opencv_vs_gt": {
+     "miou_all25": 0.0305,
+     "miou_target24": 0.0047,
+     "pixel_accuracy": 0.6295,
+     "bg_iou": 0.6509,
+     "per_class_iou": {
+      "chair": 0.0,
+      "couch": 0.0002,
+      "potted plant": 0.0,
+      "bed": 0.0,
+      "dining table": 0.0376,
+      "toilet": 0.0,
+      "tv": 0.0743,
+      "laptop": 0.0,
+      "mouse": 0.0,
+      "remote": 0.0,
+      "keyboard": 0.0,
+      "cell phone": 0.0,
+      "microwave": 0.0,
+      "oven": 0.0,
+      "toaster": 0.0,
+      "sink": 0.0,
+      "refrigerator": 0.0,
+      "book": 0.0,
+      "clock": 0.0,
+      "vase": 0.0,
+      "teddy bear": 0.0,
+      "bottle": 0.0,
+      "cup": 0.0,
+      "bowl": 0.0,
+      "background": 0.6509
+     }
+    },
+    "bench": {
+     "schema": "xunjing.home_indoor_seg.cpp_bench/1",
+     "model": "models/home_unet_small.onnx",
+     "images": 106,
+     "threads": 1,
+     "input_w": 320,
+     "input_h": 240,
+     "out_c": 25,
+     "out_w": 320,
+     "out_h": 240,
+     "preprocess_forward_post_ms": {
+      "mean": 46.03,
+      "median": 46.06,
+      "p95": 50.39,
+      "min": 40.35,
+      "max": 51.98
+     },
+     "fps_mean": 21.73,
+     "bench_forward_ms": {
+      "iters": 20,
+      "mean": 38.44,
+      "median": 38.32,
+      "p95": 40.91
+     },
+     "total_s": 6.738
+    },
+    "note": "C++ path: RGB resize 320x240 bilinear -> /255 -> ImageNet mean/std -> OpenCV 4.10 DNN forward -> softmax probs [1,25,240,320] -> bilinear upsample each prob channel to source size -> argmax -> class map. Small argmax differences vs PyTorch (~<1%) from resize/interpolation."
+   },
+   "cpp_t1": {
+    "schema": "xunjing.home_indoor_seg.cpp_bench/1",
+    "model": "models/home_unet_small.onnx",
+    "images": 106,
+    "threads": 1,
+    "input_w": 320,
+    "input_h": 240,
+    "out_c": 25,
+    "out_w": 320,
+    "out_h": 240,
+    "preprocess_forward_post_ms": {
+     "mean": 46.03,
+     "median": 46.06,
+     "p95": 50.39,
+     "min": 40.35,
+     "max": 51.98
+    },
+    "fps_mean": 21.73,
+    "bench_forward_ms": {
+     "iters": 20,
+     "mean": 38.44,
+     "median": 38.32,
+     "p95": 40.91
+    },
+    "total_s": 6.738
+   },
+   "cpp_t2": {
+    "schema": "xunjing.home_indoor_seg.cpp_bench/1",
+    "model": "models/home_unet_small.onnx",
+    "images": 106,
+    "threads": 2,
+    "input_w": 320,
+    "input_h": 240,
+    "out_c": 25,
+    "out_w": 320,
+    "out_h": 240,
+    "preprocess_forward_post_ms": {
+     "mean": 27.29,
+     "median": 27.18,
+     "p95": 30.47,
+     "min": 22.61,
+     "max": 33.13
+    },
+    "fps_mean": 36.65,
+    "bench_forward_ms": {
+     "iters": 20,
+     "mean": 21.63,
+     "median": 21.7,
+     "p95": 22.8
+    },
+    "total_s": 4.645
+   },
+   "cpp_rss_kb": {
+    "t1": 137484,
+    "t2": 137448
+   }
+  },
+  "warehouse_crossdomain_baseline": {
+   "schema": "xunjing.home_indoor_seg.crossdomain_baseline/1",
+   "task": "task-50",
+   "baseline": "warehouse_semantic UNetSmall (trained on Isaac P0 synthetic 7 classes: floor/wall/ceiling/shelf/pallet/carton/other; best.pt from results/unet_small_rl)",
+   "baseline_weights": "warehouse_semantic\\results\\unet_small_rl\\best.pt",
+   "target": "COCO val2017 home-indoor test 106 images, 25-class GT (24 targets 0..23 + background 24; ignore 255)",
+   "class_spaces_disjoint": true,
+   "n_images": 106,
+   "seconds": 6.2,
+   "naive_all_to_background": {
+    "miou_all25": 0.0266,
+    "miou_target24": 0.0,
+    "bg_iou": 0.6662,
+    "pixel_accuracy": 0.6662,
+    "note": "all 7 warehouse class predictions mapped to background 24 (best-case background-only mapping); no home target class can be predicted -> target IoU = 0; mIoU_all25 = bgIoU/25"
+   },
+   "binary_nonstuff_foreground": {
+    "warehouse_foreground_classes": [
+     "shelf",
+     "pallet",
+     "carton",
+     "other"
+    ],
+    "home_foreground": "any of 24 target classes (gt<24), ignore 255 excluded",
+    "iou": 0.3094,
+    "precision": 0.3465,
+    "recall": 0.7427,
+    "note": "generic object-vs-stuff cross-domain proxy; not a class-correct segmentation"
+   },
+   "warehouse_pred_distribution_on_home_labeled_pixels": {
+    "floor": 0.0723,
+    "wall": 0.1154,
+    "ceiling": 0.0968,
+    "shelf": 0.1177,
+    "pallet": 0.0143,
+    "carton": 0.4641,
+    "other": 0.1194
+   },
+   "conclusion": "Warehouse UNet cannot produce the 24 home classes (disjoint label space): zero-shot target mIoU 0, naive all->bg mIoU25 ~0.027 (bg IoU ~0.666); binary non-stuff foreground IoU low. This is the expected cross-domain baseline; home UNet is trained on real COCO home GT."
+  },
+  "on_device": {
+   "by": "android-build (v9.0.0 / code18, B1 experimental build; optional, non-default; v8 remains recommended stable latest)",
+   "avd": "API35 x86_64 bench (Android 15, 2048MB, 1080x2340)",
+   "entry": "HomeSegActivity / HomeSegmenter (new home-indoor segmentation page; replaces old warehouse UNet demo)",
+   "model": "home_deeplab_mobilenet.onnx",
+   "model_bytes": 44133115,
+   "model_sha256": "88decb7f314be93b9a8319f4c123d3dc752de9055420fc59a45688cd00a39792",
+   "apk": {
+    "file": "xunjing-mono-slam-9.0.0-release.apk",
+    "bytes": 186290022,
+    "sha256": "33bde6e5097cea5190daef18fd04140a6c56f2d2fe06a8cfd83d230e599f8cb0",
+    "delta_vs_v8_bytes": 36279579,
+    "note": "v8 150,010,443 B -> v9 experimental 186,290,022 B (+36.28MB; mainly 44MB DeepLab ONNX)"
+   },
+   "bench_apk": {
+    "file": "xunjing-mono-slam-9.0.0-x86_64-bench.apk",
+    "bytes": 220547505,
+    "sha256": "41e6b19593685f31c84b89a7c4249730fe984aa71d2689d8616cdd3c829aef81"
+   },
+   "verification": "57/57 PASS",
+   "samples": {
+    "540502": {
+     "wh": [
+      640,
+      427
+     ],
+     "first_uncached": true,
+     "total_ms": 412.6,
+     "load_ms": 97.5,
+     "pre_ms": 11.8,
+     "fwd_ms": 285.9,
+     "post_ms": 17.3,
+     "mean_conf": 0.708,
+     "class_pct": {
+      "chair": 0.01,
+      "bed": 1.25,
+      "sink": 2.45,
+      "refrigerator": 1.38,
+      "background": 94.91
+     }
+    },
+    "037740": {
+     "wh": [
+      640,
+      480
+     ],
+     "cached": true,
+     "total_ms": 142.0,
+     "pre_ms": 2.2,
+     "fwd_ms": 112.0,
+     "post_ms": 27.8,
+     "class_pct": {
+      "chair": 26.68,
+      "potted plant": 9.42,
+      "tv": 4.4,
+      "background": 59.5
+     }
+    },
+    "445658": {
+     "wh": [
+      640,
+      427
+     ],
+     "cached": true,
+     "total_ms": 83.3,
+     "pre_ms": 1.3,
+     "fwd_ms": 64.9,
+     "post_ms": 17.2,
+     "class_pct": {
+      "microwave": 4.72,
+      "oven": 7.97,
+      "refrigerator": 4.44,
+      "background": 82.88
+     }
+    },
+    "000632": {
+     "wh": [
+      640,
+      483
+     ],
+     "cached": true,
+     "total_ms": 95.3,
+     "pre_ms": 0.6,
+     "fwd_ms": 77.0,
+     "post_ms": 17.7,
+     "class_pct": {
+      "chair": 11.18,
+      "couch": 18.99,
+      "potted plant": 3.16,
+      "bed": 4.16,
+      "tv": 1.31,
+      "book": 3.24,
+      "background": 57.97
+     }
+    },
+    "571804": {
+     "wh": [
+      640,
+      426
+     ],
+     "cached": true,
+     "total_ms": 84.8,
+     "pre_ms": 0.4,
+     "fwd_ms": 71.6,
+     "post_ms": 12.7,
+     "class_pct": {
+      "chair": 5.87,
+      "bed": 8.97,
+      "dining table": 19.56,
+      "teddy bear": 4.74,
+      "bowl": 7.23,
+      "background": 53.63
+     }
+    }
+   },
+   "page_pss_kb": 264833,
+   "rss_kb": 353088,
+   "gt_scoring_on_device": false,
+   "comparison_memory": {
+    "v8_det_pss_kb": 213530,
+    "v8_det_rss_kb": 304720,
+    "v9_unet_placeholder_pss_kb": 184898,
+    "v9_unet_placeholder_rss_kb": 260040,
+    "note": "44MB DeepLab model increases PSS/RSS vs v8 det and vs UNet placeholder; AVD numbers not phone"
+   },
+   "also": [
+    "from-scratch UNet 4.83MB NOT in APK (research reference_unet_negative only); page/README state negative .0048/.0308/.6357/.6549",
+    "old warehouse semantic page/assets removed from v9 APK; research warehouse_semantic preserved",
+    "v8 home detection page retained/regressed (n=3 same as v8)",
+    "v7 prior regression: 76 matches/69 inliers/20 KFs/345.2ms, 120/120 tracking, on-device 40/40 KFs 29,076V/50,778T/7,936ms auto-open",
+    "v8 artifact frozen 57/57; v8 remains recommended stable latest (v9 = experimental optional build)"
+   ],
+   "evidence_dir": "xunjing/android/artifacts/v9.0.0-home-indoor-seg-experimental/",
+   "evidence_files": [
+    "README_V9_HOME_INDOOR_SEG.md §4",
+    "device-run/v90-01..05-seg-sample*.png",
+    "device-run/v90-06-seg-legend-sample571804.png",
+    "device-run/v90-session-seg-regression.log",
+    "device-run/v90-meminfo-seg.txt",
+    "verification.json (57/57)"
+   ],
+   "not_done": [
+    "physical phone / arm64 install-run (AVD x86_64 only)",
+    "GT scoring on AVD (mIoU host-only)",
+    "int8/quantization/pruning",
+    "live camera/thermal stability",
+    "new rooms/occlusion/low-light/OOD"
+   ],
+   "note": "On-device numbers from API35 x86_64 AVD (not host, not physical phone); AVD has no GT scoring (mIoU remains host-only). v9 B1 is an OPTIONAL EXPERIMENTAL build; v8 remains recommended stable latest. AVD caches: 4 cached samples 83.3-142.0ms; first sample 412.6ms includes 97.5ms model load."
+  },
+  "data": {
+   "source": "COCO val2017 instances segmentation polygons/RLE; same 699 images & split as home_indoor_det (489/104/106); 0..23 targets, 24 background, 255 ignore",
+   "ignore_pct": {
+    "train": 14.71,
+    "val": 17.086,
+    "test": 15.43
+   },
+   "bg_pct_of_labeled": {
+    "train": 66.733,
+    "val": 65.801,
+    "test": 66.617
+   },
+   "sanity": {
+    "target_anns": 5718,
+    "ignore_anns": 2668,
+    "ann_area_ratio_median": 1.0581,
+    "ann_area_ratio_p10": 1.0127,
+    "ann_area_ratio_p90": 1.2168,
+    "bbox_inside_frac_mean": 1.0,
+    "bbox_inside_frac_min": 1.0,
+    "note": "ann_area_ratio = decoded mask pixels / COCO segmentation area (occlusion/overlap may reduce); bbox_inside = decoded pixels inside COCO bbox+2px; mask sizes equal image sizes."
+   },
+   "n_target_instances": 5718,
+   "n_ignore_instances": 2668
+  },
+  "limitations": [
+   "Real COCO val2017 segmentation GT (polygons/RLE; 5718 target + 2668 ignore instances) but 24-class subset + background; non-target COCO objects/crowd = ignore 255; background = pixels not covered by any COCO annotation (walls/floor/misc; ~66.6% labeled test); not a new collected home dataset; COCO has no home flag -> same heuristic 699-image subset as home_indoor_det (may include retail/display/storage; not manually verified private homes); no person/pets/vehicles classes; no depth/3D/video; polygon GT not hand-refined.",
+   "From-scratch UNetSmall FAILED to learn in time: two configs (initial; rebalanced bg CE weight .15, target weights .5-5, dice 1.0, lr 2.5e-3) both collapsed to background at epochs 1-3 (val target24 .0044/.0047/.0064); early-stopped per lead; best=epoch1 -> test target24 .0048 / all25 .0308 / acc .6357. Reasons: 489 small images, 24 fine classes + dominant background 66.6%, tiny/rare objects, 320x240, from scratch, only ~3 epochs; not proof that from-scratch never works with longer training/larger data.",
+   "DeepLabV3-MobileNetV3-Large pretrained transfer is the only model with usable mIoU (test target24 0.1623 / all25 0.1835): still MODERATE; small/rare classes low; 11.03M params, fp32 ONNX ~44.1MB (~+40MB APK) may violate '≈v8' APK budget; no int8/quantization/pruning done or verified; Android v9 publish decision = lead (A keep v8 vs B1 experimental). ONNX softmax [1,25,240,320] input [1,3,240,320] RGB ImageNet norm.",
+   "Warehouse UNet cross-domain baseline: 7 disjoint classes -> target mIoU 0; naive all->bg mIoU25 0.0266 (bg .666); binary non-stuff foreground IoU 0.3094. No warehouse->home fine-tune transfer (timebox) -> not an architecture comparison.",
+   "Metrics: full-res original COCO sizes, bilinear prob upsample -> argmax, ignore 255; mIoU_target24 primary; mIoU_all25 includes bg; pixel acc; no instance/panoptic/boundary metrics; no per-size/occlusion strat; rare classes noisy (test toaster 2 imgs, mouse 6, clock 9, etc.).",
+   "Licensing: DeepLab pretrained = torchvision BSD-3-Clause (COCO/VOC weights); fine-tuned on COCO val2017 annotations (CC BY 4.0; images Flickr per-image, 5 samples copied for demo only); UNet from-scratch project-owned; OpenCV Apache-2.0; no AGPL weights. old warehouse_semantic research kept; android-build handles v9/A rollback."
+  ],
+  "artifacts": {
+   "README.md": {
+    "path": "README.md",
+    "bytes": 10086,
+    "sha256": "ef0dba7f081095ad2364ff7ec9016603f6708d3b0a1494739f96efb77d240308"
+   },
+   "REPORT.md": {
+    "path": "REPORT.md",
+    "bytes": 10632,
+    "sha256": "b137f2c61c7d7f5383d3b28e4036902d9c56b88bdec72c752193102a5cfbf817"
+   },
+   "INTEGRATION.md": {
+    "path": "INTEGRATION.md",
+    "bytes": 5318,
+    "sha256": "44b938e3c2d0be6f0a82b18989829cf488460b138a5659afd17ee8518c537418"
+   },
+   "labels.json": {
+    "path": "labels.json",
+    "bytes": 3081,
+    "sha256": "873fb91acfdafe4ce289b7f74283c95eda38b536fefd1d596dda251a058378ea"
+   },
+   "split.json": {
+    "path": "split.json",
+    "bytes": 25502,
+    "sha256": "986dbb6d445b1dc42b4a4dfdb7f6434e85314e26c004498b992c055032a58b89"
+   },
+   "seg_stats.json": {
+    "path": "seg_stats.json",
+    "bytes": 6786,
+    "sha256": "2cb6b7d98cd07769096fb9b95bfb343e89000429ac01adbba8a517b7b768064a"
+   },
+   "contact_sheet_gt.jpg": {
+    "path": "contact_sheet_gt.jpg",
+    "bytes": 592208,
+    "sha256": "112b862b72e85252930efddc257eb0235aa4419372b45d63c03c67485fd46efd"
+   },
+   "contact_sheet_pred.jpg": {
+    "path": "contact_sheet_pred.jpg",
+    "bytes": 632252,
+    "sha256": "24076259243dc394c3ffe8a8ad2cc057bf03f85e57c3f73e04a96078e5789703"
+   },
+   "samples/sample_list.json": {
+    "path": "samples/sample_list.json",
+    "bytes": 1138,
+    "sha256": "8743ad5eae59a522aa9f44f9655b46de52631ca91c0a4c00c3104a2c9e7ca67e"
+   },
+   "scripts/make_seg_masks.py": {
+    "path": "scripts/make_seg_masks.py",
+    "bytes": 10481,
+    "sha256": "b7d713faf87bb915b53e379ea8f462c7bf12818254c80f55e03c538843e64fc7"
+   },
+   "scripts/train_seg_home.py": {
+    "path": "scripts/train_seg_home.py",
+    "bytes": 15657,
+    "sha256": "a76777e71f2885e3d02b675ada6ac330f29665481c2765a361670dba329f3be9"
+   },
+   "scripts/train_deeplab_home.py": {
+    "path": "scripts/train_deeplab_home.py",
+    "bytes": 12709,
+    "sha256": "f0f67d59d0eafc1dae9da8af1bd0d7bd60ece1974e759c03ad9e0b573d5513f4"
+   },
+   "scripts/eval_warehouse_baseline.py": {
+    "path": "scripts/eval_warehouse_baseline.py",
+    "bytes": 5668,
+    "sha256": "6533cd82ee34054de85e58d0b1b39fdfe3fe41930bff74c3d0380a6fa47e1bb4"
+   },
+   "scripts/export_onnx_home.py": {
+    "path": "scripts/export_onnx_home.py",
+    "bytes": 6354,
+    "sha256": "cddfd0b31fa5dc08b33f7893c59be441f22d040291f7a7b1e3560f7f20ccdcec"
+   },
+   "scripts/export_onnx_deeplab.py": {
+    "path": "scripts/export_onnx_deeplab.py",
+    "bytes": 5829,
+    "sha256": "8d50eda9b1beb1f7916142b2183f0eaea263d707bc4c9ace7ef22aaae750624c"
+   },
+   "scripts/cpp_eval_compare.py": {
+    "path": "scripts/cpp_eval_compare.py",
+    "bytes": 3217,
+    "sha256": "03656bf5b6970bf555b74cff0b50071c98c44c0b5bb41fd1729bac254f65f27e"
+   },
+   "scripts/make_figures_home_seg.py": {
+    "path": "scripts/make_figures_home_seg.py",
+    "bytes": 5653,
+    "sha256": "f904849f47f98dddc471a9f49295a6ae246d08df590ca60a4bc5a5a307189ea3"
+   },
+   "scripts/make_figures_deeplab.py": {
+    "path": "scripts/make_figures_deeplab.py",
+    "bytes": 5759,
+    "sha256": "d32a914021ab86d552629101f3357ffac403ff0cac99e20f56d8fb6a2f0be167"
+   },
+   "scripts/assemble_benchmark_final.py": {
+    "path": "scripts/assemble_benchmark_final.py",
+    "bytes": 19730,
+    "sha256": "7d2eb3e4d016f7bb9fea438433c28294b2868d923a621a3cb7fa80cfe11f54cc"
+   },
+   "scripts/fill_docs.py": {
+    "path": "scripts/fill_docs.py",
+    "bytes": 4818,
+    "sha256": "e320813a25f1faee65ec388de6c07c905199f0b956675dbdd1c51ba7704617fd"
+   },
+   "scripts/build_host.sh": {
+    "path": "scripts/build_host.sh",
+    "bytes": 447,
+    "sha256": "f4a1aece467827365e2ce9b19945b020fffb8961f4bcdda298f89a8071bcf87b"
+   },
+   "scripts/run_cpp_verify.sh": {
+    "path": "scripts/run_cpp_verify.sh",
+    "bytes": 745,
+    "sha256": "c78d1d09bdca60011a3003f4f081c25496107c1889f858b44d7ba50c4464d649"
+   },
+   "scripts/run_cpp_verify_deeplab.sh": {
+    "path": "scripts/run_cpp_verify_deeplab.sh",
+    "bytes": 791,
+    "sha256": "48e50bcb703e05bc2613cd16678c8185b68ad16d66d61d01757f325a309ccde6"
+   },
+   "src/models.py": {
+    "path": "src/models.py",
+    "bytes": 4883,
+    "sha256": "43206e724d11df1014306033b3301e6c7e96aa7b80b0e4269b204107cc06bb75"
+   },
+   "src/dataset.py": {
+    "path": "src/dataset.py",
+    "bytes": 4689,
+    "sha256": "49f6ba34fcb3f16abbe2dd169918bf59c566dca1a7392507de802e642ed82ffd"
+   },
+   "src/seg_onnx_cli.cpp": {
+    "path": "src/seg_onnx_cli.cpp",
+    "bytes": 9206,
+    "sha256": "5b1ba9d4e8c45a35637ef04827c762f92f6a0f055979a84f123b5d16b2731c98"
+   },
+   "models/home_deeplab_mobilenet.onnx": {
+    "path": "models/home_deeplab_mobilenet.onnx",
+    "bytes": 44133115,
+    "sha256": "88decb7f314be93b9a8319f4c123d3dc752de9055420fc59a45688cd00a39792"
+   },
+   "models/home_deeplab_mobilenet_meta.json": {
+    "path": "models/home_deeplab_mobilenet_meta.json",
+    "bytes": 4541,
+    "sha256": "726366041126042c70252812f733c91d2c34b9cf7cff6219f9b7f439f5c44f8b"
+   },
+   "models/home_deeplab_mobilenet_labels.json": {
+    "path": "models/home_deeplab_mobilenet_labels.json",
+    "bytes": 3040,
+    "sha256": "e5c36ce4c7ef3c029f2bbad699ac8b8226536ea2f0c4beb55f650c4834dc5e5f"
+   },
+   "models/home_deeplab_mobilenet.pt": {
+    "path": "models/home_deeplab_mobilenet.pt",
+    "bytes": 44340911,
+    "sha256": "d2d463dee764578f971073ad73ea6a6a610dc98091e0408088df3d471a5cc8a6"
+   },
+   "models/home_unet_small.onnx": {
+    "path": "models/home_unet_small.onnx",
+    "bytes": 4833836,
+    "sha256": "c4a65e1135f61cdbd37c3c53542dc2d4000798dd2d71c4dfee5979f2ddb58f90"
+   },
+   "models/home_unet_small_meta.json": {
+    "path": "models/home_unet_small_meta.json",
+    "bytes": 4961,
+    "sha256": "42df03ef879633b28c46a1588e76412056489eee343f05c2a1ad3a413fbad3ee"
+   },
+   "models/home_unet_small_labels.json": {
+    "path": "models/home_unet_small_labels.json",
+    "bytes": 3103,
+    "sha256": "6bb32dfd800f6edd4bae8747acb192c00ccfe545376a4224121ade7013b7a11a"
+   },
+   "results/deeplab_home/best.pt": {
+    "path": "results/deeplab_home/best.pt",
+    "bytes": 44340911,
+    "sha256": "d2d463dee764578f971073ad73ea6a6a610dc98091e0408088df3d471a5cc8a6"
+   },
+   "results/deeplab_home/metrics.json": {
+    "path": "results/deeplab_home/metrics.json",
+    "bytes": 43685,
+    "sha256": "c82b9629233d786b6e54701a77dbbef28c082d5f19cf6d89dda835308082435b"
+   },
+   "results/deeplab_home/history.json": {
+    "path": "results/deeplab_home/history.json",
+    "bytes": 3440,
+    "sha256": "12777bad6b360a7a55b2730d599a72723c86143757c0186d6f57127fc139e121"
+   },
+   "results/deeplab_home/test_predictions.npz": {
+    "path": "results/deeplab_home/test_predictions.npz",
+    "bytes": 295033,
+    "sha256": "8a4e11906641a662c8e103c17dafb6c13d6bfa7b8456ab5939e0aac0bfc7e2d0"
+   },
+   "results/deeplab_home/figures/training_curve.png": {
+    "path": "results/deeplab_home/figures/training_curve.png",
+    "bytes": 77423,
+    "sha256": "958f6f5b9724f6ecdd7b6e2a2bedfc7d35a8d33b018b638b79a51dfb6c36a668"
+   },
+   "results/deeplab_home/figures/per_class_iou.png": {
+    "path": "results/deeplab_home/figures/per_class_iou.png",
+    "bytes": 55426,
+    "sha256": "2eb246545e88a261bfb959c4f5ba7ffc16a33a6a5342e7046d96c20881f2fc61"
+   },
+   "results/deeplab_home/figures/contact_sheet.jpg": {
+    "path": "results/deeplab_home/figures/contact_sheet.jpg",
+    "bytes": 682216,
+    "sha256": "1f671ff1c6a43f790b7aed4dcde986bb0113f953e33c261d3d1e3b34432c49d6"
+   },
+   "results/unet_small_home/best.pt": {
+    "path": "results/unet_small_home/best.pt",
+    "bytes": 4867411,
+    "sha256": "225ac79e3b238d246be6edd0654d982392d20dd9c81eef31345a05d2f0095fc2"
+   },
+   "results/unet_small_home/test_metrics.json": {
+    "path": "results/unet_small_home/test_metrics.json",
+    "bytes": 30604,
+    "sha256": "1a2f2f71cb4d32c0de9f4d60b6d5dfa2775077c0d548e9796a3148da05401d97"
+   },
+   "results/unet_small_home/history.json": {
+    "path": "results/unet_small_home/history.json",
+    "bytes": 4003,
+    "sha256": "baa0d3e8ec7c9489e4f67fc1e32dfc389e84dbef6ea9480698aaf2419e4bc0db"
+   },
+   "results/unet_small_home/test_predictions.npz": {
+    "path": "results/unet_small_home/test_predictions.npz",
+    "bytes": 308907,
+    "sha256": "23dab306407103ae1ae73a186c907ab7745822a7bec51fbc9e359b4df2c18936"
+   },
+   "results/eval/warehouse_unet_crossdomain.json": {
+    "path": "results/eval/warehouse_unet_crossdomain.json",
+    "bytes": 1701,
+    "sha256": "f175e8fa538ed3c48542fd3313fbd1072f6111b8a4f82c9ebe68a5cb24529cab"
+   },
+   "results/eval/cpp_deeplab_eval.json": {
+    "path": "results/eval/cpp_deeplab_eval.json",
+    "bytes": 1769,
+    "sha256": "22e1b082f75066d9047a1211803288442adcf2f10719f4ce33a060415d0fc6a5"
+   },
+   "results/cpp_eval.json": {
+    "path": "results/cpp_eval.json",
+    "bytes": 1702,
+    "sha256": "acd173f004bd8f417d1bed8f6c3c7638bad494a0db30e9cf3feaaaa04f3b292f"
+   },
+   "results/cpp_deeplab_t1/bench.json": {
+    "path": "results/cpp_deeplab_t1/bench.json",
+    "bytes": 446,
+    "sha256": "a627150e3e6dbf8bedde30d3171f967bff66f498709f93c1914faae443f48031"
+   },
+   "results/cpp_deeplab_t2/bench.json": {
+    "path": "results/cpp_deeplab_t2/bench.json",
+    "bytes": 445,
+    "sha256": "bd39069650f111b5a3df9c952f6c1aff6031dc898dd76c94309778c54cde936f"
+   },
+   "results/cpp_t1/bench.json": {
+    "path": "results/cpp_t1/bench.json",
+    "bytes": 438,
+    "sha256": "2002e277e471855034f6bc3a9cb90259641e65d18610c5bc90afa4908f49da62"
+   },
+   "results/cpp_t2/bench.json": {
+    "path": "results/cpp_t2/bench.json",
+    "bytes": 438,
+    "sha256": "d6d653561f7094d496db9251620f753787179cb18dce0ab5e78fc6de53910c02"
+   },
+   "figures/crossdomain_comparison.png": {
+    "path": "figures/crossdomain_comparison.png",
+    "bytes": 33649,
+    "sha256": "23ba2d5c0e243f41cd432211a229cc4e21b493cec2b51b7219b202c5eb960b81"
+   },
+   "samples/000000540502.jpg": {
+    "path": "samples/000000540502.jpg",
+    "bytes": 185772,
+    "sha256": "7ef4ffab3b5669c369836d31d5e6443b59ce41a3506fbc2de448ca573d95775c"
+   },
+   "samples/000000037740.jpg": {
+    "path": "samples/000000037740.jpg",
+    "bytes": 110185,
+    "sha256": "a43be814045dd63e0bcd676b10c993113d30183380b04044f2a4eeb05bdf0d27"
+   },
+   "samples/000000445658.jpg": {
+    "path": "samples/000000445658.jpg",
+    "bytes": 176321,
+    "sha256": "f6b10f771a3d40d6d273013bb9ea58fb3a285d0b6ef14b94b9f2fc058d91fefe"
+   },
+   "samples/000000000632.jpg": {
+    "path": "samples/000000000632.jpg",
+    "bytes": 155667,
+    "sha256": "a4cd7f45ac1ce27eaafb254b23af7c0b18a064be08870ceaaf03b2147f2ce550"
+   },
+   "samples/000000571804.jpg": {
+    "path": "samples/000000571804.jpg",
+    "bytes": 119718,
+    "sha256": "d6b461cb052c89474fb97a070cc4c9ed8ead0585e8a1b535d22e76654e64ae94"
+   }
+  }
+ },
+ "limitations": [
+  "Real COCO val2017 segmentation GT (polygons/RLE; 5718 target + 2668 ignore instances) but 24-class subset + background; non-target COCO objects/crowd = ignore 255; background = pixels not covered by any COCO annotation (walls/floor/misc; ~66.6% labeled test); not a new collected home dataset; COCO has no home flag -> same heuristic 699-image subset as home_indoor_det (may include retail/display/storage; not manually verified private homes); no person/pets/vehicles classes; no depth/3D/video; polygon GT not hand-refined.",
+  "From-scratch UNetSmall FAILED to learn in time: two configs (initial; rebalanced bg CE weight .15, target weights .5-5, dice 1.0, lr 2.5e-3) both collapsed to background at epochs 1-3 (val target24 .0044/.0047/.0064); early-stopped per lead; best=epoch1 -> test target24 .0048 / all25 .0308 / acc .6357. Reasons: 489 small images, 24 fine classes + dominant background 66.6%, tiny/rare objects, 320x240, from scratch, only ~3 epochs; not proof that from-scratch never works with longer training/larger data.",
+  "DeepLabV3-MobileNetV3-Large pretrained transfer is the only model with usable mIoU (test target24 0.1623 / all25 0.1835): still MODERATE; small/rare classes low; 11.03M params, fp32 ONNX ~44.1MB (~+40MB APK) may violate '≈v8' APK budget; no int8/quantization/pruning done or verified; Android v9 publish decision = lead (A keep v8 vs B1 experimental). ONNX softmax [1,25,240,320] input [1,3,240,320] RGB ImageNet norm.",
+  "Warehouse UNet cross-domain baseline: 7 disjoint classes -> target mIoU 0; naive all->bg mIoU25 0.0266 (bg .666); binary non-stuff foreground IoU 0.3094. No warehouse->home fine-tune transfer (timebox) -> not an architecture comparison.",
+  "Metrics: full-res original COCO sizes, bilinear prob upsample -> argmax, ignore 255; mIoU_target24 primary; mIoU_all25 includes bg; pixel acc; no instance/panoptic/boundary metrics; no per-size/occlusion strat; rare classes noisy (test toaster 2 imgs, mouse 6, clock 9, etc.).",
+  "Licensing: DeepLab pretrained = torchvision BSD-3-Clause (COCO/VOC weights); fine-tuned on COCO val2017 annotations (CC BY 4.0; images Flickr per-image, 5 samples copied for demo only); UNet from-scratch project-owned; OpenCV Apache-2.0; no AGPL weights. old warehouse_semantic research kept; android-build handles v9/A rollback."
+ ]
+}

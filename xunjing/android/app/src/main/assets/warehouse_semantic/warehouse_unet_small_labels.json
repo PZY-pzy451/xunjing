@@ -1,0 +1,84 @@
+{
+ "schema": "xunjing.warehouse_semantic.labels/1",
+ "num_classes": 7,
+ "classes": [
+  {
+   "id": 0,
+   "en": "floor",
+   "zh": "地面",
+   "color": "#8C7B6B",
+   "rgb": [
+    140,
+    123,
+    107
+   ]
+  },
+  {
+   "id": 1,
+   "en": "wall",
+   "zh": "墙",
+   "color": "#5B7DB1",
+   "rgb": [
+    91,
+    125,
+    177
+   ]
+  },
+  {
+   "id": 2,
+   "en": "ceiling",
+   "zh": "天花板",
+   "color": "#B8C4D0",
+   "rgb": [
+    184,
+    196,
+    208
+   ]
+  },
+  {
+   "id": 3,
+   "en": "shelf",
+   "zh": "货架",
+   "color": "#E08A2E",
+   "rgb": [
+    224,
+    138,
+    46
+   ]
+  },
+  {
+   "id": 4,
+   "en": "pallet",
+   "zh": "托盘",
+   "color": "#9C6B3C",
+   "rgb": [
+    156,
+    107,
+    60
+   ]
+  },
+  {
+   "id": 5,
+   "en": "carton",
+   "zh": "纸箱",
+   "color": "#F2D16B",
+   "rgb": [
+    242,
+    209,
+    107
+   ]
+  },
+  {
+   "id": 6,
+   "en": "other",
+   "zh": "其他",
+   "color": "#A78BFA",
+   "rgb": [
+    167,
+    139,
+    250
+   ]
+  }
+ ],
+ "id_note": "pixel value = class id 0..6; semantics as above; see metrics for per-class held-out IoU"
+}

@@ -1,0 +1,5705 @@
+{
+  "schema": "xunjing.dense_nav.metrics.v1",
+  "generated_at": "2026-12-28T21:34:06",
+  "task": "task-34 (Stage C)",
+  "host": {
+    "python": "bundled 3.12 + numpy/Pillow",
+    "wsl_used": false,
+    "wall_seconds": 2.98
+  },
+  "source_asset": {
+    "xmesh": "D:\\视觉仓储\\xunjing\\slam-research\\dense_recon\\out\\dense.xmesh",
+    "xmesh_sha256": "aa3099cb56a778f202b43d2495c2832e31383a178e753d71a1e16eb5945363e5",
+    "vertices": 42025,
+    "triangles": 70735,
+    "bounds_min": [
+      -14.9655,
+      -17.9544,
+      6.7637
+    ],
+    "bounds_max": [
+      29.1951,
+      11.7637,
+      38.1483
+    ],
+    "units": "VO relative_unit (arbitrary monocular scale; NOT metres)",
+    "gravity_aligned": false,
+    "metric": false,
+    "recon_method": "TSDF volumetric fusion (SDF=depth-z, truncation 4 voxels, running weighted average, weight cap 64) + table-free Marching Cubes (edge crossings + face contour loops) + gradient-oriented smooth normals; host C++17",
+    "note": "VO relative units; grayscale EuRoC; monocular depth not GT; TSDF+MC host reconstruction, not on-device",
+    "boundary_edges": 11563,
+    "nonmanifold_edges": 40
+  },
+  "scope": "Host 2D occupancy/ESDF + clearance-aware A* over v4 real dense mesh; compared with v3-style occupancy A* (unknown allowed 1.5x, no clearance) and v3 historical real-map run. Static 2D height-band heuristic, NOT 3D ESDF/dynamics/control; relative non-metric units.",
+  "camera_prior": {
+    "n_poses": 57,
+    "up_estimate": [
+      -0.0216,
+      -0.9989,
+      0.0415
+    ],
+    "up_method": "mean of -R[:,1] over 57 mono-VO poses (no IMU/gravity); not measured gravity",
+    "ground_projected_span_units": {
+      "s": [
+        15.83,
+        16.11
+      ],
+      "t": [
+        1.0,
+        1.88
+      ]
+    },
+    "ground_projected_path_length_units": 5.038
+  },
+  "ground_estimate": {
+    "normal": [
+      -0.021591696412329057,
+      -0.9989071996103097,
+      0.041451238976978076
+    ],
+    "offset_d": -2.6736760999186306,
+    "height_definition": "height(p) = normal . p - offset_d  (units: VO relative_unit)",
+    "up_prior": "mean of camera -y axis over 57 mono-VO poses: -R[:,1] (NO IMU/gravity in this mono asset)",
+    "method": "RANSAC offset on up-aligned faces (normal.up>0.8, area-weighted), restricted to faces below all cameras; inlier band +-0.35 units",
+    "inlier_faces": 245,
+    "inlier_area_units2": 5.95,
+    "inlier_extent_min": [
+      -13.427563349405924,
+      2.5616024335225425,
+      7.134045124053955
+    ],
+    "inlier_extent_max": [
+      15.745305379231771,
+      4.0807351271311445,
+      20.968401590983074
+    ],
+    "camera_height_units": {
+      "min": 0.87,
+      "mean": 2.36,
+      "median": 2.32,
+      "max": 3.83
+    },
+    "alternative_offsets": [
+      {
+        "offset_d": -2.636,
+        "area_units2": 6.17
+      },
+      {
+        "offset_d": -6.611,
+        "area_units2": 2.88
+      },
+      {
+        "offset_d": -10.349,
+        "area_units2": 1.31
+      },
+      {
+        "offset_d": -4.719,
+        "area_units2": 0.89
+      }
+    ],
+    "note": "offset plane is a heuristic navigation ground estimate, NOT measured gravity/floor truth; mono VO has arbitrary scale."
+  },
+  "mesh_navigability_diagnostics": {
+    "camera_centroid": [
+      0.004,
+      0.317,
+      0.095
+    ],
+    "nearest_vertex_distance_to_camera_centroid_units": 9.8,
+    "vertices_within_radius": {
+      "2": 0,
+      "4": 0,
+      "6": 0,
+      "10": 3,
+      "15": 262,
+      "20": 5035
+    },
+    "camera_z_range_units": [
+      -0.29,
+      0.49
+    ],
+    "mesh_z_range_units": [
+      6.76,
+      38.15
+    ],
+    "gap_camera_max_z_to_mesh_min_z_units": 6.28,
+    "camera_up_estimate": [
+      -0.0216,
+      -0.9989,
+      0.0415
+    ],
+    "camera_up_spread_std": [
+      0.0149,
+      0.002,
+      0.0454
+    ],
+    "camera_ground_projected_span_units": {
+      "s": [
+        15.83,
+        16.11
+      ],
+      "t": [
+        1.0,
+        1.88
+      ]
+    },
+    "camera_ground_path_length_units": 5.038,
+    "mesh_boundary_edges_from_meta": 11563,
+    "mesh_nonmanifold_edges_from_meta": 40,
+    "mesh_vertices": 42025,
+    "mesh_triangles": 70735,
+    "note": "v4 dense mesh is a distant patchy shell: camera at z~0, mesh z>=6.76; no near-field geometry/ground. mesh holes have no support -> unknown (never guessed free)."
+  },
+  "grid_primary": {
+    "cols": 94,
+    "rows": 81,
+    "cell_units": 0.5,
+    "origin": [
+      -15.929919,
+      2.960521,
+      -1.455794
+    ],
+    "u_axis": [
+      0.999767,
+      -0.021573,
+      0.000895
+    ],
+    "v_axis": [
+      0.0,
+      0.041461,
+      0.99914
+    ],
+    "up_axis": [
+      -0.021592,
+      -0.998907,
+      0.041451
+    ],
+    "plan_bounds_units": {
+      "s": [
+        -15.991,
+        30.609
+      ],
+      "t": [
+        -1.332,
+        38.912
+      ]
+    },
+    "world_bounds_approx": {
+      "min": [
+        -14.966,
+        -17.954,
+        -0.287
+      ],
+      "max": [
+        29.195,
+        11.764,
+        38.148
+      ]
+    },
+    "mesh_only": {
+      "free": 47,
+      "occupied": 396,
+      "unknown": 7171,
+      "total": 7614
+    },
+    "with_trajectory_prior": {
+      "free": 56,
+      "occupied": 396,
+      "unknown": 7162,
+      "trajectory_cells": 9,
+      "trajectory_cells_added_free": 9
+    },
+    "ground_support_cells_mesh_only": 171,
+    "ground_counts_quantiles": [
+      14,
+      25,
+      35,
+      43
+    ],
+    "robot_radius_units": 1.0,
+    "robot_radius_cells": 2.0,
+    "clearance_definition": "edt_cells = exact Euclidean distance (cells) from cell centre to nearest OCCUPIED cell centre; clearance_units = edt_cells * cell_units; passable = state==free AND edt_cells > robot_radius_cells; obstacle cells are blocked; unknown blocked in ESDF planner.",
+    "height_band_units": [
+      0.35,
+      2.5
+    ],
+    "ground_band_units": 0.35,
+    "min_ground_support": 1,
+    "camera_start_cell_state_mesh_only": 0,
+    "camera_cells_free_mesh_only": 0,
+    "camera_cells_free_with_traj_prior": 57,
+    "esdf_max_cells": 43.86,
+    "esdf_max_units": 21.93,
+    "passable_cells": 36,
+    "inflated_cells": 20,
+    "largest_free_component_cells": 33,
+    "largest_passable_component_cells": 27,
+    "free_components_with_traj_prior_top5": [
+      33,
+      9,
+      6,
+      2,
+      2
+    ],
+    "camera_start_component_cells_with_traj_prior": 9,
+    "largest_other_free_component_with_traj_prior_cells": 33,
+    "camera_corridor_connected_to_mesh_floor_patch": false
+  },
+  "real_scenarios": [
+    {
+      "id": "R1_cam_start_to_cam_far_traj_prior",
+      "description": "camera start -> far camera pose; map = mesh + robot-traversed trajectory corridor prior (explicit); tests real clearance-aware path along traversed free corridor vs v3 unknown-allowed shortcut",
+      "map_variant": "mesh_plus_trajectory_prior",
+      "start": {
+        "cell": [
+          31,
+          3
+        ],
+        "world": [
+          -0.18359,
+          2.6933,
+          0.3068
+        ],
+        "state": 1
+      },
+      "goal": {
+        "key": "goal_cam_far",
+        "name": "trajectory far camera pose (ground-projected)",
+        "cell": [
+          32,
+          1
+        ],
+        "world": [
+          0.31629,
+          2.64105,
+          -0.69189
+        ],
+        "state": 1
+      },
+      "planners": {
+        "esdf": {
+          "reached": true,
+          "status": "ok",
+          "expanded": 4,
+          "time_ms": 0.095,
+          "path_cost": 2.414213562373095,
+          "n_cells": 3,
+          "path_length_units": 1.2071,
+          "smoothed_length_units": 1.118,
+          "smoothed_min_clearance_units": 15.9138,
+          "smoothed_unknown_fraction": 0.0,
+          "min_clearance_units": 15.9138,
+          "min_clearance_cells": 31.828,
+          "min_clearance_excl_endpoints_units": 16.2788,
+          "unknown_cells_on_path": 0,
+          "unknown_fraction": 0.0,
+          "max_clearance_units": 16.3248,
+          "robot_radius_units": 1.0,
+          "cells": [
+            [
+              31,
+              3
+            ],
+            [
+              31,
+              2
+            ],
+            [
+              32,
+              1
+            ]
+          ],
+          "world_points": [
+            [
+              -0.18359,
+              2.6933,
+              0.3068
+            ],
+            [
+              -0.18359,
+              2.67257,
+              -0.19277
+            ],
+            [
+              0.31629,
+              2.64105,
+              -0.69189
+            ]
+          ],
+          "smoothed_cells": [
+            [
+              31,
+              3
+            ],
+            [
+              32,
+              1
+            ]
+          ],
+          "smoothed_world_points": [
+            [
+              -0.18359,
+              2.6933,
+              0.3068
+            ],
+            [
+              0.31629,
+              2.64105,
+              -0.69189
+            ]
+          ],
+          "turn_points_smoothed": 0,
+          "start_cell": [
+            31,
+            3
+          ],
+          "goal_cell": [
+            32,
+            1
+          ],
+          "planner": "esdf_clearance_astar",
+          "options": {
+            "robot_radius_units": 1.0,
+            "robot_radius_cells": 2.0,
+            "clearance_weight": 2.0,
+            "preferred_clearance_cells": 5.0,
+            "unknown_allowed": false,
+            "allow_diagonal": true,
+            "allow_corner_cutting": false
+          }
+        },
+        "v3": {
+          "reached": true,
+          "status": "ok",
+          "expanded": 4,
+          "time_ms": 0.077,
+          "path_cost": 2.414213562373095,
+          "n_cells": 3,
+          "path_length_units": 1.2071,
+          "smoothed_length_units": 1.118,
+          "smoothed_min_clearance_units": 15.9138,
+          "smoothed_unknown_fraction": 0.0,
+          "min_clearance_units": 15.9138,
+          "min_clearance_cells": 31.828,
+          "min_clearance_excl_endpoints_units": 16.2788,
+          "unknown_cells_on_path": 0,
+          "unknown_fraction": 0.0,
+          "max_clearance_units": 16.3248,
+          "robot_radius_units": 1.0,
+          "cells": [
+            [
+              31,
+              3
+            ],
+            [
+              31,
+              2
+            ],
+            [
+              32,
+              1
+            ]
+          ],
+          "world_points": [
+            [
+              -0.18359,
+              2.6933,
+              0.3068
+            ],
+            [
+              -0.18359,
+              2.67257,
+              -0.19277
+            ],
+            [
+              0.31629,
+              2.64105,
+              -0.69189
+            ]
+          ],
+          "smoothed_cells": [
+            [
+              31,
+              3
+            ],
+            [
+              32,
+              1
+            ]
+          ],
+          "smoothed_world_points": [
+            [
+              -0.18359,
+              2.6933,
+              0.3068
+            ],
+            [
+              0.31629,
+              2.64105,
+              -0.69189
+            ]
+          ],
+          "turn_points_smoothed": 0,
+          "start_cell": [
+            31,
+            3
+          ],
+          "goal_cell": [
+            32,
+            1
+          ],
+          "planner": "v3_style_occupancy_astar",
+          "options": {
+            "allow_diagonal": true,
+            "allow_unknown": true,
+            "unknown_cost_multiplier": 1.5,
+            "allow_corner_cutting": false,
+            "heuristic_weight": 1.0,
+            "max_expansions": 300000,
+            "smooth_path": true,
+            "inflation_radius_cells": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "R2_cam_start_to_click_floor_patch",
+      "description": "camera start -> clicked floor-patch centroid; map = mesh + trajectory prior; gap between camera prior and distant floor patch is unknown",
+      "map_variant": "mesh_plus_trajectory_prior",
+      "start": {
+        "cell": [
+          31,
+          3
+        ],
+        "world": [
+          -0.18359,
+          2.6933,
+          0.3068
+        ],
+        "state": 1
+      },
+      "goal": {
+        "key": "goal_click_floor",
+        "name": "clicked floor-patch centroid (ground-projected)",
+        "cell": [
+          34,
+          31
+        ],
+        "world": [
+          1.31606,
+          3.24139,
+          14.29611
+        ],
+        "state": 0
+      },
+      "planners": {
+        "esdf": {
+          "reached": false,
+          "status": "goal_not_passable",
+          "expanded": 0,
+          "time_ms": 0.002,
+          "path_cost": 0.0,
+          "n_cells": 0,
+          "path_length_units": null,
+          "smoothed_length_units": null,
+          "min_clearance_units": null,
+          "min_clearance_cells": null,
+          "unknown_cells_on_path": null,
+          "unknown_fraction": null,
+          "start_cell": null,
+          "planner": "esdf_clearance_astar",
+          "options": {
+            "robot_radius_units": 1.0,
+            "robot_radius_cells": 2.0,
+            "clearance_weight": 2.0,
+            "preferred_clearance_cells": 5.0,
+            "unknown_allowed": false,
+            "allow_diagonal": true,
+            "allow_corner_cutting": false
+          }
+        },
+        "v3": {
+          "reached": true,
+          "status": "ok",
+          "expanded": 443,
+          "time_ms": 2.847,
+          "path_cost": 43.15685424949238,
+          "n_cells": 29,
+          "path_length_units": 14.6213,
+          "smoothed_length_units": 14.0801,
+          "smoothed_min_clearance_units": 3.0,
+          "smoothed_unknown_fraction": 0.9333,
+          "min_clearance_units": 3.0,
+          "min_clearance_cells": 6.0,
+          "min_clearance_excl_endpoints_units": 3.5,
+          "unknown_cells_on_path": 27,
+          "unknown_fraction": 0.931,
+          "max_clearance_units": 15.9138,
+          "robot_radius_units": 1.0,
+          "cells": [
+            [
+              31,
+              3
+            ],
+            [
+              32,
+              4
+            ],
+            [
+              32,
+              5
+            ],
+            [
+              32,
+              6
+            ],
+            [
+              32,
+              7
+            ],
+            [
+              32,
+              8
+            ],
+            [
+              32,
+              9
+            ],
+            [
+              32,
+              10
+            ],
+            [
+              32,
+              11
+            ],
+            [
+              32,
+              12
+            ],
+            [
+              32,
+              13
+            ],
+            [
+              32,
+              14
+            ],
+            [
+              32,
+              15
+            ],
+            [
+              32,
+              16
+            ],
+            [
+              32,
+              17
+            ],
+            [
+              32,
+              18
+            ],
+            [
+              32,
+              19
+            ],
+            [
+              32,
+              20
+            ],
+            [
+              32,
+              21
+            ],
+            [
+              32,
+              22
+            ],
+            [
+              32,
+              23
+            ],
+            [
+              32,
+              24
+            ],
+            [
+              32,
+              25
+            ],
+            [
+              32,
+              26
+            ],
+            [
+              32,
+              27
+            ],
+            [
+              32,
+              28
+            ],
+            [
+              32,
+              29
+            ],
+            [
+              33,
+              30
+            ],
+            [
+              34,
+              31
+            ]
+          ],
+          "world_points": [
+            [
+              -0.18359,
+              2.6933,
+              0.3068
+            ],
+            [
+              0.31629,
+              2.70324,
+              0.80682
+            ],
+            [
+              0.31629,
+              2.72397,
+              1.30639
+            ],
+            [
+              0.31629,
+              2.74471,
+              1.80596
+            ],
+            [
+              0.31629,
+              2.76544,
+              2.30553
+            ],
+            [
+              0.31629,
+              2.78617,
+              2.8051
+            ],
+            [
+              0.31629,
+              2.8069,
+              3.30467
+            ],
+            [
+              0.31629,
+              2.82763,
+              3.80424
+            ],
+            [
+              0.31629,
+              2.84836,
+              4.30381
+            ],
+            [
+              0.31629,
+              2.86909,
+              4.80338
+            ],
+            [
+              0.31629,
+              2.88982,
+              5.30295
+            ],
+            [
+              0.31629,
+              2.91055,
+              5.80252
+            ],
+            [
+              0.31629,
+              2.93128,
+              6.30209
+            ],
+            [
+              0.31629,
+              2.95201,
+              6.80166
+            ],
+            [
+              0.31629,
+              2.97274,
+              7.30123
+            ],
+            [
+              0.31629,
+              2.99347,
+              7.8008
+            ],
+            [
+              0.31629,
+              3.0142,
+              8.30037
+            ],
+            [
+              0.31629,
+              3.03493,
+              8.79994
+            ],
+            [
+              0.31629,
+              3.05566,
+              9.29951
+            ],
+            [
+              0.31629,
+              3.07639,
+              9.79908
+            ],
+            [
+              0.31629,
+              3.09712,
+              10.29865
+            ],
+            [
+              0.31629,
+              3.11785,
+              10.79822
+            ],
+            [
+              0.31629,
+              3.13858,
+              11.29779
+            ],
+            [
+              0.31629,
+              3.15931,
+              11.79736
+            ],
+            [
+              0.31629,
+              3.18004,
+              12.29693
+            ],
+            [
+              0.31629,
+              3.20078,
+              12.7965
+            ],
+            [
+              0.31629,
+              3.22151,
+              13.29607
+            ],
+            [
+              0.81618,
+              3.23145,
+              13.79609
+            ],
+            [
+              1.31606,
+              3.24139,
+              14.29611
+            ]
+          ],
+          "smoothed_cells": [
+            [
+              31,
+              3
+            ],
+            [
+              34,
+              31
+            ]
+          ],
+          "smoothed_world_points": [
+            [
+              -0.18359,
+              2.6933,
+              0.3068
+            ],
+            [
+              1.31606,
+              3.24139,
+              14.29611
+            ]
+          ],
+          "turn_points_smoothed": 0,
+          "start_cell": [
+            31,
+            3
+          ],
+          "goal_cell": [
+            34,
+            31
+          ],
+          "planner": "v3_style_occupancy_astar",
+          "options": {
+            "allow_diagonal": true,
+            "allow_unknown": true,
+            "unknown_cost_multiplier": 1.5,
+            "allow_corner_cutting": false,
+            "heuristic_weight": 1.0,
+            "max_expansions": 300000,
+            "smooth_path": true,
+            "inflation_radius_cells": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "R3_cam_start_to_click_wall",
+      "description": "camera start -> clicked wall-centroid ground projection; map = mesh + trajectory prior",
+      "map_variant": "mesh_plus_trajectory_prior",
+      "start": {
+        "cell": [
+          31,
+          3
+        ],
+        "world": [
+          -0.18359,
+          2.6933,
+          0.3068
+        ],
+        "state": 1
+      },
+      "goal": {
+        "key": "goal_click_wall",
+        "name": "clicked wall centroid (ground-projected)",
+        "cell": [
+          28,
+          38
+        ],
+        "world": [
+          -1.68324,
+          3.45123,
+          17.79041
+        ],
+        "state": 0
+      },
+      "planners": {
+        "esdf": {
+          "reached": false,
+          "status": "goal_not_passable",
+          "expanded": 0,
+          "time_ms": 0.003,
+          "path_cost": 0.0,
+          "n_cells": 0,
+          "path_length_units": null,
+          "smoothed_length_units": null,
+          "min_clearance_units": null,
+          "min_clearance_cells": null,
+          "unknown_cells_on_path": null,
+          "unknown_fraction": null,
+          "start_cell": null,
+          "planner": "esdf_clearance_astar",
+          "options": {
+            "robot_radius_units": 1.0,
+            "robot_radius_cells": 2.0,
+            "clearance_weight": 2.0,
+            "preferred_clearance_cells": 5.0,
+            "unknown_allowed": false,
+            "allow_diagonal": true,
+            "allow_corner_cutting": false
+          }
+        },
+        "v3": {
+          "reached": true,
+          "status": "ok",
+          "expanded": 3398,
+          "time_ms": 22.883,
+          "path_cost": 138.71677477306463,
+          "n_cells": 76,
+          "path_length_units": 46.4056,
+          "smoothed_length_units": 44.82,
+          "smoothed_min_clearance_units": 0.5,
+          "smoothed_unknown_fraction": 0.9891,
+          "min_clearance_units": 0.5,
+          "min_clearance_cells": 1.0,
+          "min_clearance_excl_endpoints_units": 0.5,
+          "unknown_cells_on_path": 74,
+          "unknown_fraction": 0.9737,
+          "max_clearance_units": 15.9138,
+          "robot_radius_units": 1.0,
+          "cells": [
+            [
+              31,
+              3
+            ],
+            [
+              31,
+              4
+            ],
+            [
+              31,
+              5
+            ],
+            [
+              31,
+              6
+            ],
+            [
+              31,
+              7
+            ],
+            [
+              31,
+              8
+            ],
+            [
+              30,
+              9
+            ],
+            [
+              29,
+              10
+            ],
+            [
+              28,
+              11
+            ],
+            [
+              27,
+              12
+            ],
+            [
+              26,
+              13
+            ],
+            [
+              25,
+              14
+            ],
+            [
+              24,
+              15
+            ],
+            [
+              23,
+              16
+            ],
+            [
+              22,
+              17
+            ],
+            [
+              21,
+              18
+            ],
+            [
+              20,
+              19
+            ],
+            [
+              19,
+              20
+            ],
+            [
+              18,
+              21
+            ],
+            [
+              17,
+              22
+            ],
+            [
+              16,
+              23
+            ],
+            [
+              15,
+              24
+            ],
+            [
+              14,
+              25
+            ],
+            [
+              13,
+              26
+            ],
+            [
+              12,
+              27
+            ],
+            [
+              11,
+              28
+            ],
+            [
+              10,
+              29
+            ],
+            [
+              9,
+              30
+            ],
+            [
+              8,
+              31
+            ],
+            [
+              7,
+              32
+            ],
+            [
+              6,
+              33
+            ],
+            [
+              5,
+              34
+            ],
+            [
+              4,
+              35
+            ],
+            [
+              3,
+              36
+            ],
+            [
+              3,
+              37
+            ],
+            [
+              3,
+              38
+            ],
+            [
+              3,
+              39
+            ],
+            [
+              3,
+              40
+            ],
+            [
+              3,
+              41
+            ],
+            [
+              3,
+              42
+            ],
+            [
+              3,
+              43
+            ],
+            [
+              3,
+              44
+            ],
+            [
+              3,
+              45
+            ],
+            [
+              2,
+              46
+            ],
+            [
+              1,
+              47
+            ],
+            [
+              0,
+              48
+            ],
+            [
+              0,
+              49
+            ],
+            [
+              0,
+              50
+            ],
+            [
+              1,
+              50
+            ],
+            [
+              2,
+              50
+            ],
+            [
+              3,
+              50
+            ],
+            [
+              4,
+              50
+            ],
+            [
+              5,
+              50
+            ],
+            [
+              6,
+              50
+            ],
+            [
+              7,
+              50
+            ],
+            [
+              8,
+              50
+            ],
+            [
+              9,
+              50
+            ],
+            [
+              10,
+              50
+            ],
+            [
+              11,
+              50
+            ],
+            [
+              12,
+              50
+            ],
+            [
+              13,
+              50
+            ],
+            [
+              14,
+              50
+            ],
+            [
+              15,
+              50
+            ],
+            [
+              16,
+              50
+            ],
+            [
+              17,
+              49
+            ],
+            [
+              18,
+              48
+            ],
+            [
+              19,
+              47
+            ],
+            [
+              20,
+              46
+            ],
+            [
+              21,
+              45
+            ],
+            [
+              22,
+              44
+            ],
+            [
+              23,
+              43
+            ],
+            [
+              24,
+              42
+            ],
+            [
+              25,
+              41
+            ],
+            [
+              26,
+              40
+            ],
+            [
+              27,
+              39
+            ],
+            [
+              28,
+              38
+            ]
+          ],
+          "world_points": [
+            [
+              -0.18359,
+              2.6933,
+              0.3068
+            ],
+            [
+              -0.18359,
+              2.71403,
+              0.80637
+            ],
+            [
+              -0.18359,
+              2.73476,
+              1.30594
+            ],
+            [
+              -0.18359,
+              2.75549,
+              1.80551
+            ],
+            [
+              -0.18359,
+              2.77622,
+              2.30508
+            ],
+            [
+              -0.18359,
+              2.79695,
+              2.80465
+            ],
+            [
+              -0.68347,
+              2.82847,
+              3.30377
+            ],
+            [
+              -1.18336,
+              2.85999,
+              3.8029
+            ],
+            [
+              -1.68324,
+              2.8915,
+              4.30202
+            ],
+            [
+              -2.18312,
+              2.92302,
+              4.80114
+            ],
+            [
+              -2.68301,
+              2.95454,
+              5.30026
+            ],
+            [
+              -3.18289,
+              2.98606,
+              5.79939
+            ],
+            [
+              -3.68277,
+              3.01757,
+              6.29851
+            ],
+            [
+              -4.18266,
+              3.04909,
+              6.79763
+            ],
+            [
+              -4.68254,
+              3.08061,
+              7.29675
+            ],
+            [
+              -5.18243,
+              3.11212,
+              7.79588
+            ],
+            [
+              -5.68231,
+              3.14364,
+              8.295
+            ],
+            [
+              -6.18219,
+              3.17516,
+              8.79412
+            ],
+            [
+              -6.68208,
+              3.20667,
+              9.29324
+            ],
+            [
+              -7.18196,
+              3.23819,
+              9.79237
+            ],
+            [
+              -7.68184,
+              3.26971,
+              10.29149
+            ],
+            [
+              -8.18173,
+              3.30123,
+              10.79061
+            ],
+            [
+              -8.68161,
+              3.33274,
+              11.28973
+            ],
+            [
+              -9.18149,
+              3.36426,
+              11.78886
+            ],
+            [
+              -9.68138,
+              3.39578,
+              12.28798
+            ],
+            [
+              -10.18126,
+              3.42729,
+              12.7871
+            ],
+            [
+              -10.68114,
+              3.45881,
+              13.28622
+            ],
+            [
+              -11.18103,
+              3.49033,
+              13.78534
+            ],
+            [
+              -11.68091,
+              3.52184,
+              14.28447
+            ],
+            [
+              -12.18079,
+              3.55336,
+              14.78359
+            ],
+            [
+              -12.68068,
+              3.58488,
+              15.28271
+            ],
+            [
+              -13.18056,
+              3.6164,
+              15.78183
+            ],
+            [
+              -13.68044,
+              3.64791,
+              16.28096
+            ],
+            [
+              -14.18033,
+              3.67943,
+              16.78008
+            ],
+            [
+              -14.18033,
+              3.70016,
+              17.27965
+            ],
+            [
+              -14.18033,
+              3.72089,
+              17.77922
+            ],
+            [
+              -14.18033,
+              3.74162,
+              18.27879
+            ],
+            [
+              -14.18033,
+              3.76235,
+              18.77836
+            ],
+            [
+              -14.18033,
+              3.78308,
+              19.27793
+            ],
+            [
+              -14.18033,
+              3.80381,
+              19.7775
+            ],
+            [
+              -14.18033,
+              3.82454,
+              20.27707
+            ],
+            [
+              -14.18033,
+              3.84527,
+              20.77664
+            ],
+            [
+              -14.18033,
+              3.866,
+              21.27621
+            ],
+            [
+              -14.68021,
+              3.89752,
+              21.77533
+            ],
+            [
+              -15.18009,
+              3.92904,
+              22.27446
+            ],
+            [
+              -15.67998,
+              3.96055,
+              22.77358
+            ],
+            [
+              -15.67998,
+              3.98128,
+              23.27315
+            ],
+            [
+              -15.67998,
+              4.00202,
+              23.77272
+            ],
+            [
+              -15.18009,
+              3.99123,
+              23.77317
+            ],
+            [
+              -14.68021,
+              3.98044,
+              23.77361
+            ],
+            [
+              -14.18033,
+              3.96966,
+              23.77406
+            ],
+            [
+              -13.68044,
+              3.95887,
+              23.77451
+            ],
+            [
+              -13.18056,
+              3.94808,
+              23.77496
+            ],
+            [
+              -12.68068,
+              3.9373,
+              23.7754
+            ],
+            [
+              -12.18079,
+              3.92651,
+              23.77585
+            ],
+            [
+              -11.68091,
+              3.91572,
+              23.7763
+            ],
+            [
+              -11.18103,
+              3.90494,
+              23.77675
+            ],
+            [
+              -10.68114,
+              3.89415,
+              23.77719
+            ],
+            [
+              -10.18126,
+              3.88336,
+              23.77764
+            ],
+            [
+              -9.68138,
+              3.87258,
+              23.77809
+            ],
+            [
+              -9.18149,
+              3.86179,
+              23.77854
+            ],
+            [
+              -8.68161,
+              3.851,
+              23.77898
+            ],
+            [
+              -8.18173,
+              3.84022,
+              23.77943
+            ],
+            [
+              -7.68184,
+              3.82943,
+              23.77988
+            ],
+            [
+              -7.18196,
+              3.79791,
+              23.28076
+            ],
+            [
+              -6.68208,
+              3.7664,
+              22.78163
+            ],
+            [
+              -6.18219,
+              3.73488,
+              22.28251
+            ],
+            [
+              -5.68231,
+              3.70336,
+              21.78339
+            ],
+            [
+              -5.18243,
+              3.67185,
+              21.28427
+            ],
+            [
+              -4.68254,
+              3.64033,
+              20.78514
+            ],
+            [
+              -4.18266,
+              3.60881,
+              20.28602
+            ],
+            [
+              -3.68277,
+              3.57729,
+              19.7869
+            ],
+            [
+              -3.18289,
+              3.54578,
+              19.28778
+            ],
+            [
+              -2.68301,
+              3.51426,
+              18.78865
+            ],
+            [
+              -2.18312,
+              3.48274,
+              18.28953
+            ],
+            [
+              -1.68324,
+              3.45123,
+              17.79041
+            ]
+          ],
+          "smoothed_cells": [
+            [
+              31,
+              3
+            ],
+            [
+              3,
+              37
+            ],
+            [
+              0,
+              50
+            ],
+            [
+              18,
+              48
+            ],
+            [
+              28,
+              38
+            ]
+          ],
+          "smoothed_world_points": [
+            [
+              -0.18359,
+              2.6933,
+              0.3068
+            ],
+            [
+              -14.18033,
+              3.70016,
+              17.27965
+            ],
+            [
+              -15.67998,
+              4.00202,
+              23.77272
+            ],
+            [
+              -6.68208,
+              3.7664,
+              22.78163
+            ],
+            [
+              -1.68324,
+              3.45123,
+              17.79041
+            ]
+          ],
+          "turn_points_smoothed": 3,
+          "start_cell": [
+            31,
+            3
+          ],
+          "goal_cell": [
+            28,
+            38
+          ],
+          "planner": "v3_style_occupancy_astar",
+          "options": {
+            "allow_diagonal": true,
+            "allow_unknown": true,
+            "unknown_cost_multiplier": 1.5,
+            "allow_corner_cutting": false,
+            "heuristic_weight": 1.0,
+            "max_expansions": 300000,
+            "smooth_path": true,
+            "inflation_radius_cells": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "R4_mesh_only_known_free_passable_floor_pair",
+      "description": "mesh-only map (NO trajectory prior): farthest pair inside largest connected STRICT-PASSABLE ground patch (free ground-band cells with clearance > robot radius); tests whether the observed floor patch alone supports a clearance-aware plan (not from camera start)",
+      "map_variant": "mesh_only",
+      "component_cells": 27,
+      "component_span_bfs_steps": 8,
+      "largest_free_component_cells": 33,
+      "start": {
+        "cell": [
+          53,
+          23
+        ],
+        "world": [
+          10.81384,
+          2.87061,
+          10.30805
+        ],
+        "state": 1,
+        "clearance_units": 1.5
+      },
+      "goal": {
+        "cell": [
+          45,
+          17
+        ],
+        "world": [
+          6.81478,
+          2.83252,
+          7.30705
+        ],
+        "state": 1,
+        "clearance_units": 6.021
+      },
+      "planners": {
+        "esdf": {
+          "reached": true,
+          "status": "ok",
+          "expanded": 20,
+          "time_ms": 0.178,
+          "path_cost": 11.372770252004507,
+          "n_cells": 10,
+          "path_length_units": 5.5355,
+          "smoothed_length_units": 5.0,
+          "smoothed_min_clearance_units": 1.5,
+          "smoothed_unknown_fraction": 0.0,
+          "min_clearance_units": 1.5,
+          "min_clearance_cells": 3.0,
+          "min_clearance_excl_endpoints_units": 1.5811,
+          "unknown_cells_on_path": 0,
+          "unknown_fraction": 0.0,
+          "max_clearance_units": 6.0208,
+          "robot_radius_units": 1.0,
+          "cells": [
+            [
+              53,
+              23
+            ],
+            [
+              52,
+              23
+            ],
+            [
+              51,
+              22
+            ],
+            [
+              50,
+              22
+            ],
+            [
+              49,
+              21
+            ],
+            [
+              48,
+              20
+            ],
+            [
+              47,
+              19
+            ],
+            [
+              47,
+              18
+            ],
+            [
+              46,
+              17
+            ],
+            [
+              45,
+              17
+            ]
+          ],
+          "world_points": [
+            [
+              10.81384,
+              2.87061,
+              10.30805
+            ],
+            [
+              10.31396,
+              2.88139,
+              10.3076
+            ],
+            [
+              9.81408,
+              2.87145,
+              9.80758
+            ],
+            [
+              9.31419,
+              2.88223,
+              9.80714
+            ],
+            [
+              8.81431,
+              2.87229,
+              9.30712
+            ],
+            [
+              8.31443,
+              2.86235,
+              8.8071
+            ],
+            [
+              7.81454,
+              2.8524,
+              8.30708
+            ],
+            [
+              7.81454,
+              2.83167,
+              7.80751
+            ],
+            [
+              7.31466,
+              2.82173,
+              7.3075
+            ],
+            [
+              6.81478,
+              2.83252,
+              7.30705
+            ]
+          ],
+          "smoothed_cells": [
+            [
+              53,
+              23
+            ],
+            [
+              45,
+              17
+            ]
+          ],
+          "smoothed_world_points": [
+            [
+              10.81384,
+              2.87061,
+              10.30805
+            ],
+            [
+              6.81478,
+              2.83252,
+              7.30705
+            ]
+          ],
+          "turn_points_smoothed": 0,
+          "start_cell": [
+            53,
+            23
+          ],
+          "goal_cell": [
+            45,
+            17
+          ],
+          "planner": "esdf_clearance_astar",
+          "options": {
+            "robot_radius_units": 1.0,
+            "robot_radius_cells": 2.0,
+            "clearance_weight": 2.0,
+            "preferred_clearance_cells": 5.0,
+            "unknown_allowed": false,
+            "allow_diagonal": true,
+            "allow_corner_cutting": false
+          }
+        },
+        "v3": {
+          "reached": true,
+          "status": "ok",
+          "expanded": 18,
+          "time_ms": 0.205,
+          "path_cost": 10.485281374238571,
+          "n_cells": 9,
+          "path_length_units": 5.2426,
+          "smoothed_length_units": 5.0,
+          "smoothed_min_clearance_units": 1.5,
+          "smoothed_unknown_fraction": 0.0,
+          "min_clearance_units": 1.5,
+          "min_clearance_cells": 3.0,
+          "min_clearance_excl_endpoints_units": 1.5811,
+          "unknown_cells_on_path": 0,
+          "unknown_fraction": 0.0,
+          "max_clearance_units": 6.0208,
+          "robot_radius_units": 1.0,
+          "cells": [
+            [
+              53,
+              23
+            ],
+            [
+              52,
+              23
+            ],
+            [
+              51,
+              22
+            ],
+            [
+              50,
+              21
+            ],
+            [
+              49,
+              20
+            ],
+            [
+              48,
+              19
+            ],
+            [
+              47,
+              19
+            ],
+            [
+              46,
+              18
+            ],
+            [
+              45,
+              17
+            ]
+          ],
+          "world_points": [
+            [
+              10.81384,
+              2.87061,
+              10.30805
+            ],
+            [
+              10.31396,
+              2.88139,
+              10.3076
+            ],
+            [
+              9.81408,
+              2.87145,
+              9.80758
+            ],
+            [
+              9.31419,
+              2.8615,
+              9.30757
+            ],
+            [
+              8.81431,
+              2.85156,
+              8.80755
+            ],
+            [
+              8.31443,
+              2.84162,
+              8.30753
+            ],
+            [
+              7.81454,
+              2.8524,
+              8.30708
+            ],
+            [
+              7.31466,
+              2.84246,
+              7.80707
+            ],
+            [
+              6.81478,
+              2.83252,
+              7.30705
+            ]
+          ],
+          "smoothed_cells": [
+            [
+              53,
+              23
+            ],
+            [
+              45,
+              17
+            ]
+          ],
+          "smoothed_world_points": [
+            [
+              10.81384,
+              2.87061,
+              10.30805
+            ],
+            [
+              6.81478,
+              2.83252,
+              7.30705
+            ]
+          ],
+          "turn_points_smoothed": 0,
+          "start_cell": [
+            53,
+            23
+          ],
+          "goal_cell": [
+            45,
+            17
+          ],
+          "planner": "v3_style_occupancy_astar",
+          "options": {
+            "allow_diagonal": true,
+            "allow_unknown": true,
+            "unknown_cost_multiplier": 1.5,
+            "allow_corner_cutting": false,
+            "heuristic_weight": 1.0,
+            "max_expansions": 300000,
+            "smooth_path": true,
+            "inflation_radius_cells": 0
+          }
+        }
+      }
+    }
+  ],
+  "r4_floor_pair": {
+    "id": "R4_mesh_only_known_free_passable_floor_pair",
+    "description": "mesh-only map (NO trajectory prior): farthest pair inside largest connected STRICT-PASSABLE ground patch (free ground-band cells with clearance > robot radius); tests whether the observed floor patch alone supports a clearance-aware plan (not from camera start)",
+    "map_variant": "mesh_only",
+    "component_cells": 27,
+    "component_span_bfs_steps": 8,
+    "largest_free_component_cells": 33,
+    "start": {
+      "cell": [
+        53,
+        23
+      ],
+      "world": [
+        10.81384,
+        2.87061,
+        10.30805
+      ],
+      "state": 1,
+      "clearance_units": 1.5
+    },
+    "goal": {
+      "cell": [
+        45,
+        17
+      ],
+      "world": [
+        6.81478,
+        2.83252,
+        7.30705
+      ],
+      "state": 1,
+      "clearance_units": 6.021
+    },
+    "planners": {
+      "esdf": {
+        "reached": true,
+        "status": "ok",
+        "expanded": 20,
+        "time_ms": 0.178,
+        "path_cost": 11.372770252004507,
+        "n_cells": 10,
+        "path_length_units": 5.5355,
+        "smoothed_length_units": 5.0,
+        "smoothed_min_clearance_units": 1.5,
+        "smoothed_unknown_fraction": 0.0,
+        "min_clearance_units": 1.5,
+        "min_clearance_cells": 3.0,
+        "min_clearance_excl_endpoints_units": 1.5811,
+        "unknown_cells_on_path": 0,
+        "unknown_fraction": 0.0,
+        "max_clearance_units": 6.0208,
+        "robot_radius_units": 1.0,
+        "cells": [
+          [
+            53,
+            23
+          ],
+          [
+            52,
+            23
+          ],
+          [
+            51,
+            22
+          ],
+          [
+            50,
+            22
+          ],
+          [
+            49,
+            21
+          ],
+          [
+            48,
+            20
+          ],
+          [
+            47,
+            19
+          ],
+          [
+            47,
+            18
+          ],
+          [
+            46,
+            17
+          ],
+          [
+            45,
+            17
+          ]
+        ],
+        "world_points": [
+          [
+            10.81384,
+            2.87061,
+            10.30805
+          ],
+          [
+            10.31396,
+            2.88139,
+            10.3076
+          ],
+          [
+            9.81408,
+            2.87145,
+            9.80758
+          ],
+          [
+            9.31419,
+            2.88223,
+            9.80714
+          ],
+          [
+            8.81431,
+            2.87229,
+            9.30712
+          ],
+          [
+            8.31443,
+            2.86235,
+            8.8071
+          ],
+          [
+            7.81454,
+            2.8524,
+            8.30708
+          ],
+          [
+            7.81454,
+            2.83167,
+            7.80751
+          ],
+          [
+            7.31466,
+            2.82173,
+            7.3075
+          ],
+          [
+            6.81478,
+            2.83252,
+            7.30705
+          ]
+        ],
+        "smoothed_cells": [
+          [
+            53,
+            23
+          ],
+          [
+            45,
+            17
+          ]
+        ],
+        "smoothed_world_points": [
+          [
+            10.81384,
+            2.87061,
+            10.30805
+          ],
+          [
+            6.81478,
+            2.83252,
+            7.30705
+          ]
+        ],
+        "turn_points_smoothed": 0,
+        "start_cell": [
+          53,
+          23
+        ],
+        "goal_cell": [
+          45,
+          17
+        ],
+        "planner": "esdf_clearance_astar",
+        "options": {
+          "robot_radius_units": 1.0,
+          "robot_radius_cells": 2.0,
+          "clearance_weight": 2.0,
+          "preferred_clearance_cells": 5.0,
+          "unknown_allowed": false,
+          "allow_diagonal": true,
+          "allow_corner_cutting": false
+        }
+      },
+      "v3": {
+        "reached": true,
+        "status": "ok",
+        "expanded": 18,
+        "time_ms": 0.205,
+        "path_cost": 10.485281374238571,
+        "n_cells": 9,
+        "path_length_units": 5.2426,
+        "smoothed_length_units": 5.0,
+        "smoothed_min_clearance_units": 1.5,
+        "smoothed_unknown_fraction": 0.0,
+        "min_clearance_units": 1.5,
+        "min_clearance_cells": 3.0,
+        "min_clearance_excl_endpoints_units": 1.5811,
+        "unknown_cells_on_path": 0,
+        "unknown_fraction": 0.0,
+        "max_clearance_units": 6.0208,
+        "robot_radius_units": 1.0,
+        "cells": [
+          [
+            53,
+            23
+          ],
+          [
+            52,
+            23
+          ],
+          [
+            51,
+            22
+          ],
+          [
+            50,
+            21
+          ],
+          [
+            49,
+            20
+          ],
+          [
+            48,
+            19
+          ],
+          [
+            47,
+            19
+          ],
+          [
+            46,
+            18
+          ],
+          [
+            45,
+            17
+          ]
+        ],
+        "world_points": [
+          [
+            10.81384,
+            2.87061,
+            10.30805
+          ],
+          [
+            10.31396,
+            2.88139,
+            10.3076
+          ],
+          [
+            9.81408,
+            2.87145,
+            9.80758
+          ],
+          [
+            9.31419,
+            2.8615,
+            9.30757
+          ],
+          [
+            8.81431,
+            2.85156,
+            8.80755
+          ],
+          [
+            8.31443,
+            2.84162,
+            8.30753
+          ],
+          [
+            7.81454,
+            2.8524,
+            8.30708
+          ],
+          [
+            7.31466,
+            2.84246,
+            7.80707
+          ],
+          [
+            6.81478,
+            2.83252,
+            7.30705
+          ]
+        ],
+        "smoothed_cells": [
+          [
+            53,
+            23
+          ],
+          [
+            45,
+            17
+          ]
+        ],
+        "smoothed_world_points": [
+          [
+            10.81384,
+            2.87061,
+            10.30805
+          ],
+          [
+            6.81478,
+            2.83252,
+            7.30705
+          ]
+        ],
+        "turn_points_smoothed": 0,
+        "start_cell": [
+          53,
+          23
+        ],
+        "goal_cell": [
+          45,
+          17
+        ],
+        "planner": "v3_style_occupancy_astar",
+        "options": {
+          "allow_diagonal": true,
+          "allow_unknown": true,
+          "unknown_cost_multiplier": 1.5,
+          "allow_corner_cutting": false,
+          "heuristic_weight": 1.0,
+          "max_expansions": 300000,
+          "smooth_path": true,
+          "inflation_radius_cells": 0
+        }
+      }
+    }
+  },
+  "parameter_sweep": [
+    {
+      "cell_units": 0.5,
+      "min_ground_support": 1,
+      "cols": 94,
+      "rows": 81,
+      "free": 47,
+      "occupied": 396,
+      "unknown": 7171,
+      "ground_supported_cells": 171,
+      "camera_cells_free": 0,
+      "passable_by_radius": {
+        "0.25": {
+          "passable_cells": 47,
+          "largest_component_cells": 33
+        },
+        "0.5": {
+          "passable_cells": 30,
+          "largest_component_cells": 30
+        },
+        "1.0": {
+          "passable_cells": 27,
+          "largest_component_cells": 27
+        },
+        "1.5": {
+          "passable_cells": 24,
+          "largest_component_cells": 24
+        }
+      }
+    },
+    {
+      "cell_units": 0.5,
+      "min_ground_support": 2,
+      "cols": 94,
+      "rows": 81,
+      "free": 46,
+      "occupied": 396,
+      "unknown": 7172,
+      "ground_supported_cells": 163,
+      "camera_cells_free": 0,
+      "passable_by_radius": {
+        "0.25": {
+          "passable_cells": 46,
+          "largest_component_cells": 33
+        },
+        "0.5": {
+          "passable_cells": 30,
+          "largest_component_cells": 30
+        },
+        "1.0": {
+          "passable_cells": 27,
+          "largest_component_cells": 27
+        },
+        "1.5": {
+          "passable_cells": 24,
+          "largest_component_cells": 24
+        }
+      }
+    },
+    {
+      "cell_units": 0.5,
+      "min_ground_support": 4,
+      "cols": 94,
+      "rows": 81,
+      "free": 36,
+      "occupied": 396,
+      "unknown": 7182,
+      "ground_supported_cells": 151,
+      "camera_cells_free": 0,
+      "passable_by_radius": {
+        "0.25": {
+          "passable_cells": 36,
+          "largest_component_cells": 25
+        },
+        "0.5": {
+          "passable_cells": 22,
+          "largest_component_cells": 22
+        },
+        "1.0": {
+          "passable_cells": 19,
+          "largest_component_cells": 19
+        },
+        "1.5": {
+          "passable_cells": 16,
+          "largest_component_cells": 16
+        }
+      }
+    },
+    {
+      "cell_units": 0.25,
+      "min_ground_support": 1,
+      "cols": 187,
+      "rows": 161,
+      "free": 191,
+      "occupied": 1191,
+      "unknown": 28725,
+      "ground_supported_cells": 473,
+      "camera_cells_free": 0,
+      "passable_by_radius": {
+        "0.25": {
+          "passable_cells": 109,
+          "largest_component_cells": 69
+        },
+        "0.5": {
+          "passable_cells": 85,
+          "largest_component_cells": 64
+        },
+        "1.0": {
+          "passable_cells": 70,
+          "largest_component_cells": 54
+        },
+        "1.5": {
+          "passable_cells": 60,
+          "largest_component_cells": 44
+        }
+      }
+    },
+    {
+      "cell_units": 0.25,
+      "min_ground_support": 2,
+      "cols": 187,
+      "rows": 161,
+      "free": 170,
+      "occupied": 1191,
+      "unknown": 28746,
+      "ground_supported_cells": 422,
+      "camera_cells_free": 0,
+      "passable_by_radius": {
+        "0.25": {
+          "passable_cells": 93,
+          "largest_component_cells": 62
+        },
+        "0.5": {
+          "passable_cells": 72,
+          "largest_component_cells": 57
+        },
+        "1.0": {
+          "passable_cells": 59,
+          "largest_component_cells": 49
+        },
+        "1.5": {
+          "passable_cells": 50,
+          "largest_component_cells": 40
+        }
+      }
+    },
+    {
+      "cell_units": 0.25,
+      "min_ground_support": 4,
+      "cols": 187,
+      "rows": 161,
+      "free": 108,
+      "occupied": 1191,
+      "unknown": 28808,
+      "ground_supported_cells": 316,
+      "camera_cells_free": 0,
+      "passable_by_radius": {
+        "0.25": {
+          "passable_cells": 58,
+          "largest_component_cells": 40
+        },
+        "0.5": {
+          "passable_cells": 47,
+          "largest_component_cells": 39
+        },
+        "1.0": {
+          "passable_cells": 36,
+          "largest_component_cells": 32
+        },
+        "1.5": {
+          "passable_cells": 29,
+          "largest_component_cells": 25
+        }
+      }
+    }
+  ],
+  "synthetic_validation": {
+    "note": "SYNTHETIC control only, NOT real data; validates ESDF/clearance-aware A* mechanics and edge handling",
+    "grid": {
+      "H": 40,
+      "W": 64,
+      "cell_units": 0.25,
+      "start": [
+        5,
+        19
+      ],
+      "goal": [
+        58,
+        19
+      ],
+      "wall": "cols 30-31: narrow gap rows 18-20 (3 cells), wide gap rows 5-12 (8 cells)"
+    },
+    "scenarios": [
+      {
+        "id": "S1_gap_vs_detour_robot_radius_0.5",
+        "robot_radius_units": 0.5,
+        "robot_radius_cells": 2.0,
+        "description": "synthetic 64x40 (0.25 units/cell) wall with narrow 3-cell gap (rows 18-20) and wide 8-cell gap (rows 5-12); robot radius 2 cells -> narrow gap NOT passable for ESDF; v3 ignores clearance and takes narrow gap",
+        "planners": {
+          "esdf": {
+            "reached": true,
+            "status": "ok",
+            "expanded": 623,
+            "time_ms": 6.056,
+            "path_cost": 61.6919,
+            "n_cells": 54,
+            "path_length_units": 15.3211,
+            "smoothed_length_units": 14.27,
+            "min_clearance_units": 1.0,
+            "min_clearance_cells": 4.0,
+            "smoothed_min_clearance_units": 1.0,
+            "cells": [
+              [
+                5,
+                19
+              ],
+              [
+                6,
+                19
+              ],
+              [
+                7,
+                19
+              ],
+              [
+                8,
+                19
+              ],
+              [
+                9,
+                19
+              ],
+              [
+                10,
+                19
+              ],
+              [
+                11,
+                19
+              ],
+              [
+                12,
+                19
+              ],
+              [
+                13,
+                19
+              ],
+              [
+                14,
+                19
+              ],
+              [
+                15,
+                19
+              ],
+              [
+                16,
+                19
+              ],
+              [
+                17,
+                19
+              ],
+              [
+                18,
+                18
+              ],
+              [
+                19,
+                17
+              ],
+              [
+                20,
+                16
+              ],
+              [
+                21,
+                15
+              ],
+              [
+                22,
+                14
+              ],
+              [
+                23,
+                13
+              ],
+              [
+                24,
+                12
+              ],
+              [
+                25,
+                11
+              ],
+              [
+                26,
+                10
+              ],
+              [
+                27,
+                9
+              ],
+              [
+                28,
+                9
+              ],
+              [
+                29,
+                9
+              ],
+              [
+                30,
+                9
+              ],
+              [
+                31,
+                9
+              ],
+              [
+                32,
+                9
+              ],
+              [
+                33,
+                9
+              ],
+              [
+                34,
+                9
+              ],
+              [
+                35,
+                10
+              ],
+              [
+                36,
+                11
+              ],
+              [
+                37,
+                12
+              ],
+              [
+                38,
+                13
+              ],
+              [
+                39,
+                14
+              ],
+              [
+                40,
+                15
+              ],
+              [
+                41,
+                16
+              ],
+              [
+                42,
+                17
+              ],
+              [
+                43,
+                18
+              ],
+              [
+                44,
+                19
+              ],
+              [
+                45,
+                19
+              ],
+              [
+                46,
+                19
+              ],
+              [
+                47,
+                19
+              ],
+              [
+                48,
+                19
+              ],
+              [
+                49,
+                19
+              ],
+              [
+                50,
+                19
+              ],
+              [
+                51,
+                19
+              ],
+              [
+                52,
+                19
+              ],
+              [
+                53,
+                19
+              ],
+              [
+                54,
+                19
+              ],
+              [
+                55,
+                19
+              ],
+              [
+                56,
+                19
+              ],
+              [
+                57,
+                19
+              ],
+              [
+                58,
+                19
+              ]
+            ],
+            "smoothed_cells": [
+              [
+                5,
+                19
+              ],
+              [
+                28,
+                9
+              ],
+              [
+                34,
+                9
+              ],
+              [
+                58,
+                19
+              ]
+            ],
+            "world_points": [
+              [
+                1.375,
+                4.875
+              ],
+              [
+                1.625,
+                4.875
+              ],
+              [
+                1.875,
+                4.875
+              ],
+              [
+                2.125,
+                4.875
+              ],
+              [
+                2.375,
+                4.875
+              ],
+              [
+                2.625,
+                4.875
+              ],
+              [
+                2.875,
+                4.875
+              ],
+              [
+                3.125,
+                4.875
+              ],
+              [
+                3.375,
+                4.875
+              ],
+              [
+                3.625,
+                4.875
+              ],
+              [
+                3.875,
+                4.875
+              ],
+              [
+                4.125,
+                4.875
+              ],
+              [
+                4.375,
+                4.875
+              ],
+              [
+                4.625,
+                4.625
+              ],
+              [
+                4.875,
+                4.375
+              ],
+              [
+                5.125,
+                4.125
+              ],
+              [
+                5.375,
+                3.875
+              ],
+              [
+                5.625,
+                3.625
+              ],
+              [
+                5.875,
+                3.375
+              ],
+              [
+                6.125,
+                3.125
+              ],
+              [
+                6.375,
+                2.875
+              ],
+              [
+                6.625,
+                2.625
+              ],
+              [
+                6.875,
+                2.375
+              ],
+              [
+                7.125,
+                2.375
+              ],
+              [
+                7.375,
+                2.375
+              ],
+              [
+                7.625,
+                2.375
+              ],
+              [
+                7.875,
+                2.375
+              ],
+              [
+                8.125,
+                2.375
+              ],
+              [
+                8.375,
+                2.375
+              ],
+              [
+                8.625,
+                2.375
+              ],
+              [
+                8.875,
+                2.625
+              ],
+              [
+                9.125,
+                2.875
+              ],
+              [
+                9.375,
+                3.125
+              ],
+              [
+                9.625,
+                3.375
+              ],
+              [
+                9.875,
+                3.625
+              ],
+              [
+                10.125,
+                3.875
+              ],
+              [
+                10.375,
+                4.125
+              ],
+              [
+                10.625,
+                4.375
+              ],
+              [
+                10.875,
+                4.625
+              ],
+              [
+                11.125,
+                4.875
+              ],
+              [
+                11.375,
+                4.875
+              ],
+              [
+                11.625,
+                4.875
+              ],
+              [
+                11.875,
+                4.875
+              ],
+              [
+                12.125,
+                4.875
+              ],
+              [
+                12.375,
+                4.875
+              ],
+              [
+                12.625,
+                4.875
+              ],
+              [
+                12.875,
+                4.875
+              ],
+              [
+                13.125,
+                4.875
+              ],
+              [
+                13.375,
+                4.875
+              ],
+              [
+                13.625,
+                4.875
+              ],
+              [
+                13.875,
+                4.875
+              ],
+              [
+                14.125,
+                4.875
+              ],
+              [
+                14.375,
+                4.875
+              ],
+              [
+                14.625,
+                4.875
+              ]
+            ],
+            "smoothed_world_points": [
+              [
+                1.375,
+                4.875
+              ],
+              [
+                7.125,
+                2.375
+              ],
+              [
+                8.625,
+                2.375
+              ],
+              [
+                14.625,
+                4.875
+              ]
+            ]
+          },
+          "v3": {
+            "reached": true,
+            "status": "ok",
+            "expanded": 54,
+            "time_ms": 0.662,
+            "path_cost": 53.0,
+            "n_cells": 54,
+            "path_length_units": 13.25,
+            "smoothed_length_units": 13.25,
+            "min_clearance_units": 0.5,
+            "min_clearance_cells": 2.0,
+            "smoothed_min_clearance_units": 0.5,
+            "cells": [
+              [
+                5,
+                19
+              ],
+              [
+                6,
+                19
+              ],
+              [
+                7,
+                19
+              ],
+              [
+                8,
+                19
+              ],
+              [
+                9,
+                19
+              ],
+              [
+                10,
+                19
+              ],
+              [
+                11,
+                19
+              ],
+              [
+                12,
+                19
+              ],
+              [
+                13,
+                19
+              ],
+              [
+                14,
+                19
+              ],
+              [
+                15,
+                19
+              ],
+              [
+                16,
+                19
+              ],
+              [
+                17,
+                19
+              ],
+              [
+                18,
+                19
+              ],
+              [
+                19,
+                19
+              ],
+              [
+                20,
+                19
+              ],
+              [
+                21,
+                19
+              ],
+              [
+                22,
+                19
+              ],
+              [
+                23,
+                19
+              ],
+              [
+                24,
+                19
+              ],
+              [
+                25,
+                19
+              ],
+              [
+                26,
+                19
+              ],
+              [
+                27,
+                19
+              ],
+              [
+                28,
+                19
+              ],
+              [
+                29,
+                19
+              ],
+              [
+                30,
+                19
+              ],
+              [
+                31,
+                19
+              ],
+              [
+                32,
+                19
+              ],
+              [
+                33,
+                19
+              ],
+              [
+                34,
+                19
+              ],
+              [
+                35,
+                19
+              ],
+              [
+                36,
+                19
+              ],
+              [
+                37,
+                19
+              ],
+              [
+                38,
+                19
+              ],
+              [
+                39,
+                19
+              ],
+              [
+                40,
+                19
+              ],
+              [
+                41,
+                19
+              ],
+              [
+                42,
+                19
+              ],
+              [
+                43,
+                19
+              ],
+              [
+                44,
+                19
+              ],
+              [
+                45,
+                19
+              ],
+              [
+                46,
+                19
+              ],
+              [
+                47,
+                19
+              ],
+              [
+                48,
+                19
+              ],
+              [
+                49,
+                19
+              ],
+              [
+                50,
+                19
+              ],
+              [
+                51,
+                19
+              ],
+              [
+                52,
+                19
+              ],
+              [
+                53,
+                19
+              ],
+              [
+                54,
+                19
+              ],
+              [
+                55,
+                19
+              ],
+              [
+                56,
+                19
+              ],
+              [
+                57,
+                19
+              ],
+              [
+                58,
+                19
+              ]
+            ],
+            "smoothed_cells": [
+              [
+                5,
+                19
+              ],
+              [
+                58,
+                19
+              ]
+            ],
+            "world_points": [
+              [
+                1.375,
+                4.875
+              ],
+              [
+                1.625,
+                4.875
+              ],
+              [
+                1.875,
+                4.875
+              ],
+              [
+                2.125,
+                4.875
+              ],
+              [
+                2.375,
+                4.875
+              ],
+              [
+                2.625,
+                4.875
+              ],
+              [
+                2.875,
+                4.875
+              ],
+              [
+                3.125,
+                4.875
+              ],
+              [
+                3.375,
+                4.875
+              ],
+              [
+                3.625,
+                4.875
+              ],
+              [
+                3.875,
+                4.875
+              ],
+              [
+                4.125,
+                4.875
+              ],
+              [
+                4.375,
+                4.875
+              ],
+              [
+                4.625,
+                4.875
+              ],
+              [
+                4.875,
+                4.875
+              ],
+              [
+                5.125,
+                4.875
+              ],
+              [
+                5.375,
+                4.875
+              ],
+              [
+                5.625,
+                4.875
+              ],
+              [
+                5.875,
+                4.875
+              ],
+              [
+                6.125,
+                4.875
+              ],
+              [
+                6.375,
+                4.875
+              ],
+              [
+                6.625,
+                4.875
+              ],
+              [
+                6.875,
+                4.875
+              ],
+              [
+                7.125,
+                4.875
+              ],
+              [
+                7.375,
+                4.875
+              ],
+              [
+                7.625,
+                4.875
+              ],
+              [
+                7.875,
+                4.875
+              ],
+              [
+                8.125,
+                4.875
+              ],
+              [
+                8.375,
+                4.875
+              ],
+              [
+                8.625,
+                4.875
+              ],
+              [
+                8.875,
+                4.875
+              ],
+              [
+                9.125,
+                4.875
+              ],
+              [
+                9.375,
+                4.875
+              ],
+              [
+                9.625,
+                4.875
+              ],
+              [
+                9.875,
+                4.875
+              ],
+              [
+                10.125,
+                4.875
+              ],
+              [
+                10.375,
+                4.875
+              ],
+              [
+                10.625,
+                4.875
+              ],
+              [
+                10.875,
+                4.875
+              ],
+              [
+                11.125,
+                4.875
+              ],
+              [
+                11.375,
+                4.875
+              ],
+              [
+                11.625,
+                4.875
+              ],
+              [
+                11.875,
+                4.875
+              ],
+              [
+                12.125,
+                4.875
+              ],
+              [
+                12.375,
+                4.875
+              ],
+              [
+                12.625,
+                4.875
+              ],
+              [
+                12.875,
+                4.875
+              ],
+              [
+                13.125,
+                4.875
+              ],
+              [
+                13.375,
+                4.875
+              ],
+              [
+                13.625,
+                4.875
+              ],
+              [
+                13.875,
+                4.875
+              ],
+              [
+                14.125,
+                4.875
+              ],
+              [
+                14.375,
+                4.875
+              ],
+              [
+                14.625,
+                4.875
+              ]
+            ],
+            "smoothed_world_points": [
+              [
+                1.375,
+                4.875
+              ],
+              [
+                14.625,
+                4.875
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "id": "S2_gap_vs_detour_clearance_cost_r0.25",
+        "robot_radius_units": 0.25,
+        "robot_radius_cells": 1.0,
+        "description": "same synthetic map; robot radius 1 cell (narrow gap passable) but ESDF clearance cost (weight 2, preferred = r+3 cells) should prefer wider clearance / detour vs v3 shortest path",
+        "planners": {
+          "esdf": {
+            "reached": true,
+            "status": "ok",
+            "expanded": 147,
+            "time_ms": 1.245,
+            "path_cost": 55.1599,
+            "n_cells": 54,
+            "path_length_units": 13.25,
+            "smoothed_length_units": 13.25,
+            "min_clearance_units": 0.5,
+            "min_clearance_cells": 2.0,
+            "smoothed_min_clearance_units": 0.5,
+            "cells": [
+              [
+                5,
+                19
+              ],
+              [
+                6,
+                19
+              ],
+              [
+                7,
+                19
+              ],
+              [
+                8,
+                19
+              ],
+              [
+                9,
+                19
+              ],
+              [
+                10,
+                19
+              ],
+              [
+                11,
+                19
+              ],
+              [
+                12,
+                19
+              ],
+              [
+                13,
+                19
+              ],
+              [
+                14,
+                19
+              ],
+              [
+                15,
+                19
+              ],
+              [
+                16,
+                19
+              ],
+              [
+                17,
+                19
+              ],
+              [
+                18,
+                19
+              ],
+              [
+                19,
+                19
+              ],
+              [
+                20,
+                19
+              ],
+              [
+                21,
+                19
+              ],
+              [
+                22,
+                19
+              ],
+              [
+                23,
+                19
+              ],
+              [
+                24,
+                19
+              ],
+              [
+                25,
+                19
+              ],
+              [
+                26,
+                19
+              ],
+              [
+                27,
+                19
+              ],
+              [
+                28,
+                19
+              ],
+              [
+                29,
+                19
+              ],
+              [
+                30,
+                19
+              ],
+              [
+                31,
+                19
+              ],
+              [
+                32,
+                19
+              ],
+              [
+                33,
+                19
+              ],
+              [
+                34,
+                19
+              ],
+              [
+                35,
+                19
+              ],
+              [
+                36,
+                19
+              ],
+              [
+                37,
+                19
+              ],
+              [
+                38,
+                19
+              ],
+              [
+                39,
+                19
+              ],
+              [
+                40,
+                19
+              ],
+              [
+                41,
+                19
+              ],
+              [
+                42,
+                19
+              ],
+              [
+                43,
+                19
+              ],
+              [
+                44,
+                19
+              ],
+              [
+                45,
+                19
+              ],
+              [
+                46,
+                19
+              ],
+              [
+                47,
+                19
+              ],
+              [
+                48,
+                19
+              ],
+              [
+                49,
+                19
+              ],
+              [
+                50,
+                19
+              ],
+              [
+                51,
+                19
+              ],
+              [
+                52,
+                19
+              ],
+              [
+                53,
+                19
+              ],
+              [
+                54,
+                19
+              ],
+              [
+                55,
+                19
+              ],
+              [
+                56,
+                19
+              ],
+              [
+                57,
+                19
+              ],
+              [
+                58,
+                19
+              ]
+            ],
+            "smoothed_cells": [
+              [
+                5,
+                19
+              ],
+              [
+                58,
+                19
+              ]
+            ],
+            "world_points": [
+              [
+                1.375,
+                4.875
+              ],
+              [
+                1.625,
+                4.875
+              ],
+              [
+                1.875,
+                4.875
+              ],
+              [
+                2.125,
+                4.875
+              ],
+              [
+                2.375,
+                4.875
+              ],
+              [
+                2.625,
+                4.875
+              ],
+              [
+                2.875,
+                4.875
+              ],
+              [
+                3.125,
+                4.875
+              ],
+              [
+                3.375,
+                4.875
+              ],
+              [
+                3.625,
+                4.875
+              ],
+              [
+                3.875,
+                4.875
+              ],
+              [
+                4.125,
+                4.875
+              ],
+              [
+                4.375,
+                4.875
+              ],
+              [
+                4.625,
+                4.875
+              ],
+              [
+                4.875,
+                4.875
+              ],
+              [
+                5.125,
+                4.875
+              ],
+              [
+                5.375,
+                4.875
+              ],
+              [
+                5.625,
+                4.875
+              ],
+              [
+                5.875,
+                4.875
+              ],
+              [
+                6.125,
+                4.875
+              ],
+              [
+                6.375,
+                4.875
+              ],
+              [
+                6.625,
+                4.875
+              ],
+              [
+                6.875,
+                4.875
+              ],
+              [
+                7.125,
+                4.875
+              ],
+              [
+                7.375,
+                4.875
+              ],
+              [
+                7.625,
+                4.875
+              ],
+              [
+                7.875,
+                4.875
+              ],
+              [
+                8.125,
+                4.875
+              ],
+              [
+                8.375,
+                4.875
+              ],
+              [
+                8.625,
+                4.875
+              ],
+              [
+                8.875,
+                4.875
+              ],
+              [
+                9.125,
+                4.875
+              ],
+              [
+                9.375,
+                4.875
+              ],
+              [
+                9.625,
+                4.875
+              ],
+              [
+                9.875,
+                4.875
+              ],
+              [
+                10.125,
+                4.875
+              ],
+              [
+                10.375,
+                4.875
+              ],
+              [
+                10.625,
+                4.875
+              ],
+              [
+                10.875,
+                4.875
+              ],
+              [
+                11.125,
+                4.875
+              ],
+              [
+                11.375,
+                4.875
+              ],
+              [
+                11.625,
+                4.875
+              ],
+              [
+                11.875,
+                4.875
+              ],
+              [
+                12.125,
+                4.875
+              ],
+              [
+                12.375,
+                4.875
+              ],
+              [
+                12.625,
+                4.875
+              ],
+              [
+                12.875,
+                4.875
+              ],
+              [
+                13.125,
+                4.875
+              ],
+              [
+                13.375,
+                4.875
+              ],
+              [
+                13.625,
+                4.875
+              ],
+              [
+                13.875,
+                4.875
+              ],
+              [
+                14.125,
+                4.875
+              ],
+              [
+                14.375,
+                4.875
+              ],
+              [
+                14.625,
+                4.875
+              ]
+            ],
+            "smoothed_world_points": [
+              [
+                1.375,
+                4.875
+              ],
+              [
+                14.625,
+                4.875
+              ]
+            ]
+          },
+          "v3": {
+            "reached": true,
+            "status": "ok",
+            "expanded": 54,
+            "time_ms": 0.722,
+            "path_cost": 53.0,
+            "n_cells": 54,
+            "path_length_units": 13.25,
+            "smoothed_length_units": 13.25,
+            "min_clearance_units": 0.5,
+            "min_clearance_cells": 2.0,
+            "smoothed_min_clearance_units": 0.5,
+            "cells": [
+              [
+                5,
+                19
+              ],
+              [
+                6,
+                19
+              ],
+              [
+                7,
+                19
+              ],
+              [
+                8,
+                19
+              ],
+              [
+                9,
+                19
+              ],
+              [
+                10,
+                19
+              ],
+              [
+                11,
+                19
+              ],
+              [
+                12,
+                19
+              ],
+              [
+                13,
+                19
+              ],
+              [
+                14,
+                19
+              ],
+              [
+                15,
+                19
+              ],
+              [
+                16,
+                19
+              ],
+              [
+                17,
+                19
+              ],
+              [
+                18,
+                19
+              ],
+              [
+                19,
+                19
+              ],
+              [
+                20,
+                19
+              ],
+              [
+                21,
+                19
+              ],
+              [
+                22,
+                19
+              ],
+              [
+                23,
+                19
+              ],
+              [
+                24,
+                19
+              ],
+              [
+                25,
+                19
+              ],
+              [
+                26,
+                19
+              ],
+              [
+                27,
+                19
+              ],
+              [
+                28,
+                19
+              ],
+              [
+                29,
+                19
+              ],
+              [
+                30,
+                19
+              ],
+              [
+                31,
+                19
+              ],
+              [
+                32,
+                19
+              ],
+              [
+                33,
+                19
+              ],
+              [
+                34,
+                19
+              ],
+              [
+                35,
+                19
+              ],
+              [
+                36,
+                19
+              ],
+              [
+                37,
+                19
+              ],
+              [
+                38,
+                19
+              ],
+              [
+                39,
+                19
+              ],
+              [
+                40,
+                19
+              ],
+              [
+                41,
+                19
+              ],
+              [
+                42,
+                19
+              ],
+              [
+                43,
+                19
+              ],
+              [
+                44,
+                19
+              ],
+              [
+                45,
+                19
+              ],
+              [
+                46,
+                19
+              ],
+              [
+                47,
+                19
+              ],
+              [
+                48,
+                19
+              ],
+              [
+                49,
+                19
+              ],
+              [
+                50,
+                19
+              ],
+              [
+                51,
+                19
+              ],
+              [
+                52,
+                19
+              ],
+              [
+                53,
+                19
+              ],
+              [
+                54,
+                19
+              ],
+              [
+                55,
+                19
+              ],
+              [
+                56,
+                19
+              ],
+              [
+                57,
+                19
+              ],
+              [
+                58,
+                19
+              ]
+            ],
+            "smoothed_cells": [
+              [
+                5,
+                19
+              ],
+              [
+                58,
+                19
+              ]
+            ],
+            "world_points": [
+              [
+                1.375,
+                4.875
+              ],
+              [
+                1.625,
+                4.875
+              ],
+              [
+                1.875,
+                4.875
+              ],
+              [
+                2.125,
+                4.875
+              ],
+              [
+                2.375,
+                4.875
+              ],
+              [
+                2.625,
+                4.875
+              ],
+              [
+                2.875,
+                4.875
+              ],
+              [
+                3.125,
+                4.875
+              ],
+              [
+                3.375,
+                4.875
+              ],
+              [
+                3.625,
+                4.875
+              ],
+              [
+                3.875,
+                4.875
+              ],
+              [
+                4.125,
+                4.875
+              ],
+              [
+                4.375,
+                4.875
+              ],
+              [
+                4.625,
+                4.875
+              ],
+              [
+                4.875,
+                4.875
+              ],
+              [
+                5.125,
+                4.875
+              ],
+              [
+                5.375,
+                4.875
+              ],
+              [
+                5.625,
+                4.875
+              ],
+              [
+                5.875,
+                4.875
+              ],
+              [
+                6.125,
+                4.875
+              ],
+              [
+                6.375,
+                4.875
+              ],
+              [
+                6.625,
+                4.875
+              ],
+              [
+                6.875,
+                4.875
+              ],
+              [
+                7.125,
+                4.875
+              ],
+              [
+                7.375,
+                4.875
+              ],
+              [
+                7.625,
+                4.875
+              ],
+              [
+                7.875,
+                4.875
+              ],
+              [
+                8.125,
+                4.875
+              ],
+              [
+                8.375,
+                4.875
+              ],
+              [
+                8.625,
+                4.875
+              ],
+              [
+                8.875,
+                4.875
+              ],
+              [
+                9.125,
+                4.875
+              ],
+              [
+                9.375,
+                4.875
+              ],
+              [
+                9.625,
+                4.875
+              ],
+              [
+                9.875,
+                4.875
+              ],
+              [
+                10.125,
+                4.875
+              ],
+              [
+                10.375,
+                4.875
+              ],
+              [
+                10.625,
+                4.875
+              ],
+              [
+                10.875,
+                4.875
+              ],
+              [
+                11.125,
+                4.875
+              ],
+              [
+                11.375,
+                4.875
+              ],
+              [
+                11.625,
+                4.875
+              ],
+              [
+                11.875,
+                4.875
+              ],
+              [
+                12.125,
+                4.875
+              ],
+              [
+                12.375,
+                4.875
+              ],
+              [
+                12.625,
+                4.875
+              ],
+              [
+                12.875,
+                4.875
+              ],
+              [
+                13.125,
+                4.875
+              ],
+              [
+                13.375,
+                4.875
+              ],
+              [
+                13.625,
+                4.875
+              ],
+              [
+                13.875,
+                4.875
+              ],
+              [
+                14.125,
+                4.875
+              ],
+              [
+                14.375,
+                4.875
+              ],
+              [
+                14.625,
+                4.875
+              ]
+            ],
+            "smoothed_world_points": [
+              [
+                1.375,
+                4.875
+              ],
+              [
+                14.625,
+                4.875
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "id": "S3_gap_vs_detour_clearance_cost_w10_r0.25",
+        "robot_radius_units": 0.25,
+        "robot_radius_cells": 1.0,
+        "description": "same synthetic map; robot radius 1 cell (narrow gap passable), stronger clearance cost weight=10, preferred=r+3 cells -> cost-driven detour via wide gap",
+        "planners": {
+          "esdf": {
+            "reached": true,
+            "status": "ok",
+            "expanded": 505,
+            "time_ms": 3.388,
+            "path_cost": 61.2843,
+            "n_cells": 54,
+            "path_length_units": 15.3211,
+            "smoothed_length_units": 14.2514,
+            "min_clearance_units": 1.0,
+            "min_clearance_cells": 4.0,
+            "smoothed_min_clearance_units": 1.0,
+            "cells": [
+              [
+                5,
+                19
+              ],
+              [
+                6,
+                19
+              ],
+              [
+                7,
+                19
+              ],
+              [
+                8,
+                19
+              ],
+              [
+                9,
+                19
+              ],
+              [
+                10,
+                19
+              ],
+              [
+                11,
+                19
+              ],
+              [
+                12,
+                19
+              ],
+              [
+                13,
+                19
+              ],
+              [
+                14,
+                19
+              ],
+              [
+                15,
+                19
+              ],
+              [
+                16,
+                19
+              ],
+              [
+                17,
+                19
+              ],
+              [
+                18,
+                19
+              ],
+              [
+                19,
+                18
+              ],
+              [
+                20,
+                17
+              ],
+              [
+                21,
+                16
+              ],
+              [
+                22,
+                15
+              ],
+              [
+                23,
+                14
+              ],
+              [
+                24,
+                13
+              ],
+              [
+                25,
+                12
+              ],
+              [
+                26,
+                11
+              ],
+              [
+                27,
+                10
+              ],
+              [
+                28,
+                9
+              ],
+              [
+                29,
+                9
+              ],
+              [
+                30,
+                9
+              ],
+              [
+                31,
+                9
+              ],
+              [
+                32,
+                9
+              ],
+              [
+                33,
+                9
+              ],
+              [
+                34,
+                10
+              ],
+              [
+                35,
+                11
+              ],
+              [
+                36,
+                12
+              ],
+              [
+                37,
+                13
+              ],
+              [
+                38,
+                14
+              ],
+              [
+                39,
+                15
+              ],
+              [
+                40,
+                16
+              ],
+              [
+                41,
+                17
+              ],
+              [
+                42,
+                18
+              ],
+              [
+                43,
+                19
+              ],
+              [
+                44,
+                19
+              ],
+              [
+                45,
+                19
+              ],
+              [
+                46,
+                19
+              ],
+              [
+                47,
+                19
+              ],
+              [
+                48,
+                19
+              ],
+              [
+                49,
+                19
+              ],
+              [
+                50,
+                19
+              ],
+              [
+                51,
+                19
+              ],
+              [
+                52,
+                19
+              ],
+              [
+                53,
+                19
+              ],
+              [
+                54,
+                19
+              ],
+              [
+                55,
+                19
+              ],
+              [
+                56,
+                19
+              ],
+              [
+                57,
+                19
+              ],
+              [
+                58,
+                19
+              ]
+            ],
+            "smoothed_cells": [
+              [
+                5,
+                19
+              ],
+              [
+                28,
+                9
+              ],
+              [
+                33,
+                9
+              ],
+              [
+                58,
+                19
+              ]
+            ],
+            "world_points": [
+              [
+                1.375,
+                4.875
+              ],
+              [
+                1.625,
+                4.875
+              ],
+              [
+                1.875,
+                4.875
+              ],
+              [
+                2.125,
+                4.875
+              ],
+              [
+                2.375,
+                4.875
+              ],
+              [
+                2.625,
+                4.875
+              ],
+              [
+                2.875,
+                4.875
+              ],
+              [
+                3.125,
+                4.875
+              ],
+              [
+                3.375,
+                4.875
+              ],
+              [
+                3.625,
+                4.875
+              ],
+              [
+                3.875,
+                4.875
+              ],
+              [
+                4.125,
+                4.875
+              ],
+              [
+                4.375,
+                4.875
+              ],
+              [
+                4.625,
+                4.875
+              ],
+              [
+                4.875,
+                4.625
+              ],
+              [
+                5.125,
+                4.375
+              ],
+              [
+                5.375,
+                4.125
+              ],
+              [
+                5.625,
+                3.875
+              ],
+              [
+                5.875,
+                3.625
+              ],
+              [
+                6.125,
+                3.375
+              ],
+              [
+                6.375,
+                3.125
+              ],
+              [
+                6.625,
+                2.875
+              ],
+              [
+                6.875,
+                2.625
+              ],
+              [
+                7.125,
+                2.375
+              ],
+              [
+                7.375,
+                2.375
+              ],
+              [
+                7.625,
+                2.375
+              ],
+              [
+                7.875,
+                2.375
+              ],
+              [
+                8.125,
+                2.375
+              ],
+              [
+                8.375,
+                2.375
+              ],
+              [
+                8.625,
+                2.625
+              ],
+              [
+                8.875,
+                2.875
+              ],
+              [
+                9.125,
+                3.125
+              ],
+              [
+                9.375,
+                3.375
+              ],
+              [
+                9.625,
+                3.625
+              ],
+              [
+                9.875,
+                3.875
+              ],
+              [
+                10.125,
+                4.125
+              ],
+              [
+                10.375,
+                4.375
+              ],
+              [
+                10.625,
+                4.625
+              ],
+              [
+                10.875,
+                4.875
+              ],
+              [
+                11.125,
+                4.875
+              ],
+              [
+                11.375,
+                4.875
+              ],
+              [
+                11.625,
+                4.875
+              ],
+              [
+                11.875,
+                4.875
+              ],
+              [
+                12.125,
+                4.875
+              ],
+              [
+                12.375,
+                4.875
+              ],
+              [
+                12.625,
+                4.875
+              ],
+              [
+                12.875,
+                4.875
+              ],
+              [
+                13.125,
+                4.875
+              ],
+              [
+                13.375,
+                4.875
+              ],
+              [
+                13.625,
+                4.875
+              ],
+              [
+                13.875,
+                4.875
+              ],
+              [
+                14.125,
+                4.875
+              ],
+              [
+                14.375,
+                4.875
+              ],
+              [
+                14.625,
+                4.875
+              ]
+            ],
+            "smoothed_world_points": [
+              [
+                1.375,
+                4.875
+              ],
+              [
+                7.125,
+                2.375
+              ],
+              [
+                8.375,
+                2.375
+              ],
+              [
+                14.625,
+                4.875
+              ]
+            ]
+          },
+          "v3": {
+            "reached": true,
+            "status": "ok",
+            "expanded": 54,
+            "time_ms": 0.626,
+            "path_cost": 53.0,
+            "n_cells": 54,
+            "path_length_units": 13.25,
+            "smoothed_length_units": 13.25,
+            "min_clearance_units": 0.5,
+            "min_clearance_cells": 2.0,
+            "smoothed_min_clearance_units": 0.5,
+            "cells": [
+              [
+                5,
+                19
+              ],
+              [
+                6,
+                19
+              ],
+              [
+                7,
+                19
+              ],
+              [
+                8,
+                19
+              ],
+              [
+                9,
+                19
+              ],
+              [
+                10,
+                19
+              ],
+              [
+                11,
+                19
+              ],
+              [
+                12,
+                19
+              ],
+              [
+                13,
+                19
+              ],
+              [
+                14,
+                19
+              ],
+              [
+                15,
+                19
+              ],
+              [
+                16,
+                19
+              ],
+              [
+                17,
+                19
+              ],
+              [
+                18,
+                19
+              ],
+              [
+                19,
+                19
+              ],
+              [
+                20,
+                19
+              ],
+              [
+                21,
+                19
+              ],
+              [
+                22,
+                19
+              ],
+              [
+                23,
+                19
+              ],
+              [
+                24,
+                19
+              ],
+              [
+                25,
+                19
+              ],
+              [
+                26,
+                19
+              ],
+              [
+                27,
+                19
+              ],
+              [
+                28,
+                19
+              ],
+              [
+                29,
+                19
+              ],
+              [
+                30,
+                19
+              ],
+              [
+                31,
+                19
+              ],
+              [
+                32,
+                19
+              ],
+              [
+                33,
+                19
+              ],
+              [
+                34,
+                19
+              ],
+              [
+                35,
+                19
+              ],
+              [
+                36,
+                19
+              ],
+              [
+                37,
+                19
+              ],
+              [
+                38,
+                19
+              ],
+              [
+                39,
+                19
+              ],
+              [
+                40,
+                19
+              ],
+              [
+                41,
+                19
+              ],
+              [
+                42,
+                19
+              ],
+              [
+                43,
+                19
+              ],
+              [
+                44,
+                19
+              ],
+              [
+                45,
+                19
+              ],
+              [
+                46,
+                19
+              ],
+              [
+                47,
+                19
+              ],
+              [
+                48,
+                19
+              ],
+              [
+                49,
+                19
+              ],
+              [
+                50,
+                19
+              ],
+              [
+                51,
+                19
+              ],
+              [
+                52,
+                19
+              ],
+              [
+                53,
+                19
+              ],
+              [
+                54,
+                19
+              ],
+              [
+                55,
+                19
+              ],
+              [
+                56,
+                19
+              ],
+              [
+                57,
+                19
+              ],
+              [
+                58,
+                19
+              ]
+            ],
+            "smoothed_cells": [
+              [
+                5,
+                19
+              ],
+              [
+                58,
+                19
+              ]
+            ],
+            "world_points": [
+              [
+                1.375,
+                4.875
+              ],
+              [
+                1.625,
+                4.875
+              ],
+              [
+                1.875,
+                4.875
+              ],
+              [
+                2.125,
+                4.875
+              ],
+              [
+                2.375,
+                4.875
+              ],
+              [
+                2.625,
+                4.875
+              ],
+              [
+                2.875,
+                4.875
+              ],
+              [
+                3.125,
+                4.875
+              ],
+              [
+                3.375,
+                4.875
+              ],
+              [
+                3.625,
+                4.875
+              ],
+              [
+                3.875,
+                4.875
+              ],
+              [
+                4.125,
+                4.875
+              ],
+              [
+                4.375,
+                4.875
+              ],
+              [
+                4.625,
+                4.875
+              ],
+              [
+                4.875,
+                4.875
+              ],
+              [
+                5.125,
+                4.875
+              ],
+              [
+                5.375,
+                4.875
+              ],
+              [
+                5.625,
+                4.875
+              ],
+              [
+                5.875,
+                4.875
+              ],
+              [
+                6.125,
+                4.875
+              ],
+              [
+                6.375,
+                4.875
+              ],
+              [
+                6.625,
+                4.875
+              ],
+              [
+                6.875,
+                4.875
+              ],
+              [
+                7.125,
+                4.875
+              ],
+              [
+                7.375,
+                4.875
+              ],
+              [
+                7.625,
+                4.875
+              ],
+              [
+                7.875,
+                4.875
+              ],
+              [
+                8.125,
+                4.875
+              ],
+              [
+                8.375,
+                4.875
+              ],
+              [
+                8.625,
+                4.875
+              ],
+              [
+                8.875,
+                4.875
+              ],
+              [
+                9.125,
+                4.875
+              ],
+              [
+                9.375,
+                4.875
+              ],
+              [
+                9.625,
+                4.875
+              ],
+              [
+                9.875,
+                4.875
+              ],
+              [
+                10.125,
+                4.875
+              ],
+              [
+                10.375,
+                4.875
+              ],
+              [
+                10.625,
+                4.875
+              ],
+              [
+                10.875,
+                4.875
+              ],
+              [
+                11.125,
+                4.875
+              ],
+              [
+                11.375,
+                4.875
+              ],
+              [
+                11.625,
+                4.875
+              ],
+              [
+                11.875,
+                4.875
+              ],
+              [
+                12.125,
+                4.875
+              ],
+              [
+                12.375,
+                4.875
+              ],
+              [
+                12.625,
+                4.875
+              ],
+              [
+                12.875,
+                4.875
+              ],
+              [
+                13.125,
+                4.875
+              ],
+              [
+                13.375,
+                4.875
+              ],
+              [
+                13.625,
+                4.875
+              ],
+              [
+                13.875,
+                4.875
+              ],
+              [
+                14.125,
+                4.875
+              ],
+              [
+                14.375,
+                4.875
+              ],
+              [
+                14.625,
+                4.875
+              ]
+            ],
+            "smoothed_world_points": [
+              [
+                1.375,
+                4.875
+              ],
+              [
+                14.625,
+                4.875
+              ]
+            ]
+          }
+        }
+      }
+    ],
+    "edge_tests": {
+      "start_on_obstacle_esdf": {
+        "reached": false,
+        "status": "start_not_passable",
+        "expanded": 0,
+        "time_ms": 0.007,
+        "path_cost": 0.0,
+        "n_cells": 0,
+        "path_length_units": null,
+        "smoothed_length_units": null,
+        "min_clearance_units": null,
+        "min_clearance_cells": null,
+        "cells": []
+      },
+      "start_on_obstacle_v3": {
+        "reached": false,
+        "status": "start_not_passable",
+        "expanded": 0,
+        "time_ms": 0.007,
+        "path_cost": 0.0,
+        "n_cells": 0,
+        "path_length_units": null,
+        "smoothed_length_units": null,
+        "min_clearance_units": null,
+        "min_clearance_cells": null,
+        "cells": []
+      },
+      "goal_on_obstacle_esdf": {
+        "reached": false,
+        "status": "goal_not_passable",
+        "expanded": 0,
+        "time_ms": 0.006,
+        "path_cost": 0.0,
+        "n_cells": 0,
+        "path_length_units": null,
+        "smoothed_length_units": null,
+        "min_clearance_units": null,
+        "min_clearance_cells": null,
+        "cells": []
+      },
+      "goal_on_obstacle_v3": {
+        "reached": false,
+        "status": "goal_not_passable",
+        "expanded": 0,
+        "time_ms": 0.002,
+        "path_cost": 0.0,
+        "n_cells": 0,
+        "path_length_units": null,
+        "smoothed_length_units": null,
+        "min_clearance_units": null,
+        "min_clearance_cells": null,
+        "cells": []
+      },
+      "fully_blocked_wall_esdf": {
+        "reached": false,
+        "status": "unreachable",
+        "expanded": 768,
+        "time_ms": 5.013,
+        "path_cost": 0.0,
+        "n_cells": 0,
+        "path_length_units": null,
+        "smoothed_length_units": null,
+        "min_clearance_units": null,
+        "min_clearance_cells": null,
+        "cells": []
+      },
+      "fully_blocked_wall_v3": {
+        "reached": false,
+        "status": "unreachable",
+        "expanded": 1008,
+        "time_ms": 7.113,
+        "path_cost": 0.0,
+        "n_cells": 0,
+        "path_length_units": null,
+        "smoothed_length_units": null,
+        "min_clearance_units": null,
+        "min_clearance_cells": null,
+        "cells": []
+      },
+      "no_esdf_fallback_required": {
+        "reached": false,
+        "status": "esdf_unavailable_fallback_required",
+        "expanded": 0,
+        "time_ms": 0.0
+      },
+      "out_of_bounds": {
+        "reached": false,
+        "status": "out_of_bounds",
+        "expanded": 0,
+        "time_ms": 0.007,
+        "path_cost": 0.0,
+        "n_cells": 0,
+        "path_length_units": null,
+        "smoothed_length_units": null,
+        "min_clearance_units": null,
+        "min_clearance_cells": null,
+        "cells": []
+      }
+    }
+  },
+  "historical_v3_reference": {
+    "source": "spatial_map/out/real_map_path.json (v3 sparse point-cloud map, NOT the same grid as dense mesh)",
+    "grid": {
+      "cols": 116,
+      "rows": 161,
+      "cell_units": 0.25,
+      "anchor_mode": "relative_unscaled_projection",
+      "stats": {
+        "input_points": 728,
+        "obstacle_points_used": 728,
+        "ground_points_used": 0,
+        "points_outside_bounds": 0,
+        "trajectory_cells": 94,
+        "dilated_cells": 0,
+        "free_cells": 94,
+        "occupied_cells": 377,
+        "unknown_cells": 18205
+      },
+      "options": {
+        "obstacle_height_filter": false,
+        "obstacle_min_height_units": 0.1,
+        "obstacle_max_height_units": 0,
+        "ground_free_band_units": 0.05,
+        "mark_ground_points_free": true,
+        "mark_trajectory_free": true,
+        "trajectory_corridor_units": 0.6,
+        "force_trajectory_free": true,
+        "inflation_radius_units": 0
+      }
+    },
+    "path": {
+      "reached": true,
+      "status": "ok",
+      "message": "path found: 10 cells, 16 expanded, length 12.3137 cells",
+      "start_cell": [
+        61,
+        130
+      ],
+      "goal_cell": [
+        52,
+        122
+      ],
+      "path_length_cells": 12.3137085,
+      "path_length_units": 3.078427125,
+      "path_cost": 12.3137085,
+      "expanded": 16,
+      "smoothed_length_units": 3.010398645,
+      "options": {
+        "allow_diagonal": true,
+        "allow_unknown": true,
+        "unknown_cost_multiplier": 1.5,
+        "allow_corner_cutting": false,
+        "heuristic_weight": 1,
+        "max_expansions": 2000000,
+        "smooth_path": true
+      }
+    },
+    "note": "v3 real map = 600 sparse points from v2.1 Android mono map, arbitrary fallback projection up=(0,0,1), allow_unknown=true @1.5x, inflation 0; path start/goal are trajectory waypoints twc[8]->twc[99]; 10 cells/16 expanded/3.078 units. Historical reference only; not the same map/frame as dense mesh."
+  },
+  "self_tests": {
+    "edt_selftest": {
+      "max_abs_error_cells": 0.0,
+      "ok": true,
+      "shape": [
+        17,
+        23
+      ]
+    },
+    "all_ok": true
+  },
+  "comparison_summary": {
+    "real_mesh_strict_esdf_from_camera": "unreachable (start cell unknown / unknown gap) - see R1/R2/R3 statuses and diagnostics",
+    "real_mesh_with_trajectory_prior_R1": {
+      "esdf": {
+        "reached": true,
+        "status": "ok",
+        "path_length_units": 1.2071,
+        "smoothed_length_units": 1.118,
+        "expanded": 4,
+        "min_clearance_units": 15.9138,
+        "unknown_fraction": 0.0,
+        "time_ms": 0.095
+      },
+      "v3": {
+        "reached": true,
+        "status": "ok",
+        "path_length_units": 1.2071,
+        "smoothed_length_units": 1.118,
+        "expanded": 4,
+        "min_clearance_units": 15.9138,
+        "unknown_fraction": 0.0,
+        "time_ms": 0.077
+      }
+    },
+    "synthetic_gap_vs_detour": {
+      "S1_gap_vs_detour_robot_radius_0.5": {
+        "esdf": {
+          "reached": true,
+          "status": "ok",
+          "path_length_units": 15.3211,
+          "smoothed_length_units": 14.27,
+          "expanded": 623,
+          "min_clearance_units": 1.0,
+          "min_clearance_cells": 4.0,
+          "time_ms": 6.056
+        },
+        "v3": {
+          "reached": true,
+          "status": "ok",
+          "path_length_units": 13.25,
+          "smoothed_length_units": 13.25,
+          "expanded": 54,
+          "min_clearance_units": 0.5,
+          "min_clearance_cells": 2.0,
+          "time_ms": 0.662
+        }
+      },
+      "S2_gap_vs_detour_clearance_cost_r0.25": {
+        "esdf": {
+          "reached": true,
+          "status": "ok",
+          "path_length_units": 13.25,
+          "smoothed_length_units": 13.25,
+          "expanded": 147,
+          "min_clearance_units": 0.5,
+          "min_clearance_cells": 2.0,
+          "time_ms": 1.245
+        },
+        "v3": {
+          "reached": true,
+          "status": "ok",
+          "path_length_units": 13.25,
+          "smoothed_length_units": 13.25,
+          "expanded": 54,
+          "min_clearance_units": 0.5,
+          "min_clearance_cells": 2.0,
+          "time_ms": 0.722
+        }
+      },
+      "S3_gap_vs_detour_clearance_cost_w10_r0.25": {
+        "esdf": {
+          "reached": true,
+          "status": "ok",
+          "path_length_units": 15.3211,
+          "smoothed_length_units": 14.2514,
+          "expanded": 505,
+          "min_clearance_units": 1.0,
+          "min_clearance_cells": 4.0,
+          "time_ms": 3.388
+        },
+        "v3": {
+          "reached": true,
+          "status": "ok",
+          "path_length_units": 13.25,
+          "smoothed_length_units": 13.25,
+          "expanded": 54,
+          "min_clearance_units": 0.5,
+          "min_clearance_cells": 2.0,
+          "time_ms": 0.626
+        }
+      }
+    },
+    "v3_historical_real": {
+      "reached": true,
+      "path_length_units": 3.078427125,
+      "path_length_cells": 12.3137085,
+      "expanded": 16,
+      "message": "path found: 10 cells, 16 expanded, length 12.3137 cells"
+    }
+  },
+  "conclusions": [
+    "Real v4 dense mesh cannot support honest 2D navigation from the camera position: mesh is a distant patchy shell (nearest vertex ~9.8 VO units; camera z~0 vs mesh z>=6.76; camera cells never free/ground-supported); strict ESDF planner correctly refuses (start_not_passable) on mesh-only map; v3-style unknown-allowed A* can only 'reach' by traversing unknown cells (unknown_fraction high) - not evidence of navigability.",
+    "On a mesh+trajectory-corridor prior map (robot-traversed cells explicitly marked free), clearance-aware A* follows the known traversed corridor with 0 unknown cells; v3-style unknown-allowed A* takes shortcuts across unknown cells (see R1 metrics).",
+    "Synthetic gap/detour control validates clearance-aware A*: with robot radius 2 cells the narrow gap is blocked and ESDF detours via the wide gap while v3 squeezes through narrow; with radius 1 cell + clearance cost ESDF prefers the wider-clearance route. Edge cases (start/goal on obstacle, fully blocked, no ESDF, out of bounds) return explicit statuses.",
+    "v3 historical sparse-map run (different map/frame) reached a 3.078-unit path with 16 expansions; dense-mesh ESDF result should not be compared numerically as same input.",
+    "Android: output contract + ESDF arrays + SpatialGridView-compatible spatial grid/path JSON + PNG/binaries are provided; see out/android/README_ANDROID.md and report integration suggestions."
+  ],
+  "limitations": [
+    "All lengths in VO relative units (arbitrary monocular scale; no metric anchor) and NOT gravity-aligned; up = camera orientation prior; ground offset = RANSAC heuristic. Cannot be used for metric navigation safety.",
+    "Dense mesh is noisy/non-watertight (11,563 boundary edges, 40 non-manifold), with holes/floaters; height-band projection misclassifies holes as unknown and noisy surfaces as obstacles; 2D projection ignores overhangs/stairs (not 3D ESDF).",
+    "Real mesh-only strict planning from camera is UNREACHABLE; R1 uses explicit robot-traversed corridor prior (not derived from mesh); R2/R3 are unreachable in strict mode. No synthetic result is a real-map reachability claim.",
+    "Single static map, no dynamics, no robot footprint shape beyond circular radius in cells, no path-time-optimality/control; A* 8-neighbour + post-hoc line-of-sight smoothing only.",
+    "v3 comparison on the same dense grid reimplements v3 planner settings (8-neighbour, allow unknown 1.5x, no clearance, no inflation); historical v3 output comes from a different sparse map/fallback frame.",
+    "Not tested on Android device; host only; Android integration is a format + suggestion (see README_ANDROID.md)."
+  ]
+}

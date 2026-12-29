@@ -1,0 +1,5 @@
+OpenCV: 4.10.0 (source /opt/opencv-4.10.0-src/opencv-4.10.0; libopencv_{core,imgproc,flann,features2d,calib3d}.so.410 / .4.10.0)
+Compiler: GNU 9.4.0 (g++ -O2 -std=c++17)
+Host: WSL x86_64; private minimal 4.10 build in /tmp/ocv410_align_build (BUILD_LIST=core,imgproc,flann,features2d,calib3d), installed /tmp/ocv410_align_install; runtime libs copied to lib410/
+ldd: all five OpenCV libs resolved to lib410/ (see ldd_ocv410.txt; LD_LIBRARY_PATH=$PWD/lib410)
+Note: /opt/opencv-4.10.0-build originally only had core,imgproc,imgcodecs,dnn (no calib3d/features2d/flann); not modified.

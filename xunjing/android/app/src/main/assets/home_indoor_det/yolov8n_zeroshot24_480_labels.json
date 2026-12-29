@@ -1,0 +1,199 @@
+{
+ "schema": "xunjing.home_indoor_det.labels/1",
+ "num_classes": 24,
+ "classes": [
+  {
+   "id": 0,
+   "en": "chair",
+   "zh": "椅子",
+   "color": "#E08A2E",
+   "coco80_model_index": 56,
+   "coco_ann_id": 62
+  },
+  {
+   "id": 1,
+   "en": "couch",
+   "zh": "沙发",
+   "color": "#5B7DB1",
+   "coco80_model_index": 57,
+   "coco_ann_id": 63
+  },
+  {
+   "id": 2,
+   "en": "potted plant",
+   "zh": "盆栽",
+   "color": "#4B9B58",
+   "coco80_model_index": 58,
+   "coco_ann_id": 64
+  },
+  {
+   "id": 3,
+   "en": "bed",
+   "zh": "床",
+   "color": "#9C6B3C",
+   "coco80_model_index": 59,
+   "coco_ann_id": 65
+  },
+  {
+   "id": 4,
+   "en": "dining table",
+   "zh": "餐桌",
+   "color": "#B86B9B",
+   "coco80_model_index": 60,
+   "coco_ann_id": 67
+  },
+  {
+   "id": 5,
+   "en": "toilet",
+   "zh": "马桶",
+   "color": "#7E8CA0",
+   "coco80_model_index": 61,
+   "coco_ann_id": 70
+  },
+  {
+   "id": 6,
+   "en": "tv",
+   "zh": "电视",
+   "color": "#3C6E9E",
+   "coco80_model_index": 62,
+   "coco_ann_id": 72
+  },
+  {
+   "id": 7,
+   "en": "laptop",
+   "zh": "笔记本电脑",
+   "color": "#C75B5B",
+   "coco80_model_index": 63,
+   "coco_ann_id": 73
+  },
+  {
+   "id": 8,
+   "en": "mouse",
+   "zh": "鼠标",
+   "color": "#8A6FB0",
+   "coco80_model_index": 64,
+   "coco_ann_id": 74
+  },
+  {
+   "id": 9,
+   "en": "remote",
+   "zh": "遥控器",
+   "color": "#D4A017",
+   "coco80_model_index": 65,
+   "coco_ann_id": 75
+  },
+  {
+   "id": 10,
+   "en": "keyboard",
+   "zh": "键盘",
+   "color": "#5E8C61",
+   "coco80_model_index": 66,
+   "coco_ann_id": 76
+  },
+  {
+   "id": 11,
+   "en": "cell phone",
+   "zh": "手机",
+   "color": "#D06A8E",
+   "coco80_model_index": 67,
+   "coco_ann_id": 77
+  },
+  {
+   "id": 12,
+   "en": "microwave",
+   "zh": "微波炉",
+   "color": "#A07850",
+   "coco80_model_index": 68,
+   "coco_ann_id": 78
+  },
+  {
+   "id": 13,
+   "en": "oven",
+   "zh": "烤箱",
+   "color": "#B24C3D",
+   "coco80_model_index": 69,
+   "coco_ann_id": 79
+  },
+  {
+   "id": 14,
+   "en": "toaster",
+   "zh": "烤面包机",
+   "color": "#E0A96D",
+   "coco80_model_index": 70,
+   "coco_ann_id": 80
+  },
+  {
+   "id": 15,
+   "en": "sink",
+   "zh": "水槽",
+   "color": "#58A6A6",
+   "coco80_model_index": 71,
+   "coco_ann_id": 81
+  },
+  {
+   "id": 16,
+   "en": "refrigerator",
+   "zh": "冰箱",
+   "color": "#6C8EBF",
+   "coco80_model_index": 72,
+   "coco_ann_id": 82
+  },
+  {
+   "id": 17,
+   "en": "book",
+   "zh": "书",
+   "color": "#C9A227",
+   "coco80_model_index": 73,
+   "coco_ann_id": 84
+  },
+  {
+   "id": 18,
+   "en": "clock",
+   "zh": "时钟",
+   "color": "#8C6D62",
+   "coco80_model_index": 74,
+   "coco_ann_id": 85
+  },
+  {
+   "id": 19,
+   "en": "vase",
+   "zh": "花瓶",
+   "color": "#7FA37A",
+   "coco80_model_index": 75,
+   "coco_ann_id": 86
+  },
+  {
+   "id": 20,
+   "en": "teddy bear",
+   "zh": "泰迪熊",
+   "color": "#C98B5A",
+   "coco80_model_index": 77,
+   "coco_ann_id": 88
+  },
+  {
+   "id": 21,
+   "en": "bottle",
+   "zh": "瓶子",
+   "color": "#3B8EA5",
+   "coco80_model_index": 39,
+   "coco_ann_id": 44
+  },
+  {
+   "id": 22,
+   "en": "cup",
+   "zh": "杯子",
+   "color": "#D98B5F",
+   "coco80_model_index": 41,
+   "coco_ann_id": 47
+  },
+  {
+   "id": 23,
+   "en": "bowl",
+   "zh": "碗",
+   "color": "#9B7EBD",
+   "coco80_model_index": 45,
+   "coco_ann_id": 51
+  }
+ ],
+ "note": "24-class ZERO-SHOT ONNX: selected target class channels from COCO-pretrained YOLOv8n 80-class head (no fine-tuning). Same 24-class order/colors as labels.json. Output [1,28,4725]. Equivalent to COCO-pretrained + 24-class allowlist."
+}

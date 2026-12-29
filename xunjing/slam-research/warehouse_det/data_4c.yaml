@@ -1,0 +1,10 @@
+path: D:/视觉仓储/xunjing/slam-research/warehouse_det/dataset_4c
+train: images/train
+val: images/val
+test: images/test
+nc: 4
+names:
+  0: shelf
+  1: pallet
+  2: carton
+  3: other

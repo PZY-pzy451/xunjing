@@ -1,0 +1,945 @@
+{
+  "schema": "xunjing.dense_refine.metrics.v1",
+  "created_utc": "2026-12-28T15:41:59.270722+00:00",
+  "task": "task-40 B3 dense_refine",
+  "full_sampling": {
+    "source": "build/eval_refine.log (full-sampling evaluation; gt/baseline/bilateral/mv/mv_bilat/mv_bilat_plane/mv_bilat_plane_pruned); oracle cases did not complete under Windows Python memory limit and were evaluated with light sampling only.",
+    "sampling": "same definitions as task-32/evaluate_recon.py: GT cam0 stride 4 in ROI (~1.13M pts), 1.2M area-weighted mesh samples + vertices, 400k mesh->GT samples, seed 1234; surface sampling in numpy",
+    "task32_reference": {
+      "midas_invd_oracle_all": {
+        "gt_to_mesh_mean_mm": 348.7,
+        "median_mm": 244.9,
+        "cov_2cm": 7.9,
+        "cov_5cm": 15.3,
+        "mesh_to_gt_mm": 114.8,
+        "chamfer_mm": 463.6,
+        "components": 235
+      },
+      "gt_all": {
+        "gt_to_mesh_mean_mm": 5.19,
+        "median_mm": 3.01,
+        "cov_1cm": 92.0,
+        "cov_2cm": 97.8,
+        "cov_5cm": 99.1,
+        "mesh_to_gt_mm": 10.85,
+        "chamfer_mm": 16.04,
+        "components": 66
+      }
+    },
+    "cases": {
+      "gt_all": {
+        "vertices": 44631,
+        "triangles": 82277,
+        "gt_to_mesh_mean_mm": 5.2,
+        "median_mm": 3.0,
+        "cov_2cm": 97.8,
+        "cov_5cm": 99.1,
+        "mesh_to_gt_mm": 10.8,
+        "chamfer_mm": 16.0,
+        "components": 66
+      },
+      "midas_invd_oracle_all": {
+        "vertices": 35132,
+        "triangles": 64009,
+        "gt_to_mesh_mean_mm": 348.7,
+        "median_mm": 244.9,
+        "cov_2cm": 7.9,
+        "cov_5cm": 15.3,
+        "mesh_to_gt_mm": 114.8,
+        "chamfer_mm": 463.4,
+        "components": 235
+      },
+      "bilateral": {
+        "vertices": 35164,
+        "triangles": 64278,
+        "gt_to_mesh_mean_mm": 348.9,
+        "median_mm": 244.7,
+        "cov_2cm": 7.9,
+        "cov_5cm": 15.2,
+        "mesh_to_gt_mm": 114.4,
+        "chamfer_mm": 463.4,
+        "components": 226
+      },
+      "mv": {
+        "vertices": 33759,
+        "triangles": 61209,
+        "gt_to_mesh_mean_mm": 339.7,
+        "median_mm": 238.2,
+        "cov_2cm": 8.7,
+        "cov_5cm": 16.5,
+        "mesh_to_gt_mm": 113.9,
+        "chamfer_mm": 453.7,
+        "components": 229
+      },
+      "mv_bilat": {
+        "vertices": 33609,
+        "triangles": 61150,
+        "gt_to_mesh_mean_mm": 340.1,
+        "median_mm": 238.4,
+        "cov_2cm": 8.7,
+        "cov_5cm": 16.4,
+        "mesh_to_gt_mm": 113.5,
+        "chamfer_mm": 453.6,
+        "components": 214
+      },
+      "mv_bilat_plane": {
+        "vertices": 59406,
+        "triangles": 110713,
+        "gt_to_mesh_mean_mm": 265.0,
+        "median_mm": 133.4,
+        "cov_2cm": 19.8,
+        "cov_5cm": 33.6,
+        "mesh_to_gt_mm": 106.0,
+        "chamfer_mm": 371.0,
+        "components": 228,
+        "boundary_edges": 8005,
+        "nonmanifold_edges": 2
+      },
+      "mv_bilat_plane_pruned": {
+        "vertices": 57938,
+        "triangles": 109436,
+        "gt_to_mesh_mean_mm": 266.1,
+        "median_mm": 136.4,
+        "cov_2cm": 19.8,
+        "cov_5cm": 33.4,
+        "mesh_to_gt_mm": 105.5,
+        "chamfer_mm": 371.6,
+        "components": 22,
+        "boundary_edges": 8005,
+        "nonmanifold_edges": 2
+      }
+    }
+  },
+  "light_sampling": {
+    "task": "task-40 B3 dense_refine evaluation (light reduced-sampling; same distance definitions as task-32)",
+    "generated_utc": "2026-12-28T15:38:05.090268+00:00",
+    "metric_units": "metres",
+    "sampling": {
+      "gt_stride": 8,
+      "gt_points_in_roi": 282556,
+      "mesh_samples": 250000,
+      "mesh_to_gt_samples": 100000,
+      "seed": 1234,
+      "note": "Reduced sampling for time-box (task-32 full-sampling baseline: 348.7mm/@2cm 7.9%/Chamfer 463.6mm; our light baseline reproduces within sampling noise). Compare cases within this table; full-sampling numbers from task-32/first eval log quoted in report."
+    },
+    "baseline_task32_reference": {
+      "midas_invd_oracle_all": {
+        "gt_to_mesh_mean_mm": 348.7,
+        "cov_20mm": 0.079,
+        "chamfer_mm": 463.6,
+        "components": 235
+      },
+      "gt_all": {
+        "gt_to_mesh_mean_mm": 5.19,
+        "cov_20mm": 0.978,
+        "chamfer_mm": 16.04,
+        "components": 66
+      }
+    },
+    "cases": {
+      "gt_all": {
+        "title": "GT depth TSDF+MC (upper bound, in-sample)",
+        "dir": "out/recon_gt_all",
+        "vertices": 44631,
+        "triangles": 82277,
+        "topology": {
+          "vertices": 44631,
+          "triangles": 82277,
+          "area_m2": 31.88492718315447,
+          "components": 66,
+          "largest_comp_frac": 0.5575496851963881,
+          "boundary_edges": 6879,
+          "nonmanifold_edges": 0
+        },
+        "gt_to_mesh": {
+          "n": 282556,
+          "mean_m": 0.0074734834498896945,
+          "median_m": 0.005676583773587516,
+          "mean_mm": 7.473483449889694,
+          "median_mm": 5.676583773587516,
+          "p90_mm": 11.415146512604279,
+          "cov_1cm": 0.8531972423165674,
+          "cov_2cm": 0.9732265462421609,
+          "cov_5cm": 0.9916228995314204,
+          "cov_10cm": 0.9957813672333979
+        },
+        "mesh_to_gt": {
+          "n": 100000,
+          "mean_m": 0.015037545915460773,
+          "median_m": 0.007948957862280243,
+          "mean_mm": 15.037545915460772,
+          "median_mm": 7.948957862280244,
+          "p90_mm": 36.466854258067244,
+          "cov_1cm": 0.61305,
+          "cov_2cm": 0.81749,
+          "cov_5cm": 0.93294,
+          "cov_10cm": 0.98777
+        },
+        "chamfer_mm": 22.511029365350467,
+        "fscore": {
+          "fscore_10mm": 0.7134575319995629,
+          "fscore_20mm": 0.8885861594980915,
+          "fscore_50mm": 0.9613867835798835
+        }
+      },
+      "midas_invd_oracle_all": {
+        "title": "BASELINE MiDaS+oracle inv-depth affine TSDF (task-32)",
+        "dir": "out/recon_midas_invd_oracle_all",
+        "vertices": 35132,
+        "triangles": 64009,
+        "topology": {
+          "vertices": 35132,
+          "triangles": 64009,
+          "area_m2": 19.69450472594935,
+          "components": 235,
+          "largest_comp_frac": 0.4668108846635546,
+          "boundary_edges": 6035,
+          "nonmanifold_edges": 10
+        },
+        "gt_to_mesh": {
+          "n": 282556,
+          "mean_m": 0.3519797172653982,
+          "median_m": 0.24689549000232594,
+          "mean_mm": 351.97971726539816,
+          "median_mm": 246.89549000232594,
+          "p90_mm": 823.8409103204554,
+          "cov_1cm": 0.042749047976330355,
+          "cov_2cm": 0.07683078752530471,
+          "cov_5cm": 0.15118065091521682,
+          "cov_10cm": 0.25797717974490014
+        },
+        "mesh_to_gt": {
+          "n": 100000,
+          "mean_m": 0.11710472827813172,
+          "median_m": 0.10797153755637247,
+          "mean_mm": 117.10472827813172,
+          "median_mm": 107.97153755637247,
+          "p90_mm": 218.77845265043553,
+          "cov_1cm": 0.04422,
+          "cov_2cm": 0.09271,
+          "cov_5cm": 0.22558,
+          "cov_10cm": 0.46133
+        },
+        "chamfer_mm": 469.0844455435299,
+        "fscore": {
+          "fscore_10mm": 0.043472084505922444,
+          "fscore_20mm": 0.08402676919744594,
+          "fscore_50mm": 0.18103446392616487
+        }
+      },
+      "bilateral": {
+        "title": "MiDaS+oracle + edge-aware bilateral",
+        "dir": "out/recon_bilateral",
+        "vertices": 35164,
+        "triangles": 64278,
+        "topology": {
+          "vertices": 35164,
+          "triangles": 64278,
+          "area_m2": 19.784672029490274,
+          "components": 226,
+          "largest_comp_frac": 0.46493572972358094,
+          "boundary_edges": 5854,
+          "nonmanifold_edges": 8
+        },
+        "gt_to_mesh": {
+          "n": 282556,
+          "mean_m": 0.3522145811744341,
+          "median_m": 0.24675199688608737,
+          "mean_mm": 352.2145811744341,
+          "median_mm": 246.75199688608737,
+          "p90_mm": 822.285028091687,
+          "cov_1cm": 0.04291184756296097,
+          "cov_2cm": 0.07684848313254718,
+          "cov_5cm": 0.15011183623777233,
+          "cov_10cm": 0.25615099307747846
+        },
+        "mesh_to_gt": {
+          "n": 100000,
+          "mean_m": 0.11695569530823714,
+          "median_m": 0.10814573368527956,
+          "mean_mm": 116.95569530823714,
+          "median_mm": 108.14573368527957,
+          "p90_mm": 217.36315890478804,
+          "cov_1cm": 0.04499,
+          "cov_2cm": 0.09362,
+          "cov_5cm": 0.22599,
+          "cov_10cm": 0.45929
+        },
+        "chamfer_mm": 469.1702764826712,
+        "fscore": {
+          "fscore_10mm": 0.04392635821391106,
+          "fscore_20mm": 0.08440920994498397,
+          "fscore_50mm": 0.18039674685303844
+        }
+      },
+      "mv": {
+        "title": "MiDaS+oracle + multi-view consistency mask",
+        "dir": "out/recon_mv",
+        "vertices": 33759,
+        "triangles": 61209,
+        "topology": {
+          "vertices": 33759,
+          "triangles": 61209,
+          "area_m2": 18.820738420056703,
+          "components": 229,
+          "largest_comp_frac": 0.9099499392754524,
+          "boundary_edges": 6043,
+          "nonmanifold_edges": 4
+        },
+        "gt_to_mesh": {
+          "n": 282556,
+          "mean_m": 0.34334980163276585,
+          "median_m": 0.24059076880688618,
+          "mean_mm": 343.34980163276583,
+          "median_mm": 240.5907688068862,
+          "p90_mm": 796.9779920006424,
+          "cov_1cm": 0.0486912328883478,
+          "cov_2cm": 0.08479734990585937,
+          "cov_5cm": 0.16322074208298532,
+          "cov_10cm": 0.2698969407834199
+        },
+        "mesh_to_gt": {
+          "n": 100000,
+          "mean_m": 0.11553839878135798,
+          "median_m": 0.10573436192463767,
+          "mean_mm": 115.53839878135798,
+          "median_mm": 105.73436192463767,
+          "p90_mm": 218.5624101287848,
+          "cov_1cm": 0.05231,
+          "cov_2cm": 0.10163,
+          "cov_5cm": 0.236,
+          "cov_10cm": 0.47153
+        },
+        "chamfer_mm": 458.88820041412384,
+        "fscore": {
+          "fscore_10mm": 0.05043578814934084,
+          "fscore_20mm": 0.09245375933610939,
+          "fscore_50mm": 0.19297642166887927
+        }
+      },
+      "mv_bilat": {
+        "title": "MiDaS+oracle + MV consistency + bilateral",
+        "dir": "out/recon_mv_bilat",
+        "vertices": 33609,
+        "triangles": 61150,
+        "topology": {
+          "vertices": 33609,
+          "triangles": 61150,
+          "area_m2": 18.878461656777894,
+          "components": 214,
+          "largest_comp_frac": 0.9180874170609064,
+          "boundary_edges": 5834,
+          "nonmanifold_edges": 6
+        },
+        "gt_to_mesh": {
+          "n": 282556,
+          "mean_m": 0.343661543622077,
+          "median_m": 0.240722132197281,
+          "mean_mm": 343.66154362207703,
+          "median_mm": 240.722132197281,
+          "p90_mm": 794.8333824519775,
+          "cov_1cm": 0.04941675278528858,
+          "cov_2cm": 0.08507340137884171,
+          "cov_5cm": 0.1622616401704441,
+          "cov_10cm": 0.26883874347032094
+        },
+        "mesh_to_gt": {
+          "n": 100000,
+          "mean_m": 0.11526947849023887,
+          "median_m": 0.10507793653839254,
+          "mean_mm": 115.26947849023887,
+          "median_mm": 105.07793653839254,
+          "p90_mm": 218.27575822590282,
+          "cov_1cm": 0.0513,
+          "cov_2cm": 0.10176,
+          "cov_5cm": 0.23804,
+          "cov_10cm": 0.47523
+        },
+        "chamfer_mm": 458.9310221123159,
+        "fscore": {
+          "fscore_10mm": 0.050340769490249015,
+          "fscore_20mm": 0.09267153796292571,
+          "fscore_50mm": 0.19297827912834184
+        }
+      },
+      "mv_bilat_plane": {
+        "title": "MiDaS+oracle + MV + bilateral + normal-aware RANSAC plane snap",
+        "dir": "out/recon_mv_bilat_plane",
+        "vertices": 59406,
+        "triangles": 110713,
+        "topology": {
+          "vertices": 59406,
+          "triangles": 110713,
+          "area_m2": 38.04527688224215,
+          "components": 228,
+          "largest_comp_frac": 0.47264586068747266,
+          "boundary_edges": 8005,
+          "nonmanifold_edges": 2
+        },
+        "gt_to_mesh": {
+          "n": 282556,
+          "mean_m": 0.2686417468065062,
+          "median_m": 0.1354996056812795,
+          "mean_mm": 268.6417468065062,
+          "median_mm": 135.4996056812795,
+          "p90_mm": 669.3921834665051,
+          "cov_1cm": 0.07050637749685018,
+          "cov_2cm": 0.19131428814111184,
+          "cov_5cm": 0.3325464686646187,
+          "cov_10cm": 0.4454444428715016
+        },
+        "mesh_to_gt": {
+          "n": 100000,
+          "mean_m": 0.10827462479441272,
+          "median_m": 0.09515486999875286,
+          "mean_mm": 108.27462479441272,
+          "median_mm": 95.15486999875286,
+          "p90_mm": 210.13903978526767,
+          "cov_1cm": 0.04288,
+          "cov_2cm": 0.11944,
+          "cov_5cm": 0.28962,
+          "cov_10cm": 0.52169
+        },
+        "chamfer_mm": 376.9163716009189,
+        "fscore": {
+          "fscore_10mm": 0.053327631304720395,
+          "fscore_20mm": 0.14706525024811937,
+          "fscore_50mm": 0.3096023752657885
+        }
+      },
+      "mv_bilat_plane_pruned": {
+        "title": "MV+bilateral+plane snap + component pruning (>=50 faces)",
+        "dir": "out/recon_mv_bilat_plane_pruned",
+        "vertices": 57938,
+        "triangles": 109436,
+        "topology": {
+          "vertices": 57938,
+          "triangles": 109436,
+          "area_m2": 37.830939651136205,
+          "components": 22,
+          "largest_comp_frac": 0.48462149193965964,
+          "boundary_edges": 6806,
+          "nonmanifold_edges": 2
+        },
+        "gt_to_mesh": {
+          "n": 282556,
+          "mean_m": 0.26970735449515976,
+          "median_m": 0.1382278848660108,
+          "mean_mm": 269.70735449515973,
+          "median_mm": 138.22788486601078,
+          "p90_mm": 669.675196999537,
+          "cov_1cm": 0.07151148798822181,
+          "cov_2cm": 0.19115148855448125,
+          "cov_5cm": 0.3306813516612636,
+          "cov_10cm": 0.4425565197695324
+        },
+        "mesh_to_gt": {
+          "n": 100000,
+          "mean_m": 0.10819894899933923,
+          "median_m": 0.09512478392582195,
+          "mean_mm": 108.19894899933922,
+          "median_mm": 95.12478392582194,
+          "p90_mm": 209.6631929156886,
+          "cov_1cm": 0.04276,
+          "cov_2cm": 0.12004,
+          "cov_5cm": 0.29102,
+          "cov_10cm": 0.52211
+        },
+        "chamfer_mm": 377.90630349449896,
+        "fscore": {
+          "fscore_10mm": 0.05351870847593305,
+          "fscore_20mm": 0.1474707730128855,
+          "fscore_50mm": 0.30958558061136365
+        }
+      },
+      "oracle_err08": {
+        "title": "ORACLE: keep MiDaS pixels |err|<=0.08m (GT; not deployable)",
+        "dir": "out/recon_oracle_err08",
+        "vertices": 16103,
+        "triangles": 26938,
+        "topology": {
+          "vertices": 16103,
+          "triangles": 26938,
+          "area_m2": 9.729176596624544,
+          "components": 106,
+          "largest_comp_frac": 0.8415823138545613,
+          "boundary_edges": 5236,
+          "nonmanifold_edges": 0
+        },
+        "gt_to_mesh": {
+          "n": 282556,
+          "mean_m": 0.27267280544411826,
+          "median_m": 0.0508757503793823,
+          "mean_mm": 272.67280544411824,
+          "median_mm": 50.8757503793823,
+          "p90_mm": 919.2892722098682,
+          "cov_1cm": 0.2770070357734396,
+          "cov_2cm": 0.4206776709749572,
+          "cov_5cm": 0.4988851767437251,
+          "cov_10cm": 0.5389409532977534
+        },
+        "mesh_to_gt": {
+          "n": 100000,
+          "mean_m": 0.011801052222554067,
+          "median_m": 0.009646539193421528,
+          "mean_mm": 11.801052222554066,
+          "median_mm": 9.646539193421528,
+          "p90_mm": 19.04743254061412,
+          "cov_1cm": 0.52621,
+          "cov_2cm": 0.91108,
+          "cov_5cm": 0.98764,
+          "cov_10cm": 0.9968
+        },
+        "chamfer_mm": 284.4738576666723,
+        "fscore": {
+          "fscore_10mm": 0.3629501512103304,
+          "fscore_20mm": 0.5755867164501147,
+          "fscore_50mm": 0.6629137046147947
+        }
+      },
+      "oracle_err15": {
+        "title": "ORACLE: keep MiDaS pixels |err|<=0.15m (GT; not deployable)",
+        "dir": "out/recon_oracle_err15",
+        "vertices": 17293,
+        "triangles": 28607,
+        "topology": {
+          "vertices": 17293,
+          "triangles": 28607,
+          "area_m2": 9.491585991166001,
+          "components": 154,
+          "largest_comp_frac": 0.5661250216850748,
+          "boundary_edges": 5819,
+          "nonmanifold_edges": 2
+        },
+        "gt_to_mesh": {
+          "n": 282556,
+          "mean_m": 0.22800626007113578,
+          "median_m": 0.0861548879438665,
+          "mean_mm": 228.00626007113578,
+          "median_mm": 86.1548879438665,
+          "p90_mm": 650.1886375730787,
+          "cov_1cm": 0.16329860275485214,
+          "cov_2cm": 0.2801780885912881,
+          "cov_5cm": 0.43010942963518733,
+          "cov_10cm": 0.5167895921516443
+        },
+        "mesh_to_gt": {
+          "n": 100000,
+          "mean_m": 0.023148369556864064,
+          "median_m": 0.015099321412614001,
+          "mean_mm": 23.148369556864065,
+          "median_mm": 15.099321412614001,
+          "p90_mm": 50.88037439748899,
+          "cov_1cm": 0.30113,
+          "cov_2cm": 0.60644,
+          "cov_5cm": 0.89677,
+          "cov_10cm": 0.98149
+        },
+        "chamfer_mm": 251.15462962799984,
+        "fscore": {
+          "fscore_10mm": 0.21176175608428277,
+          "fscore_20mm": 0.38327934480846393,
+          "fscore_50mm": 0.5813779678836289
+        }
+      }
+    },
+    "summary_rows": [
+      {
+        "case": "gt_all",
+        "vertices": 44631,
+        "triangles": 82277,
+        "gt_to_mesh_mean_mm": 7.47,
+        "gt_to_mesh_median_mm": 5.68,
+        "gt_to_mesh_p90_mm": 11.42,
+        "cov_1cm": 0.8532,
+        "cov_2cm": 0.9732,
+        "cov_5cm": 0.9916,
+        "mesh_to_gt_mean_mm": 15.04,
+        "chamfer_mm": 22.51,
+        "f2cm": 0.8886,
+        "components": 66,
+        "largest_comp_frac": 0.5575,
+        "boundary_edges": 6879,
+        "nonmanifold_edges": 0,
+        "area_m2": 31.885
+      },
+      {
+        "case": "midas_invd_oracle_all",
+        "vertices": 35132,
+        "triangles": 64009,
+        "gt_to_mesh_mean_mm": 351.98,
+        "gt_to_mesh_median_mm": 246.9,
+        "gt_to_mesh_p90_mm": 823.84,
+        "cov_1cm": 0.0427,
+        "cov_2cm": 0.0768,
+        "cov_5cm": 0.1512,
+        "mesh_to_gt_mean_mm": 117.1,
+        "chamfer_mm": 469.08,
+        "f2cm": 0.084,
+        "components": 235,
+        "largest_comp_frac": 0.4668,
+        "boundary_edges": 6035,
+        "nonmanifold_edges": 10,
+        "area_m2": 19.695
+      },
+      {
+        "case": "bilateral",
+        "vertices": 35164,
+        "triangles": 64278,
+        "gt_to_mesh_mean_mm": 352.21,
+        "gt_to_mesh_median_mm": 246.75,
+        "gt_to_mesh_p90_mm": 822.29,
+        "cov_1cm": 0.0429,
+        "cov_2cm": 0.0768,
+        "cov_5cm": 0.1501,
+        "mesh_to_gt_mean_mm": 116.96,
+        "chamfer_mm": 469.17,
+        "f2cm": 0.0844,
+        "components": 226,
+        "largest_comp_frac": 0.4649,
+        "boundary_edges": 5854,
+        "nonmanifold_edges": 8,
+        "area_m2": 19.785
+      },
+      {
+        "case": "mv",
+        "vertices": 33759,
+        "triangles": 61209,
+        "gt_to_mesh_mean_mm": 343.35,
+        "gt_to_mesh_median_mm": 240.59,
+        "gt_to_mesh_p90_mm": 796.98,
+        "cov_1cm": 0.0487,
+        "cov_2cm": 0.0848,
+        "cov_5cm": 0.1632,
+        "mesh_to_gt_mean_mm": 115.54,
+        "chamfer_mm": 458.89,
+        "f2cm": 0.0925,
+        "components": 229,
+        "largest_comp_frac": 0.9099,
+        "boundary_edges": 6043,
+        "nonmanifold_edges": 4,
+        "area_m2": 18.821
+      },
+      {
+        "case": "mv_bilat",
+        "vertices": 33609,
+        "triangles": 61150,
+        "gt_to_mesh_mean_mm": 343.66,
+        "gt_to_mesh_median_mm": 240.72,
+        "gt_to_mesh_p90_mm": 794.83,
+        "cov_1cm": 0.0494,
+        "cov_2cm": 0.0851,
+        "cov_5cm": 0.1623,
+        "mesh_to_gt_mean_mm": 115.27,
+        "chamfer_mm": 458.93,
+        "f2cm": 0.0927,
+        "components": 214,
+        "largest_comp_frac": 0.9181,
+        "boundary_edges": 5834,
+        "nonmanifold_edges": 6,
+        "area_m2": 18.878
+      },
+      {
+        "case": "mv_bilat_plane",
+        "vertices": 59406,
+        "triangles": 110713,
+        "gt_to_mesh_mean_mm": 268.64,
+        "gt_to_mesh_median_mm": 135.5,
+        "gt_to_mesh_p90_mm": 669.39,
+        "cov_1cm": 0.0705,
+        "cov_2cm": 0.1913,
+        "cov_5cm": 0.3325,
+        "mesh_to_gt_mean_mm": 108.27,
+        "chamfer_mm": 376.92,
+        "f2cm": 0.1471,
+        "components": 228,
+        "largest_comp_frac": 0.4726,
+        "boundary_edges": 8005,
+        "nonmanifold_edges": 2,
+        "area_m2": 38.045
+      },
+      {
+        "case": "mv_bilat_plane_pruned",
+        "vertices": 57938,
+        "triangles": 109436,
+        "gt_to_mesh_mean_mm": 269.71,
+        "gt_to_mesh_median_mm": 138.23,
+        "gt_to_mesh_p90_mm": 669.68,
+        "cov_1cm": 0.0715,
+        "cov_2cm": 0.1912,
+        "cov_5cm": 0.3307,
+        "mesh_to_gt_mean_mm": 108.2,
+        "chamfer_mm": 377.91,
+        "f2cm": 0.1475,
+        "components": 22,
+        "largest_comp_frac": 0.4846,
+        "boundary_edges": 6806,
+        "nonmanifold_edges": 2,
+        "area_m2": 37.831
+      },
+      {
+        "case": "oracle_err08",
+        "vertices": 16103,
+        "triangles": 26938,
+        "gt_to_mesh_mean_mm": 272.67,
+        "gt_to_mesh_median_mm": 50.88,
+        "gt_to_mesh_p90_mm": 919.29,
+        "cov_1cm": 0.277,
+        "cov_2cm": 0.4207,
+        "cov_5cm": 0.4989,
+        "mesh_to_gt_mean_mm": 11.8,
+        "chamfer_mm": 284.47,
+        "f2cm": 0.5756,
+        "components": 106,
+        "largest_comp_frac": 0.8416,
+        "boundary_edges": 5236,
+        "nonmanifold_edges": 0,
+        "area_m2": 9.729
+      },
+      {
+        "case": "oracle_err15",
+        "vertices": 17293,
+        "triangles": 28607,
+        "gt_to_mesh_mean_mm": 228.01,
+        "gt_to_mesh_median_mm": 86.15,
+        "gt_to_mesh_p90_mm": 650.19,
+        "cov_1cm": 0.1633,
+        "cov_2cm": 0.2802,
+        "cov_5cm": 0.4301,
+        "mesh_to_gt_mean_mm": 23.15,
+        "chamfer_mm": 251.15,
+        "f2cm": 0.3833,
+        "components": 154,
+        "largest_comp_frac": 0.5661,
+        "boundary_edges": 5819,
+        "nonmanifold_edges": 2,
+        "area_m2": 9.492
+      }
+    ]
+  },
+  "deltas_vs_baseline_full": {
+    "bilateral": {
+      "gt_to_mesh_mean_delta_mm": 0.2,
+      "gt_to_mesh_mean_pct": 0.1,
+      "cov_2cm_delta_pp": 0.0,
+      "cov_2cm_ratio": 1.0,
+      "chamfer_delta_mm": 0.0,
+      "chamfer_pct": 0.0,
+      "mesh_to_gt_pct": -0.3
+    },
+    "mv": {
+      "gt_to_mesh_mean_delta_mm": -9.0,
+      "gt_to_mesh_mean_pct": -2.6,
+      "cov_2cm_delta_pp": 0.8,
+      "cov_2cm_ratio": 1.1,
+      "chamfer_delta_mm": -9.7,
+      "chamfer_pct": -2.1,
+      "mesh_to_gt_pct": -0.8
+    },
+    "mv_bilat": {
+      "gt_to_mesh_mean_delta_mm": -8.6,
+      "gt_to_mesh_mean_pct": -2.5,
+      "cov_2cm_delta_pp": 0.8,
+      "cov_2cm_ratio": 1.1,
+      "chamfer_delta_mm": -9.8,
+      "chamfer_pct": -2.1,
+      "mesh_to_gt_pct": -1.1
+    },
+    "mv_bilat_plane": {
+      "gt_to_mesh_mean_delta_mm": -83.7,
+      "gt_to_mesh_mean_pct": -24.0,
+      "cov_2cm_delta_pp": 11.9,
+      "cov_2cm_ratio": 2.51,
+      "chamfer_delta_mm": -92.4,
+      "chamfer_pct": -19.9,
+      "mesh_to_gt_pct": -7.7
+    },
+    "mv_bilat_plane_pruned": {
+      "gt_to_mesh_mean_delta_mm": -82.6,
+      "gt_to_mesh_mean_pct": -23.7,
+      "cov_2cm_delta_pp": 11.9,
+      "cov_2cm_ratio": 2.51,
+      "chamfer_delta_mm": -91.8,
+      "chamfer_pct": -19.8,
+      "mesh_to_gt_pct": -8.1
+    }
+  },
+  "mv_consistency_stats": {
+    "frames": 100,
+    "coverage_of_valid_mean": 0.9483230143229165,
+    "coverage_min": 0.7319498697916667,
+    "coverage_max": 0.9999967447916667,
+    "mean_support": 4.236080729166667,
+    "mean_conflict": 0.04426985677083334,
+    "oracle_mean_abs_err_kept_m": 0.8846045231819153,
+    "oracle_mean_abs_err_rejected_m": 1.3502927148342132,
+    "note": "oracle_* computed for diagnostics only with GT depth; never used by the MV filter; kept=95% => multi-view consistency misses systematic smooth depth bias."
+  },
+  "plane_prior": {
+    "count": 5,
+    "planes": [
+      {
+        "n": [
+          0.027005108302586126,
+          -0.9760685836051188,
+          0.21577961957669456
+        ],
+        "d": 1.037614052504261,
+        "inliers": 6170,
+        "normal_z": 0.21577961957669456,
+        "kind": "vertical_or_slanted"
+      },
+      {
+        "n": [
+          -0.02682612796648807,
+          0.058257301718137464,
+          0.9979411032996123
+        ],
+        "d": 0.08500833007952369,
+        "inliers": 6133,
+        "normal_z": 0.9979411032996123,
+        "kind": "horizontal"
+      },
+      {
+        "n": [
+          -0.039737168745352755,
+          0.9986906153939139,
+          0.03221819585621055
+        ],
+        "d": 1.5385314006755568,
+        "inliers": 5850,
+        "normal_z": 0.03221819585621055,
+        "kind": "vertical_or_slanted"
+      },
+      {
+        "n": [
+          0.01716854822899777,
+          -0.9742458964170787,
+          0.2248336591042175
+        ],
+        "d": 0.9345812250963125,
+        "inliers": 3059,
+        "normal_z": 0.2248336591042175,
+        "kind": "vertical_or_slanted"
+      },
+      {
+        "n": [
+          -0.04610720439417313,
+          0.9972301022872014,
+          0.058363077328152255
+        ],
+        "d": 1.4033020900923834,
+        "inliers": 2532,
+        "normal_z": 0.058363077328152255,
+        "kind": "vertical_or_slanted"
+      }
+    ],
+    "snapped_pixel_assignments_total": 16746390,
+    "note": "RANSAC on 40k sampled MV+bilateral world points; 5 planes (1 horizontal, 4 vertical/slanted); 8cm inlier threshold; snap along camera ray, <=35cm shift"
+  },
+  "oracle_pixel_selection": {
+    "oracle_err08": {
+      "case": "oracle_err08",
+      "vertices": 16103,
+      "triangles": 26938,
+      "gt_to_mesh_mean_mm": 272.67,
+      "gt_to_mesh_median_mm": 50.88,
+      "gt_to_mesh_p90_mm": 919.29,
+      "cov_1cm": 0.277,
+      "cov_2cm": 0.4207,
+      "cov_5cm": 0.4989,
+      "mesh_to_gt_mean_mm": 11.8,
+      "chamfer_mm": 284.47,
+      "f2cm": 0.5756,
+      "components": 106,
+      "largest_comp_frac": 0.8416,
+      "boundary_edges": 5236,
+      "nonmanifold_edges": 0,
+      "area_m2": 9.729,
+      "kept_pixel_fraction_of_valid_mean": 0.10041136067708331
+    },
+    "oracle_err15": {
+      "case": "oracle_err15",
+      "vertices": 17293,
+      "triangles": 28607,
+      "gt_to_mesh_mean_mm": 228.01,
+      "gt_to_mesh_median_mm": 86.15,
+      "gt_to_mesh_p90_mm": 650.19,
+      "cov_1cm": 0.1633,
+      "cov_2cm": 0.2802,
+      "cov_5cm": 0.4301,
+      "mesh_to_gt_mean_mm": 23.15,
+      "chamfer_mm": 251.15,
+      "f2cm": 0.3833,
+      "components": 154,
+      "largest_comp_frac": 0.5661,
+      "boundary_edges": 5819,
+      "nonmanifold_edges": 2,
+      "area_m2": 9.492,
+      "kept_pixel_fraction_of_valid_mean": 0.1819567057291667
+    },
+    "note": "ORACLE uses GT depth only to select pixels; not deployable; upper bound of pixel-filtering approaches; even then @2cm only 42.1%/28.0% because coverage is 10%/18%."
+  },
+  "task32_DA_V2_oracle_reference": {
+    "frames": 20,
+    "oracle_invd_affine_MAE_m": 0.444,
+    "AbsRel": 0.193,
+    "delta1": 0.631,
+    "MiDaS_same20_MAE_m": 0.927,
+    "note": "from dense_eval_isaac results; DA V2 20-frame subset, host 1.04 s/frame; not a TSDF mesh evaluation; route evidence that a stronger depth model helps but 0.444m remains >> GT-depth upper bound."
+  },
+  "conclusion": {
+    "headline": "MV consistency alone: modest (mean 348.7->339.7mm, -2.6%; @2cm 7.9->8.7%); bilateral: no effect; normal+plane RANSAC snap (the main gain): mean 348.7->265.0mm (-24.0%), @2cm 7.9->19.8% (+11.9pp, 2.5x), Chamfer 463.6->371.0mm (-20.0%), mesh->GT 114.8->106.0mm (-7.7%), but still 51x/23x worse than GT-depth upper bound (5.19mm/97.8%/16.04mm) and below oracle pixel filtering @2cm 42.1%; pruning: components 228->22 but accuracy ~same/slightly worse (Chamfer 371.0->371.6mm). MiDaS depth bias (mean |err| 0.926m, @2cm 2.7% pixels) is the bottleneck; post-processing cannot reach cm-level accuracy. DA V2 oracle MAE 0.444m is better route but still far; GT depth (or real depth sensor / much stronger model+pose-depth optimization) needed for metric dense recon.",
+    "android": "gain is real but result still far from usable accuracy (265mm mean, 19.8% @2cm, 2 nonmanifold/8005 boundary, 59k V/111k T, 5 planes thresholds tuned on Isaac); NOT integrated into v6; share for research optional."
+  },
+  "headline": {
+    "baseline": {
+      "gt_to_mesh_mean_mm": 348.7,
+      "cov_2cm_pct": 7.9,
+      "chamfer_mm": 463.6,
+      "components": 235
+    },
+    "best_refine_mv_bilat_plane": {
+      "gt_to_mesh_mean_mm": 265.0,
+      "gt_to_mesh_mean_pct_change": -24.0,
+      "cov_2cm_pct": 19.8,
+      "cov_2cm_delta_pp": 11.9,
+      "cov_2cm_ratio": 2.51,
+      "chamfer_mm": 371.0,
+      "chamfer_pct_change": -20.0,
+      "components": 228,
+      "vertices": 59406,
+      "triangles": 110713
+    },
+    "gt_upper_bound": {
+      "gt_to_mesh_mean_mm": 5.19,
+      "cov_2cm_pct": 97.8,
+      "chamfer_mm": 16.04,
+      "components": 66
+    },
+    "oracle_err08_light": {
+      "gt_to_mesh_mean_mm": 272.67,
+      "cov_2cm_pct": 42.1,
+      "chamfer_mm": 284.47,
+      "kept_pixel_fraction": 0.1004
+    },
+    "plain_mv": {
+      "mean_mm": 339.7,
+      "mean_pct_change": -2.6,
+      "cov_2cm_pct": 8.7,
+      "chamfer_mm": 453.7
+    },
+    "bilateral": {
+      "mean_mm": 348.9,
+      "mean_pct_change": 0.1
+    }
+  },
+  "assets": {
+    "improved_mesh": "out/recon_mv_bilat_plane/",
+    "pruned_mesh_only": "out/recon_mv_bilat_plane_pruned/",
+    "euroc_masked_mesh": "out/recon_euroc_mv/",
+    "baseline": "out/recon_midas_invd_oracle_all/",
+    "gt_upper": "out/recon_gt_all/"
+  },
+  "android_recommendation": "not integrated (v6); gain real but absolute accuracy still 265mm mean / 19.8% @2cm, far from usable; plane thresholds tuned on Isaac + oracle GT-aligned input; research reference only"
+}

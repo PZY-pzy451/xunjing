@@ -1,0 +1,849 @@
+{
+  "schema": "xunjing.dense_nav.ondevice_expected_vectors.v1",
+  "generated_at": "2026-12-29T13:56:18",
+  "task": "task-70",
+  "note": "Compact expected values for android-build Java/Kotlin port. Authoritative full data: reconstruction.json. Pure-stdlib independent reconstruction from occupancy; 43/43 checks match host.",
+  "assets_dir": "D:\\视觉仓储\\xunjing\\android\\app\\src\\main\\assets\\dense_nav_nearfield",
+  "asset_sha256": {
+    "nearfield_scene_safe_subarea.json": "af15a8547d9dc5ff768b63c44e5b2fdf86ec15e5a9abdf6aeb0e2b22d124813b",
+    "nearfield_scene_camera_start_refused.json": "89c3880152f8ba7fe60c85b0b9c543a5ed89b6d39a4c363238fd8e7274d1fa8c",
+    "nearfield_scene_camera_v3_unsafe.json": "408663a868871a195167c42ee301082d3ef79fa2522b342301245587cd7937f1"
+  },
+  "occupancy_sha256": "f451d1fe97efa7104c00c4c53cf2c7e4cf64f6dfba785453e2a0c6a19fcc9ecb",
+  "grid": {
+    "cols": 94,
+    "rows": 89,
+    "cell_units": 0.5,
+    "cell_m": 0.07985,
+    "cell_m_exact": 0.079855,
+    "scale_m_per_unit": 0.15971,
+    "origin_world": [
+      -16.0622,
+      6.47055,
+      0.88432
+    ],
+    "u": [
+      0.999496,
+      -0.030153,
+      -0.009943
+    ],
+    "v": [
+      0.0,
+      -0.313168,
+      0.949698
+    ],
+    "up": [
+      -0.03175,
+      -0.94922,
+      -0.31301
+    ],
+    "metric_anchored": true,
+    "relative_fallback": true,
+    "gravity_aligned": true,
+    "height_band_m": [
+      0.2,
+      2.0
+    ],
+    "ground_band_m": 0.15,
+    "robot_radius_m": 0.3,
+    "robot_radius_cells": 3.756809,
+    "preferred_clearance_cells": 6.756809,
+    "states": {
+      "unknown": 0,
+      "free": 1,
+      "occupied": 2
+    },
+    "scale_note": "cell_m_exact = cell_units*scale_m_per_unit = 0.079855; asset cell_m=0.07985 rounded"
+  },
+  "constants": {
+    "r_m": 0.3,
+    "r_units": 1.878049,
+    "r_cells": 3.7568,
+    "pref_cells": 6.7568,
+    "clearance_weight": 2.0,
+    "unknown_mult_v3": 1.5,
+    "max_expansions": 300000,
+    "cell_m_exact": 0.079855,
+    "cell_m_asset": 0.07985,
+    "neighbours_order": [
+      [
+        -1,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "counts": {
+    "free": 1945,
+    "occupied": 3278,
+    "unknown": 3143,
+    "passable": 717,
+    "inflated": 1228,
+    "passable_components_top": [
+      414,
+      211,
+      83,
+      9
+    ],
+    "max_clearance_m": 3.5371,
+    "edt_max_cells": 44.2945
+  },
+  "edt_samples": [
+    {
+      "cell": [
+        32,
+        2
+      ],
+      "state": 1,
+      "edt_cells": 1.4142,
+      "edt_m": 0.1129,
+      "passable": false
+    },
+    {
+      "cell": [
+        35,
+        22
+      ],
+      "state": 1,
+      "edt_cells": 4.2426,
+      "edt_m": 0.3388,
+      "passable": true
+    },
+    {
+      "cell": [
+        93,
+        64
+      ],
+      "state": 1,
+      "edt_cells": 4.4721,
+      "edt_m": 0.3571,
+      "passable": true
+    },
+    {
+      "cell": [
+        18,
+        13
+      ],
+      "state": 1,
+      "edt_cells": 4.0,
+      "edt_m": 0.3194,
+      "passable": true
+    },
+    {
+      "cell": [
+        20,
+        57
+      ],
+      "state": 1,
+      "edt_cells": 4.0,
+      "edt_m": 0.3194,
+      "passable": true
+    },
+    {
+      "cell": [
+        0,
+        67
+      ],
+      "state": 1,
+      "edt_cells": 7.0,
+      "edt_m": 0.559,
+      "passable": true
+    },
+    {
+      "cell": [
+        41,
+        45
+      ],
+      "state": 2,
+      "edt_cells": 0.0,
+      "edt_m": 0.0,
+      "passable": false
+    },
+    {
+      "cell": [
+        0,
+        0
+      ],
+      "state": 0,
+      "edt_cells": 25.5539,
+      "edt_m": 2.0406,
+      "passable": false
+    },
+    {
+      "cell": [
+        47,
+        44
+      ],
+      "state": 2,
+      "edt_cells": 0.0,
+      "edt_m": 0.0,
+      "passable": false
+    },
+    {
+      "cell": [
+        93,
+        0
+      ],
+      "state": 0,
+      "edt_cells": 44.2945,
+      "edt_m": 3.5371,
+      "passable": false
+    },
+    {
+      "cell": [
+        0,
+        88
+      ],
+      "state": 0,
+      "edt_cells": 28.0,
+      "edt_m": 2.2359,
+      "passable": false
+    }
+  ],
+  "camera_start": {
+    "cell": [
+      32,
+      2
+    ],
+    "state": 1,
+    "edt_cells": 1.4142,
+    "clearance_m": 0.1129,
+    "clearance_m_3dp": 0.113,
+    "strict_passable": false,
+    "esdf_from_camera_status": "start_not_passable",
+    "expanded": 0
+  },
+  "nearest_strict_passable": {
+    "cell": [
+      18,
+      13
+    ],
+    "dist_cells": 17.8045,
+    "dist_m": 1.4218,
+    "clearance_m": 0.3194,
+    "component_cells": 83
+  },
+  "scenes": {
+    "nearfield_scene_safe_subarea": {
+      "start": [
+        35,
+        22
+      ],
+      "goal": [
+        93,
+        64
+      ],
+      "expected": {
+        "reached": true,
+        "status": "ok",
+        "n_cells": 64,
+        "path_length_m": 6.2547,
+        "min_clearance_m": 0.3388,
+        "min_clearance_cells": 4.243,
+        "unknown_cells_on_path": 0,
+        "unknown_fraction": 0.0,
+        "expanded": 324,
+        "smoothed_length_m": 5.9923,
+        "smoothed_min_clearance_m": 0.3388,
+        "smoothed_unknown_fraction": 0.0,
+        "path_cells_equal_asset": true
+      }
+    },
+    "nearfield_scene_camera_start_refused": {
+      "start": [
+        32,
+        2
+      ],
+      "goal": [
+        35,
+        22
+      ],
+      "expected": {
+        "esdf_status": "start_not_passable",
+        "expanded": 0,
+        "reached": false,
+        "asset_reached": false,
+        "v3_reference": {
+          "n_cells": 32,
+          "path_length_m": 2.9386,
+          "min_clearance_m": 0.0799,
+          "unknown_cells_on_path": 1,
+          "unknown_fraction": 0.0312,
+          "expanded": 237,
+          "smoothed_length_m": 2.7347,
+          "smoothed_min_clearance_m": 0.0799,
+          "smoothed_unknown_fraction": 0.0571
+        }
+      }
+    },
+    "nearfield_scene_camera_v3_unsafe": {
+      "start": [
+        32,
+        2
+      ],
+      "goal": [
+        35,
+        22
+      ],
+      "expected": {
+        "v3": {
+          "reached": true,
+          "status": "ok",
+          "n_cells": 32,
+          "path_length_m": 2.9386,
+          "min_clearance_m": 0.0799,
+          "min_clearance_cells": 1.0,
+          "unknown_cells_on_path": 1,
+          "unknown_fraction": 0.0312,
+          "expanded": 237,
+          "smoothed_length_m": 2.7347,
+          "smoothed_min_clearance_m": 0.0799,
+          "smoothed_unknown_fraction": 0.0571,
+          "path_cells_equal_asset": true
+        },
+        "esdf_status": "start_not_passable"
+      }
+    }
+  },
+  "extras": {
+    "N3_safe_subarea_comp1_route": {
+      "start": [
+        20,
+        57
+      ],
+      "goal": [
+        0,
+        67
+      ],
+      "esdf": {
+        "n_cells": 23,
+        "path_length_m": 2.0214,
+        "min_clearance_m": 0.3194,
+        "unknown_cells_on_path": 0,
+        "expanded": 125
+      }
+    },
+    "N5_nearest_snap_v3": {
+      "start": [
+        32,
+        2
+      ],
+      "goal": [
+        18,
+        13
+      ],
+      "v3": {
+        "n_cells": 16,
+        "path_length_m": 1.5286,
+        "min_clearance_m": 0.0799,
+        "unknown_cells_on_path": 1,
+        "expanded": 22
+      }
+    }
+  },
+  "path_hashes_sha256_16": {
+    "esdf_s0_g0_cells": "8e25429adb8e834a",
+    "v3_camera_s0_cells": "9f4378d64836a1d5",
+    "n5_v3_cells": "02d3a15bac959de4",
+    "esdf_s0_g0_smoothed_cells": "78912936ef7aa2ac",
+    "v3_camera_s0_smoothed_cells": "9bfb640f0d9e0bc9",
+    "note": "sha256 of compact JSON cell list (Python json.dumps default separators=', '), 16 hex chars; compare with android-build test vectors"
+  },
+  "path_cells": {
+    "esdf_s0_g0_cells": [
+      [
+        35,
+        22
+      ],
+      [
+        36,
+        23
+      ],
+      [
+        37,
+        24
+      ],
+      [
+        38,
+        25
+      ],
+      [
+        39,
+        26
+      ],
+      [
+        40,
+        27
+      ],
+      [
+        41,
+        28
+      ],
+      [
+        42,
+        28
+      ],
+      [
+        43,
+        28
+      ],
+      [
+        44,
+        29
+      ],
+      [
+        45,
+        29
+      ],
+      [
+        46,
+        29
+      ],
+      [
+        47,
+        29
+      ],
+      [
+        48,
+        30
+      ],
+      [
+        49,
+        30
+      ],
+      [
+        50,
+        30
+      ],
+      [
+        51,
+        30
+      ],
+      [
+        52,
+        30
+      ],
+      [
+        53,
+        30
+      ],
+      [
+        54,
+        30
+      ],
+      [
+        55,
+        30
+      ],
+      [
+        56,
+        30
+      ],
+      [
+        57,
+        30
+      ],
+      [
+        58,
+        30
+      ],
+      [
+        59,
+        30
+      ],
+      [
+        60,
+        30
+      ],
+      [
+        61,
+        30
+      ],
+      [
+        62,
+        30
+      ],
+      [
+        63,
+        30
+      ],
+      [
+        64,
+        31
+      ],
+      [
+        65,
+        31
+      ],
+      [
+        66,
+        32
+      ],
+      [
+        67,
+        33
+      ],
+      [
+        68,
+        34
+      ],
+      [
+        69,
+        35
+      ],
+      [
+        70,
+        36
+      ],
+      [
+        71,
+        37
+      ],
+      [
+        72,
+        38
+      ],
+      [
+        73,
+        39
+      ],
+      [
+        74,
+        40
+      ],
+      [
+        75,
+        41
+      ],
+      [
+        76,
+        42
+      ],
+      [
+        77,
+        43
+      ],
+      [
+        78,
+        44
+      ],
+      [
+        79,
+        45
+      ],
+      [
+        80,
+        46
+      ],
+      [
+        81,
+        47
+      ],
+      [
+        81,
+        48
+      ],
+      [
+        82,
+        49
+      ],
+      [
+        83,
+        50
+      ],
+      [
+        84,
+        51
+      ],
+      [
+        85,
+        52
+      ],
+      [
+        86,
+        53
+      ],
+      [
+        87,
+        54
+      ],
+      [
+        88,
+        55
+      ],
+      [
+        89,
+        56
+      ],
+      [
+        90,
+        57
+      ],
+      [
+        91,
+        58
+      ],
+      [
+        92,
+        59
+      ],
+      [
+        93,
+        60
+      ],
+      [
+        93,
+        61
+      ],
+      [
+        93,
+        62
+      ],
+      [
+        93,
+        63
+      ],
+      [
+        93,
+        64
+      ]
+    ],
+    "v3_camera_s0_cells": [
+      [
+        32,
+        2
+      ],
+      [
+        31,
+        2
+      ],
+      [
+        30,
+        2
+      ],
+      [
+        30,
+        3
+      ],
+      [
+        29,
+        4
+      ],
+      [
+        28,
+        4
+      ],
+      [
+        27,
+        5
+      ],
+      [
+        26,
+        6
+      ],
+      [
+        25,
+        7
+      ],
+      [
+        24,
+        8
+      ],
+      [
+        24,
+        9
+      ],
+      [
+        23,
+        10
+      ],
+      [
+        22,
+        11
+      ],
+      [
+        21,
+        12
+      ],
+      [
+        21,
+        13
+      ],
+      [
+        21,
+        14
+      ],
+      [
+        22,
+        15
+      ],
+      [
+        23,
+        16
+      ],
+      [
+        24,
+        17
+      ],
+      [
+        25,
+        18
+      ],
+      [
+        26,
+        19
+      ],
+      [
+        27,
+        20
+      ],
+      [
+        27,
+        21
+      ],
+      [
+        27,
+        22
+      ],
+      [
+        28,
+        22
+      ],
+      [
+        29,
+        22
+      ],
+      [
+        30,
+        22
+      ],
+      [
+        31,
+        22
+      ],
+      [
+        32,
+        22
+      ],
+      [
+        33,
+        22
+      ],
+      [
+        34,
+        22
+      ],
+      [
+        35,
+        22
+      ]
+    ],
+    "n5_v3_cells": [
+      [
+        32,
+        2
+      ],
+      [
+        31,
+        2
+      ],
+      [
+        30,
+        2
+      ],
+      [
+        30,
+        3
+      ],
+      [
+        29,
+        4
+      ],
+      [
+        28,
+        4
+      ],
+      [
+        27,
+        5
+      ],
+      [
+        26,
+        6
+      ],
+      [
+        25,
+        7
+      ],
+      [
+        24,
+        8
+      ],
+      [
+        23,
+        9
+      ],
+      [
+        22,
+        9
+      ],
+      [
+        21,
+        10
+      ],
+      [
+        20,
+        11
+      ],
+      [
+        19,
+        12
+      ],
+      [
+        18,
+        13
+      ]
+    ],
+    "expected_hashes_sha256_16": {
+      "esdf_s0_g0_cells": "8e25429adb8e834a",
+      "v3_camera_s0_cells": "9f4378d64836a1d5",
+      "n5_v3_cells": "02d3a15bac959de4",
+      "esdf_s0_g0_smoothed_cells": "78912936ef7aa2ac",
+      "v3_camera_s0_smoothed_cells": "9bfb640f0d9e0bc9",
+      "note": "sha256 of compact JSON cell list (Python json.dumps default separators=', '), 16 hex chars; compare with android-build test vectors"
+    }
+  },
+  "host_verification_only": {
+    "max_abs_diff_edt_cells_vs_host_rounded3": 0.000499,
+    "passable_mask_identical": true,
+    "host_passable_cells": 717
+  },
+  "all_43_checks_pass": true
+}

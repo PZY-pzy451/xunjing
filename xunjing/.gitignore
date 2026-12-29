@@ -1,0 +1,20 @@
+# secrets & local environment — never commit
+*.keystore
+*.jks
+local.properties
+.env*
+secrets*
+*.db
+*.sqlite
+*.sqlite3
+
+# build outputs / local toolchain
+.gradle/
+**/build/
+.idea/
+.tools/
+*.iml
+
+# customer/test data must be synthetic only
+customer-data/
+test-results/private/

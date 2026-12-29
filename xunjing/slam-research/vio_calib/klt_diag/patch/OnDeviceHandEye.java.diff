@@ -1,0 +1,11 @@
+--- orig/OnDeviceHandEye.java	2026-12-29 12:36:47.664409700 +0800
++++ patched/OnDeviceHandEye.java	2026-12-29 12:37:10.766427400 +0800
+@@ -33,7 +33,7 @@
+     public static final double LAG_S = 0.20;
+     public static final double TD_MAX_MS = 30.0;
+     public static final double TD_STEP_MS = 1.0;
+-    public static final double F_SCALE = 0.02; // rad, soft_l1 scale
++    public static final double F_SCALE = 0.002; // rad, soft_l1 scale (task-63: match B10 f_scale_rad=0.002 for cross-impl consistency)
+ 
+     public static final class Out {
+         public boolean ok = false;

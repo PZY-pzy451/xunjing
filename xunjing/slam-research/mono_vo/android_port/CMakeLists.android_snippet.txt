@@ -1,0 +1,53 @@
+# ============================================================================
+# task-72 / v17.0.0: add OFFLINE C++ loop closure (loop DB -> corrected TUM)
+# to the EXISTING `mono_slam` target in
+#   xunjing/android/app/src/main/cpp/CMakeLists.txt
+# No other CMake change is required. Do NOT add these to `xunjing_slam` (v1).
+# ============================================================================
+#
+# 1) Copy JNI wrapper into app/src/main/cpp/:
+#      cp mono_vo/android_port/jni/loop_closure_jni.cpp app/src/main/cpp/
+#    (or add include dir mono_vo/android_port/jni; simplest: copy next to mono_slam_jni.cpp)
+#
+# 2) Library sources (independent of mono_vo_engine; only OpenCV core/calib3d/features2d + Eigen):
+#      ${XUNJING_MONO_ROOT}/src/mono_vo_loop_closure.cpp   (repo: mono_vo/src/mono_vo_loop_closure.cpp)
+#      header: ${XUNJING_MONO_ROOT}/include/mono_vo_loop_closure.h  (already on include path)
+#    Already available on the target (no new libs / no new deps):
+#      - C++17                        (target_compile_features(mono_slam PRIVATE cxx_std_17))
+#      - ${XUNJING_OPENCV_LIB}        (libopencv_java4.so: core, calib3d, features2d already linked)
+#      - ${XUNJING_EIGEN_ROOT}        (Eigen header-only already on include path)
+#      - log                          (already linked)
+#
+# 3) Replace the existing add_library(mono_slam SHARED ...) source list with:
+#
+add_library(mono_slam SHARED
+    mono_slam_jni.cpp
+    yolo_jni.cpp
+    klt_relrot_jni.cpp
+    loop_closure_jni.cpp                               # <-- NEW (task-72; copy from android_port/jni)
+    ${XUNJING_MONO_ROOT}/src/mono_vo_engine.cpp
+    ${XUNJING_MONO_ROOT}/src/mono_vo_loop_closure.cpp  # <-- NEW (task-72; standalone loop-closure module)
+    ${XUNJING_SEMANTIC_ROOT}/src/yolo_detector.cpp)
+#
+# Everything else in the mono_slam target (include dirs, compile options, XUNJING_OPENCV_LIB, log,
+# link options, OUTPUT_NAME mono_slam) stays unchanged.
+#
+# 4) Optional standalone check (host, outside Android build) — proves the minimal 2-source set:
+#      bash mono_vo/android_port/host_demo/build_host_demo.sh
+#      mono_vo/android_port/host_demo/run_loop_closure_demo \
+#          mono_vo/android_port/demo_euroc600 mono_vo/android_port/host_demo/out
+#
+# Notes / gotchas:
+#  - loop_closure_jni.cpp has no <android/log.h> dependency (pure JNI + C++ stdlib); no extra CMake.
+#  - mono_vo_loop_closure.cpp uses std::system("mkdir -p outdir") as best-effort; the JNI wrapper
+#    pre-creates outDir recursively (mkdir) and Java should call outDir.mkdirs(); failure of the
+#    shell command is ignored by the library, so writes succeed as long as outDir exists.
+#  - No mono_vo_engine / loop DB recording needed for the host600 four-piece demo. (Recording new
+#    loop DBs on device is a separate engine 2.2 feature, not part of this port.)
+#  - JNI symbol names assume package com.xunjing.slam + class LoopClosureNative + library mono_slam:
+#      Java_com_xunjing_slam_LoopClosureNative_nativeVersion
+#      Java_com_xunjing_slam_LoopClosureNative_nativeRunLoopClosure
+#    If you rename package/class, change the C++ JNI function names accordingly (and keep the
+#    Java declarations native).
+#  - Replace/normalize: no other file in app/src/main/cpp needs modification. This task did NOT
+#    modify Android; android-build applies this snippet.

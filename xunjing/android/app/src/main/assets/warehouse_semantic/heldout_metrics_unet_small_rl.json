@@ -1,0 +1,726 @@
+{
+ "schema": "xunjing.warehouse_semantic.metrics/1",
+ "task": "task-39",
+ "created": "2026-12-28T15:48:20Z",
+ "data_root": "D:\\视觉仓储\\xunjing\\slam-research\\isaac_semantic\\data_rl",
+ "arch": "unet",
+ "base": 16,
+ "params": 1205399,
+ "model_fp32_mb": 4.82,
+ "train_size_wh": [
+  320,
+  240
+ ],
+ "eval_size": "full 640x480 (logits bilinear upsampled) + train size 384x288",
+ "split": {
+  "train": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32,
+   33,
+   34,
+   35,
+   36,
+   37,
+   38,
+   39,
+   40,
+   41,
+   42,
+   43,
+   44,
+   45,
+   46,
+   47,
+   48,
+   49,
+   50,
+   51,
+   52,
+   53,
+   54,
+   55,
+   56,
+   57,
+   58,
+   59,
+   60,
+   61,
+   62,
+   63,
+   64,
+   65,
+   66,
+   67,
+   68,
+   69
+  ],
+  "val": [
+   70,
+   71,
+   72,
+   73,
+   74,
+   75,
+   76,
+   77,
+   78,
+   79,
+   80,
+   81,
+   82,
+   83,
+   84
+  ],
+  "test": [
+   85,
+   86,
+   87,
+   88,
+   89,
+   90,
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   98,
+   99
+  ],
+  "split_source": "isaac_semantic/split.json (temporal 70/15/15)"
+ },
+ "class_names": [
+  "floor",
+  "wall",
+  "ceiling",
+  "shelf",
+  "pallet",
+  "carton",
+  "other"
+ ],
+ "class_weights": {
+  "floor": 0.5599193572998047,
+  "wall": 1.2992879152297974,
+  "ceiling": 0.595893919467926,
+  "shelf": 0.5981497168540955,
+  "pallet": 2.4023003578186035,
+  "carton": 0.5235912203788757,
+  "other": 1.020857572555542
+ },
+ "class_pixel_counts_train_fullres": {
+  "floor": 4832698,
+  "wall": 897473,
+  "ceiling": 4266802,
+  "shelf": 4234680,
+  "pallet": 262514,
+  "carton": 5526576,
+  "other": 1453804
+ },
+ "hyperparams": {
+  "epochs": 28,
+  "batch": 8,
+  "lr": 0.002,
+  "weight_decay": 0.0001,
+  "seed": 20261228,
+  "loss": "CE(weight, label_smoothing .03) + 0.5 * soft multiclass Dice",
+  "optimizer": "AdamW + cosine",
+  "augment": "random crop-scale 0.82-1.0, hflip .5, color jitter, Gaussian noise(sigma2), resize 384x288",
+  "pretrained": false
+ },
+ "train_time_s": 283.0,
+ "best_epoch": 28,
+ "best_val_miou_resized": 0.9317977268508582,
+ "val_resized": {
+  "num_pixels": 1150259,
+  "pixel_accuracy": 0.9752194940443848,
+  "miou_present": 0.9317977268508582,
+  "num_classes_present": 7,
+  "per_class": {
+   "floor": {
+    "iou": 0.9844559001873552,
+    "gt_pixels": 265518,
+    "pred_pixels": 263020
+   },
+   "wall": {
+    "iou": 0.8329756097560975,
+    "gt_pixels": 46015,
+    "pred_pixels": 47925
+   },
+   "ceiling": {
+    "iou": 0.9783949160064589,
+    "gt_pixels": 209208,
+    "pred_pixels": 209820
+   },
+   "shelf": {
+    "iou": 0.9350397175639894,
+    "gt_pixels": 258671,
+    "pred_pixels": 256543
+   },
+   "pallet": {
+    "iou": 0.9021439581484423,
+    "gt_pixels": 19721,
+    "pred_pixels": 21002
+   },
+   "carton": {
+    "iou": 0.9425498007968127,
+    "gt_pixels": 255614,
+    "pred_pixels": 256345
+   },
+   "other": {
+    "iou": 0.947024185496852,
+    "gt_pixels": 95512,
+    "pred_pixels": 95604
+   }
+  },
+  "confusion_matrix": [
+   [
+    262199,
+    199,
+    0,
+    1659,
+    1294,
+    167,
+    0
+   ],
+   [
+    0,
+    42690,
+    124,
+    1318,
+    0,
+    810,
+    1073
+   ],
+   [
+    0,
+    76,
+    207226,
+    187,
+    0,
+    206,
+    1513
+   ],
+   [
+    472,
+    2473,
+    374,
+    248959,
+    0,
+    6393,
+    0
+   ],
+   [
+    78,
+    0,
+    0,
+    0,
+    19314,
+    329,
+    0
+   ],
+   [
+    271,
+    1407,
+    653,
+    4420,
+    394,
+    248409,
+    60
+   ],
+   [
+    0,
+    1080,
+    1443,
+    0,
+    0,
+    31,
+    92958
+   ]
+  ],
+  "class_names": [
+   "floor",
+   "wall",
+   "ceiling",
+   "shelf",
+   "pallet",
+   "carton",
+   "other"
+  ],
+  "fwiou": 0.9523490940244277
+ },
+ "val_full": {
+  "num_pixels": 4600984,
+  "pixel_accuracy": 0.9800442687911977,
+  "miou_present": 0.9431530409494562,
+  "num_classes_present": 7,
+  "per_class": {
+   "floor": {
+    "iou": 0.9874303307569688,
+    "gt_pixels": 1057968,
+    "pred_pixels": 1051578
+   },
+   "wall": {
+    "iou": 0.8586339607948845,
+    "gt_pixels": 183586,
+    "pred_pixels": 188756
+   },
+   "ceiling": {
+    "iou": 0.9828328708000961,
+    "gt_pixels": 841840,
+    "pred_pixels": 841482
+   },
+   "shelf": {
+    "iou": 0.9475942494275394,
+    "gt_pixels": 1034813,
+    "pred_pixels": 1027738
+   },
+   "pallet": {
+    "iou": 0.9114987155877212,
+    "gt_pixels": 78258,
+    "pred_pixels": 84703
+   },
+   "carton": {
+    "iou": 0.9531169215213057,
+    "gt_pixels": 1022814,
+    "pred_pixels": 1024658
+   },
+   "other": {
+    "iou": 0.9609642377576774,
+    "gt_pixels": 381705,
+    "pred_pixels": 382069
+   }
+  },
+  "confusion_matrix": [
+   [
+    1048102,
+    307,
+    0,
+    4621,
+    4187,
+    751,
+    0
+   ],
+   [
+    9,
+    172011,
+    206,
+    3584,
+    0,
+    5014,
+    2762
+   ],
+   [
+    0,
+    375,
+    834374,
+    788,
+    0,
+    1473,
+    4830
+   ],
+   [
+    2522,
+    9847,
+    1061,
+    1003526,
+    0,
+    17857,
+    0
+   ],
+   [
+    285,
+    0,
+    0,
+    0,
+    77708,
+    265,
+    0
+   ],
+   [
+    660,
+    3559,
+    1214,
+    15219,
+    2808,
+    999162,
+    192
+   ],
+   [
+    0,
+    2657,
+    4627,
+    0,
+    0,
+    136,
+    374285
+   ]
+  ],
+  "class_names": [
+   "floor",
+   "wall",
+   "ceiling",
+   "shelf",
+   "pallet",
+   "carton",
+   "other"
+  ],
+  "fwiou": 0.9613752167602935
+ },
+ "test_resized": {
+  "num_pixels": 1150245,
+  "pixel_accuracy": 0.9747888493320989,
+  "miou_present": 0.9310439586616146,
+  "num_classes_present": 7,
+  "per_class": {
+   "floor": {
+    "iou": 0.9837610318043256,
+    "gt_pixels": 261735,
+    "pred_pixels": 259524
+   },
+   "wall": {
+    "iou": 0.8247324989142022,
+    "gt_pixels": 44748,
+    "pred_pixels": 47682
+   },
+   "ceiling": {
+    "iou": 0.9779580430252133,
+    "gt_pixels": 207063,
+    "pred_pixels": 207697
+   },
+   "shelf": {
+    "iou": 0.9348139815424693,
+    "gt_pixels": 263806,
+    "pred_pixels": 259062
+   },
+   "pallet": {
+    "iou": 0.9070669664506459,
+    "gt_pixels": 20829,
+    "pred_pixels": 22429
+   },
+   "carton": {
+    "iou": 0.9423541028857262,
+    "gt_pixels": 253752,
+    "pred_pixels": 255710
+   },
+   "other": {
+    "iou": 0.9466210860087197,
+    "gt_pixels": 98312,
+    "pred_pixels": 98141
+   }
+  },
+  "confusion_matrix": [
+   [
+    258496,
+    0,
+    0,
+    1559,
+    1496,
+    184,
+    0
+   ],
+   [
+    0,
+    41776,
+    125,
+    1120,
+    0,
+    716,
+    1011
+   ],
+   [
+    0,
+    75,
+    205069,
+    67,
+    0,
+    270,
+    1582
+   ],
+   [
+    582,
+    2937,
+    421,
+    252626,
+    0,
+    7240,
+    0
+   ],
+   [
+    140,
+    0,
+    0,
+    0,
+    20575,
+    114,
+    0
+   ],
+   [
+    306,
+    1619,
+    593,
+    3690,
+    358,
+    247171,
+    15
+   ],
+   [
+    0,
+    1275,
+    1489,
+    0,
+    0,
+    15,
+    95533
+   ]
+  ],
+  "class_names": [
+   "floor",
+   "wall",
+   "ceiling",
+   "shelf",
+   "pallet",
+   "carton",
+   "other"
+  ],
+  "fwiou": 0.9516059929543608
+ },
+ "test_full": {
+  "num_pixels": 4600950,
+  "pixel_accuracy": 0.9788045947032677,
+  "miou_present": 0.9384641497841003,
+  "num_classes_present": 7,
+  "per_class": {
+   "floor": {
+    "iou": 0.9860783859020277,
+    "gt_pixels": 1044171,
+    "pred_pixels": 1036975
+   },
+   "wall": {
+    "iou": 0.8468146597902185,
+    "gt_pixels": 182372,
+    "pred_pixels": 188256
+   },
+   "ceiling": {
+    "iou": 0.9834075774205914,
+    "gt_pixels": 833327,
+    "pred_pixels": 832779
+   },
+   "shelf": {
+    "iou": 0.9457669645336103,
+    "gt_pixels": 1045739,
+    "pred_pixels": 1035681
+   },
+   "pallet": {
+    "iou": 0.8966080554543748,
+    "gt_pixels": 81763,
+    "pred_pixels": 90064
+   },
+   "carton": {
+    "iou": 0.9497896312044983,
+    "gt_pixels": 1022567,
+    "pred_pixels": 1024367
+   },
+   "other": {
+    "iou": 0.9607837741833809,
+    "gt_pixels": 391011,
+    "pred_pixels": 392828
+   }
+  },
+  "confusion_matrix": [
+   [
+    1033279,
+    32,
+    0,
+    4590,
+    5304,
+    966,
+    0
+   ],
+   [
+    0,
+    169943,
+    264,
+    3342,
+    0,
+    4852,
+    3971
+   ],
+   [
+    0,
+    521,
+    826084,
+    494,
+    0,
+    1576,
+    4652
+   ],
+   [
+    2645,
+    10759,
+    1203,
+    1011703,
+    0,
+    19429,
+    0
+   ],
+   [
+    242,
+    0,
+    0,
+    0,
+    81230,
+    291,
+    0
+   ],
+   [
+    809,
+    4255,
+    1186,
+    15552,
+    3530,
+    997111,
+    124
+   ],
+   [
+    0,
+    2746,
+    4042,
+    0,
+    0,
+    142,
+    384081
+   ]
+  ],
+  "class_names": [
+   "floor",
+   "wall",
+   "ceiling",
+   "shelf",
+   "pallet",
+   "carton",
+   "other"
+  ],
+  "fwiou": 0.9591073899937566
+ },
+ "test_per_frame_full": [
+  {
+   "frame": 85,
+   "pixel_accuracy": 0.9792292896032341,
+   "miou": 0.9393275194290734
+  },
+  {
+   "frame": 86,
+   "pixel_accuracy": 0.9789391321357546,
+   "miou": 0.9393758724890241
+  },
+  {
+   "frame": 87,
+   "pixel_accuracy": 0.9789391321357546,
+   "miou": 0.9393808405601254
+  },
+  {
+   "frame": 88,
+   "pixel_accuracy": 0.9789554331170737,
+   "miou": 0.9392550683513973
+  },
+  {
+   "frame": 89,
+   "pixel_accuracy": 0.9788543670328954,
+   "miou": 0.938754185927056
+  },
+  {
+   "frame": 90,
+   "pixel_accuracy": 0.9788217650702572,
+   "miou": 0.938452191410794
+  },
+  {
+   "frame": 91,
+   "pixel_accuracy": 0.978736999967398,
+   "miou": 0.9378956211233934
+  },
+  {
+   "frame": 92,
+   "pixel_accuracy": 0.9788054640889382,
+   "miou": 0.9384040782481319
+  },
+  {
+   "frame": 93,
+   "pixel_accuracy": 0.978684836827177,
+   "miou": 0.9379825840812666
+  },
+  {
+   "frame": 94,
+   "pixel_accuracy": 0.9786261532944284,
+   "miou": 0.9378807430516535
+  },
+  {
+   "frame": 95,
+   "pixel_accuracy": 0.9786554950608026,
+   "miou": 0.9380628708159063
+  },
+  {
+   "frame": 96,
+   "pixel_accuracy": 0.9787565611449809,
+   "miou": 0.9380491661778826
+  },
+  {
+   "frame": 97,
+   "pixel_accuracy": 0.978684836827177,
+   "miou": 0.9381909146470415
+  },
+  {
+   "frame": 98,
+   "pixel_accuracy": 0.9786717960421217,
+   "miou": 0.9379520409304624
+  },
+  {
+   "frame": 99,
+   "pixel_accuracy": 0.9787076582010237,
+   "miou": 0.9380141925352735
+  }
+ ],
+ "test_inference_torch_cpu_ms": {
+  "mean_ms": 28.00472577412923,
+  "median_ms": 27.82571315765381,
+  "min_ms": 26.381969451904297,
+  "max_ms": 30.931711196899414,
+  "threads": 8
+ },
+ "notes": [
+  "Small synthetic single-scene dataset (Isaac Sim P0, one straight aisle, 100 frames); temporal split 70/15/15 -> near-domain held-out frames, optimistic vs real warehouse.",
+  "Metrics are pixel semantic segmentation (mIoU over classes present in GT); no instance mAP for this segmentation model (see zeroshot baseline / derived instance note).",
+  "No GT depth/labels from real warehouse; masks are synthetic GT from task-38 (isaac_semantic)."
+ ]
+}

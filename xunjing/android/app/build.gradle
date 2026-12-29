@@ -1,0 +1,145 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Keep this in sync with app/src/main/cpp/include/xunjing/slam/native_info.h (fallback)
+// and the default passed to CMake via -DXUNJING_VERSION.
+// v2.1.0 = v2.0.0 + performance profiling/optimizations (task-19). v2.0.0 artifacts are frozen.
+// 5.1.0 = v5.0.0 + Stage B/C integration: mono_vo 1.2.0 dynamic person/animal box mask (YOLO, optional ON),
+// builtin-v4-DEMO semantic overlay / dynamic-removed mesh, builtin dense ESDF route demo scene (task-35).
+// 6.0.0 = + on-device warehouse UNet 7-class semantic demo (Isaac synthetic only; task-39) + nearfield safe ESDF
+// demo scenes (camera-start refused / safe subarea / v3 unsafe; task-41) + mono_vo 2.0.0 optional experimental
+// BA/reloc toggles (default OFF; light BA w16/e4/i3; derated reloc orb600/try5/db20/every8; no loop / cross-reset;
+// NOT SLAM-grade; old default path preserved).
+def appVersionName = '18.0.0'
+// -PbenchX86 builds the x86_64-native benchmark APK on the x86_64 AVD (no ARM translation).
+// It is the same source/package/signing key; only ABI + versionName suffix differ. The user-facing
+// arm64 release is built WITHOUT this property and never contains x86_64 native libraries.
+def benchX86 = project.hasProperty('benchX86')
+def targetAbi = benchX86 ? 'x86_64' : 'arm64-v8a'
+def engineVersion = '0.1.0'
+def opencvVersion = '4.10.0'
+
+// Release signing is dev-only and never committed. Resolution order:
+//   1. app/keystore.properties (git-ignored; see keystore.properties.example)
+//   2. XUNJING_KEYSTORE / XUNJING_STORE_PASSWORD / XUNJING_KEY_ALIAS / XUNJING_KEY_PASSWORD env vars
+//   3. local demo keystore in <workspace>/.toolchains/keys/xunjing-release.jks with password supplied separately
+def ksProps = new Properties()
+def ksPropsFile = rootProject.file('keystore.properties')
+if (ksPropsFile.exists()) {
+    ksPropsFile.withInputStream { ksProps.load(it) }
+}
+def ksStoreFile = ksProps.getProperty('storeFile') ?: System.getenv('XUNJING_KEYSTORE') ?: '../../.toolchains/keys/xunjing-release.jks'
+def ksStorePassword = ksProps.getProperty('storePassword') ?: System.getenv('XUNJING_STORE_PASSWORD')
+def ksKeyAlias = ksProps.getProperty('keyAlias') ?: System.getenv('XUNJING_KEY_ALIAS') ?: 'xunjing'
+def ksKeyPassword = ksProps.getProperty('keyPassword') ?: System.getenv('XUNJING_KEY_PASSWORD')
+
+android {
+    namespace 'com.xunjing.slam'
+    compileSdk 35
+    buildToolsVersion '35.0.1'
+    // NDK r26c archive; its source.properties reports Pkg.Revision 26.2.11394342.
+    ndkVersion '26.2.11394342'
+
+    defaultConfig {
+        applicationId 'com.xunjing.slam'
+        minSdk 26
+        targetSdk 35
+        versionCode 27
+        versionName appVersionName
+        versionNameSuffix benchX86 ? '-x86_64-bench' : ''
+
+        // User-facing release ships arm64-v8a only. -PbenchX86 swaps to x86_64 for the native
+        // emulator benchmark (OpenCV Android SDK provides libs/x86_64/libopencv_java4.so).
+        ndk {
+            abiFilters targetAbi
+        }
+
+        externalNativeBuild {
+            cmake {
+                arguments "-DXUNJING_VERSION=${appVersionName}",
+                        "-DXUNJING_ENGINE_VERSION=${engineVersion}",
+                        "-DXUNJING_OPENCV_VERSION=${opencvVersion}",
+                        "-DXUNJING_TARGET_ABI=${targetAbi}",
+                        "-DANDROID_STL=c++_shared",
+                        // Serialize native compile/link jobs: under shared-host memory pressure
+                        // several parallel clang++ jobs can exhaust Windows commit charge.
+                        "-DCMAKE_JOB_POOLS=compile=1;link=1",
+                        "-DCMAKE_JOB_POOL_COMPILE=compile",
+                        "-DCMAKE_JOB_POOL_LINK=link"
+                cppFlags '-std=c++17'
+            }
+        }
+    }
+
+    signingConfigs {
+        release {
+            storeFile rootProject.file(ksStoreFile)
+            storePassword ksStorePassword
+            keyAlias ksKeyAlias
+            keyPassword ksKeyPassword
+            storeType 'PKCS12'
+            enableV1Signing true
+            enableV2Signing true
+            enableV3Signing true
+        }
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix '.debug'
+            versionNameSuffix '-debug'
+            externalNativeBuild {
+                cmake {
+                    arguments '-DXUNJING_BUILD_TYPE=debug'
+                }
+            }
+        }
+        release {
+            minifyEnabled false
+            shrinkResources false
+            signingConfig signingConfigs.release
+            ndk {
+                debugSymbolLevel 'none'
+            }
+            externalNativeBuild {
+                cmake {
+                    arguments '-DXUNJING_BUILD_TYPE=release'
+                }
+            }
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path file('src/main/cpp/CMakeLists.txt')
+            version '3.22.1'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    packaging {
+        jniLibs {
+            // Store the .so uncompressed and page-aligned; JNI loads it straight from the APK.
+            useLegacyPackaging = false
+        }
+    }
+
+    lint {
+        abortOnError true
+        checkReleaseBuilds false
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xlint:all', '-Xlint:-serial']
+}

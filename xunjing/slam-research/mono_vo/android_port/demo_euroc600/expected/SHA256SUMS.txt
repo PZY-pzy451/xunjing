@@ -1,0 +1,2 @@
+0884651e2d42053dbfa40172964da414d07e68ab3d9d34017463cf72d75400c4  expected/loopclosure_expected.json
+4c522f4ba5a89654c8a6f61d08ce1dddd1d354ca2117df6489377bc920ac3aaa  expected/trajectory_expected_tum.txt

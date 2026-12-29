@@ -1,0 +1,189 @@
+{
+  "schema": "xunjing.phone_camera_calibration.v0.1",
+  "created_utc": "2026-12-27T14:05:54.650274Z",
+  "tool": {
+    "python": "3.8.10",
+    "opencv": "4.2.0",
+    "numpy": "1.17.4"
+  },
+  "pattern": "chessboard",
+  "board": {
+    "pattern": "chessboard",
+    "inner_cols": 8,
+    "inner_rows": 5,
+    "square_mm": 30.0,
+    "description": "A4横向，9×6个30mm方格，内角点8×5"
+  },
+  "image_size": {
+    "width": 1280,
+    "height": 960
+  },
+  "calibration_model": "standard",
+  "flags_note": "OpenCV calibrateCamera flags: rational仅当--model rational；默认5参数",
+  "quality": "good",
+  "warnings": [],
+  "images_total": 20,
+  "images_detected": 20,
+  "images_used": 20,
+  "images_rejected_outlier": 0,
+  "failed_detection": [],
+  "overall_reprojection_rms_px": 0.06385,
+  "holdout_validation": {
+    "images": 4,
+    "mean_reprojection_rms_px": 0.056789243819565745,
+    "max_image_rms_px": 0.07778693622436034
+  },
+  "per_image": [
+    {
+      "file": "view_01.png",
+      "corners": 40,
+      "rms_px": 0.0389,
+      "status": "accepted"
+    },
+    {
+      "file": "view_02.png",
+      "corners": 40,
+      "rms_px": 0.0687,
+      "status": "accepted"
+    },
+    {
+      "file": "view_03.png",
+      "corners": 40,
+      "rms_px": 0.0336,
+      "status": "accepted"
+    },
+    {
+      "file": "view_04.png",
+      "corners": 40,
+      "rms_px": 0.0394,
+      "status": "accepted"
+    },
+    {
+      "file": "view_05.png",
+      "corners": 40,
+      "rms_px": 0.0604,
+      "status": "accepted"
+    },
+    {
+      "file": "view_06.png",
+      "corners": 40,
+      "rms_px": 0.0525,
+      "status": "accepted"
+    },
+    {
+      "file": "view_07.png",
+      "corners": 40,
+      "rms_px": 0.0784,
+      "status": "accepted"
+    },
+    {
+      "file": "view_08.png",
+      "corners": 40,
+      "rms_px": 0.0703,
+      "status": "accepted"
+    },
+    {
+      "file": "view_09.png",
+      "corners": 40,
+      "rms_px": 0.052,
+      "status": "accepted"
+    },
+    {
+      "file": "view_10.png",
+      "corners": 40,
+      "rms_px": 0.0443,
+      "status": "accepted"
+    },
+    {
+      "file": "view_11.png",
+      "corners": 40,
+      "rms_px": 0.0611,
+      "status": "accepted"
+    },
+    {
+      "file": "view_12.png",
+      "corners": 40,
+      "rms_px": 0.042,
+      "status": "accepted"
+    },
+    {
+      "file": "view_13.png",
+      "corners": 40,
+      "rms_px": 0.0431,
+      "status": "accepted"
+    },
+    {
+      "file": "view_14.png",
+      "corners": 40,
+      "rms_px": 0.0392,
+      "status": "accepted"
+    },
+    {
+      "file": "view_15.png",
+      "corners": 40,
+      "rms_px": 0.0366,
+      "status": "accepted"
+    },
+    {
+      "file": "view_16.png",
+      "corners": 40,
+      "rms_px": 0.0412,
+      "status": "accepted"
+    },
+    {
+      "file": "view_17.png",
+      "corners": 40,
+      "rms_px": 0.0662,
+      "status": "accepted"
+    },
+    {
+      "file": "view_18.png",
+      "corners": 40,
+      "rms_px": 0.0771,
+      "status": "accepted"
+    },
+    {
+      "file": "view_19.png",
+      "corners": 40,
+      "rms_px": 0.1648,
+      "status": "accepted"
+    },
+    {
+      "file": "view_20.png",
+      "corners": 40,
+      "rms_px": 0.0318,
+      "status": "accepted"
+    }
+  ],
+  "camera_matrix_K": [
+    [
+      1035.2912098657105,
+      0.0,
+      641.4889789856438
+    ],
+    [
+      0.0,
+      1038.3336974907158,
+      476.98307400303753
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "distortion_coefficients": [
+    -0.14601292568552035,
+    0.05206381305000221,
+    0.00042983650444861147,
+    -0.00028937991244819554,
+    -0.056223589986942504
+  ],
+  "distortion_order": "k1,k2,p1,p2,k3[,k4,k5,k6...] OpenCV标准顺序",
+  "fx": 1035.2912098657105,
+  "fy": 1038.3336974907158,
+  "cx": 641.4889789856438,
+  "cy": 476.98307400303753,
+  "note": "单目内参/畸变；不含双目标定外参；不含相机-IMU外参或时间偏移。棋盘格/ChArUco照片不能替代IMU激励/同步标定。",
+  "software": "xunjing/calibration/calibrate_phone.py v0.1"
+}

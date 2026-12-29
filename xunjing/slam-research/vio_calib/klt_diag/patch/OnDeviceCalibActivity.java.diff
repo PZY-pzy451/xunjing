@@ -1,0 +1,62 @@
+--- orig/OnDeviceCalibActivity.java	2026-12-29 12:36:47.651341500 +0800
++++ patched/OnDeviceCalibActivity.java	2026-12-29 12:37:24.448764300 +0800
+@@ -69,6 +69,11 @@
+     private static final int KLT_WIN = 21, KLT_MAX_LEVEL = 4;
+     private static final double KLT_RANSAC = 1.5, KLT_MIN_INL = 25, KLT_MAX_ANG = 45.0;
+     private static final int KLT_SWEEPS = 300; private static final double KLT_HUBER = 1.0;
++    // task-63 (v14 optional): gyro magnitude gate (host prototype definition) + B10 soft_l1 scale.
++    // KLT_GATE_DEG=25.0 => g25 (recommended: host CI 24ms/resid .419/p90 1.687/split 1.756);
++    // KLT_GATE_DEG=10.0 => g10 (host CI 29ms/resid .438/split .725/R_err .362); 0 disables gate.
++    private static final double KLT_GATE_DEG = 25.0;
++    private static final String B10_OPTIONS_JSON = "{\"f_scale_rad\":0.002}"; // was "{}" (default 0.02)
+     private static final int VO_PRESET_FALLBACK = 3; // speed-first EuRoC replay preset
+     private final Handler ui = new Handler(Looper.getMainLooper());
+     private final ExecutorService exec = Executors.newSingleThreadExecutor();
+@@ -291,7 +296,7 @@
+                     traj.put("n_frames_csv", d.frames.size()); traj.put("n_processed", kr.processed); traj.put("n_tracking_poses", kr.tum.size());
+                     traj.put("tracking_fraction", kr.processed > 0 ? Math.round(kr.tum.size() * 10000.0 / kr.processed) / 10000.0 : 0);
+                     traj.put("elapsed_ms", kr.elapsedMs); traj.put("avg_ms", kr.avgMs); traj.put("decode_fail", kr.decodeFail);
+-                    traj.put("klt_stats", kr.stats); traj.put("config", new JSONObject().put("width", d.w).put("height", d.h).put("fx", d.fx).put("fy", d.fy).put("cx", d.cx).put("cy", d.cy).put("dist", new JSONArray(d.dist)).put("lags", new JSONArray().put(1).put(2).put(4)).put("nfeat", KLT_NFEAT).put("fb_max", KLT_FB_MAX).put("win", KLT_WIN).put("max_level", KLT_MAX_LEVEL).put("ransac_px", KLT_RANSAC).put("min_inliers", KLT_MIN_INL).put("max_angle_deg", KLT_MAX_ANG).put("sweeps", KLT_SWEEPS).put("huber_deg", KLT_HUBER).put("max_frames", MAX_VO_FRAMES));
++                    traj.put("klt_stats", kr.stats); traj.put("config", new JSONObject().put("width", d.w).put("height", d.h).put("fx", d.fx).put("fy", d.fy).put("cx", d.cx).put("cy", d.cy).put("dist", new JSONArray(d.dist)).put("lags", new JSONArray().put(1).put(2).put(4)).put("nfeat", KLT_NFEAT).put("fb_max", KLT_FB_MAX).put("win", KLT_WIN).put("max_level", KLT_MAX_LEVEL).put("ransac_px", KLT_RANSAC).put("min_inliers", KLT_MIN_INL).put("max_angle_deg", KLT_MAX_ANG).put("sweeps", KLT_SWEEPS).put("huber_deg", KLT_HUBER).put("gyro_gate_deg", KLT_GATE_DEG).put("b10_f_scale_rad", 0.002).put("max_frames", MAX_VO_FRAMES));
+                     traj.put("tum_file", "camera_trajectory_tum_ondevice.txt"); traj.put("tum_layout", "standard TUM: timestamp_sec tx ty tz qx qy qz qw (T_wc); t=0; seconds absolute elapsedRealtime");
+                     if (kr.tum.size() < 30) fails.add("camera_trajectory_insufficient: KLT rows=" + kr.tum.size() + "（processed " + kr.processed + "）— 无法标定");
+                     else if (kr.tum.size() < Math.max(60, (int) (0.5 * kr.processed))) warns.add("camera_trajectory_low_coverage: KLT rows " + kr.tum.size() + "/" + kr.processed);
+@@ -349,7 +354,7 @@
+                     nativeSelf = DynCalibNative.nativeSelfTest();
+                     StringBuilder tumSb = new StringBuilder();
+                     for (TumRow row : tum) { double[] q = OnDeviceHandEye.matToQuat(row.R); tumSb.append(String.format(Locale.US, "%.9f %.9f %.9f %.9f %.9f %.9f %.9f %.9f\n", row.tsNs / 1e9, row.t[0], row.t[1], row.t[2], q[0], q[1], q[2], q[3])); }
+-                    String cj = DynCalibNative.nativeCalibrateFromStrings(tumSb.toString(), readText(new File(s.dir, "imu.csv")), readText(new File(s.dir, "meta.json")), "{}");
++                    String cj = DynCalibNative.nativeCalibrateFromStrings(tumSb.toString(), readText(new File(s.dir, "imu.csv")), readText(new File(s.dir, "meta.json")), B10_OPTIONS_JSON);
+                     cppJson = new JSONObject(cj); cppStatus = cppJson.optString("status", "?");
+                     JSONObject ch = cppJson.optJSONObject("handeye");
+                     if (ch != null && heJava.ok) {
+@@ -551,6 +556,20 @@
+         int frames = Math.min(d.frames.size(), MAX_VO_FRAMES); r.processed = frames;
+         long h = KltRelRotNative.nativeCreate(d.w, d.h, d.fx, d.fy, d.cx, d.cy, d.dist, KLT_LAGS, KLT_NFEAT, KLT_FB_MAX, KLT_WIN, KLT_MAX_LEVEL, KLT_RANSAC, KLT_MIN_INL, KLT_MAX_ANG, KLT_SWEEPS, KLT_HUBER);
+         if (h == 0) throw new IllegalStateException("KLT nativeCreate failed (invalid args)");
++        // task-63: optional gyro magnitude gate (default g25; set KLT_GATE_DEG=10.0 for g10, 0 to disable).
++        // Passes all frame sensor timestamps + session gyro (seconds/rad/s); native computes static bias,
++        // cumulative integral and rejects edges with |angle(R_ess) - |gyro_integral|| > KLT_GATE_DEG degrees.
++        try {
++            long[] allTs = new long[frames];
++            for (int i = 0; i < frames; i++) allTs[i] = d.frames.get(i).tsNs;
++            KltRelRotNative.nativeSetFrameTs(h, allTs);
++            if (KLT_GATE_DEG > 0 && d.gyroT != null && d.gyroT.length > 20 && d.gyro != null) {
++                double[] gx = new double[d.gyroT.length], gy = new double[d.gyroT.length], gz = new double[d.gyroT.length];
++                for (int i = 0; i < d.gyroT.length; i++) { gx[i] = d.gyro[i][0]; gy[i] = d.gyro[i][1]; gz[i] = d.gyro[i][2]; }
++                int gr = KltRelRotNative.nativeSetGyro(h, d.gyroT, gx, gy, gz, KLT_GATE_DEG);
++                Log.i(TAG, "ODC_KLT_GATE requested=" + KLT_GATE_DEG + " ready=" + gr + " gyroN=" + d.gyroT.length);
++            }
++        } catch (Throwable t) { Log.w(TAG, "ODC_KLT_GATE setup failed (gate off): " + t); }
+         BitmapFactory.Options bo = new BitmapFactory.Options(); bo.inPreferredConfig = Bitmap.Config.RGB_565;
+         int[] px = null; byte[] gray = new byte[d.w * d.h]; long[] ts = new long[frames]; int accepted = 0;
+         try {
+@@ -589,7 +608,7 @@
+ 
+     private void writeTumKlt(File dir, List<TumRow> tum, String fname) throws Exception {
+         File tf = new File(dir, fname), tmp = new File(dir, "." + fname + ".tmp");
+-        StringBuilder sb = new StringBuilder("# xunjing v12 on-device KLT relative-rotation trajectory\n# frontend=klt_relrot (ORB corner detect -> KLT subpixel tracking lags 1,2,4 -> essential relative rotation -> robust SO(3) rotation averaging); pure vision, no IMU, no GT\n# standard TUM: timestamp_sec tx ty tz qx qy qz qw; T_wc; t=0 (rotation-only); seconds absolute elapsedRealtime\n");
++        StringBuilder sb = new StringBuilder("# xunjing v14 on-device KLT relative-rotation trajectory (task-63 optional gyro magnitude gate)\n# frontend=klt_relrot (ORB corner detect -> KLT subpixel tracking lags 1,2,4 -> essential relative rotation -> robust SO(3) rotation averaging); gyro magnitude gate deg=" + KLT_GATE_DEG + " (IMU magnitude only; no axes/td); no GT\n# standard TUM: timestamp_sec tx ty tz qx qy qz qw; T_wc; t=0 (rotation-only); seconds absolute elapsedRealtime\n");
+         for (TumRow row : tum) { double[] q = OnDeviceHandEye.matToQuat(row.R); sb.append(String.format(Locale.US, "%.9f %.9f %.9f %.9f %.9f %.9f %.9f %.9f\n", row.tsNs / 1e9, row.t[0], row.t[1], row.t[2], q[0], q[1], q[2], q[3])); }
+         writeText(tmp, sb.toString()); if (tf.exists()) tf.delete(); if (!tmp.renameTo(tf)) { writeText(tf, sb.toString()); tmp.delete(); }
+     }

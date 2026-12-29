@@ -1,0 +1,855 @@
+{
+  "generated_at": "2026-12-27T23:59:40",
+  "dataset": {
+    "name": "EuRoC MAV MH_01_easy",
+    "gt_format": "EuRoC state_groundtruth_estimate0 (body/IMU frame, wxyz quats)",
+    "n_samples": 36382,
+    "t_start_s": 1403636580.8385556,
+    "t_end_s": 1403636762.7435555,
+    "duration_s": 181.90499997138977,
+    "path_length_m": 80.62621184727759,
+    "bounds_min": [
+      -2.784574,
+      -2.052192,
+      -1.274573
+    ],
+    "bounds_max": [
+      4.995819,
+      9.119339,
+      1.172502
+    ]
+  },
+  "evaluation_protocol": {
+    "estimate_frames": "ORB-SLAM3: body frame Twb (SaveTrajectoryEuRoC, IMU_STEREO); VINS-Fusion: body/IMU frame Ps/Rs from vio.csv",
+    "timestamp_match": "nearest GT sample, tolerance 10 ms; estimate timestamps ns -> s",
+    "alignment": "global SE3 Umeyama (no scale) estimated on matched positions; ATE computed after alignment",
+    "headline_metric": "ATE RMSE (m), SE3 aligned",
+    "supplementary": "Sim3 scale diagnostic, rotation error after SE3 alignment, RPE at dt=0.5/1.0 s, time-quartile ATE, overlap-window ATE",
+    "diverged_flag_rule": "ATE RMSE > 1.0 m OR max position error > 5.0 m (heuristic; raw numbers reported regardless)",
+    "caveat": "VINS-Fusion outputs 10 Hz (freq=10 upstream default) and is played at 1x via ROS bag; ORB-SLAM3 runs offline fast-mode (pacing sleep disabled, algorithm unchanged), outputs up to 20 Hz frame poses and saved 3678/3682 frames (first 4 frames before first output; no tracking-lost lines after init; initial map reset once during startup). Coverage/init delays differ slightly; overlap_eval re-aligns each method on the common time window. Runtime wall times are not directly comparable as efficiency (different harnesses)."
+  },
+  "common_window_s": [
+    1403636580.9135554,
+    1403636762.7135556
+  ],
+  "methods": {
+    "orbslam3": {
+      "display_name": "ORB-SLAM3 stereo-inertial",
+      "run": {
+        "method": "ORB-SLAM3 (stereo-inertial, headless, viewer off)",
+        "dataset": "EuRoC MH_01_easy",
+        "start_iso": "2026-12-27T23:54:02+08:00",
+        "end_iso": "2026-12-27T23:58:06+08:00",
+        "wall_seconds": 244.93,
+        "exit_code": 0,
+        "poses_written_frame": 3678,
+        "poses_written_keyframe": 127,
+        "trajectory_raw": "/root/euroc_eval/results/orbslam3/f_MH01.txt",
+        "keyframe_trajectory_raw": "/root/euroc_eval/results/orbslam3/kf_MH01.txt",
+        "config_file": "/root/slam_ws/src/ORB_SLAM3/Examples/Stereo-Inertial/EuRoC.yaml",
+        "run_log": "/root/euroc_eval/logs/run_orbslam3.log",
+        "time_log": "/root/euroc_eval/logs/run_orbslam3_time.log",
+        "status": "completed"
+      },
+      "eval": {
+        "method": "ORB-SLAM3 stereo-inertial",
+        "est_file": "xunjing\\slam-research\\euroc_eval\\results\\orbslam3\\f_MH01.txt",
+        "gt_file": "xunjing\\slam-research\\datasets\\Euroc\\MH_01_easy\\mav0\\state_groundtruth_estimate0\\data.csv",
+        "est_format_detected": "tum",
+        "n_est_poses": 3678,
+        "n_matched": 3638,
+        "match_tolerance_s": 0.01,
+        "est_time_span_s": [
+          1403636580.8635557,
+          1403636762.7135556
+        ],
+        "est_duration_s": 181.84999990463257,
+        "gt_full_span_s": [
+          1403636580.8385556,
+          1403636762.7435555
+        ],
+        "gt_full_duration_s": 181.90499997138977,
+        "first_pose_delay_vs_gt_start_s": 0.02500009536743164,
+        "coverage_fraction_of_gt_duration": 0.9997,
+        "alignment": "SE3 Umeyama (no scale), est -> gt (standard ATE)",
+        "ate_rmse_m": 0.04076120130784303,
+        "ate_mean_m": 0.03804615353314725,
+        "ate_median_m": 0.04144717186947271,
+        "ate_std_m": 0.014627567582844808,
+        "ate_max_m": 0.08489686129299064,
+        "ate_min_m": 0.0050639556560701585,
+        "ate_p95_m": 0.06354843363607579,
+        "ate_fraction_lt_0.1m": 1.0,
+        "ate_fraction_lt_0.2m": 1.0,
+        "ate_fraction_lt_0.5m": 1.0,
+        "late_segment_ate_rmse_m": 0.03035879601940065,
+        "sim3_scale_diagnostic": 1.0082110719859827,
+        "ate_rmse_sim3_m": 0.02075590018933136,
+        "translation_bias_after_se3_m": [
+          -1.0718687558690021e-14,
+          4.0693732666758146e-15,
+          -3.308788097826645e-15
+        ],
+        "rot_rmse_deg": 1.2088212260224438,
+        "rot_mean_deg": 1.101401547477582,
+        "rot_median_deg": 1.139094438658889,
+        "rot_max_deg": 2.7394901147019226,
+        "rot_p95_deg": 2.1212661970607902,
+        "rpe": {
+          "0.1s": {
+            "delta_s": 0.1,
+            "tol_s": 0.03,
+            "n_pairs": 3636,
+            "trans_rmse_m": 0.004895217542389278,
+            "trans_mean_m": 0.003230452242336668,
+            "trans_max_m": 0.030865948231022237,
+            "rot_rmse_deg": 0.02773814455517274,
+            "rot_mean_deg": 0.018048033485501925
+          },
+          "0.5s": {
+            "delta_s": 0.5,
+            "tol_s": 0.03,
+            "n_pairs": 3628,
+            "trans_rmse_m": 0.008771845760080176,
+            "trans_mean_m": 0.006911274341481567,
+            "trans_max_m": 0.04435733424044883,
+            "rot_rmse_deg": 0.05021501065469996,
+            "rot_mean_deg": 0.04054968118567832
+          },
+          "1.0s": {
+            "delta_s": 1.0,
+            "tol_s": 0.03,
+            "n_pairs": 3618,
+            "trans_rmse_m": 0.01337295919446051,
+            "trans_mean_m": 0.010799421074868719,
+            "trans_max_m": 0.053827542945790355,
+            "rot_rmse_deg": 0.07263037347370255,
+            "rot_mean_deg": 0.06298058425651124
+          }
+        },
+        "segments": [
+          {
+            "segment": 1,
+            "t_start": 1403636580.8635557,
+            "t_end": 1403636626.3260555,
+            "n": 910,
+            "ate_rmse_m": 0.04343174935732688,
+            "ate_max_m": 0.05631672858947065
+          },
+          {
+            "segment": 2,
+            "t_start": 1403636626.3260555,
+            "t_end": 1403636671.7885556,
+            "n": 909,
+            "ate_rmse_m": 0.046502711660873004,
+            "ate_max_m": 0.08489686129299064
+          },
+          {
+            "segment": 3,
+            "t_start": 1403636671.7885556,
+            "t_end": 1403636717.2510557,
+            "n": 909,
+            "ate_rmse_m": 0.04093889496036066,
+            "ate_max_m": 0.07115708462301489
+          },
+          {
+            "segment": 4,
+            "t_start": 1403636717.2510557,
+            "t_end": 1403636762.7135556,
+            "n": 910,
+            "ate_rmse_m": 0.03035879601940065,
+            "ate_max_m": 0.048043098405174456
+          }
+        ],
+        "path_length_gt_m": 80.51447030843528,
+        "path_length_est_aligned_m": 80.89856312114648,
+        "gt_bounds_min": [
+          -2.784546,
+          -2.052183,
+          -1.274313
+        ],
+        "gt_bounds_max": [
+          4.99546,
+          9.119273,
+          1.17233
+        ],
+        "est_aligned_bounds_min": [
+          -2.747159357407088,
+          -2.02340473926994,
+          -1.2834776875088434
+        ],
+        "est_aligned_bounds_max": [
+          4.961924380559078,
+          9.063671655252397,
+          1.172108249390799
+        ],
+        "diverged_flag": false,
+        "aligned_tum_file": "xunjing\\slam-research\\euroc_eval\\results\\orbslam3\\orbslam3_mh01_aligned_tum.txt"
+      },
+      "build": {
+        "status": "built_and_ran",
+        "repo": "https://github.com/UZ-SLAMLab/ORB_SLAM3.git",
+        "commit": "4452a3c4ab75b1cde34e5505a36ec3f9edcdc4c4",
+        "commit_date": "2022-02-10",
+        "pangolin": {
+          "tag": "v0.6",
+          "commit": "dd801d244db3a8e27b7fe8020cd751404aa818fd",
+          "status": "built and installed to /usr/local"
+        },
+        "thirdparty": {
+          "DBoW2": "built (libDBoW2.so)",
+          "g2o": "built (libg2o.so)",
+          "Sophus": "header-only INTERFACE target; configure OK; its unit tests intentionally skipped"
+        },
+        "patches": [
+          "patches/orbslam3_opencv42_fastmode.patch"
+        ],
+        "patch_summary": [
+          "CMakeLists.txt: find_package(OpenCV 4.4) -> find_package(OpenCV 4.2) because WSL has OpenCV 4.2.0 (upstream hard requirement was 4.4).",
+          "Examples/Stereo-Inertial/stereo_inertial_euroc.cc: real-time usleep pacing now only active when env ORB_REALTIME is set; default is offline fast mode. Algorithm untouched [this change was never exercised because the build did not finish]."
+        ],
+        "build_command": "ORB_SKIP_DEPS=1 ORB_JOBS=2 ORB_RELEASE_FLAGS='-O2 -DNDEBUG' bash scripts/wsl/03_build_orbslam3.sh  (canonical full script: scripts/wsl/03_build_orbslam3.sh)",
+        "build_exit_code": 0,
+        "objects_compiled_at_stop": null,
+        "objects_total": 28,
+        "objects_compiled": 29,
+        "objects_remaining": [
+          "Optimizer.cc.o",
+          "G2oTypes.cc.o",
+          "CameraModels/Pinhole.cpp.o",
+          "CameraModels/KannalaBrandt8.cpp.o",
+          "OptimizableTypes.cpp.o",
+          "MLPnPsolver.cpp.o",
+          "GeometricTools.cc.o",
+          "TwoViewReconstruction.cc.o",
+          "Config.cc.o",
+          "Settings.cc.o"
+        ],
+        "main_lib_exists": true,
+        "example_binary_exists": true,
+        "stopped_by_timebox": false,
+        "stop_reason": "Lead timebox instruction: after fixing OpenCV4 build issues and the g2o thirdparty path bug, ORB-SLAM3 main library still had 10/28 translation units + link left and had not compiled a runnable binary. Stopped at 23:39-23:40 to avoid further WSL thrash and deliver VINS-Fusion + data results on time; NOT an unresolved compiler error. No ORB-SLAM3 trajectory was produced; no fabricated metrics.",
+        "observations": [
+          "v1 (task-6) stopped at 18/28 library TUs due to lead timebox and WSL 2 vCPU/1.9 GiB swap thrash; not a compile error.",
+          "task-8 resumed from 18/28 objects with make -j1, no cache wipe. First resume attempt OOM-killed Optimizer.cc (exit 2, 'cc1plus Killed') because /swapfile was not active after the WSL distro restart (Swap: 0B). Enabled swapon /swapfile (5 GiB), retried -j1: exit 0 in 389 s, all 28 lib TUs + example built and linked.",
+          "ORB-SLAM3 main library was compiled with -O2 -DNDEBUG instead of upstream -O3 to shorten 2-vCPU build; algorithm untouched.",
+          "Pangolin v0.6 was built from source and installed (/usr/local); g2o + DBoW2 built from Thirdparty; Sophus is header-only (unit tests skipped).",
+          "Runtime: 244.93 s wall, exit 0, 3678 frame poses (of 3682 images; initial 4 frames before first output) + 127 keyframe poses, 1 map; peakt RSS 898 MB; CPU 64% (time -v).",
+          "Initialization log shows one 'Not enough motion for initializing. Reseting...' during startup plus 2 'not enough acceleration'/'not IMU meas' early messages; after reset, final Atlas has 1 map with 127 KFs; no tracking-lost messages; all frames after first saved pose tracked.",
+          "Offline fast mode (ORB_REALTIME unset) skipped real-time usleep pacing; IMU samples injected per frame; viewer hardcoded off in example (bUseViewer=false)."
+        ],
+        "logs": [
+          "logs/build_orbslam3.log",
+          "logs/build_orbslam3_resume.log",
+          "logs/build_orbslam3_resume_console.log",
+          "logs/build_orbslam3_thirdparty.log",
+          "logs/run_orbslam3.log",
+          "logs/run_orbslam3_time.log",
+          "patches/orbslam3_opencv42_fastmode.patch"
+        ],
+        "resume_build_wall_seconds": 389,
+        "resume_command": "bash scripts/wsl/06_resume_orbslam3_build.sh  (make -j1 stereo_inertial_euroc in existing -O2 -DNDEBUG build dir; swap enabled via swapon /swapfile)",
+        "objects_note": "28 library TUs + 1 example TU (stereo_inertial_euroc.cc) = 29 .o files after successful build",
+        "main_lib_path": "/root/slam_ws/src/ORB_SLAM3/lib/libORB_SLAM3.so",
+        "main_lib_bytes": 4704824,
+        "example_binary": "/root/slam_ws/src/ORB_SLAM3/Examples/Stereo-Inertial/stereo_inertial_euroc",
+        "example_binary_bytes": 118408,
+        "run_completed": true,
+        "run_wall_seconds": 244.93,
+        "run_exit_code": 0,
+        "run_poses_frame": 3678,
+        "run_poses_keyframe": 127,
+        "run_log": "logs/run_orbslam3.log",
+        "run_time_log": "logs/run_orbslam3_time.log",
+        "run_meta": "results/orbslam3/run_meta.json",
+        "eval": "results/orbslam3/eval.json"
+      },
+      "status": "completed_ok",
+      "overlap_eval": {
+        "window_s": [
+          1403636580.9135554,
+          1403636762.7135556
+        ],
+        "n_est_poses": 3637,
+        "n_matched": 3637,
+        "match_tolerance_s": 0.01,
+        "est_time_span_s": [
+          1403636580.9135554,
+          1403636762.7135556
+        ],
+        "est_duration_s": 181.80000019073486,
+        "gt_full_span_s": [
+          1403636580.8385556,
+          1403636762.7435555
+        ],
+        "gt_full_duration_s": 181.90499997138977,
+        "first_pose_delay_vs_gt_start_s": 0.07499980926513672,
+        "coverage_fraction_of_gt_duration": 0.99942,
+        "alignment": "SE3 Umeyama (no scale), est -> gt (standard ATE)",
+        "ate_rmse_m": 0.040762754970979226,
+        "ate_mean_m": 0.03804767446049851,
+        "ate_median_m": 0.04146181139923023,
+        "ate_std_m": 0.014627941105022987,
+        "ate_max_m": 0.08488750540575604,
+        "ate_min_m": 0.005061881339635108,
+        "ate_p95_m": 0.06353901396084725,
+        "ate_fraction_lt_0.1m": 1.0,
+        "ate_fraction_lt_0.2m": 1.0,
+        "ate_fraction_lt_0.5m": 1.0,
+        "late_segment_ate_rmse_m": 0.0303612409037628,
+        "sim3_scale_diagnostic": 1.0082117415870653,
+        "ate_rmse_sim3_m": 0.020757809762452024,
+        "translation_bias_after_se3_m": [
+          -1.0148360323967076e-14,
+          4.617758532503325e-15,
+          -3.255087214954054e-15
+        ],
+        "rot_rmse_deg": 1.2089426928378417,
+        "rot_mean_deg": 1.101534320486979,
+        "rot_median_deg": 1.1391631702184382,
+        "rot_max_deg": 2.7395198784418864,
+        "rot_p95_deg": 2.1215075767784715,
+        "rpe": {
+          "0.1s": {
+            "delta_s": 0.1,
+            "tol_s": 0.03,
+            "n_pairs": 3635,
+            "trans_rmse_m": 0.004895519728102493,
+            "trans_mean_m": 0.0032303411262195676,
+            "trans_max_m": 0.030865948231022237,
+            "rot_rmse_deg": 0.027723423240853275,
+            "rot_mean_deg": 0.018036180631829043
+          },
+          "0.5s": {
+            "delta_s": 0.5,
+            "tol_s": 0.03,
+            "n_pairs": 3627,
+            "trans_rmse_m": 0.008769996802289898,
+            "trans_mean_m": 0.006909333879018729,
+            "trans_max_m": 0.04435733424044883,
+            "rot_rmse_deg": 0.050197503059139,
+            "rot_mean_deg": 0.040534854004071696
+          },
+          "1.0s": {
+            "delta_s": 1.0,
+            "tol_s": 0.03,
+            "n_pairs": 3617,
+            "trans_rmse_m": 0.01336963320742543,
+            "trans_mean_m": 0.010796221296691716,
+            "trans_max_m": 0.053827542945790355,
+            "rot_rmse_deg": 0.0726194448958807,
+            "rot_mean_deg": 0.06296897798131659
+          }
+        },
+        "segments": [
+          {
+            "segment": 1,
+            "t_start": 1403636580.9135554,
+            "t_end": 1403636626.3635554,
+            "n": 909,
+            "ate_rmse_m": 0.04345073193863694,
+            "ate_max_m": 0.05632675230434695
+          },
+          {
+            "segment": 2,
+            "t_start": 1403636626.3635554,
+            "t_end": 1403636671.8135555,
+            "n": 909,
+            "ate_rmse_m": 0.04649771978673584,
+            "ate_max_m": 0.08488750540575604
+          },
+          {
+            "segment": 3,
+            "t_start": 1403636671.8135555,
+            "t_end": 1403636717.2635555,
+            "n": 909,
+            "ate_rmse_m": 0.040931816830734026,
+            "ate_max_m": 0.07114799931027117
+          },
+          {
+            "segment": 4,
+            "t_start": 1403636717.2635555,
+            "t_end": 1403636762.7135556,
+            "n": 910,
+            "ate_rmse_m": 0.0303612409037628,
+            "ate_max_m": 0.04805290636936366
+          }
+        ],
+        "path_length_gt_m": 80.47418819347094,
+        "path_length_est_aligned_m": 80.85616603008688,
+        "gt_bounds_min": [
+          -2.784546,
+          -2.052183,
+          -1.274313
+        ],
+        "gt_bounds_max": [
+          4.99546,
+          9.119273,
+          1.17233
+        ],
+        "est_aligned_bounds_min": [
+          -2.747163419286517,
+          -2.023398237049189,
+          -1.2834768328878774
+        ],
+        "est_aligned_bounds_max": [
+          4.9619161654856585,
+          9.06367992908229,
+          1.1721089944935397
+        ],
+        "diverged_flag": false,
+        "aligned_tum_file": "xunjing\\slam-research\\euroc_eval\\results/orbslam3\\overlap_aligned_tum.txt"
+      }
+    },
+    "vins_fusion": {
+      "display_name": "VINS-Fusion stereo+IMU",
+      "run": {
+        "method": "VINS-Fusion (ROS1, stereo + IMU, no loop closure)",
+        "dataset": "EuRoC MH_01_easy",
+        "start_iso": "2026-12-27T23:35:54+08:00",
+        "end_iso": "2026-12-27T23:39:39+08:00",
+        "wall_seconds": 225.38,
+        "bag_play_seconds": 189.48,
+        "bag_play_exit_code": 0,
+        "vins_node_exit_code": 134,
+        "poses_written": 1831,
+        "trajectory_raw": "/root/euroc_eval/results/vins_fusion/vio.csv",
+        "config_file": "/root/euroc_eval/results/vins_fusion/vins_euroc_stereo_imu_mh01.yaml",
+        "node_log": "/root/euroc_eval/logs/run_vins_node.log",
+        "bag_play_log": "/root/euroc_eval/logs/run_vins_bagplay.log",
+        "bag_path": "/root/slam_ws/bags/MH_01_easy_ros1.bag",
+        "status": "completed",
+        "shutdown_abort": true,
+        "node_exit_code": 134,
+        "shutdown_note": "After bag playback (exit 0) and pose drain, vins_node was stopped with SIGINT; it aborted with 'terminate called without an active exception' (exit 134). Upstream rosNodeTest.cpp never joins its sync_thread, so std::thread destructor calls std::terminate at shutdown. All 1831 pose lines were already written/flushed (last pose timestamp 1403636763813555456 == last cam0 frame timestamp), so the saved trajectory is complete; the abort is a shutdown-only bug. vio.csv last line matches last cam0 frame."
+      },
+      "eval": {
+        "method": "VINS-Fusion stereo+IMU",
+        "est_file": "xunjing\\slam-research\\euroc_eval\\results\\vins_fusion\\vio.csv",
+        "gt_file": "xunjing\\slam-research\\datasets\\Euroc\\MH_01_easy\\mav0\\state_groundtruth_estimate0\\data.csv",
+        "est_format_detected": "vins",
+        "n_est_poses": 1831,
+        "n_matched": 1819,
+        "match_tolerance_s": 0.01,
+        "est_time_span_s": [
+          1403636580.9135554,
+          1403636762.7135556
+        ],
+        "est_duration_s": 181.80000019073486,
+        "gt_full_span_s": [
+          1403636580.8385556,
+          1403636762.7435555
+        ],
+        "gt_full_duration_s": 181.90499997138977,
+        "first_pose_delay_vs_gt_start_s": 0.07499980926513672,
+        "coverage_fraction_of_gt_duration": 0.99942,
+        "alignment": "SE3 Umeyama (no scale), est -> gt (standard ATE)",
+        "ate_rmse_m": 0.25238935833478565,
+        "ate_mean_m": 0.2405178166571802,
+        "ate_median_m": 0.25493460342967195,
+        "ate_std_m": 0.07649554281857159,
+        "ate_max_m": 0.37530038051540043,
+        "ate_min_m": 0.07627903766758937,
+        "ate_p95_m": 0.32449127906603253,
+        "ate_fraction_lt_0.1m": 0.035184167124793844,
+        "ate_fraction_lt_0.2m": 0.3402968664101155,
+        "ate_fraction_lt_0.5m": 1.0,
+        "late_segment_ate_rmse_m": 0.2557304023845845,
+        "sim3_scale_diagnostic": 1.0467987436985287,
+        "ate_rmse_sim3_m": 0.1633055565073528,
+        "translation_bias_after_se3_m": [
+          -4.583469392921977e-15,
+          5.2591246366053455e-15,
+          -1.7602436520170155e-16
+        ],
+        "rot_rmse_deg": 2.09645852120176,
+        "rot_mean_deg": 1.911874697797405,
+        "rot_median_deg": 1.765501338311198,
+        "rot_max_deg": 5.755398263818375,
+        "rot_p95_deg": 3.5164672761239038,
+        "rpe": {
+          "0.1s": {
+            "delta_s": 0.1,
+            "tol_s": 0.03,
+            "n_pairs": 1818,
+            "trans_rmse_m": 0.0030804275827804885,
+            "trans_mean_m": 0.0024491767181480774,
+            "trans_max_m": 0.011325084254245055,
+            "rot_rmse_deg": 0.12266876519378608,
+            "rot_mean_deg": 0.04058434640587614
+          },
+          "0.5s": {
+            "delta_s": 0.5,
+            "tol_s": 0.03,
+            "n_pairs": 1814,
+            "trans_rmse_m": 0.013184358521637416,
+            "trans_mean_m": 0.010464536148735767,
+            "trans_max_m": 0.052688584864044506,
+            "rot_rmse_deg": 0.33203807483240677,
+            "rot_mean_deg": 0.14856268746987128
+          },
+          "1.0s": {
+            "delta_s": 1.0,
+            "tol_s": 0.03,
+            "n_pairs": 1809,
+            "trans_rmse_m": 0.023943964085374185,
+            "trans_mean_m": 0.018715636798776917,
+            "trans_max_m": 0.09445797973566271,
+            "rot_rmse_deg": 0.4639248486628833,
+            "rot_mean_deg": 0.2332330336377648
+          }
+        },
+        "segments": [
+          {
+            "segment": 1,
+            "t_start": 1403636580.9135554,
+            "t_end": 1403636626.3635554,
+            "n": 455,
+            "ate_rmse_m": 0.3170221809364792,
+            "ate_max_m": 0.3404058918216652
+          },
+          {
+            "segment": 2,
+            "t_start": 1403636626.3635554,
+            "t_end": 1403636671.8135555,
+            "n": 454,
+            "ate_rmse_m": 0.2082943758410619,
+            "ate_max_m": 0.3228225624536247
+          },
+          {
+            "segment": 3,
+            "t_start": 1403636671.8135555,
+            "t_end": 1403636717.2635555,
+            "n": 455,
+            "ate_rmse_m": 0.21323521773205628,
+            "ate_max_m": 0.37530038051540043
+          },
+          {
+            "segment": 4,
+            "t_start": 1403636717.2635555,
+            "t_end": 1403636762.7135556,
+            "n": 455,
+            "ate_rmse_m": 0.2557304023845845,
+            "ate_max_m": 0.3179428884083865
+          }
+        ],
+        "path_length_gt_m": 80.38998828771415,
+        "path_length_est_aligned_m": 77.6439825875398,
+        "gt_bounds_min": [
+          -2.784055,
+          -2.050996,
+          -1.274096
+        ],
+        "gt_bounds_max": [
+          4.995352,
+          9.119273,
+          1.17233
+        ],
+        "est_aligned_bounds_min": [
+          -2.5272943788335933,
+          -2.01465149945953,
+          -1.0955864196976195
+        ],
+        "est_aligned_bounds_max": [
+          4.931811168776574,
+          8.815919331516852,
+          1.1744653451844322
+        ],
+        "diverged_flag": false,
+        "aligned_tum_file": "xunjing\\slam-research\\euroc_eval\\results\\vins_fusion\\vins_mh01_aligned_tum.txt"
+      },
+      "build": {
+        "status": "built",
+        "repo": "https://github.com/HKUST-Aerial-Robotics/VINS-Fusion.git",
+        "commit": "be55a937a57436548ddfb1bd324bc1e9a9e828e0",
+        "commit_date": "2021-07-26",
+        "build_command": "catkin_make -DCMAKE_BUILD_TYPE=Release -DCATKIN_WHITELIST_PACKAGES=\"camera_models;vins\" -j2 (final successful pass: -j1 to avoid WSL swap thrash)",
+        "build_exit_code": 0,
+        "binaries": [
+          "/root/slam_ws/devel/lib/vins/vins_node",
+          "/root/slam_ws/devel/lib/libcamera_models.so"
+        ],
+        "patches": [
+          "patches/vins_fusion_opencv4.patch"
+        ],
+        "patch_summary": [
+          "camera_models: drop Calibrations executable and calibration-only sources (Chessboard.cc, CameraCalibration.cc) that use removed OpenCV3 C-API constants; VINS itself only needs camera model classes.",
+          "vins_estimator: drop KITTI-only executables kitti_odom_test/kitti_gps_test that use CV_LOAD_IMAGE_GRAYSCALE.",
+          "feature_tracker.cpp: CV_GRAY2RGB -> cv::COLOR_GRAY2RGB."
+        ],
+        "notes": [
+          "First build failed in camera_models/src/chessboard/Chessboard.cc on removed OpenCV3 constants (CV_GRAY2BGR, CV_CALIB_CB_*, ...); fixed by patch above. The initial failed log was overwritten by later attempted logs; the error output is documented in the report and patch.",
+          "Second build only built camera_models because catkin whitelist used the directory name vins_estimator instead of the catkin package name 'vins'; fixed.",
+          "Concurrent VINS + ORB builds on 1.9 GiB RAM caused swap thrash (5 GiB swap full, 54-73% iowait, cc1plus ~10-15% CPU); resolved by serializing and final VINS TUs with -j1. Final build exit 0."
+        ],
+        "logs": [
+          "logs/build_vins.log",
+          "logs/build_vins_console.log",
+          "patches/vins_fusion_opencv4.patch"
+        ]
+      },
+      "status": "completed_ok",
+      "overlap_eval": {
+        "window_s": [
+          1403636580.9135554,
+          1403636762.7135556
+        ],
+        "n_est_poses": 1819,
+        "n_matched": 1819,
+        "match_tolerance_s": 0.01,
+        "est_time_span_s": [
+          1403636580.9135554,
+          1403636762.7135556
+        ],
+        "est_duration_s": 181.80000019073486,
+        "gt_full_span_s": [
+          1403636580.8385556,
+          1403636762.7435555
+        ],
+        "gt_full_duration_s": 181.90499997138977,
+        "first_pose_delay_vs_gt_start_s": 0.07499980926513672,
+        "coverage_fraction_of_gt_duration": 0.99942,
+        "alignment": "SE3 Umeyama (no scale), est -> gt (standard ATE)",
+        "ate_rmse_m": 0.25238935833478565,
+        "ate_mean_m": 0.2405178166571802,
+        "ate_median_m": 0.25493460342967195,
+        "ate_std_m": 0.07649554281857159,
+        "ate_max_m": 0.37530038051540043,
+        "ate_min_m": 0.07627903766758937,
+        "ate_p95_m": 0.32449127906603253,
+        "ate_fraction_lt_0.1m": 0.035184167124793844,
+        "ate_fraction_lt_0.2m": 0.3402968664101155,
+        "ate_fraction_lt_0.5m": 1.0,
+        "late_segment_ate_rmse_m": 0.2557304023845845,
+        "sim3_scale_diagnostic": 1.0467987436985287,
+        "ate_rmse_sim3_m": 0.1633055565073528,
+        "translation_bias_after_se3_m": [
+          -4.583469392921977e-15,
+          5.2591246366053455e-15,
+          -1.7602436520170155e-16
+        ],
+        "rot_rmse_deg": 2.09645852120176,
+        "rot_mean_deg": 1.911874697797405,
+        "rot_median_deg": 1.765501338311198,
+        "rot_max_deg": 5.755398263818375,
+        "rot_p95_deg": 3.5164672761239038,
+        "rpe": {
+          "0.1s": {
+            "delta_s": 0.1,
+            "tol_s": 0.03,
+            "n_pairs": 1818,
+            "trans_rmse_m": 0.0030804275827804885,
+            "trans_mean_m": 0.0024491767181480774,
+            "trans_max_m": 0.011325084254245055,
+            "rot_rmse_deg": 0.12266876519378608,
+            "rot_mean_deg": 0.04058434640587614
+          },
+          "0.5s": {
+            "delta_s": 0.5,
+            "tol_s": 0.03,
+            "n_pairs": 1814,
+            "trans_rmse_m": 0.013184358521637416,
+            "trans_mean_m": 0.010464536148735767,
+            "trans_max_m": 0.052688584864044506,
+            "rot_rmse_deg": 0.33203807483240677,
+            "rot_mean_deg": 0.14856268746987128
+          },
+          "1.0s": {
+            "delta_s": 1.0,
+            "tol_s": 0.03,
+            "n_pairs": 1809,
+            "trans_rmse_m": 0.023943964085374185,
+            "trans_mean_m": 0.018715636798776917,
+            "trans_max_m": 0.09445797973566271,
+            "rot_rmse_deg": 0.4639248486628833,
+            "rot_mean_deg": 0.2332330336377648
+          }
+        },
+        "segments": [
+          {
+            "segment": 1,
+            "t_start": 1403636580.9135554,
+            "t_end": 1403636626.3635554,
+            "n": 455,
+            "ate_rmse_m": 0.3170221809364792,
+            "ate_max_m": 0.3404058918216652
+          },
+          {
+            "segment": 2,
+            "t_start": 1403636626.3635554,
+            "t_end": 1403636671.8135555,
+            "n": 454,
+            "ate_rmse_m": 0.2082943758410619,
+            "ate_max_m": 0.3228225624536247
+          },
+          {
+            "segment": 3,
+            "t_start": 1403636671.8135555,
+            "t_end": 1403636717.2635555,
+            "n": 455,
+            "ate_rmse_m": 0.21323521773205628,
+            "ate_max_m": 0.37530038051540043
+          },
+          {
+            "segment": 4,
+            "t_start": 1403636717.2635555,
+            "t_end": 1403636762.7135556,
+            "n": 455,
+            "ate_rmse_m": 0.2557304023845845,
+            "ate_max_m": 0.3179428884083865
+          }
+        ],
+        "path_length_gt_m": 80.38998828771415,
+        "path_length_est_aligned_m": 77.6439825875398,
+        "gt_bounds_min": [
+          -2.784055,
+          -2.050996,
+          -1.274096
+        ],
+        "gt_bounds_max": [
+          4.995352,
+          9.119273,
+          1.17233
+        ],
+        "est_aligned_bounds_min": [
+          -2.5272943788335933,
+          -2.01465149945953,
+          -1.0955864196976195
+        ],
+        "est_aligned_bounds_max": [
+          4.931811168776574,
+          8.815919331516852,
+          1.1744653451844322
+        ],
+        "diverged_flag": false,
+        "aligned_tum_file": "xunjing\\slam-research\\euroc_eval\\results/vins_fusion\\overlap_aligned_tum.txt"
+      }
+    }
+  },
+  "summary_rows": [
+    {
+      "method": "ORB-SLAM3 stereo-inertial",
+      "status": "completed_ok",
+      "build_status": "built_and_ran",
+      "n_est_poses": 3678,
+      "n_matched": 3638,
+      "coverage_fraction": 0.9997,
+      "first_pose_delay_s": 0.02500009536743164,
+      "ate_rmse_m": 0.04076120130784303,
+      "ate_mean_m": 0.03804615353314725,
+      "ate_median_m": 0.04144717186947271,
+      "ate_std_m": 0.014627567582844808,
+      "ate_max_m": 0.08489686129299064,
+      "ate_p95_m": 0.06354843363607579,
+      "ate_rmse_sim3_m": 0.02075590018933136,
+      "sim3_scale_diagnostic": 1.0082110719859827,
+      "rot_rmse_deg": 1.2088212260224438,
+      "rot_mean_deg": 1.101401547477582,
+      "rot_max_deg": 2.7394901147019226,
+      "rpe_0.5s_trans_rmse_m": 0.008771845760080176,
+      "rpe_0.5s_rot_rmse_deg": 0.05021501065469996,
+      "rpe_1.0s_trans_rmse_m": 0.01337295919446051,
+      "rpe_1.0s_rot_rmse_deg": 0.07263037347370255,
+      "late_quarter_ate_rmse_m": 0.03035879601940065,
+      "path_length_gt_m": 80.51447030843528,
+      "path_length_est_m": 80.89856312114648,
+      "wall_seconds": 244.93,
+      "realtime_factor_x": 0.743,
+      "bag_play_seconds": null,
+      "node_exit_code": 0,
+      "shutdown_abort": false,
+      "diverged_flag": false,
+      "overlap_window_s": "1403636580.91-1403636762.71",
+      "overlap_n_matched": 3637,
+      "overlap_ate_rmse_m": 0.040762754970979226,
+      "overlap_ate_mean_m": 0.03804767446049851,
+      "overlap_ate_max_m": 0.08488750540575604,
+      "overlap_rot_rmse_deg": 1.2089426928378417
+    },
+    {
+      "method": "VINS-Fusion stereo+IMU",
+      "status": "completed_ok",
+      "build_status": "built",
+      "n_est_poses": 1831,
+      "n_matched": 1819,
+      "coverage_fraction": 0.99942,
+      "first_pose_delay_s": 0.07499980926513672,
+      "ate_rmse_m": 0.25238935833478565,
+      "ate_mean_m": 0.2405178166571802,
+      "ate_median_m": 0.25493460342967195,
+      "ate_std_m": 0.07649554281857159,
+      "ate_max_m": 0.37530038051540043,
+      "ate_p95_m": 0.32449127906603253,
+      "ate_rmse_sim3_m": 0.1633055565073528,
+      "sim3_scale_diagnostic": 1.0467987436985287,
+      "rot_rmse_deg": 2.09645852120176,
+      "rot_mean_deg": 1.911874697797405,
+      "rot_max_deg": 5.755398263818375,
+      "rpe_0.5s_trans_rmse_m": 0.013184358521637416,
+      "rpe_0.5s_rot_rmse_deg": 0.33203807483240677,
+      "rpe_1.0s_trans_rmse_m": 0.023943964085374185,
+      "rpe_1.0s_rot_rmse_deg": 0.4639248486628833,
+      "late_quarter_ate_rmse_m": 0.2557304023845845,
+      "path_length_gt_m": 80.38998828771415,
+      "path_length_est_m": 77.6439825875398,
+      "wall_seconds": 225.38,
+      "realtime_factor_x": 0.807,
+      "bag_play_seconds": 189.48,
+      "node_exit_code": 134,
+      "shutdown_abort": true,
+      "diverged_flag": false,
+      "overlap_window_s": "1403636580.91-1403636762.71",
+      "overlap_n_matched": 1819,
+      "overlap_ate_rmse_m": 0.25238935833478565,
+      "overlap_ate_mean_m": 0.2405178166571802,
+      "overlap_ate_max_m": 0.37530038051540043,
+      "overlap_rot_rmse_deg": 2.09645852120176
+    }
+  ],
+  "notes": [
+    "No trajectory was fabricated; all rows are derived from logs/trajectory files produced by the actual binaries in this run.",
+    "ORB-SLAM3 and VINS-Fusion both produce sparse feature maps; neither produces a dense mesh/occupancy map.",
+    "VINS-Fusion: upstream default EuRoC config, stereo+IMU, no loop closure, 10 Hz odometry output (freq=10), 1x ROS bag playback; ORB-SLAM3: upstream EuRoC.yaml, stereo-inertial, offline fast mode (no realtime pacing), 20 Hz frame output, 1 map / 127 KFs; initialized after one reset."
+  ],
+  "comparison": {
+    "ate_rmse_m": {
+      "orbslam3": 0.04076120130784303,
+      "vins_fusion": 0.25238935833478565
+    },
+    "ate_mean_m": {
+      "orbslam3": 0.03804615353314725,
+      "vins_fusion": 0.2405178166571802
+    },
+    "ate_max_m": {
+      "orbslam3": 0.08489686129299064,
+      "vins_fusion": 0.37530038051540043
+    },
+    "rot_rmse_deg": {
+      "orbslam3": 1.2088212260224438,
+      "vins_fusion": 2.09645852120176
+    },
+    "rpe_1s_trans_rmse_m": {
+      "orbslam3": 0.01337295919446051,
+      "vins_fusion": 0.023943964085374185
+    },
+    "coverage_fraction": {
+      "orbslam3": 0.9997,
+      "vins_fusion": 0.99942
+    },
+    "wall_seconds": {
+      "orbslam3": 244.93,
+      "vins_fusion": 225.38
+    },
+    "vins_minus_orbslam3_ate_rmse_m": 0.21162815702694263,
+    "vins_over_orbslam3_ate_rmse_ratio": 6.191901863457159,
+    "overlap_window_s": [
+      1403636580.9135554,
+      1403636762.7135556
+    ],
+    "overlap_ate_rmse_m": {
+      "orbslam3": 0.040762754970979226,
+      "vins_fusion": 0.25238935833478565
+    },
+    "note": "Both runs use the same GT, same 10 ms nearest-neighbour timestamp matching and same SE3 Umeyama alignment (no scale). ORB-SLAM3 ran offline fast-mode at 20 Hz; VINS-Fusion was played at 1x over ROS bag and outputs 10 Hz. wall_seconds include different startup/teardown (VINS includes roscore/bag play/drain and shutdown abort; ORB includes atlas load/shutdown). Overlap-window ATE re-aligns each method on the common time interval only."
+  }
+}

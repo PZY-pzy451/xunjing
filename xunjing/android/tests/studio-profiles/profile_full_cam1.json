@@ -1,0 +1,26 @@
+{
+  "schema": "xunjing.calibration_profile.v1",
+  "profile_id": "sim_full_cam1_v1",
+  "title": "测试档案：相机内参 + 相机-IMU 外参（模拟器测试数据，不是真实标定）",
+  "camera_id": "1",
+  "source": "synthetic emulator test profile (task-14 full-state test) — NOT a real calibration",
+  "calibrated_at": "2026-12-28T04:05:00.000Z",
+  "verified": true,
+  "verification": {"status": "verified", "note": "simulated test profile only; no physical calibration performed"},
+  "intrinsics": {
+    "model": "pinhole",
+    "image_size": [1856, 1392],
+    "K": [[1914.0, 0.0, 928.0], [0.0, 1914.0, 696.0], [0.0, 0.0, 1.0]],
+    "D": [0.0, 0.0, 0.0, 0.0, 0.0]
+  },
+  "extrinsics": {
+    "convention": "p_imu = R * p_cam + t",
+    "frame": "imu_from_camera",
+    "R": [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]],
+    "t": [0.012, -0.025, 0.004],
+    "quaternion_xyzw": [0.0, 0.0, 0.0, 1.0],
+    "timeshift_s": 0.0,
+    "note": "identity rotation + small synthetic translation; test data only"
+  },
+  "note": "FULL state test: valid K/D + valid R/t + timeshift. SYNTHETIC — NOT a real calibration and NOT valid for VIO."
+}

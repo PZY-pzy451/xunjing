@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mirrors XunjingFileProvider roots: external app files (JPEGs, sidecars, IMU, ZIPs),
+     internal files and cache. The provider is exported=false and read-only; sharing uses
+     per-Intent FLAG_GRANT_READ_URI_PERMISSION via ACTION_SEND / ACTION_SEND_MULTIPLE + ClipData. -->
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <external-files-path name="external_files" path="." />
+    <files-path name="internal_files" path="." />
+    <cache-path name="cache" path="." />
+</paths>

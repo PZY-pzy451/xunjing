@@ -1,0 +1,56 @@
+{
+  "task": "task-76 host OpenCV 4.10 alignment: rebuild minimal loop-closure runner against OpenCV 4.10 and run same host600 demo four-piece set vs v17 device (70 loops/267 verified) and host4.2 (27/47)",
+  "date": "2026-12-29",
+  "status": "DONE — version hypothesis CONFIRMED for loop set/counts/cost/scales/GN/rows; TUM numeric-equivalent but SHA differs only by FP rounding (1e-9..4e-9)",
+  "verdict": "YES: with same source (unchanged), same demo four-piece SHA and same seed (12345), linking host against OpenCV 4.10 (instead of system 4.2) changes host from 27 loops/47 verified/cost 2.0304->0.6239/scales .9256,1.7370/TUM 4c522f4b to 70 loops/267 verified/2603 cand/98-95 KFs/95-92-70 graph/cross32-same38/cost 8.994663014->4.219887854/scales 0.935842550,1.877569615/GN18/556 rows/runtime 27.60s. Loop set is IDENTICAL to v17 device 70 loops (overlap 70, 0 diff); cost/scales differ from device by <=3e-9. Host4.2 is the outlier; device 70 is normal OpenCV 4.10 output; not fake loops/not Android port bug. Caveat: corrected TUM SHA is NOT byte-identical to device 0d70305b: host4.10 SHA 2259bbcf..., 556 rows and timestamps identical, 293/556 rows differ only in last printed digit, max abs diff 4.0e-9 (xyz) / 1.0e-9 (quat) -> x86_64 host vs arm64 device floating-point rounding; compare numerically (<=1e-8) or same platform, do NOT require SHA equality or claim TUM 0d70305b reproduced.",
+  "prerequisite_finding": "/opt/opencv-4.10.0-build only had BUILD_LIST=core,imgproc,imgcodecs,dnn (no calib3d/features2d/flann; /opt/opencv-4.10.0 install same; system pkg-config opencv4=4.2.0). Cannot link loop closure to existing 4.10 build. Built private minimal OpenCV 4.10 from /opt/opencv-4.10.0-src/opencv-4.10.0 in /tmp/ocv410_align_build (BUILD_LIST=core,imgproc,flann,features2d,calib3d; Release; shared; tests/apps/python/java off; 2 cores; ~3.3 min; BUILD_EXIT=0), installed /tmp/ocv410_align_install; copied runtime libs to lib410/. Did NOT modify /opt build, system 4.2, source, old results, Android.",
+  "build": {
+    "opencv_version": "4.10.0 (libopencv_*.so.410 / .4.10.0; source /opt/opencv-4.10.0-src/opencv-4.10.0)",
+    "compiler": "GNU 9.4.0",
+    "configure": "cmake -S /opt/opencv-4.10.0-src/opencv-4.10.0 -B /tmp/ocv410_align_build -DCMAKE_BUILD_TYPE=Release -DBUILD_LIST=core,imgproc,flann,features2d,calib3d -DCMAKE_INSTALL_PREFIX=/tmp/ocv410_align_install -DBUILD_TESTS=OFF -DBUILD_PERF_TESTS=OFF -DBUILD_EXAMPLES=OFF -DBUILD_opencv_apps=OFF -DBUILD_opencv_python3=OFF -DBUILD_opencv_java=OFF -DBUILD_opencv_js=OFF -DWITH_OPENCL=OFF -DWITH_IPP=OFF -DWITH_ITT=OFF -DWITH_CUDA=OFF -DWITH_OPENMP=OFF -DBUILD_SHARED_LIBS=ON",
+    "build_cmd": "cmake --build /tmp/ocv410_align_build --target opencv_calib3d -j2; cmake --install /tmp/ocv410_align_build",
+    "runner_cmd": "g++ -O2 -std=c++17 -I ../cpp/include -I /usr/include/eigen3 -I /tmp/ocv410_align_install/include/opencv4 ../host_demo/run_loop_closure_demo.cpp ../cpp/src/mono_vo_loop_closure.cpp -L\"$PWD/lib410\" -Wl,-rpath,'$ORIGIN/lib410' -lopencv_calib3d -lopencv_features2d -lopencv_flann -lopencv_imgproc -lopencv_core -o loop_closure_demo_ocv410",
+    "run_cmd": "./loop_closure_demo_ocv410 ../demo_euroc600 ocv410_run_output",
+    "ldd_opencv": "all five from lib410/: libopencv_calib3d.so.410, features2d.so.410, core.so.410, flann.so.410, imgproc.so.410 (ldd_ocv410.txt; LD_LIBRARY_PATH=$PWD/lib410)",
+    "script": "build_run_ocv410.sh"
+  },
+  "results": {
+    "host_opencv42_reference": {"accepted_loops": 27, "verified_pairs": 47, "candidate_pairs": 2603, "cross_seg": 10, "same_seg": 17, "gn_iterations": 17, "graph": [95, 92, 27], "cost_before": 2.030398884, "cost_after": 0.6239106935, "scales": [0.9255775543, 1.73700953], "corrected_rows": 556, "runtime_ms": 25358.89567, "tum_sha256": "4c522f4ba5a89654c8a6f61d08ce1dddd1d354ca2117df6489377bc920ac3aaa"},
+    "host_opencv410": {"accepted_loops": 70, "verified_pairs": 267, "candidate_pairs": 2603, "loop_db_kfs": 98, "tracked_kfs": 95, "cross_seg": 32, "same_seg": 38, "gn_iterations": 18, "graph_nodes": 95, "odom_edges": 92, "loop_edges": 70, "cost_before": 8.994663014, "cost_after": 4.219887854, "scales": [0.935842550, 1.877569615], "corrected_rows": 556, "runtime_ms": 27596.46359, "tum_sha256": "2259bbcfbbf64f4e6ad7508387782dc5c9c92640c1ac29d39b0044c61c6679bd", "loopclosure_json_sha256": "eff92b6773d44c2a838aaf86737a80340a2518f6f6d0766bb5b24f2dc7202468"},
+    "device_v17_opencv410": {"accepted_loops": 70, "verified_pairs": 267, "candidate_pairs": 2603, "loop_db_kfs": 98, "tracked_kfs": 95, "cross_seg": 32, "same_seg": 38, "gn_iterations": 18, "graph_nodes": 95, "odom_edges": 92, "loop_edges": 70, "cost_before": 8.994663011, "cost_after": 4.219887851, "scales": [0.9358425498, 1.877569614], "corrected_rows": 556, "runtime_ms": 73483.43983, "tum_sha256": "0d70305b7515962f597d3af166947a67be407ce279d903ce297a24aea6c7b422"}
+  },
+  "loop_set_comparison": {
+    "host410_vs_device": {"overlap": 70, "device_only": 0, "host410_only": 0, "identical_loop_set": true},
+    "host410_vs_host42": {"overlap": 16, "host42_only": 11, "host410_only": 54},
+    "device_vs_host42": {"overlap": 16, "host_only": 11, "device_only": 54},
+    "file": "loop_set_comparison.json"
+  },
+  "tum_diff_host410_vs_device": {
+    "device_rows": 556, "host410_rows": 556, "same_row_count": true, "max_abs_time_diff": 0.0,
+    "rows_with_numeric_diff": 293, "max_abs_diff_xyz": 4.0e-9, "max_abs_diff_q": 1.0e-9,
+    "interpretation": "same numerical trajectory within 4e-9; SHA differs due to x86_64 host vs arm64 Android floating-point/compiler rounding. Do NOT claim byte-identical TUM 0d70305b; compare numeric tolerance or same platform.",
+    "file": "tum_diff_host410_vs_device.json"
+  },
+  "conclusion": "OpenCV version hypothesis CONFIRMED: host4.10 reproduces device 70 loops/267 verified/8.994663->4.219888/scales .93584255,1.87756962/GN18/556 rows and identical 70-loop set; host4.2 27/47 is the outlier (OpenCV 4.2-specific reference). Residual TUM SHA difference is only 1e-9..4e-9 FP rounding (293/556 rows); no tuning, no threshold changes, no source changes.",
+  "recommendations": [
+    "Use host OpenCV 4.10 runner (or mark host4.2 values as OpenCV 4.2-specific) for future reference; v17 device 70 loops is correct OpenCV 4.10 output.",
+    "Compare host4.10 TUM vs device TUM numerically (max diff 4e-9) not by SHA; loop set/counts/cost/scales/GN/556 rows are exact cross-platform checks.",
+    "Do NOT tune parameters/lower thresholds to match 27; do NOT revert v17; v17 documentation/addendum already corrected (host_match=false; device 70 actual).",
+    "Optional future: repeat host4.10 run multiple times for determinism; match Android OpenCV build flags/NEON if byte-identical TUM desired; function-level isolation unnecessary since loop set is 70/70 identical."
+  ],
+  "limitations": [
+    "host4.10 is a private minimal x86_64 GCC9.4 build from source, not the Android OpenCV 4.10 SDK build; TUM SHA not byte-identical due to FP rounding",
+    "host4.10 single run (determinism not repeated); device twice same TUM SHA from task-73",
+    "pre-existing /opt/opencv-4.10.0-build lacked calib3d/features2d/flann; private build dirs under /tmp (not delivered; build_run_ocv410.sh recreates)",
+    "no Android changes, no device test, no source/old-result changes; only wrote mono_vo/android_port/opencv410_alignment/"
+  ],
+  "files": {
+    "report": "mono_vo/android_port/opencv410_alignment/OPENCV410_ALIGNMENT_REPORT.md",
+    "summary": "mono_vo/android_port/opencv410_alignment/alignment_summary.json",
+    "runner": "loop_closure_demo_ocv410", "libs": "lib410/", "build_script": "build_run_ocv410.sh",
+    "logs": ["build_ocv410.log", "run_ocv410.log", "ldd_ocv410.txt", "version_probe.txt", "ocv410_sha256.txt"],
+    "outputs": ["ocv410_run_output/trajectory_tum.txt", "ocv410_run_output/loopclosure_cpp.json"],
+    "comparisons": ["loop_set_comparison.json", "tum_diff_host410_vs_device.json", "compare_loops.py", "compare_tums.py"],
+    "device_reference": ["device_reference/device_loopclosure_cpp.json", "device_reference/device_trajectory_tum.txt"]
+  }
+}

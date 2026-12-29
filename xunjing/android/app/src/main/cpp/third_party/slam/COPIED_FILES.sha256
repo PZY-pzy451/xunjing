@@ -1,0 +1,11 @@
+b40334a3d565511d28a90c7fe64eb2e6ef7e9ddbfd1facfbbe5ac4d8366fb522  13582  include\xunjing\slam\engine.hpp
+b2e281ddb66654d7bbbac64ee05da505aa33cf266aba9e22b7fc494d45593d4d  6757  include\xunjing\slam\types.hpp
+d1a09c00edb463292bb395c362c50353d9183f039ee4b92770e685f663316bf9  9485  include\xunjing\slam\math\so3.hpp
+dbb494ab8cf0e7c36c94445cddce1be2df9fa61d869d43a2054876fa12c227ac  15753  include\xunjing\slam\imu\imu_propagation.hpp
+c59392eeefa1775a4d715a1a49889ab4b0b1c130fe15ba33e110aab29acd2d6f  32924  include\xunjing\slam\map\ikd_tree.hpp
+5fa89aed099b60802d975e17f80acf526af4962b4ff9c9a675d2935afcd1b7bd  16652  include\xunjing\slam\fusion\ieskf.hpp
+e7b7e684a5318a69321e5251159314387231f442e4b6bc8369661752e9ec1608  11078  include\xunjing\slam\fusion\point_to_plane.hpp
+d214163cf015e299a6da859c6a2bcc6dcc795d2a2283b8b796dba1d445eb7587  12440  include\xunjing\slam\vision\depth_frontend.hpp
+eb17744f6c95fbe561773dee7a2cae372042cd156045740467f33103e84591b1  2682  include\xunjing\slam\vision\sgbm_stereo.hpp
+3e8ea7d07ae592e8042e276b9577ed3d5d6b836ba180154351bd4a262ec72e80  96286  src\fusion\engine.cpp
+e9a825eff47c705b970afe60a694338dee6e1cfe29da9ab68ba85e9cda993520  3548  src\vision\sgbm_stereo.cpp

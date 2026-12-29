@@ -1,0 +1,72 @@
+{
+ "schema": "xunjing.dense_depth.models/1",
+ "task": "task-25",
+ "generated": "2026-12-28",
+ "models": [
+  {
+   "name": "midas_v21_small",
+   "file": "midas_v21_small.onnx",
+   "bytes": 66764249,
+   "sha256": "2d8c6cb8f415229daf1eb041024208e2608c9f98e17c81cc7c6ecb449c56fd58",
+   "role": "PRIMARY — host + Android OpenCV 4.10 DNN",
+   "license": "MIT (Intel ISL MiDaS)",
+   "license_file": "LICENSE-MiDaS-MIT.txt",
+   "source_url": "https://github.com/isl-org/MiDaS/releases/download/v2_1/model-small.onnx",
+   "source_repo": "https://github.com/isl-org/MiDaS (release v2_1; 'model-small.onnx', MiDaS v2.1 small, input 256x256)",
+   "downloaded": "2026-12-28",
+   "opset": 10,
+   "input": "[1,3,256,256] float32 RGB; resize 256x256 bicubic; /255; ImageNet mean [0.485,0.456,0.406], std [0.229,0.224,0.225]",
+   "output": "[1,256,256] float32 relative inverse depth (disparity-like; higher=closer; arbitrary per-frame scale; NOT metric)",
+   "opencv_4_10_dnn": "verified: readNetFromONNX + forward; 97 Conv, BatchNorm, Resize, Clip ops",
+   "notes": "official MiDaS v2.1 small ONNX; 256x256 fixed input; post: upsample to source res, z_rel=1/max(disp,1e-3)"
+  },
+  {
+   "name": "dav2_small_static518",
+   "file": "depth_anything_v2_small_static518.onnx",
+   "bytes": 99004206,
+   "sha256": "96c9bc32a35f0dc2f50d752c81b0adf951af44e782b41919c061a60d859783ff",
+   "role": "OPTIONAL quality mode — host/offline keyframes (OpenCV 4.10 compatible after static fold; slow)",
+   "license": "Apache-2.0 (Depth Anything V2 Small; onnx-community export)",
+   "license_file": "LICENSE-DepthAnythingV2-Apache2.txt",
+   "source_url": "https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model.onnx",
+   "source_repo": "https://huggingface.co/onnx-community/depth-anything-v2-small (onnx/model.onnx, 99,060,839 B, SHA afb6a5c2…)",
+   "derivation": "static-shape fold of the original dynamic ONNX: set input dims [1,3,518,518], onnx.shape_inference, onnxslim 0.1.101 simplify (1.1 s). Verified static-vs-original ORT output max abs diff 4.41e-5 on frame_000; ORT dynamic/static both 174ms (Windows 32-core, not host latency).",
+   "opset": 14,
+   "input": "[1,3,518,518] float32 RGB; resize 518x518 bicubic; /255; ImageNet mean/std (preprocessor_config: size 518, ensure_multiple_of 14, keep_aspect_ratio)",
+   "output": "[1,518,518] float32 relative inverse depth (higher=closer; empirically Pearson 0.958 vs MiDaS raw on frame_000; arbitrary per-frame scale; NOT metric)",
+   "opencv_4_10_dnn": "original dynamic ONNX FAILS in OpenCV 4.10 (Shape: dynamic 'zero' shapes are not supported); this static518 derivative loads and runs (518x518) in OpenCV 4.10 C++ — verified 1T 1589.6 ms / 2T 1038–1123 ms per frame on host",
+   "notes": "visibly sharper than MiDaS; better VO consistency (median 0.096, Pearson 0.970 on 28 keyframes); 99MB; 19–33x slower than MiDaS on host CPU; only 30 keyframes evaluated"
+  },
+  {
+   "name": "dav2_small_original_dynamic",
+   "file": "depth_anything_v2_small.onnx",
+   "bytes": 99060839,
+   "sha256": "afb6a5c28f3b6bf1618c6e43f02073ef9dfdc70e937502d51603e57b0a1df10c",
+   "role": "original HF export (provenance/ORT only; dynamic shapes not OpenCV 4.10 compatible)",
+   "license": "Apache-2.0",
+   "source_url": "https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model.onnx",
+   "input": "[batch,3,H,W] dynamic, multiples of 14",
+   "output": "[batch,H,14*floor(H/14),14*floor(W/14)]",
+   "notes": "kept for provenance; use static518 with OpenCV 4.10. OpenCV 5.1 Python can load original (not our target runtime)."
+  },
+  {
+   "name": "dav2_small_quantized",
+   "file": "depth_anything_v2_small_quantized.onnx",
+   "bytes": 27258801,
+   "sha256": "fcf51f1b230362b28690bb9d1809bf0431f29cad20534e3f589bd7285547f20d",
+   "role": "NOT validated for Android — ORT-only candidate (27.3MB)",
+   "license": "Apache-2.0",
+   "source_url": "https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model_quantized.onnx",
+   "notes": "contains DynamicQuantizeLinear/ConvInteger/MatMulInteger/Cast/Erf; OpenCV 4.10 DNN does not support these ops (not loaded); requires onnxruntime mobile. Not benchmarked on host/device; do not claim tested."
+  },
+  {
+   "name": "fastdepth",
+   "role": "candidate considered, NOT evaluated",
+   "notes": "No reliable official ONNX obtained within timebox; NYUv2 224x224 metric-depth oriented; not included in comparisons."
+  }
+ ],
+ "reference_config": {
+  "preprocessor_config.json": {"sha256": "03576db3c13dd0471fdf5f5e1428befcb95de063fe699879150b293dc9e0a2c6", "bytes": 461, "source": "onnx-community/depth-anything-v2-small/preprocessor_config.json"},
+  "config.json": {"sha256": "3aee5b9bc4f711ee885c2526d871f0c8c6c8c4b26b8e04253d0167f6a83264f5", "bytes": 38}
+ }
+}

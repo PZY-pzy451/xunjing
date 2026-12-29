@@ -1,0 +1,93 @@
+{
+  "host_opencv42": {
+    "path": "/mnt/d/\u89c6\u89c9\u4ed3\u50a8/xunjing/slam-research/mono_vo/android_port/opencv410_alignment/../demo_euroc600/expected/loopclosure_expected.json",
+    "accepted_loops": 27,
+    "verified_pairs": 47,
+    "candidate_pairs": 2603,
+    "loop_db_kfs": 98,
+    "tracked_kfs": 95,
+    "cross_seg": 10,
+    "same_seg": 17,
+    "gn_iterations": 17,
+    "graph_nodes": 95,
+    "odom_edges": 92,
+    "loop_edges": 27,
+    "cost_before": 2.030398884,
+    "cost_after": 0.6239106935,
+    "segment_alignment_to_ref0_scale": {
+      "0": 1,
+      "1": 0.9255775543,
+      "2": 1.73700953
+    },
+    "runtime_ms": 25358.89567
+  },
+  "device_opencv410": {
+    "path": "/mnt/d/\u89c6\u89c9\u4ed3\u50a8/xunjing/slam-research/mono_vo/android_port/opencv410_alignment/device_reference/device_loopclosure_cpp.json",
+    "accepted_loops": 70,
+    "verified_pairs": 267,
+    "candidate_pairs": 2603,
+    "loop_db_kfs": 98,
+    "tracked_kfs": 95,
+    "cross_seg": 32,
+    "same_seg": 38,
+    "gn_iterations": 18,
+    "graph_nodes": 95,
+    "odom_edges": 92,
+    "loop_edges": 70,
+    "cost_before": 8.994663011,
+    "cost_after": 4.219887851,
+    "segment_alignment_to_ref0_scale": {
+      "0": 1,
+      "1": 0.9358425498,
+      "2": 1.877569614
+    },
+    "runtime_ms": 73483.43983
+  },
+  "device_vs_host": {
+    "overlap": 16,
+    "host_only": 11,
+    "device_only": 54,
+    "device_loops_sha256": "7aafdc756948d103573947fa0376a775524a34698bfe2bc7e14313928d28bf89",
+    "host_loops_sha256": "b3a32a4d4e467446deeac95cf7c7ba3f9b8fe6f4968d56bb74f76ab6fde0b32a"
+  },
+  "host_opencv410": {
+    "path": "/mnt/d/\u89c6\u89c9\u4ed3\u50a8/xunjing/slam-research/mono_vo/android_port/opencv410_alignment/ocv410_run_output/loopclosure_cpp.json",
+    "accepted_loops": 70,
+    "verified_pairs": 267,
+    "candidate_pairs": 2603,
+    "loop_db_kfs": 98,
+    "tracked_kfs": 95,
+    "cross_seg": 32,
+    "same_seg": 38,
+    "gn_iterations": 18,
+    "graph_nodes": 95,
+    "odom_edges": 92,
+    "loop_edges": 70,
+    "cost_before": 8.994663014,
+    "cost_after": 4.219887854,
+    "segment_alignment_to_ref0_scale": {
+      "0": 1,
+      "1": 0.9358425498,
+      "2": 1.877569615
+    },
+    "runtime_ms": 27596.46359
+  },
+  "host410_vs_device": {
+    "overlap": 70,
+    "device_only": 0,
+    "host410_only": 0
+  },
+  "host410_vs_host42": {
+    "overlap": 16,
+    "host42_only": 11,
+    "host410_only": 54
+  },
+  "host410_loops_sha256": "7aafdc756948d103573947fa0376a775524a34698bfe2bc7e14313928d28bf89",
+  "host410_vs_device_identical_loop_set": true,
+  "host410_vs_device_identical_tum_sha": false,
+  "tum_sha256": {
+    "host42": "4c522f4ba5a89654c8a6f61d08ce1dddd1d354ca2117df6489377bc920ac3aaa",
+    "device": "0d70305b7515962f597d3af166947a67be407ce279d903ce297a24aea6c7b422",
+    "host410": "2259bbcfbbf64f4e6ad7508387782dc5c9c92640c1ac29d39b0044c61c6679bd"
+  }
+}

@@ -1,0 +1,420 @@
+{
+  "schema": "xunjing.dense_recon.meta.v1",
+  "schema_version": "1.0",
+  "name": "EuRoC MH01 dense TSDF reconstruction (v4 host)",
+  "source": "EuRoC MH01 120-frame replay + v3.1 mono VO poses (map_20261228_102517)",
+  "depth_source": "task-25 dense_depth raw monocular depth, per-frame RANSAC aligned to VO map points (see depth_alignment.json)",
+  "license_note": "Research prototype; EuRoC data per its license; depth model licenses per task-25 dense_depth",
+  "note": "VO relative units; grayscale EuRoC; monocular depth not GT; TSDF+MC host reconstruction, not on-device",
+  "method": "TSDF volumetric fusion (SDF=depth-z, truncation 4 voxels, running weighted average, weight cap 64) + table-free Marching Cubes (edge crossings + face contour loops) + gradient-oriented smooth normals; host C++17",
+  "units": "VO world relative_unit (monocular arbitrary scale; NOT metres)",
+  "gravity_aligned": false,
+  "metric": false,
+  "intrinsics": {
+    "width": 752,
+    "height": 480,
+    "fx": 458.654,
+    "fy": 457.296,
+    "cx": 367.215,
+    "cy": 248.375,
+    "distortion": "images+depth already undistorted to pinhole (K = these values); VO poses Rwc/twc"
+  },
+  "keyframes_used": 57,
+  "frame_ids": [
+    7,
+    9,
+    11,
+    13,
+    15,
+    17,
+    19,
+    21,
+    23,
+    25,
+    27,
+    29,
+    31,
+    33,
+    35,
+    37,
+    39,
+    41,
+    43,
+    45,
+    47,
+    49,
+    51,
+    53,
+    55,
+    57,
+    59,
+    61,
+    63,
+    65,
+    67,
+    69,
+    71,
+    73,
+    75,
+    77,
+    79,
+    81,
+    83,
+    85,
+    87,
+    89,
+    91,
+    93,
+    95,
+    97,
+    99,
+    101,
+    103,
+    105,
+    107,
+    109,
+    111,
+    113,
+    115,
+    117,
+    119
+  ],
+  "voxel_size_units": 0.27773948,
+  "truncation_units": 1.1109579,
+  "grid": {
+    "nx": 160,
+    "ny": 110,
+    "nz": 134,
+    "origin": [
+      -14.965516,
+      -17.954394,
+      1.2089363
+    ],
+    "roi_min": [
+      -14.965516,
+      -17.954394,
+      1.2089363
+    ],
+    "roi_max": [
+      29.195061,
+      12.328867,
+      38.355481
+    ],
+    "voxel_corner_note": "grid corner (i,j,k) = origin + (i,j,k)*voxel_size"
+  },
+  "min_weight": 3,
+  "depth_max_units": 40,
+  "counts": {
+    "sparse_vo_map_points": 780,
+    "vertices": 42025,
+    "triangles": 70735,
+    "point_cloud_points": 42025,
+    "sign_change_cells": 34608
+  },
+  "colour": {
+    "type": "RGB uint8 per vertex",
+    "note": "EuRoC cam0/images are grayscale; R=G=B from grayscale image in this real run. RGB pipeline supports colour images if available."
+  },
+  "bounds_min": [
+    -14.965516,
+    -17.954393,
+    6.7637258
+  ],
+  "bounds_max": [
+    29.195061,
+    11.76373,
+    38.148285
+  ],
+  "tsdf_stats": {
+    "total_voxels": 2358400,
+    "observed_voxels": 776109,
+    "observed_fraction": 0.32908285,
+    "tsdf_min": -0.9999699,
+    "tsdf_max": 1,
+    "depth_pixels_valid_fraction": 0.97147869,
+    "total_sdf_update_tests": 12112877
+  },
+  "manifold": {
+    "boundary_edges": 11563,
+    "nonmanifold_edges": 40
+  },
+  "timings_ms": {
+    "build_volume": 12.821415,
+    "tsdf_fusion": 3189.5792,
+    "tsdf_mean_frame": 55.045272,
+    "marching_cubes": 27.27706,
+    "export": 457.74243,
+    "preview": 177.13317,
+    "total": 3867.3826
+  },
+  "memory_estimate_mb": {
+    "volume_arrays": 44.98291,
+    "note": "tsdf 4B + weight 4B + color sums 12B per voxel; excludes mesh & preview buffers"
+  },
+  "files": {
+    "mesh_ply": "dense_mesh.ply",
+    "points_ply": "dense_points.ply",
+    "mesh_obj": "dense_mesh.obj",
+    "xmesh": "dense.xmesh",
+    "xmesh_format": "XMESH_FORMAT.md",
+    "previews": [
+      "preview/view_0.png",
+      "preview/view_1.png",
+      "preview/view_2.png",
+      "preview/view_3.png"
+    ],
+    "alignment": "depth_alignment.json"
+  },
+  "xmesh": {
+    "magic": "XMSH",
+    "version": 1,
+    "header_bytes": 64,
+    "vertex_count": 42025,
+    "triangle_count": 70735,
+    "pos_offset": 64,
+    "normal_offset": 504364,
+    "color_offset": 630440,
+    "index_offset": 798540,
+    "flags": 15,
+    "total_bytes": 1647360,
+    "normals": "int8 xyz, decode /127.0",
+    "colors": "RGBA8",
+    "indices": "uint32, 0-based"
+  },
+  "limitations": [
+    "monocular relative scale; no metric/gravity truth",
+    "depth is monocular model output aligned to sparse VO map; not GT depth",
+    "TSDF + MC on monocular depth may show noisy surfaces, holes, floaters and scale/scene drift artifacts",
+    "EuRoC cam0 is grayscale; vertex RGB is grayscale in the real asset",
+    "not validated as metrically accurate; no loop closure correction applied"
+  ],
+  "verification": {
+    "mesh_ply": {
+      "ok": true,
+      "format": "binary_little_endian",
+      "elements": {
+        "vertex": 42025,
+        "face": 70735
+      },
+      "properties": {
+        "vertex": [
+          "float x",
+          "float y",
+          "float z",
+          "float nx",
+          "float ny",
+          "float nz",
+          "uchar red",
+          "uchar green",
+          "uchar blue"
+        ],
+        "face": [
+          "list uchar int vertex_indices"
+        ]
+      },
+      "body_bytes": 2054230,
+      "expected_body_bytes": 2054230
+    },
+    "points_ply": {
+      "ok": true,
+      "format": "binary_little_endian",
+      "elements": {
+        "vertex": 42025
+      },
+      "properties": {
+        "vertex": [
+          "float x",
+          "float y",
+          "float z",
+          "uchar red",
+          "uchar green",
+          "uchar blue"
+        ]
+      },
+      "body_bytes": 630375,
+      "expected_body_bytes": 630375
+    },
+    "xmesh": {
+      "ok": true,
+      "size_bytes": 1647360,
+      "version": 1,
+      "header_bytes": 64,
+      "vertices": 42025,
+      "triangles": 70735,
+      "bounds_min": [
+        -14.965516090393066,
+        -17.95439338684082,
+        6.763725757598877
+      ],
+      "bounds_max": [
+        29.19506072998047,
+        11.7637300491333,
+        38.148284912109375
+      ],
+      "pos_offset": 64,
+      "normal_offset": 504364,
+      "color_offset": 630440,
+      "index_offset": 798540,
+      "flags": 15,
+      "normal_length_mean": 1.0000454187393188,
+      "normal_length_min": 0.9939365983009338,
+      "positions_min": [
+        -14.965516090393066,
+        -17.95439338684082,
+        6.763725757598877
+      ],
+      "positions_max": [
+        29.19506072998047,
+        11.7637300491333,
+        38.148284912109375
+      ],
+      "bounds_match": true,
+      "color_sample_mean_rgb": [
+        91.03740630577038,
+        91.03740630577038,
+        91.03740630577038
+      ]
+    }
+  },
+  "depth_alignment": {
+    "report_file": "depth_alignment.json",
+    "depth_kind": "raw_model_relative",
+    "global_model": "linear",
+    "frames_with_pose_and_depth": 113,
+    "keyframes_used": 57,
+    "summary": {
+      "valid_frames": 113,
+      "mean_inlier_ratio": 0.47932106776340505,
+      "median_inlier_ratio": 0.42930591259640105,
+      "median_of_median_rel_error": 0.0829403068942928,
+      "max_median_rel_error": 0.10602741737255846,
+      "note": "per-frame RANSAC fit of model raw depth -> VO world depth using visible VO map points; no GT used; inlier threshold 0.18 relative"
+    },
+    "roi": {
+      "min": [
+        -14.965516103087994,
+        -17.954393967473095,
+        1.20893626484201
+      ],
+      "max": [
+        29.19506059653436,
+        12.32886695405656,
+        38.3554806773653
+      ],
+      "percentile_low": 1.0,
+      "percentile_high": 99.0,
+      "margin_frac": 0.04,
+      "world_sample_count": 1249246,
+      "world_sample_percentiles": {
+        "p01": [
+          -13.329939188287167,
+          -16.318817052672266,
+          2.844513179642838
+        ],
+        "p50": [
+          0.5090952916411344,
+          0.6205390088725271,
+          16.87299960436082
+        ],
+        "p99": [
+          27.559483681733532,
+          10.693290039255732,
+          36.71990376256447
+        ]
+      }
+    },
+    "slope_note": "per-frame raw->VO depth mapping; see depth_alignment.json frames[] for a,b,RANSAC inliers/median error; no GT was used"
+  },
+  "asset_id": "euroc_mh01_dense_vo01",
+  "generated_utc": "2026-12-28T11:23:35Z",
+  "sparse_comparison": {
+    "sparse_vo_map_points": 780,
+    "dense_vertices": 42025,
+    "dense_triangles": 70735,
+    "dense_points": 42025,
+    "vertex_to_sparse_ratio": 53.87820512820513
+  },
+  "android_notes": {
+    "recommended_primary_format": "dense.xmesh (XMSH v1; see XMESH_FORMAT.md)",
+    "alternate_formats": [
+      "dense_mesh.ply (binary_little_endian; xyz+normals+rgb faces)",
+      "dense_points.ply (xyz+rgb)",
+      "dense_mesh.obj (geometry+normals only)"
+    ],
+    "color_note": "EuRoC cam0 is grayscale; RGB channels are equal grayscale values in this real asset. GlES can render with vertex color + simple Lambert; normals included.",
+    "index_type": "uint32",
+    "units": "VO relative_unit (NOT metres); multiply only if an external scale anchor is provided elsewhere",
+    "not_claim": "monocular depth + TSDF research prototype; not metric/GT-accurate; not real-time on-device reconstruction"
+  },
+  "preview_contact_sheet": "preview/contact_sheet.png",
+  "files_detail": {
+    "dense_mesh.ply": {
+      "bytes": 2054614,
+      "sha256": "33c6a3b9a2b84be2eb1fddcb9b1d292f7cee5e3672c74827db81cf7502499d36"
+    },
+    "dense_points.ply": {
+      "bytes": 630647,
+      "sha256": "a4ea1b19beced6a8a505b636c3bff68745ae297264001bba57ffdb8d9a63c157"
+    },
+    "dense_mesh.obj": {
+      "bytes": 5712068,
+      "sha256": "846e031c8bbe36a394a009aa1e9c8238d0fbd3c33502990afa50a8f6652d8441"
+    },
+    "dense.xmesh": {
+      "bytes": 1647360,
+      "sha256": "aa3099cb56a778f202b43d2495c2832e31383a178e753d71a1e16eb5945363e5"
+    },
+    "depth_alignment.json": {
+      "bytes": 40711,
+      "sha256": "4f7a46fca0cf9d8ecc8de93207e0331eaa02853d2aa091bf3096c927e515f81a"
+    },
+    "XMESH_FORMAT.md": {
+      "bytes": 5759,
+      "sha256": "d8db4b8e3264d44c6a839096387793cf7fad0a28de043e6055f6d70d73d889f4"
+    },
+    "preview/view_0.png": {
+      "bytes": 172525,
+      "sha256": "90c411b49263830402ec47453d3e4bac9208187daa6629f0476314e125f65be7"
+    },
+    "preview/view_1.png": {
+      "bytes": 270401,
+      "sha256": "c1429a55de994f0d504adcc94086de725389027e7b79b2ae6f15b3a6556ebb96"
+    },
+    "preview/view_2.png": {
+      "bytes": 280329,
+      "sha256": "6a7dbf191942271b73f2c2ce267ab4b765a9d8939bb86783abbd4a4803d31290"
+    },
+    "preview/view_3.png": {
+      "bytes": 295190,
+      "sha256": "367f048e935b0a09139a73c08466f040e96c70219051f4ae0e848df550b9934a"
+    },
+    "preview/contact_sheet.png": {
+      "bytes": 1011160,
+      "sha256": "5972c0b914b733b85aa66ff2c5705bab15ab4285245eecb93cbd1a3db77cb8fa"
+    },
+    "preview/keyframe_119.png": {
+      "bytes": 527956,
+      "sha256": "300d1e9eb5dff76b6067e813c1cb1bff7958ff1364d45ff46b25f33023b4c525"
+    },
+    "preview/depth_119.png": {
+      "bytes": 127069,
+      "sha256": "d1ce9930f8ee1ffe50c9cb3320502043dcbad7e7842fabbd51cd5bfd3cdc6e26"
+    },
+    "preview/depth_007.png": {
+      "bytes": 146803,
+      "sha256": "f0fe9413b1487a436e1780ec2bbe4a8b263eee931f6a0f6b43dc7ca26f3d72fd"
+    },
+    "preview/depth_063.png": {
+      "bytes": 109302,
+      "sha256": "22b8257c966dd12992420b5d9b0db8f1f430d712166341b0196e4e7bb4c715b2"
+    },
+    "preview/keyframe_007.png": {
+      "bytes": 539699,
+      "sha256": "b154a1ab5c357a9e1174e68e6ae28e6133f8007af740a0c0ef34f987ac7d77c3"
+    },
+    "preview/keyframe_063.png": {
+      "bytes": 494318,
+      "sha256": "40b2a57d966a057cad3c5f202b7033ade931373d0867006d1b99699f93793ed4"
+    }
+  }
+}

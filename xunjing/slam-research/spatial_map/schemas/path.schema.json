@@ -1,0 +1,152 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "xunjing.spatial.path.v1",
+  "title": "Xunjing A* 2D grid path output",
+  "type": "object",
+  "required": [
+    "schema",
+    "schema_version",
+    "dataset",
+    "reached",
+    "status",
+    "message",
+    "start_world",
+    "goal_world",
+    "start_cell",
+    "goal_cell",
+    "cells",
+    "world_points",
+    "path_length_cells",
+    "path_length_units",
+    "path_length_m",
+    "path_cost",
+    "expanded",
+    "metric",
+    "smoothed_world_points",
+    "smoothed_length_units",
+    "smoothed_length_m",
+    "options"
+  ],
+  "properties": {
+    "schema": {
+      "const": "xunjing.spatial.path.v1"
+    },
+    "schema_version": {
+      "type": "string"
+    },
+    "dataset": {
+      "type": "string"
+    },
+    "note": {
+      "type": "string"
+    },
+    "reached": {
+      "type": "boolean"
+    },
+    "status": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "start_world": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "goal_world": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "start_cell": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "goal_cell": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "cells": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2
+      }
+    },
+    "world_points": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+      }
+    },
+    "path_length_cells": {
+      "type": "number",
+      "minimum": 0.0
+    },
+    "path_length_units": {
+      "type": "number",
+      "minimum": 0.0
+    },
+    "path_length_m": {
+      "type": "number",
+      "minimum": 0.0
+    },
+    "path_cost": {
+      "type": "number",
+      "minimum": 0.0
+    },
+    "expanded": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "metric": {
+      "type": "boolean"
+    },
+    "smoothed_world_points": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+      }
+    },
+    "smoothed_length_units": {
+      "type": "number",
+      "minimum": 0.0
+    },
+    "smoothed_length_m": {
+      "type": "number",
+      "minimum": 0.0
+    },
+    "options": {
+      "type": "object"
+    }
+  }
+}

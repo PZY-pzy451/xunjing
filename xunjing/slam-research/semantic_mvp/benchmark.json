@@ -1,0 +1,2434 @@
+{
+  "schema": "xunjing.semantic.benchmark/1",
+  "generated_utc": "2026-12-28T06:58:02Z",
+  "task": "task-17: lightweight YOLO detector MVP for monocular SLAM semantic map (host CPU benchmark + real labelled accuracy)",
+  "detector_version": "xunjing-yolo/1.0.0",
+  "environment": {
+    "host_windows": {
+      "os": "Windows 11 (10.0.26300), Chinese edition",
+      "cpu_model": "Intel(R) Core(TM) i9-14900KF",
+      "logical_processors": 32,
+      "ram_gb": 31.8,
+      "role": "physical host; irrelevant as a performance claim because the benchmark runs in a 2-vCPU WSL2 VM"
+    },
+    "wsl_guest": {
+      "distro": "Ubuntu 20.04.5 LTS (WSL2, distro Codex-Calib-Noetic-20261109)",
+      "kernel": "",
+      "cpu_model": "Intel(R) Core(TM) i9-14900KF",
+      "logical_cpus_visible": 2,
+      "threads_per_core": 2,
+      "cores_per_socket": 1,
+      "ram_mb": 1904,
+      "swap_mb": 5119,
+      "compiler": "g++ (Ubuntu 9.4.0-1ubuntu1~20.04.2) 9.4.0",
+      "cmake": "cmake version 3.16.3",
+      "opencv": "4.10.0 (source build installed at /opt/opencv-4.10.0; modules core,imgproc,imgcodecs,dnn; Release; shared)",
+      "note": "Ubuntu 20.04 stock OpenCV 4.2.0 cannot parse current Ultralytics YOLOv8 ONNX (empty Resize ROI tensor assertion); a minimal OpenCV 4.10.0 was compiled from source for the host benchmark, matching the Android SDK version 4.10.0."
+    }
+  },
+  "models": {
+    "yolov8n-640.onnx": {
+      "bytes": 12769164,
+      "sha256": "a98024999d33e133969a0081e17c1e810778b6f59974f95543e408a992ccc235",
+      "input_shape": [
+        1,
+        3,
+        640,
+        640
+      ],
+      "output_shape": [
+        1,
+        84,
+        8400
+      ],
+      "opset": [
+        {
+          "domain": "ai.onnx",
+          "version": 12
+        }
+      ],
+      "license": "AGPL-3.0 (Ultralytics)",
+      "derived_from": "models/yolov8n.pt",
+      "export": "imgsz=640, opset=12, simplify=True, dynamic=False, nms=False"
+    },
+    "yolov8n-416.onnx": {
+      "bytes": 12710912,
+      "sha256": "9c9eb91c9871a5fa2925b9fbd6c8ae90f599867fb48f83d3170e600d9e3a3d1f",
+      "input_shape": [
+        1,
+        3,
+        416,
+        416
+      ],
+      "output_shape": [
+        1,
+        84,
+        3549
+      ],
+      "opset": [
+        {
+          "domain": "ai.onnx",
+          "version": 12
+        }
+      ],
+      "license": "AGPL-3.0 (Ultralytics)",
+      "derived_from": "models/yolov8n.pt",
+      "export": "imgsz=416, opset=12, simplify=True, dynamic=False, nms=False"
+    },
+    "yolov8n-320.onnx": {
+      "bytes": 12693522,
+      "sha256": "dba1a59075c213b1839e718626cc9776b28aac4679b6d3a553507662f0ad90cc",
+      "input_shape": [
+        1,
+        3,
+        320,
+        320
+      ],
+      "output_shape": [
+        1,
+        84,
+        2100
+      ],
+      "opset": [
+        {
+          "domain": "ai.onnx",
+          "version": 12
+        }
+      ],
+      "license": "AGPL-3.0 (Ultralytics)",
+      "derived_from": "models/yolov8n.pt",
+      "export": "imgsz=320, opset=12, simplify=True, dynamic=False, nms=False"
+    },
+    "yolo11n-320.onnx": {
+      "bytes": 10577272,
+      "sha256": "c044e26e893f32474b30a23fe90183a51e166a2eac5748fe8bca5be3ab904f51",
+      "input_shape": [
+        1,
+        3,
+        320,
+        320
+      ],
+      "output_shape": [
+        1,
+        84,
+        2100
+      ],
+      "opset": [
+        {
+          "domain": "ai.onnx",
+          "version": 12
+        }
+      ],
+      "license": "AGPL-3.0 (Ultralytics)",
+      "derived_from": "models/yolo11n.pt",
+      "export": "imgsz=320, opset=12, simplify=True, dynamic=False, nms=False"
+    }
+  },
+  "license_and_provenance": {
+    "weights": {
+      "yolov8n.pt": {
+        "path": "models\\yolov8n.pt",
+        "bytes": 6549796,
+        "sha256": "f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36",
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8n.pt",
+        "license": "AGPL-3.0 (Ultralytics)"
+      },
+      "yolo11n.pt": {
+        "path": "models\\yolo11n.pt",
+        "bytes": 5613764,
+        "sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.pt",
+        "license": "AGPL-3.0 (Ultralytics)"
+      }
+    },
+    "license_summary": {
+      "yolo_weights_and_onnx": "Ultralytics YOLOv8n is licensed AGPL-3.0. Redistributing it inside an app (including as an asset) triggers AGPL-3.0 source-availability obligations for the combined work unless an Ultralytics Enterprise license is obtained. Confirm legal policy before store/commercial distribution. This research MVP includes the license notice and source in-repo.",
+      "detector_code": "Original xunjing semantic_mvp code (C++17 + Python scripts), provided as project source; no third-party detector code copied.",
+      "dataset": "COCO128 bundle README declares GPL-3.0; COCO val2017 annotations CC BY 4.0; COCO images are Flickr images with per-image licenses. Datasets are evaluation-only and should not be shipped in the APK."
+    },
+    "upstream": {
+      "ultralytics_package": "8.4.264",
+      "torch": "2.16.0",
+      "onnx": "1.24.0",
+      "onnxslim": "0.1.101",
+      "onnxruntime": "1.32.0",
+      "export_command": "python scripts/export_models.py --weights models/yolov8n.pt --sizes 640 416 320 --opset 12",
+      "yolo11n_export_command": "python scripts/export_models.py --weights models/yolo11n.pt --sizes 320 --opset 12",
+      "export_settings": {
+        "simplify": true,
+        "dynamic": false,
+        "batch": 1,
+        "half": false,
+        "nms": false,
+        "opset": 12
+      }
+    },
+    "sources": {
+      "weights": {
+        "yolov8n.pt": {
+          "url": "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8n.pt",
+          "license": "AGPL-3.0 (Ultralytics)"
+        },
+        "yolo11n.pt": {
+          "url": "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.pt",
+          "license": "AGPL-3.0 (Ultralytics)"
+        }
+      },
+      "samples": {
+        "bus.jpg": {
+          "url": "https://raw.githubusercontent.com/ultralytics/ultralytics/main/ultralytics/assets/bus.jpg",
+          "origin": "COCO val2017 / Ultralytics example image"
+        },
+        "zidane.jpg": {
+          "url": "https://raw.githubusercontent.com/ultralytics/ultralytics/main/ultralytics/assets/zidane.jpg",
+          "origin": "Ultralytics example image (Zidane & Ronaldo)"
+        }
+      },
+      "datasets": {
+        "coco128": {
+          "url": "https://github.com/ultralytics/assets/releases/download/v0.0.0/coco128.zip",
+          "license": "GPL-3.0 per bundle README; images are COCO train2017 (Flickr, various CC licenses)",
+          "note": "COCO128 images come from COCO train2017, i.e. seen during pretraining: AP on it is optimistic, not a held-out estimate."
+        },
+        "coco_val2017_mini_256": {
+          "url": "http://images.cocodataset.org/zips/val2017.zip + http://images.cocodataset.org/annotations/annotations_trainval2017.zip",
+          "license": "COCO annotations CC BY 4.0; images Flickr with per-image CC licenses",
+          "note": "First 256 sorted val2017 images; clean held-out subset."
+        }
+      }
+    }
+  },
+  "tests": {
+    "pass": 93,
+    "fail": 0,
+    "log": "results/test_yolo.log"
+  },
+  "latency": {
+    "640": {
+      "threads_1": {
+        "raw_file": "results/bench_640_t1.json",
+        "threads": 1,
+        "warmup": 8,
+        "iters": 60,
+        "images": [
+          "samples/bus.jpg",
+          "samples/zidane.jpg"
+        ],
+        "aggregate": {
+          "samples": 120,
+          "latency_ms": {
+            "mean": 91.933,
+            "median": 91.57,
+            "p90": 98.241,
+            "p95": 99.947,
+            "min": 84.847,
+            "max": 105.003,
+            "stddev": 4.522
+          },
+          "fps_mean": 10.877,
+          "fps_median": 10.921,
+          "stage_mean_ms": {
+            "preprocess": 1.768,
+            "forward": 89.757,
+            "postprocess": 0.406,
+            "total": 91.933
+          }
+        },
+        "per_image": [
+          {
+            "file": "samples/bus.jpg",
+            "width": 810,
+            "height": 1080,
+            "latency_ms": {
+              "mean": 94.99,
+              "median": 94.082,
+              "p90": 100.031,
+              "p95": 102.908,
+              "min": 90.214,
+              "max": 105.003,
+              "stddev": 3.756
+            },
+            "fps_mean": 10.527,
+            "fps_median": 10.629,
+            "stage_mean_ms": {
+              "preprocess": 1.839,
+              "forward": 92.727,
+              "postprocess": 0.42,
+              "total": 94.99
+            },
+            "detections_count": 5,
+            "top_detections": [
+              [
+                "person",
+                0.89,
+                0
+              ],
+              [
+                "person",
+                0.883,
+                0
+              ],
+              [
+                "person",
+                0.878,
+                0
+              ],
+              [
+                "bus",
+                0.843,
+                5
+              ],
+              [
+                "person",
+                0.436,
+                0
+              ]
+            ]
+          },
+          {
+            "file": "samples/zidane.jpg",
+            "width": 1280,
+            "height": 720,
+            "latency_ms": {
+              "mean": 88.877,
+              "median": 88.494,
+              "p90": 92.91,
+              "p95": 93.765,
+              "min": 84.847,
+              "max": 95.977,
+              "stddev": 2.848
+            },
+            "fps_mean": 11.251,
+            "fps_median": 11.3,
+            "stage_mean_ms": {
+              "preprocess": 1.697,
+              "forward": 86.786,
+              "postprocess": 0.391,
+              "total": 88.877
+            },
+            "detections_count": 3,
+            "top_detections": [
+              [
+                "person",
+                0.827,
+                0
+              ],
+              [
+                "person",
+                0.825,
+                0
+              ],
+              [
+                "tie",
+                0.278,
+                27
+              ]
+            ]
+          }
+        ],
+        "load_ms": 60.284,
+        "opencv_version": "4.10.0",
+        "cpu_count_visible": 2
+      },
+      "threads_2": {
+        "raw_file": "results/bench_640_t2.json",
+        "threads": 2,
+        "warmup": 8,
+        "iters": 60,
+        "images": [
+          "samples/bus.jpg",
+          "samples/zidane.jpg"
+        ],
+        "aggregate": {
+          "samples": 120,
+          "latency_ms": {
+            "mean": 62.738,
+            "median": 61.576,
+            "p90": 77.396,
+            "p95": 80.151,
+            "min": 47.465,
+            "max": 85.62,
+            "stddev": 10.488
+          },
+          "fps_mean": 15.939,
+          "fps_median": 16.24,
+          "stage_mean_ms": {
+            "preprocess": 1.559,
+            "forward": 60.76,
+            "postprocess": 0.416,
+            "total": 62.738
+          }
+        },
+        "per_image": [
+          {
+            "file": "samples/bus.jpg",
+            "width": 810,
+            "height": 1080,
+            "latency_ms": {
+              "mean": 66.558,
+              "median": 63.624,
+              "p90": 78.847,
+              "p95": 81.099,
+              "min": 52.929,
+              "max": 85.62,
+              "stddev": 8.286
+            },
+            "fps_mean": 15.025,
+            "fps_median": 15.717,
+            "stage_mean_ms": {
+              "preprocess": 1.683,
+              "forward": 64.422,
+              "postprocess": 0.451,
+              "total": 66.558
+            },
+            "detections_count": 5,
+            "top_detections": [
+              [
+                "person",
+                0.89,
+                0
+              ],
+              [
+                "person",
+                0.883,
+                0
+              ],
+              [
+                "person",
+                0.878,
+                0
+              ],
+              [
+                "bus",
+                0.843,
+                5
+              ],
+              [
+                "person",
+                0.436,
+                0
+              ]
+            ]
+          },
+          {
+            "file": "samples/zidane.jpg",
+            "width": 1280,
+            "height": 720,
+            "latency_ms": {
+              "mean": 58.918,
+              "median": 56.892,
+              "p90": 75.656,
+              "p95": 76.673,
+              "min": 47.465,
+              "max": 82.577,
+              "stddev": 11.052
+            },
+            "fps_mean": 16.973,
+            "fps_median": 17.577,
+            "stage_mean_ms": {
+              "preprocess": 1.436,
+              "forward": 57.099,
+              "postprocess": 0.381,
+              "total": 58.918
+            },
+            "detections_count": 3,
+            "top_detections": [
+              [
+                "person",
+                0.827,
+                0
+              ],
+              [
+                "person",
+                0.825,
+                0
+              ],
+              [
+                "tie",
+                0.278,
+                27
+              ]
+            ]
+          }
+        ],
+        "load_ms": 51.057,
+        "opencv_version": "4.10.0",
+        "cpu_count_visible": 2
+      }
+    },
+    "416": {
+      "threads_1": {
+        "raw_file": "results/bench_416_t1.json",
+        "threads": 1,
+        "warmup": 8,
+        "iters": 60,
+        "images": [
+          "samples/bus.jpg",
+          "samples/zidane.jpg"
+        ],
+        "aggregate": {
+          "samples": 120,
+          "latency_ms": {
+            "mean": 39.429,
+            "median": 39.65,
+            "p90": 41.044,
+            "p95": 41.673,
+            "min": 37.343,
+            "max": 47.549,
+            "stddev": 1.706
+          },
+          "fps_mean": 25.362,
+          "fps_median": 25.221,
+          "stage_mean_ms": {
+            "preprocess": 0.723,
+            "forward": 38.535,
+            "postprocess": 0.169,
+            "total": 39.429
+          }
+        },
+        "per_image": [
+          {
+            "file": "samples/bus.jpg",
+            "width": 810,
+            "height": 1080,
+            "latency_ms": {
+              "mean": 40.709,
+              "median": 40.451,
+              "p90": 41.592,
+              "p95": 42.32,
+              "min": 39.572,
+              "max": 45.317,
+              "stddev": 0.971
+            },
+            "fps_mean": 24.565,
+            "fps_median": 24.721,
+            "stage_mean_ms": {
+              "preprocess": 0.744,
+              "forward": 39.786,
+              "postprocess": 0.177,
+              "total": 40.709
+            },
+            "detections_count": 5,
+            "top_detections": [
+              [
+                "person",
+                0.884,
+                0
+              ],
+              [
+                "bus",
+                0.854,
+                5
+              ],
+              [
+                "person",
+                0.759,
+                0
+              ],
+              [
+                "person",
+                0.708,
+                0
+              ],
+              [
+                "person",
+                0.292,
+                0
+              ]
+            ]
+          },
+          {
+            "file": "samples/zidane.jpg",
+            "width": 1280,
+            "height": 720,
+            "latency_ms": {
+              "mean": 38.148,
+              "median": 37.954,
+              "p90": 38.578,
+              "p95": 38.627,
+              "min": 37.343,
+              "max": 47.549,
+              "stddev": 1.266
+            },
+            "fps_mean": 26.213,
+            "fps_median": 26.348,
+            "stage_mean_ms": {
+              "preprocess": 0.702,
+              "forward": 37.284,
+              "postprocess": 0.16,
+              "total": 38.148
+            },
+            "detections_count": 4,
+            "top_detections": [
+              [
+                "person",
+                0.908,
+                0
+              ],
+              [
+                "person",
+                0.784,
+                0
+              ],
+              [
+                "person",
+                0.312,
+                0
+              ],
+              [
+                "tie",
+                0.288,
+                27
+              ]
+            ]
+          }
+        ],
+        "load_ms": 48.422,
+        "opencv_version": "4.10.0",
+        "cpu_count_visible": 2
+      },
+      "threads_2": {
+        "raw_file": "results/bench_416_t2.json",
+        "threads": 2,
+        "warmup": 8,
+        "iters": 60,
+        "images": [
+          "samples/bus.jpg",
+          "samples/zidane.jpg"
+        ],
+        "aggregate": {
+          "samples": 120,
+          "latency_ms": {
+            "mean": 23.094,
+            "median": 22.889,
+            "p90": 24.136,
+            "p95": 26.063,
+            "min": 21.637,
+            "max": 28.503,
+            "stddev": 1.242
+          },
+          "fps_mean": 43.302,
+          "fps_median": 43.69,
+          "stage_mean_ms": {
+            "preprocess": 0.642,
+            "forward": 22.281,
+            "postprocess": 0.169,
+            "total": 23.094
+          }
+        },
+        "per_image": [
+          {
+            "file": "samples/bus.jpg",
+            "width": 810,
+            "height": 1080,
+            "latency_ms": {
+              "mean": 23.687,
+              "median": 23.3,
+              "p90": 24.718,
+              "p95": 26.411,
+              "min": 22.622,
+              "max": 28.503,
+              "stddev": 1.159
+            },
+            "fps_mean": 42.218,
+            "fps_median": 42.918,
+            "stage_mean_ms": {
+              "preprocess": 0.64,
+              "forward": 22.867,
+              "postprocess": 0.178,
+              "total": 23.687
+            },
+            "detections_count": 5,
+            "top_detections": [
+              [
+                "person",
+                0.884,
+                0
+              ],
+              [
+                "bus",
+                0.854,
+                5
+              ],
+              [
+                "person",
+                0.759,
+                0
+              ],
+              [
+                "person",
+                0.708,
+                0
+              ],
+              [
+                "person",
+                0.292,
+                0
+              ]
+            ]
+          },
+          {
+            "file": "samples/zidane.jpg",
+            "width": 1280,
+            "height": 720,
+            "latency_ms": {
+              "mean": 22.501,
+              "median": 22.259,
+              "p90": 22.8,
+              "p95": 24.4,
+              "min": 21.637,
+              "max": 27.655,
+              "stddev": 1.018
+            },
+            "fps_mean": 44.443,
+            "fps_median": 44.926,
+            "stage_mean_ms": {
+              "preprocess": 0.643,
+              "forward": 21.695,
+              "postprocess": 0.161,
+              "total": 22.501
+            },
+            "detections_count": 4,
+            "top_detections": [
+              [
+                "person",
+                0.908,
+                0
+              ],
+              [
+                "person",
+                0.784,
+                0
+              ],
+              [
+                "person",
+                0.312,
+                0
+              ],
+              [
+                "tie",
+                0.288,
+                27
+              ]
+            ]
+          }
+        ],
+        "load_ms": 50.909,
+        "opencv_version": "4.10.0",
+        "cpu_count_visible": 2
+      }
+    },
+    "320": {
+      "threads_1": {
+        "raw_file": "results/bench_320_t1.json",
+        "threads": 1,
+        "warmup": 8,
+        "iters": 60,
+        "images": [
+          "samples/bus.jpg",
+          "samples/zidane.jpg"
+        ],
+        "aggregate": {
+          "samples": 120,
+          "latency_ms": {
+            "mean": 24.516,
+            "median": 24.633,
+            "p90": 25.725,
+            "p95": 25.967,
+            "min": 23.052,
+            "max": 27.053,
+            "stddev": 0.986
+          },
+          "fps_mean": 40.79,
+          "fps_median": 40.597,
+          "stage_mean_ms": {
+            "preprocess": 0.442,
+            "forward": 23.968,
+            "postprocess": 0.103,
+            "total": 24.516
+          }
+        },
+        "per_image": [
+          {
+            "file": "samples/bus.jpg",
+            "width": 810,
+            "height": 1080,
+            "latency_ms": {
+              "mean": 25.38,
+              "median": 25.394,
+              "p90": 25.953,
+              "p95": 25.985,
+              "min": 24.602,
+              "max": 26.314,
+              "stddev": 0.424
+            },
+            "fps_mean": 39.402,
+            "fps_median": 39.379,
+            "stage_mean_ms": {
+              "preprocess": 0.459,
+              "forward": 24.81,
+              "postprocess": 0.109,
+              "total": 25.38
+            },
+            "detections_count": 4,
+            "top_detections": [
+              [
+                "person",
+                0.846,
+                0
+              ],
+              [
+                "bus",
+                0.836,
+                5
+              ],
+              [
+                "person",
+                0.753,
+                0
+              ],
+              [
+                "person",
+                0.687,
+                0
+              ]
+            ]
+          },
+          {
+            "file": "samples/zidane.jpg",
+            "width": 1280,
+            "height": 720,
+            "latency_ms": {
+              "mean": 23.652,
+              "median": 23.607,
+              "p90": 23.938,
+              "p95": 24.033,
+              "min": 23.052,
+              "max": 27.053,
+              "stddev": 0.52
+            },
+            "fps_mean": 42.28,
+            "fps_median": 42.361,
+            "stage_mean_ms": {
+              "preprocess": 0.425,
+              "forward": 23.127,
+              "postprocess": 0.097,
+              "total": 23.652
+            },
+            "detections_count": 2,
+            "top_detections": [
+              [
+                "person",
+                0.816,
+                0
+              ],
+              [
+                "person",
+                0.796,
+                0
+              ]
+            ]
+          }
+        ],
+        "load_ms": 49.963,
+        "opencv_version": "4.10.0",
+        "cpu_count_visible": 2
+      },
+      "threads_2": {
+        "raw_file": "results/bench_320_t2.json",
+        "threads": 2,
+        "warmup": 8,
+        "iters": 60,
+        "images": [
+          "samples/bus.jpg",
+          "samples/zidane.jpg"
+        ],
+        "aggregate": {
+          "samples": 120,
+          "latency_ms": {
+            "mean": 14.275,
+            "median": 14.083,
+            "p90": 15.147,
+            "p95": 17.1,
+            "min": 13.241,
+            "max": 19.828,
+            "stddev": 1.08
+          },
+          "fps_mean": 70.054,
+          "fps_median": 71.007,
+          "stage_mean_ms": {
+            "preprocess": 0.395,
+            "forward": 13.776,
+            "postprocess": 0.102,
+            "total": 14.275
+          }
+        },
+        "per_image": [
+          {
+            "file": "samples/bus.jpg",
+            "width": 810,
+            "height": 1080,
+            "latency_ms": {
+              "mean": 14.666,
+              "median": 14.357,
+              "p90": 15.669,
+              "p95": 17.206,
+              "min": 13.933,
+              "max": 17.565,
+              "stddev": 0.896
+            },
+            "fps_mean": 68.187,
+            "fps_median": 69.653,
+            "stage_mean_ms": {
+              "preprocess": 0.423,
+              "forward": 14.134,
+              "postprocess": 0.107,
+              "total": 14.666
+            },
+            "detections_count": 4,
+            "top_detections": [
+              [
+                "person",
+                0.846,
+                0
+              ],
+              [
+                "bus",
+                0.836,
+                5
+              ],
+              [
+                "person",
+                0.753,
+                0
+              ],
+              [
+                "person",
+                0.687,
+                0
+              ]
+            ]
+          },
+          {
+            "file": "samples/zidane.jpg",
+            "width": 1280,
+            "height": 720,
+            "latency_ms": {
+              "mean": 13.884,
+              "median": 13.619,
+              "p90": 14.108,
+              "p95": 15.663,
+              "min": 13.241,
+              "max": 19.828,
+              "stddev": 1.106
+            },
+            "fps_mean": 72.027,
+            "fps_median": 73.428,
+            "stage_mean_ms": {
+              "preprocess": 0.366,
+              "forward": 13.419,
+              "postprocess": 0.098,
+              "total": 13.884
+            },
+            "detections_count": 2,
+            "top_detections": [
+              [
+                "person",
+                0.816,
+                0
+              ],
+              [
+                "person",
+                0.796,
+                0
+              ]
+            ]
+          }
+        ],
+        "load_ms": 50.466,
+        "opencv_version": "4.10.0",
+        "cpu_count_visible": 2
+      }
+    }
+  },
+  "accuracy": {
+    "coco128": {
+      "640": {
+        "raw_file": "results/coco128_dets_640.json",
+        "metrics_file": "results/coco128_metrics_640.json",
+        "num_images": 128,
+        "num_gt_boxes": 929,
+        "num_gt_classes_present": 71,
+        "num_raw_detections": 17515,
+        "map50": 0.593332,
+        "map50_95": 0.444114,
+        "map50_over_80": 0.526582,
+        "map50_95_over_80": 0.394151,
+        "operating_points": {
+          "0.25": {
+            "conf_threshold": 0.25,
+            "iou_threshold": 0.5,
+            "tp": 463,
+            "fp": 186,
+            "fn": 466,
+            "precision": 0.71341,
+            "recall": 0.49839,
+            "f1": 0.58682
+          },
+          "0.35": {
+            "conf_threshold": 0.35,
+            "iou_threshold": 0.5,
+            "tp": 413,
+            "fp": 95,
+            "fn": 516,
+            "precision": 0.81299,
+            "recall": 0.44456,
+            "f1": 0.57481
+          },
+          "0.50": {
+            "conf_threshold": 0.5,
+            "iou_threshold": 0.5,
+            "tp": 335,
+            "fp": 47,
+            "fn": 594,
+            "precision": 0.87696,
+            "recall": 0.3606,
+            "f1": 0.51106
+          }
+        },
+        "worst_classes_ap50": [
+          {
+            "class": "mouse",
+            "gt": 2,
+            "ap50": 0.0
+          },
+          {
+            "class": "scissors",
+            "gt": 1,
+            "ap50": 0.0
+          },
+          {
+            "class": "laptop",
+            "gt": 3,
+            "ap50": 0.061027
+          },
+          {
+            "class": "banana",
+            "gt": 1,
+            "ap50": 0.090009
+          },
+          {
+            "class": "cell phone",
+            "gt": 8,
+            "ap50": 0.118907
+          }
+        ],
+        "best_classes_ap50": [
+          {
+            "class": "cat",
+            "gt": 4,
+            "ap50": 0.990099
+          },
+          {
+            "class": "horse",
+            "gt": 2,
+            "ap50": 0.990099
+          },
+          {
+            "class": "bear",
+            "gt": 1,
+            "ap50": 0.990099
+          },
+          {
+            "class": "zebra",
+            "gt": 4,
+            "ap50": 0.990099
+          },
+          {
+            "class": "skis",
+            "gt": 1,
+            "ap50": 0.990099
+          }
+        ],
+        "missed_gt_by_class_top": {
+          "person": 80,
+          "car": 16,
+          "cup": 14,
+          "carrot": 14,
+          "bottle": 9,
+          "teddy bear": 8,
+          "spoon": 7,
+          "broccoli": 7
+        },
+        "false_positives_by_class_top": {
+          "person": 40,
+          "chair": 19,
+          "dining table": 9,
+          "donut": 7,
+          "bowl": 6,
+          "potted plant": 6,
+          "wine glass": 5,
+          "bus": 4
+        },
+        "latency_on_dataset_ms": {
+          "mean": 89.374,
+          "median": 88.539,
+          "p90": 94.377,
+          "p95": 96.21,
+          "min": 82.078,
+          "max": 132.418,
+          "stddev": 5.024
+        },
+        "forward_ms_on_dataset": {
+          "mean": 87.291,
+          "median": 86.596,
+          "p90": 91.761,
+          "p95": 93.824,
+          "min": 80.08,
+          "max": 127.508,
+          "stddev": 4.745
+        },
+        "notes": "COCO128 is a 128-image subset of COCO train2017 that YOLOv8n saw during pretraining; AP here is optimistic and not a held-out generalization estimate. See cocoval256 for clean held-out numbers."
+      },
+      "416": {
+        "raw_file": "results/coco128_dets_416.json",
+        "metrics_file": "results/coco128_metrics_416.json",
+        "num_images": 128,
+        "num_gt_boxes": 929,
+        "num_gt_classes_present": 71,
+        "num_raw_detections": 14891,
+        "map50": 0.564781,
+        "map50_95": 0.416596,
+        "map50_over_80": 0.501243,
+        "map50_95_over_80": 0.369729,
+        "operating_points": {
+          "0.25": {
+            "conf_threshold": 0.25,
+            "iou_threshold": 0.5,
+            "tp": 390,
+            "fp": 138,
+            "fn": 539,
+            "precision": 0.73864,
+            "recall": 0.41981,
+            "f1": 0.53535
+          },
+          "0.35": {
+            "conf_threshold": 0.35,
+            "iou_threshold": 0.5,
+            "tp": 352,
+            "fp": 63,
+            "fn": 577,
+            "precision": 0.84819,
+            "recall": 0.3789,
+            "f1": 0.52381
+          },
+          "0.50": {
+            "conf_threshold": 0.5,
+            "iou_threshold": 0.5,
+            "tp": 280,
+            "fp": 27,
+            "fn": 649,
+            "precision": 0.91205,
+            "recall": 0.3014,
+            "f1": 0.45307
+          }
+        },
+        "worst_classes_ap50": [
+          {
+            "class": "laptop",
+            "gt": 3,
+            "ap50": 0.0
+          },
+          {
+            "class": "mouse",
+            "gt": 2,
+            "ap50": 0.0
+          },
+          {
+            "class": "scissors",
+            "gt": 1,
+            "ap50": 0.0
+          },
+          {
+            "class": "banana",
+            "gt": 1,
+            "ap50": 0.090009
+          },
+          {
+            "class": "handbag",
+            "gt": 19,
+            "ap50": 0.11165
+          }
+        ],
+        "best_classes_ap50": [
+          {
+            "class": "stop sign",
+            "gt": 2,
+            "ap50": 0.990099
+          },
+          {
+            "class": "cat",
+            "gt": 4,
+            "ap50": 0.990099
+          },
+          {
+            "class": "horse",
+            "gt": 2,
+            "ap50": 0.990099
+          },
+          {
+            "class": "bear",
+            "gt": 1,
+            "ap50": 0.990099
+          },
+          {
+            "class": "zebra",
+            "gt": 4,
+            "ap50": 0.990099
+          }
+        ],
+        "missed_gt_by_class_top": {
+          "person": 92,
+          "carrot": 20,
+          "chair": 17,
+          "cup": 11,
+          "teddy bear": 9,
+          "bird": 8,
+          "spoon": 8,
+          "bowl": 8
+        },
+        "false_positives_by_class_top": {
+          "person": 30,
+          "chair": 10,
+          "bowl": 8,
+          "knife": 7,
+          "dining table": 6,
+          "tennis racket": 5,
+          "dog": 4,
+          "snowboard": 4
+        },
+        "latency_on_dataset_ms": {
+          "mean": 41.377,
+          "median": 40.942,
+          "p90": 43.542,
+          "p95": 44.936,
+          "min": 37.266,
+          "max": 69.796,
+          "stddev": 3.125
+        },
+        "forward_ms_on_dataset": {
+          "mean": 40.321,
+          "median": 39.839,
+          "p90": 42.372,
+          "p95": 43.836,
+          "min": 36.382,
+          "max": 67.44,
+          "stddev": 2.993
+        },
+        "notes": "COCO128 is a 128-image subset of COCO train2017 that YOLOv8n saw during pretraining; AP here is optimistic and not a held-out generalization estimate. See cocoval256 for clean held-out numbers."
+      },
+      "320": {
+        "raw_file": "results/coco128_dets_320.json",
+        "metrics_file": "results/coco128_metrics_320.json",
+        "num_images": 128,
+        "num_gt_boxes": 929,
+        "num_gt_classes_present": 71,
+        "num_raw_detections": 13429,
+        "map50": 0.520089,
+        "map50_95": 0.376617,
+        "map50_over_80": 0.461579,
+        "map50_95_over_80": 0.334248,
+        "operating_points": {
+          "0.25": {
+            "conf_threshold": 0.25,
+            "iou_threshold": 0.5,
+            "tp": 343,
+            "fp": 109,
+            "fn": 586,
+            "precision": 0.75885,
+            "recall": 0.36921,
+            "f1": 0.49674
+          },
+          "0.35": {
+            "conf_threshold": 0.35,
+            "iou_threshold": 0.5,
+            "tp": 298,
+            "fp": 47,
+            "fn": 631,
+            "precision": 0.86377,
+            "recall": 0.32078,
+            "f1": 0.46782
+          },
+          "0.50": {
+            "conf_threshold": 0.5,
+            "iou_threshold": 0.5,
+            "tp": 233,
+            "fp": 17,
+            "fn": 696,
+            "precision": 0.932,
+            "recall": 0.25081,
+            "f1": 0.39525
+          }
+        },
+        "worst_classes_ap50": [
+          {
+            "class": "sports ball",
+            "gt": 6,
+            "ap50": 0.0
+          },
+          {
+            "class": "sandwich",
+            "gt": 2,
+            "ap50": 0.0
+          },
+          {
+            "class": "cell phone",
+            "gt": 8,
+            "ap50": 0.0
+          },
+          {
+            "class": "scissors",
+            "gt": 1,
+            "ap50": 0.0
+          },
+          {
+            "class": "handbag",
+            "gt": 19,
+            "ap50": 0.0381
+          }
+        ],
+        "best_classes_ap50": [
+          {
+            "class": "stop sign",
+            "gt": 2,
+            "ap50": 0.990099
+          },
+          {
+            "class": "cat",
+            "gt": 4,
+            "ap50": 0.990099
+          },
+          {
+            "class": "horse",
+            "gt": 2,
+            "ap50": 0.990099
+          },
+          {
+            "class": "bear",
+            "gt": 1,
+            "ap50": 0.990099
+          },
+          {
+            "class": "zebra",
+            "gt": 4,
+            "ap50": 0.990099
+          }
+        ],
+        "missed_gt_by_class_top": {
+          "person": 105,
+          "chair": 19,
+          "bowl": 12,
+          "teddy bear": 12,
+          "cup": 10,
+          "carrot": 10,
+          "bird": 9,
+          "umbrella": 6
+        },
+        "false_positives_by_class_top": {
+          "person": 37,
+          "bowl": 8,
+          "chair": 8,
+          "dining table": 6,
+          "pizza": 4,
+          "donut": 4,
+          "traffic light": 3,
+          "knife": 3
+        },
+        "latency_on_dataset_ms": {
+          "mean": 25.682,
+          "median": 25.442,
+          "p90": 27.078,
+          "p95": 27.323,
+          "min": 23.293,
+          "max": 41.615,
+          "stddev": 1.74
+        },
+        "forward_ms_on_dataset": {
+          "mean": 25.053,
+          "median": 24.825,
+          "p90": 26.309,
+          "p95": 26.635,
+          "min": 22.811,
+          "max": 40.132,
+          "stddev": 1.654
+        },
+        "notes": "COCO128 is a 128-image subset of COCO train2017 that YOLOv8n saw during pretraining; AP here is optimistic and not a held-out generalization estimate. See cocoval256 for clean held-out numbers."
+      }
+    },
+    "coco_val2017_mini256": {
+      "640": {
+        "raw_file": "results/cocoval256_dets_640.json",
+        "metrics_file": "results/cocoval256_metrics_640.json",
+        "num_images": 256,
+        "num_gt_boxes": 1814,
+        "num_gt_classes_present": 76,
+        "num_raw_detections": 35697,
+        "map50": 0.566256,
+        "map50_95": 0.410394,
+        "map50_over_80": 0.537944,
+        "map50_95_over_80": 0.389874,
+        "operating_points": {
+          "0.25": {
+            "conf_threshold": 0.25,
+            "iou_threshold": 0.5,
+            "tp": 957,
+            "fp": 459,
+            "fn": 857,
+            "precision": 0.67585,
+            "recall": 0.52756,
+            "f1": 0.59257
+          },
+          "0.35": {
+            "conf_threshold": 0.35,
+            "iou_threshold": 0.5,
+            "tp": 851,
+            "fp": 253,
+            "fn": 963,
+            "precision": 0.77083,
+            "recall": 0.46913,
+            "f1": 0.58328
+          },
+          "0.50": {
+            "conf_threshold": 0.5,
+            "iou_threshold": 0.5,
+            "tp": 700,
+            "fp": 123,
+            "fn": 1114,
+            "precision": 0.85055,
+            "recall": 0.38589,
+            "f1": 0.53091
+          }
+        },
+        "worst_classes_ap50": [
+          {
+            "class": "scissors",
+            "gt": 2,
+            "ap50": 0.0
+          },
+          {
+            "class": "donut",
+            "gt": 8,
+            "ap50": 0.042517
+          },
+          {
+            "class": "apple",
+            "gt": 4,
+            "ap50": 0.06328
+          },
+          {
+            "class": "remote",
+            "gt": 17,
+            "ap50": 0.074533
+          },
+          {
+            "class": "cow",
+            "gt": 9,
+            "ap50": 0.093315
+          }
+        ],
+        "best_classes_ap50": [
+          {
+            "class": "bear",
+            "gt": 3,
+            "ap50": 0.990099
+          },
+          {
+            "class": "giraffe",
+            "gt": 3,
+            "ap50": 0.990099
+          },
+          {
+            "class": "snowboard",
+            "gt": 1,
+            "ap50": 0.990099
+          },
+          {
+            "class": "tennis racket",
+            "gt": 7,
+            "ap50": 0.990099
+          },
+          {
+            "class": "cat",
+            "gt": 10,
+            "ap50": 0.973597
+          }
+        ],
+        "missed_gt_by_class_top": {
+          "person": 172,
+          "chair": 36,
+          "book": 29,
+          "wine glass": 19,
+          "car": 18,
+          "cup": 18,
+          "bottle": 12,
+          "tie": 11
+        },
+        "false_positives_by_class_top": {
+          "person": 129,
+          "chair": 28,
+          "car": 24,
+          "cup": 21,
+          "dining table": 21,
+          "bottle": 16,
+          "laptop": 12,
+          "sheep": 11
+        },
+        "latency_on_dataset_ms": {
+          "mean": 91.387,
+          "median": 90.977,
+          "p90": 96.241,
+          "p95": 97.987,
+          "min": 83.679,
+          "max": 126.157,
+          "stddev": 4.244
+        },
+        "forward_ms_on_dataset": {
+          "mean": 89.206,
+          "median": 88.682,
+          "p90": 94.008,
+          "p95": 95.67,
+          "min": 81.673,
+          "max": 121.029,
+          "stddev": 4.07
+        },
+        "notes": "Clean held-out subset: first 256 sorted filenames of COCO val2017 (not in train2017). Full val2017 = 5000 images; results are a subset estimate."
+      },
+      "416": {
+        "raw_file": "results/cocoval256_dets_416.json",
+        "metrics_file": "results/cocoval256_metrics_416.json",
+        "num_images": 256,
+        "num_gt_boxes": 1814,
+        "num_gt_classes_present": 76,
+        "num_raw_detections": 30982,
+        "map50": 0.499185,
+        "map50_95": 0.358289,
+        "map50_over_80": 0.474226,
+        "map50_95_over_80": 0.340375,
+        "operating_points": {
+          "0.25": {
+            "conf_threshold": 0.25,
+            "iou_threshold": 0.5,
+            "tp": 794,
+            "fp": 367,
+            "fn": 1020,
+            "precision": 0.68389,
+            "recall": 0.43771,
+            "f1": 0.53378
+          },
+          "0.35": {
+            "conf_threshold": 0.35,
+            "iou_threshold": 0.5,
+            "tp": 720,
+            "fp": 199,
+            "fn": 1094,
+            "precision": 0.78346,
+            "recall": 0.39691,
+            "f1": 0.52689
+          },
+          "0.50": {
+            "conf_threshold": 0.5,
+            "iou_threshold": 0.5,
+            "tp": 582,
+            "fp": 78,
+            "fn": 1232,
+            "precision": 0.88182,
+            "recall": 0.32084,
+            "f1": 0.47049
+          }
+        },
+        "worst_classes_ap50": [
+          {
+            "class": "scissors",
+            "gt": 2,
+            "ap50": 0.0
+          },
+          {
+            "class": "remote",
+            "gt": 17,
+            "ap50": 0.037819
+          },
+          {
+            "class": "donut",
+            "gt": 8,
+            "ap50": 0.076063
+          },
+          {
+            "class": "backpack",
+            "gt": 30,
+            "ap50": 0.115112
+          },
+          {
+            "class": "book",
+            "gt": 59,
+            "ap50": 0.13295
+          }
+        ],
+        "best_classes_ap50": [
+          {
+            "class": "bear",
+            "gt": 3,
+            "ap50": 0.990099
+          },
+          {
+            "class": "giraffe",
+            "gt": 3,
+            "ap50": 0.990099
+          },
+          {
+            "class": "fire hydrant",
+            "gt": 5,
+            "ap50": 0.924092
+          },
+          {
+            "class": "frisbee",
+            "gt": 10,
+            "ap50": 0.897454
+          },
+          {
+            "class": "elephant",
+            "gt": 9,
+            "ap50": 0.840347
+          }
+        ],
+        "missed_gt_by_class_top": {
+          "person": 222,
+          "chair": 40,
+          "book": 25,
+          "cup": 23,
+          "car": 15,
+          "kite": 12,
+          "bench": 11,
+          "bottle": 11
+        },
+        "false_positives_by_class_top": {
+          "person": 90,
+          "chair": 30,
+          "car": 14,
+          "bottle": 14,
+          "cup": 14,
+          "bowl": 13,
+          "dining table": 12,
+          "sheep": 11
+        },
+        "latency_on_dataset_ms": {
+          "mean": 41.708,
+          "median": 41.497,
+          "p90": 44.058,
+          "p95": 44.527,
+          "min": 37.287,
+          "max": 67.525,
+          "stddev": 2.472
+        },
+        "forward_ms_on_dataset": {
+          "mean": 40.671,
+          "median": 40.48,
+          "p90": 42.976,
+          "p95": 43.441,
+          "min": 36.484,
+          "max": 65.215,
+          "stddev": 2.376
+        },
+        "notes": "Clean held-out subset: first 256 sorted filenames of COCO val2017 (not in train2017). Full val2017 = 5000 images; results are a subset estimate."
+      },
+      "320": {
+        "raw_file": "results/cocoval256_dets_320.json",
+        "metrics_file": "results/cocoval256_metrics_320.json",
+        "num_images": 256,
+        "num_gt_boxes": 1814,
+        "num_gt_classes_present": 76,
+        "num_raw_detections": 28040,
+        "map50": 0.448955,
+        "map50_95": 0.316057,
+        "map50_over_80": 0.426507,
+        "map50_95_over_80": 0.300254,
+        "operating_points": {
+          "0.25": {
+            "conf_threshold": 0.25,
+            "iou_threshold": 0.5,
+            "tp": 689,
+            "fp": 333,
+            "fn": 1125,
+            "precision": 0.67417,
+            "recall": 0.37982,
+            "f1": 0.4859
+          },
+          "0.35": {
+            "conf_threshold": 0.35,
+            "iou_threshold": 0.5,
+            "tp": 605,
+            "fp": 183,
+            "fn": 1209,
+            "precision": 0.76777,
+            "recall": 0.33352,
+            "f1": 0.46503
+          },
+          "0.50": {
+            "conf_threshold": 0.5,
+            "iou_threshold": 0.5,
+            "tp": 486,
+            "fp": 79,
+            "fn": 1328,
+            "precision": 0.86018,
+            "recall": 0.26792,
+            "f1": 0.40858
+          }
+        },
+        "worst_classes_ap50": [
+          {
+            "class": "scissors",
+            "gt": 2,
+            "ap50": 0.0
+          },
+          {
+            "class": "remote",
+            "gt": 17,
+            "ap50": 0.034813
+          },
+          {
+            "class": "spoon",
+            "gt": 14,
+            "ap50": 0.069536
+          },
+          {
+            "class": "backpack",
+            "gt": 30,
+            "ap50": 0.074911
+          },
+          {
+            "class": "apple",
+            "gt": 4,
+            "ap50": 0.102354
+          }
+        ],
+        "best_classes_ap50": [
+          {
+            "class": "bear",
+            "gt": 3,
+            "ap50": 0.990099
+          },
+          {
+            "class": "giraffe",
+            "gt": 3,
+            "ap50": 0.990099
+          },
+          {
+            "class": "orange",
+            "gt": 1,
+            "ap50": 0.990099
+          },
+          {
+            "class": "toilet",
+            "gt": 5,
+            "ap50": 0.85032
+          },
+          {
+            "class": "elephant",
+            "gt": 9,
+            "ap50": 0.818564
+          }
+        ],
+        "missed_gt_by_class_top": {
+          "person": 239,
+          "chair": 31,
+          "cup": 28,
+          "car": 19,
+          "kite": 13,
+          "wine glass": 13,
+          "bus": 12,
+          "bowl": 11
+        },
+        "false_positives_by_class_top": {
+          "person": 95,
+          "chair": 26,
+          "car": 15,
+          "cup": 15,
+          "dining table": 12,
+          "bowl": 10,
+          "laptop": 8,
+          "sheep": 7
+        },
+        "latency_on_dataset_ms": {
+          "mean": 25.923,
+          "median": 25.842,
+          "p90": 27.333,
+          "p95": 27.92,
+          "min": 23.053,
+          "max": 39.665,
+          "stddev": 1.599
+        },
+        "forward_ms_on_dataset": {
+          "mean": 25.276,
+          "median": 25.155,
+          "p90": 26.697,
+          "p95": 27.161,
+          "min": 22.536,
+          "max": 38.343,
+          "stddev": 1.541
+        },
+        "notes": "Clean held-out subset: first 256 sorted filenames of COCO val2017 (not in train2017). Full val2017 = 5000 images; results are a subset estimate."
+      }
+    }
+  },
+  "ultralytics_reference_crosscheck": {
+    "settings": {
+      "conf": 0.001,
+      "iou": 0.7,
+      "max_det": 300,
+      "batch": 1,
+      "device": "cpu"
+    },
+    "note": "Reference only: Ultralytics YOLO(onnx).val() on the same ONNX + datasets (ONNX Runtime backend, its own preprocess/NMS). Not the C++ detector output.",
+    "runs": {
+      "coco128__640": {
+        "dataset": "coco128",
+        "size": 640,
+        "ultralytics_map50": 0.609367,
+        "ultralytics_map50_95": 0.45477,
+        "our_cpp_evaluator_map50": 0.593332,
+        "our_cpp_evaluator_map50_95": 0.444114,
+        "delta_map50_ours_minus_ref": -0.016035,
+        "delta_map50_95_ours_minus_ref": -0.010656,
+        "ultralytics_mp": 0.65291,
+        "ultralytics_mr": 0.53255,
+        "ultralytics_speed_ms": {
+          "preprocess": 0.4946570312682752,
+          "inference": 30.416373437446964,
+          "loss": 0.0013179688238551535,
+          "postprocess": 1.6759367187688667
+        },
+        "reference_model": "models/yolov8n-640.onnx"
+      },
+      "coco128__416": {
+        "dataset": "coco128",
+        "size": 416,
+        "ultralytics_map50": 0.57108,
+        "ultralytics_map50_95": 0.419274,
+        "our_cpp_evaluator_map50": 0.564781,
+        "our_cpp_evaluator_map50_95": 0.416596,
+        "delta_map50_ours_minus_ref": -0.006299,
+        "delta_map50_95_ours_minus_ref": -0.002678,
+        "ultralytics_mp": 0.62423,
+        "ultralytics_mr": 0.51447,
+        "ultralytics_speed_ms": {
+          "preprocess": 0.23486406249162428,
+          "inference": 12.988002343718108,
+          "loss": 0.0011570312636877134,
+          "postprocess": 1.1056390625299173
+        },
+        "reference_model": "models/yolov8n-416.onnx"
+      },
+      "coco128__320": {
+        "dataset": "coco128",
+        "size": 320,
+        "ultralytics_map50": 0.524438,
+        "ultralytics_map50_95": 0.380741,
+        "our_cpp_evaluator_map50": 0.520089,
+        "our_cpp_evaluator_map50_95": 0.376617,
+        "delta_map50_ours_minus_ref": -0.004349,
+        "delta_map50_95_ours_minus_ref": -0.004124,
+        "ultralytics_mp": 0.67739,
+        "ultralytics_mr": 0.46192,
+        "ultralytics_speed_ms": {
+          "preprocess": 0.12342734376602493,
+          "inference": 8.122236718705267,
+          "loss": 0.0011546874958412445,
+          "postprocess": 0.9466460936380372
+        },
+        "reference_model": "models/yolov8n-320.onnx"
+      },
+      "coco_val2017_mini256__640": {
+        "dataset": "coco_val2017_mini256",
+        "size": 640,
+        "ultralytics_map50": 0.576915,
+        "ultralytics_map50_95": 0.414999,
+        "our_cpp_evaluator_map50": 0.566256,
+        "our_cpp_evaluator_map50_95": 0.410394,
+        "delta_map50_ours_minus_ref": -0.010659,
+        "delta_map50_95_ours_minus_ref": -0.004605,
+        "ultralytics_mp": 0.59064,
+        "ultralytics_mr": 0.55178,
+        "ultralytics_speed_ms": {
+          "preprocess": 0.41403789060723284,
+          "inference": 27.388262109390382,
+          "loss": 0.0012761718437559466,
+          "postprocess": 1.5029347656607683
+        },
+        "reference_model": "models/yolov8n-640.onnx"
+      },
+      "coco_val2017_mini256__416": {
+        "dataset": "coco_val2017_mini256",
+        "size": 416,
+        "ultralytics_map50": 0.50588,
+        "ultralytics_map50_95": 0.360367,
+        "our_cpp_evaluator_map50": 0.499185,
+        "our_cpp_evaluator_map50_95": 0.358289,
+        "delta_map50_ours_minus_ref": -0.006695,
+        "delta_map50_95_ours_minus_ref": -0.002078,
+        "ultralytics_mp": 0.54636,
+        "ultralytics_mr": 0.4736,
+        "ultralytics_speed_ms": {
+          "preprocess": 0.3959121094112561,
+          "inference": 13.831973046883661,
+          "loss": 0.0011683594109967999,
+          "postprocess": 1.4139226562548401
+        },
+        "reference_model": "models/yolov8n-416.onnx"
+      },
+      "coco_val2017_mini256__320": {
+        "dataset": "coco_val2017_mini256",
+        "size": 320,
+        "ultralytics_map50": 0.460313,
+        "ultralytics_map50_95": 0.322356,
+        "our_cpp_evaluator_map50": 0.448955,
+        "our_cpp_evaluator_map50_95": 0.316057,
+        "delta_map50_ours_minus_ref": -0.011358,
+        "delta_map50_95_ours_minus_ref": -0.006299,
+        "ultralytics_mp": 0.56779,
+        "ultralytics_mr": 0.4111,
+        "ultralytics_speed_ms": {
+          "preprocess": 0.2564156250457472,
+          "inference": 8.809865234319147,
+          "loss": 0.0012957031074734005,
+          "postprocess": 1.2695367188086948
+        },
+        "reference_model": "models/yolov8n-320.onnx"
+      }
+    }
+  },
+  "evaluator_crosscheck": {
+    "note": "Part A isolates detector vs scoring differences on the clean val2017 mini256 set. Our C++ detections (scored by our COCO-style evaluator) reproduce Ultralytics predict() detections scored by the same evaluator within ~0.001 mAP50, i.e. the C++ letterbox/decode/NMS matches Ultralytics ONNX Runtime behavior. The remaining delta to Ultralytics val() is a scoring-convention difference: Ultralytics validator uses optimal one-to-one assignment (linear_sum_assignment on IoU) while our evaluator uses COCO-style score-ordered greedy matching (as pycocotools does). Primary accuracy numbers in this benchmark are C++ detections + our evaluator; Ultralytics val() numbers are included as a reference.",
+    "by_size": {
+      "640": {
+        "our_cpp_detections_scored_by_our_evaluator_map50": 0.566256,
+        "ultralytics_detections_scored_by_our_evaluator_map50": 0.566291,
+        "ultralytics_detections_scored_by_ultralytics_val_map50": 0.576915,
+        "cpp_detections_vs_ultralytics_detections_delta_map50": -3.5e-05,
+        "evaluator_convention_delta_map50": -0.010624
+      },
+      "416": {
+        "our_cpp_detections_scored_by_our_evaluator_map50": 0.499185,
+        "ultralytics_detections_scored_by_our_evaluator_map50": 0.499077,
+        "ultralytics_detections_scored_by_ultralytics_val_map50": 0.50588,
+        "cpp_detections_vs_ultralytics_detections_delta_map50": 0.000108,
+        "evaluator_convention_delta_map50": -0.006803
+      },
+      "320": {
+        "our_cpp_detections_scored_by_our_evaluator_map50": 0.448955,
+        "ultralytics_detections_scored_by_our_evaluator_map50": 0.450226,
+        "ultralytics_detections_scored_by_ultralytics_val_map50": 0.460313,
+        "cpp_detections_vs_ultralytics_detections_delta_map50": -0.001271,
+        "evaluator_convention_delta_map50": -0.010087
+      }
+    },
+    "raw_file": "results/ultralytics_ref/crosscheck_evaluator.json"
+  },
+  "sample_detections": {
+    "640": {
+      "raw_file": "results/samples_det_640.json",
+      "settings": {
+        "conf_threshold": 0.25,
+        "iou_threshold": 0.45,
+        "max_detections": 100
+      },
+      "images": [
+        {
+          "file": "samples/bus.jpg",
+          "width": 810,
+          "height": 1080,
+          "detect_ms": 129.713,
+          "detections": [
+            {
+              "class_id": 0,
+              "label_en": "person",
+              "label_zh": "人",
+              "score": 0.8902,
+              "x1": 670.45,
+              "y1": 380.56,
+              "x2": 809.92,
+              "y2": 879.65
+            },
+            {
+              "class_id": 0,
+              "label_en": "person",
+              "label_zh": "人",
+              "score": 0.8833,
+              "x1": 221.68,
+              "y1": 407.42,
+              "x2": 343.78,
+              "y2": 856.19
+            },
+            {
+              "class_id": 0,
+              "label_en": "person",
+              "label_zh": "人",
+              "score": 0.8784,
+              "x1": 50.68,
+              "y1": 397.3,
+              "x2": 244.4,
+              "y2": 905.38
+            },
+            {
+              "class_id": 5,
+              "label_en": "bus",
+              "label_zh": "公交车",
+              "score": 0.8434,
+              "x1": 31.49,
+              "y1": 230.74,
+              "x2": 801.41,
+              "y2": 775.78
+            },
+            {
+              "class_id": 0,
+              "label_en": "person",
+              "label_zh": "人",
+              "score": 0.4363,
+              "x1": 0.45,
+              "y1": 549.84,
+              "x2": 57.77,
+              "y2": 868.3
+            }
+          ]
+        },
+        {
+          "file": "samples/zidane.jpg",
+          "width": 1280,
+          "height": 720,
+          "detect_ms": 94.338,
+          "detections": [
+            {
+              "class_id": 0,
+              "label_en": "person",
+              "label_zh": "人",
+              "score": 0.827,
+              "x1": 113.29,
+              "y1": 196.94,
+              "x2": 1113.23,
+              "y2": 711.26
+            },
+            {
+              "class_id": 0,
+              "label_en": "person",
+              "label_zh": "人",
+              "score": 0.8252,
+              "x1": 748.81,
+              "y1": 41.97,
+              "x2": 1144.49,
+              "y2": 710.92
+            },
+            {
+              "class_id": 27,
+              "label_en": "tie",
+              "label_zh": "领带",
+              "score": 0.2776,
+              "x1": 435.87,
+              "y1": 437.38,
+              "x2": 523.68,
+              "y2": 714.71
+            }
+          ]
+        }
+      ]
+    },
+    "416": {
+      "raw_file": "results/samples_det_416.json",
+      "settings": {
+        "conf_threshold": 0.25,
+        "iou_threshold": 0.45,
+        "max_detections": 100
+      },
+      "images": [
+        {
+          "file": "samples/bus.jpg",
+          "width": 810,
+          "height": 1080,
+          "detect_ms": 67.66,
+          "detections": [
+            {
+              "class_id": 0,
+              "label_en": "person",
+              "label_zh": "人",
+              "score": 0.8839,
+              "x1": 50.03,
+              "y1": 392.49,
+              "x2": 243.7,
+              "y2": 906.07
+            },
+            {
+              "class_id": 5,
+              "label_en": "bus",
+              "label_zh": "公交车",
+              "score": 0.854,
+              "x1": 25.48,
+              "y1": 231.86,
+              "x2": 805.52,
+              "y2": 757.03
+            },
+            {
+              "class_id": 0,
+              "label_en": "person",
+              "label_zh": "人",
+              "score": 0.7591,
+              "x1": 219.86,
+              "y1": 402.43,
+              "x2": 346.07,
+              "y2": 855.63
+            },
+            {
+              "class_id": 0,
+              "label_en": "person",
+              "label_zh": "人",
+              "score": 0.708,
+              "x1": 669.4,
+              "y1": 405.32,
+              "x2": 810.0,
+              "y2": 867.95
+            },
+            {
+              "class_id": 0,
+              "label_en": "person",
+              "label_zh": "人",
+              "score": 0.2922,
+              "x1": 0.0,
+              "y1": 568.76,
+              "x2": 63.79,
+              "y2": 867.28
+            }
+          ]
+        },
+        {
+          "file": "samples/zidane.jpg",
+          "width": 1280,
+          "height": 720,
+          "detect_ms": 43.42,
+          "detections": [
+            {
+              "class_id": 0,
+              "label_en": "person",
+              "label_zh": "人",
+              "score": 0.9079,
+              "x1": 125.48,
+              "y1": 203.06,
+              "x2": 1140.99,
+              "y2": 706.51
+            },
+            {
+              "class_id": 0,
+              "label_en": "person",
+              "label_zh": "人",
+              "score": 0.7838,
+              "x1": 743.39,
+              "y1": 38.68,
+              "x2": 1132.61,
+              "y2": 708.46
+            },
+            {
+              "class_id": 0,
+              "label_en": "person",
+              "label_zh": "人",
+              "score": 0.3123,
+              "x1": 5.72,
+              "y1": 602.02,
+              "x2": 124.21,
+              "y2": 718.55
+            },
+            {
+              "class_id": 27,
+              "label_en": "tie",
+              "label_zh": "领带",
+              "score": 0.2882,
+              "x1": 436.99,
+              "y1": 446.47,
+              "x2": 494.29,
+              "y2": 717.66
+            }
+          ]
+        }
+      ]
+    },
+    "320": {
+      "raw_file": "results/samples_det_320.json",
+      "settings": {
+        "conf_threshold": 0.25,
+        "iou_threshold": 0.45,
+        "max_detections": 100
+      },
+      "images": [
+        {
+          "file": "samples/bus.jpg",
+          "width": 810,
+          "height": 1080,
+          "detect_ms": 43.996,
+          "detections": [
+            {
+              "class_id": 0,
+              "label_en": "person",
+              "label_zh": "人",
+              "score": 0.8459,
+              "x1": 47.48,
+              "y1": 393.92,
+              "x2": 231.34,
+              "y2": 901.43
+            },
+            {
+              "class_id": 5,
+              "label_en": "bus",
+              "label_zh": "公交车",
+              "score": 0.8356,
+              "x1": 5.24,
+              "y1": 227.93,
+              "x2": 798.47,
+              "y2": 752.62
+            },
+            {
+              "class_id": 0,
+              "label_en": "person",
+              "label_zh": "人",
+              "score": 0.7532,
+              "x1": 220.04,
+              "y1": 402.56,
+              "x2": 347.92,
+              "y2": 853.95
+            },
+            {
+              "class_id": 0,
+              "label_en": "person",
+              "label_zh": "人",
+              "score": 0.6872,
+              "x1": 670.0,
+              "y1": 414.91,
+              "x2": 810.0,
+              "y2": 872.48
+            }
+          ]
+        },
+        {
+          "file": "samples/zidane.jpg",
+          "width": 1280,
+          "height": 720,
+          "detect_ms": 27.192,
+          "detections": [
+            {
+              "class_id": 0,
+              "label_en": "person",
+              "label_zh": "人",
+              "score": 0.8155,
+              "x1": 132.92,
+              "y1": 200.83,
+              "x2": 918.07,
+              "y2": 715.0
+            },
+            {
+              "class_id": 0,
+              "label_en": "person",
+              "label_zh": "人",
+              "score": 0.7962,
+              "x1": 736.95,
+              "y1": 36.36,
+              "x2": 1145.05,
+              "y2": 709.14
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "comparison_table": [
+    {
+      "input_size": 640,
+      "model": "models/yolov8n-640.onnx",
+      "mean_ms_t1": 91.933,
+      "median_ms_t1": 91.57,
+      "p95_ms_t1": 99.947,
+      "fps_t1": 10.877,
+      "mean_ms_t2": 62.738,
+      "median_ms_t2": 61.576,
+      "p95_ms_t2": 80.151,
+      "fps_t2": 15.939,
+      "map50_coco128": 0.593332,
+      "map50_95_coco128": 0.444114,
+      "P025_coco128": 0.71341,
+      "R025_coco128": 0.49839,
+      "map50_ultra_coco128": 0.609367,
+      "map50_val2017_256": 0.566256,
+      "map50_95_val2017_256": 0.410394,
+      "P025_val2017_256": 0.67585,
+      "R025_val2017_256": 0.52756,
+      "map50_ultra_val2017_256": 0.576915
+    },
+    {
+      "input_size": 416,
+      "model": "models/yolov8n-416.onnx",
+      "mean_ms_t1": 39.429,
+      "median_ms_t1": 39.65,
+      "p95_ms_t1": 41.673,
+      "fps_t1": 25.362,
+      "mean_ms_t2": 23.094,
+      "median_ms_t2": 22.889,
+      "p95_ms_t2": 26.063,
+      "fps_t2": 43.302,
+      "map50_coco128": 0.564781,
+      "map50_95_coco128": 0.416596,
+      "P025_coco128": 0.73864,
+      "R025_coco128": 0.41981,
+      "map50_ultra_coco128": 0.57108,
+      "map50_val2017_256": 0.499185,
+      "map50_95_val2017_256": 0.358289,
+      "P025_val2017_256": 0.68389,
+      "R025_val2017_256": 0.43771,
+      "map50_ultra_val2017_256": 0.50588
+    },
+    {
+      "input_size": 320,
+      "model": "models/yolov8n-320.onnx",
+      "mean_ms_t1": 24.516,
+      "median_ms_t1": 24.633,
+      "p95_ms_t1": 25.967,
+      "fps_t1": 40.79,
+      "mean_ms_t2": 14.275,
+      "median_ms_t2": 14.083,
+      "p95_ms_t2": 17.1,
+      "fps_t2": 70.054,
+      "map50_coco128": 0.520089,
+      "map50_95_coco128": 0.376617,
+      "P025_coco128": 0.75885,
+      "R025_coco128": 0.36921,
+      "map50_ultra_coco128": 0.524438,
+      "map50_val2017_256": 0.448955,
+      "map50_95_val2017_256": 0.316057,
+      "P025_val2017_256": 0.67417,
+      "R025_val2017_256": 0.37982,
+      "map50_ultra_val2017_256": 0.460313
+    }
+  ],
+  "alternatives": {
+    "yolo11n-320": {
+      "model": "models/yolo11n-320.onnx",
+      "bytes": 10577272,
+      "sha256": "c044e26e893f32474b30a23fe90183a51e166a2eac5748fe8bca5be3ab904f51",
+      "why_tested": "Newer YOLO11n at 320 as a potential better-accuracy drop-in at the same 320 input; same COCO-80 YOLOv8-style [1,84,2100] output and identical detector API.",
+      "latency_t1_mean_ms": 24.274,
+      "latency_t1_median_ms": 24.472,
+      "latency_t1_p95_ms": 25.437,
+      "fps_t1_mean": 41.196,
+      "map50_coco128": 0.514876,
+      "map50_95_coco128": 0.376487,
+      "map50_val2017_256": 0.446621,
+      "map50_95_val2017_256": 0.322183,
+      "P025_val2017_256": 0.68623,
+      "R025_val2017_256": 0.37376,
+      "raw_files": [
+        "results/bench_yolo11n_320_t1.json",
+        "results/coco128_metrics_yolo11n_320.json",
+        "results/cocoval256_metrics_yolo11n_320.json"
+      ],
+      "verdict": "NOT selected: YOLOv8n-320 has slightly higher mAP50 on both datasets (COCO128 0.520 vs 0.515; clean val mini 0.449 vs 0.447) at essentially equal host latency (24.5 vs 24.3 ms). YOLO11n-320 is 10.09MB vs 12.11MB and can be swapped in as an optional alternative without code changes (same output format)."
+    }
+  },
+  "android_guidance": {
+    "opencv": "OpenCV Android SDK 4.10.0 (libopencv_java4.so already in xunjing/android)",
+    "recommended_default": {
+      "model": "models/yolov8n-320.onnx",
+      "input_size": 320,
+      "why": "fastest: host 1-thread mean 24.5ms vs 39.4ms (416) vs 91.9ms (640); clean val mAP50 0.449 vs 0.499 vs 0.566. Good for a responsive async overlay (every Nth frame). Small indoor objects (cup, bottle, laptop, dining table) lose substantial AP at 320, so treat its boxes as coarse semantic hints."
+    },
+    "balanced": {
+      "model": "models/yolov8n-416.onnx",
+      "input_size": 416,
+      "why": "host 1-thread 39.4ms (25.4 FPS), clean val mAP50 0.499; if the phone can afford ~1.6x the 320 detect cost, use 416 as the accuracy/latency compromise for semantic labels."
+    },
+    "accuracy_mode": {
+      "model": "models/yolov8n-640.onnx",
+      "input_size": 640,
+      "why": "best AP (clean val mAP50 0.566, COCO128 0.593); host 1-thread 91.9ms (10.9 FPS). Use at low cadence / keyframes / on-demand snapshot, not every frame on a modest phone."
+    },
+    "assets_to_copy": [
+      "include/xunjing/semantic/yolo_detector.hpp",
+      "src/yolo_detector.cpp",
+      "models/yolov8n-320.onnx",
+      "labels_coco80_zh.json"
+    ],
+    "api_doc": "INTEGRATION_ANDROID.md",
+    "verified_arm64_object": "build/yolo_detector_arm64.o (NDK 26.2.11394342 aarch64-linux-android29-clang++ -std=c++17 -O2, against OpenCV Android SDK 4.10 headers; 0 warnings; YoloDetector symbols present)",
+    "warn": "Host numbers are WSL2 2-vCPU OpenCV CPU only; they are not a phone FPS claim. Measure on the actual Mi 8 SE / emulator before claiming mobile FPS. Model is AGPL-3.0."
+  },
+  "caveats": [
+    "Host benchmark runs inside a WSL2 VM limited to 2 logical CPUs (1 core, 2 threads) of an Intel i9-14900KF; the physical host has 32 logical CPUs. Numbers are not a desktop-32-thread or phone FPS claim.",
+    "Latency is full detect() wall time (letterbox + blob + OpenCV DNN forward + decode/NMS) after warmup, using cv::setNumThreads(1 or 2); model load time is separate.",
+    "COCO128 is a 128-image subset of COCO train2017 (which YOLOv8n was pretrained on): AP there is optimistic. Clean held-out numbers come from the first 256 sorted images of COCO val2017 (not trained on).",
+    "Upstream coco128.zip has a packaging mismatch: labels 000000000656.txt / 000000000659.txt have no matching images, and images 000000000250.jpg / 000000000508.jpg have no labels. We evaluate all 128 extracted images (2 as background) => 929 valid GT boxes across 126 labelled images. The dataset was not modified.",
+    "The evaluator is a compact COCO-style implementation in scripts/evaluate_coco.py, not pycocotools: 101-point interpolation, per-class score-ordered greedy matching, IoU 0.50:0.05:0.95, class-aware, iscrowd skipped. Ultralytics val() on the same ONNX/datasets reports mAP50 higher by ~0.004-0.016 because its validator matches detections to GT with optimal one-to-one assignment (scipy linear_sum_assignment) instead of COCO greedy matching. Scoring Ultralytics' own raw detections with our evaluator reproduces our C++ numbers (within ~0.001 mAP50), see evaluator_crosscheck; the difference is scoring convention, not detector error.",
+    "AP50 is averaged over classes present in the evaluated GT subset (71 for COCO128, 76 for val mini). AP over all 80 (absent classes counted 0) is reported separately.",
+    "OpenCV 4.2.0 (Ubuntu 20.04 stock) cannot parse the current Ultralytics YOLOv8 ONNX export; host uses a from-source OpenCV 4.10.0 matching the Android OpenCV SDK. The model loads and runs in OpenCV 4.10 DNN; OpenCV 4.2 is NOT validated.",
+    "YOLOv8n weights/ONNX are AGPL-3.0 (Ultralytics). See models/THIRD_PARTY_LICENSES.md and models/AGPL-3.0.txt before distributing the APK.",
+    "Only 2 sample images (bus.jpg, zidane.jpg) were used for latency (60 timed iterations each per model/thread config); real camera frames at 640x480/960x720 or different aspect ratios may differ slightly.",
+    "No Android device/emulator inference was measured by semantic-dev; android-build must measure on-device FPS/latency before claiming it."
+  ],
+  "artifacts_sha256": {
+    "models/yolov8n-640.onnx": {
+      "bytes": 12769164,
+      "sha256": "a98024999d33e133969a0081e17c1e810778b6f59974f95543e408a992ccc235"
+    },
+    "models/yolov8n-416.onnx": {
+      "bytes": 12710912,
+      "sha256": "9c9eb91c9871a5fa2925b9fbd6c8ae90f599867fb48f83d3170e600d9e3a3d1f"
+    },
+    "models/yolov8n-320.onnx": {
+      "bytes": 12693522,
+      "sha256": "dba1a59075c213b1839e718626cc9776b28aac4679b6d3a553507662f0ad90cc"
+    },
+    "models/yolov8n.pt": {
+      "bytes": 6549796,
+      "sha256": "f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36"
+    },
+    "labels_coco80_zh.json": {
+      "bytes": 9607,
+      "sha256": "cc8153cae644fb34290e38fdd9b28efb1b374e31b47a43f832ba972f36bd4af9"
+    },
+    "samples/bus.jpg": {
+      "bytes": 137419,
+      "sha256": "c02019c4979c191eb739ddd944445ef408dad5679acab6fd520ef9d434bfbc63"
+    },
+    "samples/zidane.jpg": {
+      "bytes": 50427,
+      "sha256": "16d73869e3267a7d4ed00de8e860833bd1657c1b252e94c0c348277adc7b6edb"
+    },
+    "results/bench_640_t1.json": {
+      "bytes": 2659,
+      "sha256": "54687a220157fabafd7120fd5707bc249648d77ac2534e225d6bff85cbfd0709"
+    },
+    "results/bench_416_t1.json": {
+      "bytes": 2668,
+      "sha256": "ad7e862f5d2ea0dbf460d1cf15e5609f88d2f32a63dcff86dcdd98366f008ece"
+    },
+    "results/bench_320_t1.json": {
+      "bytes": 2613,
+      "sha256": "010998f4f998394a12427da7d47b0855ca07c48562ca5be7b5f9204849f767b6"
+    },
+    "results/coco128_metrics_640.json": {
+      "bytes": 71019,
+      "sha256": "901b4cb61ae6062f9b1a5b12c643a8aa52a77da6a2b8996251fdcb184352a9aa"
+    },
+    "results/cocoval256_metrics_640.json": {
+      "bytes": 76144,
+      "sha256": "295997c64a992897b85b8433fd2ae238538d60e9659525069c5101435c456621"
+    },
+    "results/test_yolo.log": {
+      "bytes": 4780,
+      "sha256": "32da10d7d5ed004693433be09225d60484fafe124dabfbd5f0b1c4299231172e"
+    },
+    "results/model_provenance.json": {
+      "bytes": 10361,
+      "sha256": "b522fd70d87d558a50d1c60674ed9e5e59e76c60bf13088e6ada302b04689dd8"
+    }
+  }
+}

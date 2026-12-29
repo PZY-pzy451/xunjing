@@ -1,0 +1,9 @@
+{
+  "dataset": "euroc",
+  "width": 752, "height": 480,
+  "K_raw": [458.654, 0, 367.215, 0, 457.296, 248.375, 0, 0, 1],
+  "dist_coeffs": [-0.28340811, 0.07395907, 0.00019359, 1.76187114e-05, 0],
+  "geometry_K": [458.654, 0, 367.215, 0, 457.296, 248.375, 0, 0, 1],
+  "features2d_coords": "raw input pixels (features2d) / undistorted pinhole (features2d_undistorted)",
+  "pose_convention": "T_wc camera->world, row-major R_wc, p_world=R_wc*p_cam+t_wc; world=init reference camera frame; scale arbitrary (init baseline=1.0)"
+}

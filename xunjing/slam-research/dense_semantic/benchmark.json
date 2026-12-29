@@ -1,0 +1,462 @@
+{
+ "schema": "xunjing.dense_semantic.benchmark/1",
+ "task": "task-33 C: dense mesh semantic labelling + structure heuristic + dynamic person removal",
+ "generated_utc": "2026-12-28T13:35:29Z",
+ "summary": {
+  "headline": "Real hybrid detection + multi-view depth-consistent vertex voting on the v4 EuRoC dense mesh labels Person only (2,531 V = 6.02%, 53 frames); geometric structure heuristic adds floor/wall/ceiling (57.37%); 36.61% unlabeled. Dynamic Person removal drops 2,531 V / 5,070 T -> static mesh 39,476 V / 65,665 T (no inpainting; boundary net unchanged, components 1,012->991).",
+  "object_semantic_vertices": 2531,
+  "object_semantic_pct": 6.023,
+  "structure_heuristic_vertices": 24108,
+  "structure_heuristic_pct": 57.366,
+  "unlabeled_vertices": 15386,
+  "unlabeled_pct": 36.612,
+  "dynamic_vertices": 2531,
+  "dynamic_triangles": 5070,
+  "static_vertices": 39476,
+  "static_triangles": 65665,
+  "accepted_person_boxes": 53,
+  "rejected_giant_boxes": {
+   "bench": 5,
+   "boat": 1
+  },
+  "oiv7_new_detections": 0,
+  "key_frame": "COCO-320 conf .35 + OIV7-320 new_indoor conf .25 on 57 undistorted keyframes (EuRoC 7..119 step 2); hybrid accepted = Person only.",
+  "recommended_android": "Drop-in dense_semantic_overlay.xmesh (same XMSH geometry, semantic colors where labeled, original grayscale where unlabeled) or add optional semantic toggle via dense_semantic.xlabels; dynamic-removed static mesh as separate demo. See INTEGRATION.md."
+ },
+ "inputs": {
+  "mesh": "dense_recon/out/dense.xmesh",
+  "mesh_vertices": 42025,
+  "mesh_triangles": 70735,
+  "keyframes": 57,
+  "keyframes_range": "7..119 step 2",
+  "images": "dense_recon/work/images/frame_*.png (undistorted, 752x480)",
+  "poses": "v3.1 map_20261228_102517 trajectory Rwc/twc",
+  "intrinsics": {
+   "fx": 458.654,
+   "fy": 457.296,
+   "cx": 367.215,
+   "cy": 248.375,
+   "width": 752,
+   "height": 480,
+   "distortion": "images already undistorted to pinhole (dense_recon prepare_inputs); no D applied"
+  },
+  "depth_consistency_source": "dense_recon/work/depth/frame_*.bin (aligned depth used for TSDF)",
+  "detections": "work/detections/coco320.json + oiv7320_new.json (+ sensitivity c025/c015/c020)",
+  "dataset_note": "EuRoC MH01 cam0 real grayscale frames; no semantic GT; no depth GT; VO relative units."
+ },
+ "detection": {
+  "providers": {
+   "coco320": {
+    "model": "yolov8n-320.onnx",
+    "conf": 0.35,
+    "iou": 0.45,
+    "max_det": 50,
+    "filter": "all",
+    "role": "primary"
+   },
+   "oiv7320_new": {
+    "model": "yolov8n-oiv7-320.onnx",
+    "conf": 0.25,
+    "iou": 0.45,
+    "max_det": 30,
+    "filter": "new(new_indoor 29)",
+    "role": "auxiliary new indoor classes"
+   }
+  },
+  "raw_counts": {
+   "coco320:bench": 5,
+   "coco320:boat": 1,
+   "coco320:person": 53
+  },
+  "accepted_counts": {
+   "Person": 53
+  },
+  "rejected_counts": {
+   "coco320:bench": 5,
+   "coco320:boat": 1
+  },
+  "mesh_label_policy": {
+   "giant_area_frac_reject": 0.3,
+   "giant_border_count_reject": 3,
+   "note": "Detections covering >30% of the image or touching >=3 borders are rejected as whole-scene/low-quality boxes for mesh labelling (raw detections kept below). No class-specific cherry-picking."
+  },
+  "frames_with_person_detection": 53,
+  "sensitivity": {
+   "coco_c025_person_boxes": 59,
+   "coco_c025_person_frames": 54,
+   "oiv7_new_c020_dets": 0,
+   "oiv7_new_c015_dets": 0,
+   "note": "from work/detections/coco320_c025.json, oiv7320_new_c020.json, oiv7320_new_c015.json; primary is COCO .35 + OIV7 new .25 per task spec"
+  }
+ },
+ "voting": {
+  "min_votes": 2,
+  "vote_share_min": 0.5,
+  "depth_tol_rel": 0.25,
+  "box_inset_frac": 0.02,
+  "vertices_with_any_person_vote_nodepth": 2737,
+  "vertices_with_ge2_votes_nodepth": 2642,
+  "vertices_with_ge1_depth_consistent_vote": 2682,
+  "vertices_with_ge2_votes": 2531,
+  "vertices_with_ge3_votes": 2420,
+  "object_labeled_vertices": 2531,
+  "object_labeled_pct": 6.023,
+  "weak_single_vote_vertices": 151,
+  "mean_object_votes": 18.85,
+  "max_object_votes": 45,
+  "mean_vote_share_object": 1.0,
+  "mean_confidence_object": 0.963,
+  "per_frame_box_hits_any": 83915,
+  "per_frame_box_hits_depth_ok": 47856
+ },
+ "coverage": {
+  "total_vertices": 42025,
+  "object_semantic_vertices": 2531,
+  "object_semantic_pct": 6.023,
+  "structure_heuristic_vertices": 24108,
+  "structure_heuristic_pct": 57.366,
+  "unlabeled_vertices": 15386,
+  "unlabeled_pct": 36.612,
+  "labeled_total_vertices": 26639,
+  "labeled_total_pct": 63.388,
+  "headline": "Object-level detector semantics only cover Person (6.0% of vertices); structure heuristic adds floor/wall/ceiling (57.4%); rest unlabeled (36.6%). Not a full semantic segmentation."
+ },
+ "class_histogram": [
+  {
+   "id": 65535,
+   "en": "unlabeled",
+   "zh": "未标注",
+   "color": "#4B5560",
+   "source_kind": "none",
+   "vertices": 15386,
+   "pct": 36.612
+  },
+  {
+   "id": 65002,
+   "en": "wall_vertical",
+   "zh": "墙面/竖直结构",
+   "color": "#7FA3C4",
+   "source_kind": "structure_heuristic",
+   "vertices": 11997,
+   "pct": 28.547
+  },
+  {
+   "id": 65003,
+   "en": "ceiling_overhead",
+   "zh": "顶棚/上部结构",
+   "color": "#B2A1D6",
+   "source_kind": "structure_heuristic",
+   "vertices": 9746,
+   "pct": 23.191
+  },
+  {
+   "id": 381,
+   "en": "Person",
+   "zh": "人",
+   "color": "#EF7150",
+   "source_kind": "object_detector",
+   "vertices": 2531,
+   "pct": 6.023
+  },
+  {
+   "id": 65001,
+   "en": "floor",
+   "zh": "地面/地板",
+   "color": "#C9B18A",
+   "source_kind": "structure_heuristic",
+   "vertices": 2365,
+   "pct": 5.628
+  }
+ ],
+ "dynamic": {
+  "dynamic_vertices": 2531,
+  "dynamic_pct": 6.023,
+  "dynamic_triangles": 5070,
+  "dynamic_triangles_pct": 7.168,
+  "sensitivity": {
+   "vertices_with_ge1_person_vote": 2682,
+   "vertices_with_ge1_person_vote_nodepth": 2737,
+   "note": "not removed; primary dynamic = Person-labelled vertices (>=2 depth-consistent votes)"
+  },
+  "static_vertices": 39476,
+  "static_vertices_pct": 93.935,
+  "static_triangles": 65665,
+  "static_triangles_pct": 92.832,
+  "removed_triangles_any_dynamic": 5070,
+  "removed_triangles_all_dynamic": 4352,
+  "unused_static_vertices_dropped": 18,
+  "topology_before": {
+   "edges": 111844,
+   "boundary_edges": 11563,
+   "nonmanifold_edges": 40,
+   "manifold_interior": 100241
+  },
+  "topology_after": {
+   "edges": 104247,
+   "boundary_edges": 11563,
+   "nonmanifold_edges": 32,
+   "manifold_interior": 92652
+  },
+  "boundary_edge_delta": 0,
+  "components_before": {
+   "triangle_components": 1012,
+   "used_vertices": 42025,
+   "largest_component_vertices": 23519,
+   "largest_component_frac": 0.5596
+  },
+  "components_after": {
+   "triangle_components": 991,
+   "used_vertices": 39476,
+   "largest_component_vertices": 21194,
+   "largest_component_frac": 0.5369
+  },
+  "note": "Static-only mesh removes every triangle touching a Person-labelled vertex (no inpainting); hole/boundary increase is expected and reported."
+ },
+ "structure_rule": {
+  "definition": "hrel = (vertex - nearest_camera_center) dot up_nearest (up = -Rwc[:,1]); ndrel = normal dot up_nearest; applied only to non-detector vertices",
+  "floor": "hrel <= -4.5 and ndrel > -0.15",
+  "ceiling": "hrel >= 9.5 and ndrel < 0.35",
+  "wall": "|ndrel| < 0.35 and -4.5 < hrel < 9.5",
+  "counts_before_person_override": {
+   "floor": 2365,
+   "ceiling": 9746,
+   "wall": 13554
+  },
+  "caveat": "coarse heuristic; EuRoC VO has relative scale/drift, mesh is fragmented/uneven; floor=lowest 5.6% height band etc.; no ground-truth semantic labels; not a learned segmentation."
+ },
+ "comparison_to_sparse_semantics": {
+  "v3.1_sparse": "1 object / 6 semantic points (Person) in v3.1 map",
+  "dense_object_semantic_vertices": 2531,
+  "dense_total_vertices": 42025,
+  "dense_structure_heuristic_vertices": 24108,
+  "note": "Dense object labels are still Person-only; gain is per-vertex labels & dynamic removal on the dense mesh, not new object classes; compare 6 sparse semantic points vs N dense Person vertices."
+ },
+ "timing_ms": {
+  "detections_clean_ms": 10.5,
+  "projection_voting_ms": 439.8,
+  "structure_ms": 95.4,
+  "dynamic_removal_ms": 780.5,
+  "outputs_write_ms": 409.8,
+  "total_ms": 1769.6
+ },
+ "verification": {
+  "original_mesh": {
+   "file": "dense_recon/out/dense.xmesh",
+   "path": "dense_recon/out/dense.xmesh",
+   "bytes": 1647360,
+   "sha256": "aa3099cb56a778f202b43d2495c2832e31383a178e753d71a1e16eb5945363e5",
+   "V": 42025,
+   "T": 70735
+  },
+  "semantic_xmesh": {
+   "V": 42025,
+   "T": 70735,
+   "bytes": 1647360,
+   "positions_identical_to_original": true,
+   "normals_identical": true,
+   "indices_identical": true,
+   "bounds_identical": true,
+   "colors_changed": true,
+   "unique_colors": 5
+  },
+  "overlay_xmesh": {
+   "V": 42025,
+   "T": 70735,
+   "bytes": 1647360,
+   "positions_identical_to_original": true,
+   "normals_identical": true,
+   "indices_identical": true,
+   "colors_changed": true,
+   "unique_colors": 259
+  },
+  "dynamic_removed_xmesh": {
+   "V": 39476,
+   "T": 65665,
+   "bytes": 1538088,
+   "matches_metrics": true
+  },
+  "xlabels": {
+   "bytes": 168132,
+   "expected_bytes": 168132,
+   "dynamic_sum": 2531,
+   "dynamic_matches_labels": true,
+   "unique_labels": {
+    "381": 2531,
+    "65001": 2365,
+    "65002": 11997,
+    "65003": 9746,
+    "65535": 15386
+   },
+   "histogram_matches": true,
+   "magic": "XLB1",
+   "version": 1,
+   "header_bytes": 32,
+   "V": 42025,
+   "binary_labels_match_json": true,
+   "binary_dynamic_match_json": true,
+   "conf_positive_vertices": 26639
+  }
+ },
+ "limitations": [
+  "No semantic GT; no accuracy/precision/recall claim. Detections are 2D zero-shot COCO/OIV7 boxes on grayscale EuRoC (severe domain shift), not a segmentation model.",
+  "Object-level labels: Person only (53 frames, 53 boxes); COCO bench (5) and boat (1) were whole-scene boxes (area 38-72%, touching borders) rejected by geometric policy; OIV7 new-class detections = 0 at conf .25/.20/.15.",
+  "Structure labels are geometric heuristics on relative height/normal (no gravity alignment; VO drift/tilt); no plane fitting; 'wall' includes vertical racks/pipes; 'ceiling' includes overhead pipes; coarse only.",
+  "2D box back-projection + 25% depth tolerance + 2% box inset reduces occlusion/background leakage but boundary noise remains; person region may include some background vertices or miss ghost/smeared geometry from monocular TSDF.",
+  "Dynamic removal deletes triangles touching Person vertices without inpainting; boundary edges increase; static mesh is not watertight.",
+  "No temporal tracking; same person assumed across frames; moving person in TSDF may be smeared; no velocity/dynamic object classification beyond Person."
+ ],
+ "android_ready": {
+  "dir": "dense_semantic/android_ready/",
+  "integration_doc": "INTEGRATION.md",
+  "recommended_files": [
+   "dense_semantic_overlay.xmesh",
+   "dense_semantic.xmesh",
+   "dense_dynamic_removed.xmesh",
+   "dense_semantic.xlabels",
+   "dense_semantic_labels_compact.json",
+   "INTEGRATION.md"
+  ]
+ },
+ "artifacts": {
+  "out/dense_semantic.xlabels": {
+   "path": "out/dense_semantic.xlabels",
+   "bytes": 168132,
+   "sha256": "86536e27c193c17d614f2137322ff6fa81b2d7fe48e02027634006b0823decd8"
+  },
+  "out/dense_semantic.xmesh": {
+   "path": "out/dense_semantic.xmesh",
+   "bytes": 1647360,
+   "sha256": "a3f39ac187b4ba7deb4604d717a9e07871bb0090fcc2ecc079cbabcc8472cf3a"
+  },
+  "out/dense_semantic_overlay.xmesh": {
+   "path": "out/dense_semantic_overlay.xmesh",
+   "bytes": 1647360,
+   "sha256": "18cfda1603ed459700012ba421497785b12a597d839a8cdfbede2850e2020154"
+  },
+  "out/dense_semantic_mesh.ply": {
+   "path": "out/dense_semantic_mesh.ply",
+   "bytes": 2054521,
+   "sha256": "c05f9b2471db3ec9c086434d68f7e6a1e690d0ce58032979818b43fcbae3ed0c"
+  },
+  "out/dense_semantic_points.ply": {
+   "path": "out/dense_semantic_points.ply",
+   "bytes": 1134908,
+   "sha256": "e7cde97c6396c58596e1b7ac9854a7bb11228e65d9fae74365ad18c927831913"
+  },
+  "out/dense_dynamic_removed.xmesh": {
+   "path": "out/dense_dynamic_removed.xmesh",
+   "bytes": 1538088,
+   "sha256": "5cda99f40d9dc335612a9e290d7e4c3ed656affc1ed3c59bcb3ed195a1721d65"
+  },
+  "out/dense_dynamic_removed.ply": {
+   "path": "out/dense_dynamic_removed.ply",
+   "bytes": 1919788,
+   "sha256": "3880c5f3cd5334053a8737b6c508087ef8d1698a4197d25ef048b6689d58a98f"
+  },
+  "out/dense_dynamic_removed_points.ply": {
+   "path": "out/dense_dynamic_removed_points.ply",
+   "bytes": 1066085,
+   "sha256": "09ef4ca544cd338157dd23d6cdbb3f26edd9a9aea4469ff5dd6f1317419948e0"
+  },
+  "out/dense_dynamic_only.ply": {
+   "path": "out/dense_dynamic_only.ply",
+   "bytes": 78586,
+   "sha256": "fffc1b7de36eeedd6a389346eb7f4e3fc07b17375089156214881683964729d5"
+  },
+  "out/dense_semantic_labels.json": {
+   "path": "out/dense_semantic_labels.json",
+   "bytes": 2104581,
+   "sha256": "1ce2637318ab8c85f9e09636f5c12d8c9b330e0305d8942a0cdcbea49636e14c"
+  },
+  "out/dense_semantic_labels_compact.json": {
+   "path": "out/dense_semantic_labels_compact.json",
+   "bytes": 6694,
+   "sha256": "37776177586b76789aebaf5282d8fa613d4cb92f399ebee506085fa53d771468"
+  },
+  "out/dense_dynamic_removed_labels.json": {
+   "path": "out/dense_dynamic_removed_labels.json",
+   "bytes": 780966,
+   "sha256": "df24545f1eff6d4c5455cf8330fc7cb9eeeebcd756b22b7bb816653adfbb1f72"
+  },
+  "out/metrics.json": {
+   "path": "out/metrics.json",
+   "bytes": 20106,
+   "sha256": "0c431df3c2c08dec2ca9d0b681eece2fce36aeb2be3d9e7b0903e34588713f3f"
+  },
+  "out/preview/semantic_views.png": {
+   "path": "out/preview/semantic_views.png",
+   "bytes": 779851,
+   "sha256": "1a9417aad96008d30ac91d3983b9e93bc6c69a2087a0f50080f325c60a8b8b21"
+  },
+  "out/preview/original_vs_semantic.png": {
+   "path": "out/preview/original_vs_semantic.png",
+   "bytes": 418104,
+   "sha256": "530749923e77a6b0f16cc8efaa91d8500e5c54d0b686addb632970d6dbdc5d91"
+  },
+  "out/preview/dynamic_removed_views.png": {
+   "path": "out/preview/dynamic_removed_views.png",
+   "bytes": 440577,
+   "sha256": "6d165cee0cf2027e39a8eef44b6ede9c38bc0fc48a3f3d65f110a416c66d68f1"
+  },
+  "out/preview/semantic_histogram.png": {
+   "path": "out/preview/semantic_histogram.png",
+   "bytes": 76979,
+   "sha256": "72f31b49c61076647f6660ed48c6bafee024260492d8485953f0fa2b523c4eec"
+  },
+  "out/preview/keyframes_projection.jpg": {
+   "path": "out/preview/keyframes_projection.jpg",
+   "bytes": 427972,
+   "sha256": "005c1cda84748338c9f4da26c59c66d06e8c19a7871a1be57a73e825c816373c"
+  },
+  "work/detections/hybrid_detections.json": {
+   "path": "work/detections/hybrid_detections.json",
+   "bytes": 54185,
+   "sha256": "7d24663b5938f28e297bc2364d49cd5751fe566dd1a5c252e357edd800084f7f"
+  },
+  "work/detections/coco320.json": {
+   "path": "work/detections/coco320.json",
+   "bytes": 36004,
+   "sha256": "c17a8739f7bf989e6f11da6b1854130021208059ca0cc7510fbf4951369b4a28"
+  },
+  "work/detections/oiv7320_new.json": {
+   "path": "work/detections/oiv7320_new.json",
+   "bytes": 19996,
+   "sha256": "05b0f4a83a121d92426be3f3b320c1527f1aae2031d227386476ffd7467ffda1"
+  },
+  "scripts/run_dense_semantic.py": {
+   "path": "scripts/run_dense_semantic.py",
+   "bytes": 38722,
+   "sha256": "976c4593fe2a5de441587de7613b20c7cda8a19b0e1118da0230d54a71e18f0c"
+  },
+  "scripts/render_previews.py": {
+   "path": "scripts/render_previews.py",
+   "bytes": 17136,
+   "sha256": "9b93b2939dbe70a143923e4280923c64465ae37d3e073febfab571832c1a99b5"
+  },
+  "scripts/assemble_outputs.py": {
+   "path": "scripts/assemble_outputs.py",
+   "bytes": 12652,
+   "sha256": "33bb270c31e2ac3b54363dec82b49a89583bf2cee32a73f27ce9be04d28a0ff8"
+  },
+  "README.md": {
+   "path": "README.md",
+   "bytes": 12005,
+   "sha256": "06d0933f5a6578d88a45f2a5e91f0269fc1782242829742d1cfd0285551ea347"
+  },
+  "REPORT.md": {
+   "path": "REPORT.md",
+   "bytes": 18435,
+   "sha256": "0cdd5000b6c410f9999ae7adf04d456f3ff43980836eebe6acf16cd2db0a43e0"
+  },
+  "INTEGRATION.md": {
+   "path": "INTEGRATION.md",
+   "bytes": 12791,
+   "sha256": "f2c5c1598aca9772d8fdb43ac6ac9eebd17055e5ac372e291007f08081d7b0b5"
+  },
+  "out/preview/mesh_geometry_views.png": {
+   "path": "out/preview/mesh_geometry_views.png",
+   "bytes": 749843,
+   "sha256": "bdd9ee3ed495b9d67cea92ef9d14e737a7ba4708c27331cb67930eeb62b110b7"
+  }
+ }
+}

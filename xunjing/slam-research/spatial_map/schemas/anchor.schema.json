@@ -1,0 +1,296 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "xunjing.spatial.anchor.v1",
+  "title": "Xunjing spatial anchor / grid frame / mono scale output",
+  "type": "object",
+  "required": [
+    "schema",
+    "schema_version",
+    "dataset",
+    "available",
+    "ground_available",
+    "scale_available",
+    "metric",
+    "gravity_aligned",
+    "frame_usable",
+    "mode",
+    "gravity_source",
+    "reason",
+    "notes",
+    "up_axis",
+    "ground_plane_index",
+    "manual_ground",
+    "ground_plane",
+    "reference_camera_position_unit",
+    "ground_anchor_point",
+    "grid_origin",
+    "u_axis",
+    "v_axis",
+    "heading_world",
+    "camera_height_units",
+    "scale_m_per_unit",
+    "cell_m",
+    "cell_units",
+    "grid_cols",
+    "grid_rows",
+    "normal_alignment",
+    "ground_inlier_ratio",
+    "ground_rms",
+    "confidence",
+    "confidence_note",
+    "inputs"
+  ],
+  "properties": {
+    "schema": {
+      "const": "xunjing.spatial.anchor.v1"
+    },
+    "schema_version": {
+      "type": "string"
+    },
+    "dataset": {
+      "type": "string"
+    },
+    "input_path": {
+      "type": "string"
+    },
+    "note": {
+      "type": "string"
+    },
+    "available": {
+      "type": "boolean"
+    },
+    "ground_available": {
+      "type": "boolean"
+    },
+    "scale_available": {
+      "type": "boolean"
+    },
+    "metric": {
+      "type": "boolean"
+    },
+    "gravity_aligned": {
+      "type": "boolean"
+    },
+    "frame_usable": {
+      "type": "boolean"
+    },
+    "mode": {
+      "type": "string"
+    },
+    "gravity_source": {
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "up_axis": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "ground_plane_index": {
+      "type": "integer"
+    },
+    "manual_ground": {
+      "type": "boolean"
+    },
+    "ground_plane": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "id",
+            "normal",
+            "d",
+            "centroid",
+            "extent_min",
+            "extent_max",
+            "inlier_count",
+            "inlier_ratio",
+            "rms",
+            "orientation",
+            "inlier_indices"
+          ],
+          "properties": {
+            "id": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "normal": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "d": {
+              "type": "number"
+            },
+            "centroid": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "extent_min": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "extent_max": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "inlier_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "inlier_ratio": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 1.0
+            },
+            "rms": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "orientation": {
+              "type": "string",
+              "enum": [
+                "horizontal",
+                "vertical",
+                "slanted",
+                "unknown"
+              ]
+            },
+            "inlier_indices": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "reference_camera_position_unit": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "ground_anchor_point": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "grid_origin": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "u_axis": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "v_axis": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "heading_world": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "camera_height_units": {
+      "type": "number"
+    },
+    "scale_m_per_unit": {
+      "type": "number",
+      "minimum": 0.0
+    },
+    "cell_m": {
+      "type": "number",
+      "minimum": 0.0
+    },
+    "cell_units": {
+      "type": "number",
+      "minimum": 0.0
+    },
+    "grid_cols": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "grid_rows": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "normal_alignment": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0
+    },
+    "ground_inlier_ratio": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0
+    },
+    "ground_rms": {
+      "type": "number",
+      "minimum": 0.0
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0
+    },
+    "confidence_note": {
+      "type": "string"
+    },
+    "inputs": {
+      "type": "object"
+    }
+  }
+}

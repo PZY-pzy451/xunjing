@@ -1,0 +1,87 @@
+{
+  "task": "task-72 v17: offline C++ loop-closure library Android JNI port / minimal source set / host600 demo / handoff",
+  "date": "2026-12-29",
+  "v17_device_actual_2026_12_29": {
+    "source": "android-build task-73 v17.0.0 device run on same demo four-piece set (OpenCV 4.10 Android SDK; host OpenCV 4.2)",
+    "accepted_loops": 70,
+    "verified_pairs": 267,
+    "candidate_pairs": 2603,
+    "graph_cost_before": 8.9947,
+    "graph_cost_after": 4.2199,
+    "segment_scales": [0.9358, 1.8776],
+    "gn_iterations": 18,
+    "corrected_rows": 556,
+    "runtime_s_range": [73.5, 74.4],
+    "tum_sha256": "0d70305b… (same on two independent device runs)",
+    "host_reference": {"accepted_loops": 27, "verified_pairs": 47, "cost_before": 2.030398884, "cost_after": 0.6239106935, "scales": [0.925577554, 1.73700953], "runtime_s": 25.3, "tum_sha256": "4c522f4ba5a89654c8a6f61d08ce1dddd1d354ca2117df6489377bc920ac3aaa"},
+    "difference_root": "same demo/source/seed/candidate 2603/KFs 98/95; divergence starts at ORB+PnP-RANSAC verification (host 47 -> device 267 verified; 27 -> 70 accepted; overlap 16/device-only 54/host-only 11) -> OpenCV 4.2 vs 4.10 platform difference; not isolated to a function",
+    "not_fake": "lead offline GT research: 70/70 true loose, 36 strict, 0 false; Sim3 ATE 53.7 mm offline only (device has no GT/uses no GT); NOT a device accuracy claim",
+    "host_match": false,
+    "note": "host expected values in this summary are OpenCV 4.2-specific; device validation must use device actual values (70 loops etc.); UI reads loops[] from inner result_json/loopclosure_cpp.json (outer has no loops[]; android-build fixed fallback); see android_port/V17_DEVICE_RESULT_ADDENDUM.md"
+  },
+  "status": "host-validated + JNI syntax-checked; NOT Android-built/AVD/real-device; Android changes NOT applied (android-build task-73)",
+  "verdict": "Minimal set = 2 library sources (mono_vo_loop_closure.h/.cpp) + new loop_closure_jni.cpp + LoopClosureNative.java, added to existing mono_slam target (no new deps; OpenCV core/calib3d/features2d + Eigen already linked). Host minimal-set rerun on demo_euroc600 reproduces 27 loops / scales 1.0,0.925577554,1.73700953 / cost 2.030398884->0.6239106935 / corrected 556 rows / 25.30 s; output TUM SHA matches expected exactly (4c522f4b...). JNI wrapper host syntax-check OK with stub jni.h. Device expected same numbers (no GT -> don't claim ATE); AVD runtime estimate 40-100 s (use background thread + >=180 s timeout); offline experiment, default OFF.",
+  "minimal_sources": {
+    "include/mono_vo_loop_closure.h": {"sha256": "b0b404cab3107dd85fe33c673bcfd1a738501c5a23dd35e3858ca065f9665bd1", "copy": "android_port/cpp/include/mono_vo_loop_closure.h"},
+    "src/mono_vo_loop_closure.cpp": {"sha256": "3eec1f16e4a99dcfe1b52fd1438ff3c48830255a127b166672751919db163ae4", "copy": "android_port/cpp/src/mono_vo_loop_closure.cpp"},
+    "new_jni": "android_port/jni/loop_closure_jni.cpp",
+    "new_java": "android_port/java/com/xunjing/slam/LoopClosureNative.java"
+  },
+  "dependencies": "C++17 + OpenCV core/calib3d/features2d + Eigen3 (+ log already linked in mono_slam). NO mono_vo_engine / CLI / imgcodecs / video / other sources; NO new .so / third-party libs. Library std::system('mkdir -p') is best-effort; JNI wrapper recursively mkdirs outDir; Java should outDir.mkdirs().",
+  "cmake": "android_port/CMakeLists.android_snippet.txt: add loop_closure_jni.cpp + ${XUNJING_MONO_ROOT}/src/mono_vo_loop_closure.cpp to existing mono_slam SHARED target; all include dirs/libs already present; do not touch xunjing_slam (v1).",
+  "jni": {
+    "java_class": "com.xunjing.slam.LoopClosureNative",
+    "load_library": "mono_slam",
+    "methods": ["public static native String nativeVersion();", "public static native String nativeRunLoopClosure(String demoDir, String outDir);"],
+    "symbols": ["Java_com_xunjing_slam_LoopClosureNative_nativeVersion", "Java_com_xunjing_slam_LoopClosureNative_nativeRunLoopClosure"],
+    "blocking": true,
+    "outputs": ["outDir/trajectory_tum.txt (556 rows)", "outDir/loopclosure_cpp.json", "outDir/frames.csv", "outDir/calib_used.json"],
+    "success_fields": ["ok", "schema", "module", "out_dir", "trajectory_tum", "loopclosure_json", "corrected_rows", "accepted_loops", "candidate_pairs", "verified_pairs", "loop_db_kfs", "tracked_kfs", "graph_nodes", "odom_edges", "loop_edges", "graph_cost_before", "graph_cost_after", "optimized", "runtime_ms", "segment_scale_to_ref0", "result_json"],
+    "error": {"ok": false, "schema": "xunjing.loopclosure.jni.v1", "error": "missing input: ..."},
+    "example": "android_port/demo_euroc600/expected/expected_jni_response_example.json"
+  },
+  "demo": {
+    "dir": "android_port/demo_euroc600/",
+    "files": {"loop_db.bin": 5185000, "frames.csv": 154331, "trajectory_tum.txt": 59974, "calib_used.json": 523},
+    "sha256": {"loop_db.bin": "9e9faa478d484bf6df95738997559968cb8a65e9e3bddfff1ed90768610cc162", "frames.csv": "e8f7bebb4a0f9e1fc089b87245aa6a6cfb02c02ba0c6a72f64cf80d25a5dcd95", "trajectory_tum.txt": "b44ccdecea4351c5b465314b9a3c310251b3be380af82dd6e887fe6772f7c364", "calib_used.json": "ccc6fd460eb7a9e083cd3ec29f3cffc38c79e7e95b23883777f68b687d659a06"},
+    "expected_dir": "android_port/demo_euroc600/expected/",
+    "expected_tum_sha256": "4c522f4ba5a89654c8a6f61d08ce1dddd1d354ca2117df6489377bc920ac3aaa",
+    "expected_loopclosure_json_sha256": "0884651e2d42053dbfa40172964da414d07e68ab3d9d34017463cf72d75400c4",
+    "note": "synthetic/research EuRoC600 demo; NOT real device capture; NO GT in demo"
+  },
+  "expected": {
+    "accepted_loops": 27, "candidate_pairs": 2603, "verified_pairs": 47, "loop_db_kfs": 98, "tracked_kfs": 95,
+    "graph_nodes": 95, "odom_edges": 92, "loop_edges": 27, "optimized": true,
+    "graph_cost_before": 2.030398884, "graph_cost_after": 0.6239106935,
+    "segment_scale_to_ref0": {"0": 1.0, "1": 0.925577554, "2": 1.73700953},
+    "corrected_rows": 556, "loop_db_bytes": 5185000,
+    "runtime_ms_host_task53": 25358.89567, "runtime_ms_host_task72_recheck": 25299.726,
+    "host_wall_s_recheck": 25.317, "host_user_s_recheck": 31.159, "host_cpu_percent": 123,
+    "peak_rss_kb_host_task53": 26200,
+    "host_gt_only_reference_ate_mm": {"before": 146.88, "after": 40.82, "note": "GT-only host reference; NOT a device claim; demo has no GT"}
+  },
+  "host_validation": {
+    "minimal_set_build": "g++ -O2 -std=c++17 -I cpp/include -I /usr/include/eigen3 host_demo/run_loop_closure_demo.cpp cpp/src/mono_vo_loop_closure.cpp -o host_demo/run_loop_closure_demo $(pkg-config --cflags --libs opencv4) -> BUILD 0 (only 2 library sources)",
+    "demo_rerun": "accepted_loops=27 candidate_pairs=2603 verified_pairs=47 loop_db_kfs=98 tracked_kfs=95 graph_nodes=95 odom_edges=92 loop_edges=27 cost_before=2.030398884 cost_after=0.623910693 corrected_rows=556 runtime_ms=25299.726 scales 1.0/0.925577554/1.73700953; wall 25.317 s",
+    "output_tum_sha_match_expected": true,
+    "loopclosure_json_vs_expected": "identical fields/values except runtime_ms (25299.726 vs 25358.896) and output_trajectory path (host run path vs task-53 path)",
+    "jni_syntax_check": "g++ -std=c++17 -fsyntax-only -I stub -I cpp/include -I /usr/include/eigen3 $(pkg-config --cflags opencv4) jni/loop_closure_jni.cpp -> 0 (stub jni.h; NOT Android/NDK build)",
+    "logs": ["android_port/host_demo/host_demo_run.log", "android_port/host_demo/build_host.log", "android_port/host_demo/jni_syntax.log", "android_port/demo_euroc600/expected/host_run_output/"]
+  },
+  "android_test_checklist": [
+    "copy loop_closure_jni.cpp -> app/src/main/cpp/, LoopClosureNative.java -> app/src/main/java/com/xunjing/slam/, add 2 sources to mono_slam target (CMake snippet); build",
+    "push demo four files to app external files loop_closure_demo/; outDir under getFilesDir()/loop_closure_out; outDir.mkdirs()",
+    "call nativeRunLoopClosure on background thread; timeout >=180 s; progress UI; no UI thread; no concurrent same outDir",
+    "expect outer ok=true, accepted_loops=27, candidate=2603, verified=47, scales 0:1.0/1:0.925577554/2:1.73700953, cost 2.030398884->0.6239106935, corrected_rows=556, loop_edges=27, optimized=true; outDir/trajectory_tum.txt 556 rows (compare SHA to expected 4c522f4b...); runtime_ms recorded (host 25.3 s; AVD est 40-100 s)",
+    "NO GT on device -> do not display/claim ATE; host GT-only 40.82 mm is reference only; offline experiment/default OFF; not online loop closure; no SLAM state/map/profile change",
+    "error paths: missing file -> ok=false 'missing input'; bad/truncated loop DB -> error JSON; unwritable outDir -> error; no crash"
+  ],
+  "risks": [
+    "AVD/arm64 runtime & memory NOT measured; host 25.3 s/26.2 MB; use >=180 s timeout and background thread; OpenCV may use multiple threads",
+    "JNI wrapper not compiled with NDK yet (host syntax-check only); potential C++17/stdexcept/include adjustments on NDK r26 expected none (uses sys/stat, jni.h, stdlib, OpenCV, Eigen; no <filesystem>)",
+    "loop_closure_jni.cpp has no android/log; NDK ABI/name mangling must match com.xunjing.slam.LoopClosureNative + libmono_slam",
+    "demo is synthetic EuRoC600 baseline+loop DB (not real mobile capture); not online loop closure; no map update; no device loop-DB recording included",
+    "device output loopclosure_cpp.json output_trajectory path differs; runtime differs; JSON SHA expected only host task-53 reference"
+  ],
+  "not_done": ["Android source modified? NO", "Android/APK built? NO", "AVD/real-device run? NO", "prebuilt .so? NO (compiled into existing libmono_slam by android-build)", "online loop closure/map update/VO feedback? NO", "device loop DB recording? NO (needs engine 2.2 loop-closure feature, separate)"]
+}

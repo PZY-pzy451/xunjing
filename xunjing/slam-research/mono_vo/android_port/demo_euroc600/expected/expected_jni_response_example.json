@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "schema": "xunjing.loopclosure.jni.v1",
+  "module": "mono_vo_loop_closure 2.2.0-cpp (offline C++17 port of task-49 pipeline)",
+  "out_dir": "<device writable outDir>",
+  "trajectory_tum": "<device outDir>/trajectory_tum.txt",
+  "loopclosure_json": "<device outDir>/loopclosure_cpp.json",
+  "corrected_rows": 556,
+  "accepted_loops": 27,
+  "candidate_pairs": 2603,
+  "verified_pairs": 47,
+  "loop_db_kfs": 98,
+  "tracked_kfs": 95,
+  "graph_nodes": 95,
+  "odom_edges": 92,
+  "loop_edges": 27,
+  "graph_cost_before": 2.030398884,
+  "graph_cost_after": 0.6239106935,
+  "optimized": true,
+  "runtime_ms": 25299.726,
+  "segment_scale_to_ref0": {"0": 1.0, "1": 0.925577554, "2": 1.73700953},
+  "result_json": "<full loopclosure_cpp.json text, escaped; fields: module, mode, loop_db_kfs, tracked_kfs, candidate_pairs, verified_pairs, accepted_loops, loops[], segment_sim3, segment_alignment_to_ref0_scale, pose_graph, runtime_ms, output_trajectory>"
+}

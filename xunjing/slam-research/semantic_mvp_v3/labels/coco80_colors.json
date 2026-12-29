@@ -1,0 +1,1365 @@
+{
+ "schema": "xunjing.semantic.coco80_colors/1",
+ "classes": [
+  {
+   "id": 0,
+   "en": "person",
+   "zh": "人",
+   "color": "#EF7150",
+   "rgb": [
+    239,
+    113,
+    80
+   ],
+   "argb": 4293882192,
+   "argb_hex": "0xFFEF7150",
+   "oiv7_equivalent": "Person",
+   "oiv7_class_id": 381,
+   "group": "person",
+   "group_zh": "人物 / 服饰"
+  },
+  {
+   "id": 1,
+   "en": "bicycle",
+   "zh": "自行车",
+   "color": "#E69039",
+   "rgb": [
+    230,
+    144,
+    57
+   ],
+   "argb": 4293300281,
+   "argb_hex": "0xFFE69039",
+   "oiv7_equivalent": "Bicycle",
+   "oiv7_class_id": 42,
+   "group": "vehicle",
+   "group_zh": "交通 / 载具"
+  },
+  {
+   "id": 2,
+   "en": "car",
+   "zh": "汽车",
+   "color": "#EB9234",
+   "rgb": [
+    235,
+    146,
+    52
+   ],
+   "argb": 4293628468,
+   "argb_hex": "0xFFEB9234",
+   "oiv7_equivalent": "Car",
+   "oiv7_class_id": 90,
+   "group": "vehicle",
+   "group_zh": "交通 / 载具"
+  },
+  {
+   "id": 3,
+   "en": "motorcycle",
+   "zh": "摩托车",
+   "color": "#F6962A",
+   "rgb": [
+    246,
+    150,
+    42
+   ],
+   "argb": 4294350378,
+   "argb_hex": "0xFFF6962A",
+   "oiv7_equivalent": "Motorcycle",
+   "oiv7_class_id": 342,
+   "group": "vehicle",
+   "group_zh": "交通 / 载具"
+  },
+  {
+   "id": 4,
+   "en": "airplane",
+   "zh": "飞机",
+   "color": "#F19639",
+   "rgb": [
+    241,
+    150,
+    57
+   ],
+   "argb": 4294022713,
+   "argb_hex": "0xFFF19639",
+   "oiv7_equivalent": "Airplane",
+   "oiv7_class_id": 3,
+   "group": "vehicle",
+   "group_zh": "交通 / 载具"
+  },
+  {
+   "id": 5,
+   "en": "bus",
+   "zh": "公交车",
+   "color": "#F67535",
+   "rgb": [
+    246,
+    117,
+    53
+   ],
+   "argb": 4294341941,
+   "argb_hex": "0xFFF67535",
+   "oiv7_equivalent": "Bus",
+   "oiv7_class_id": 73,
+   "group": "vehicle",
+   "group_zh": "交通 / 载具"
+  },
+  {
+   "id": 6,
+   "en": "train",
+   "zh": "火车",
+   "color": "#FA5D19",
+   "rgb": [
+    250,
+    93,
+    25
+   ],
+   "argb": 4294597913,
+   "argb_hex": "0xFFFA5D19",
+   "oiv7_equivalent": "Train",
+   "oiv7_class_id": 550,
+   "group": "vehicle",
+   "group_zh": "交通 / 载具"
+  },
+  {
+   "id": 7,
+   "en": "truck",
+   "zh": "卡车",
+   "color": "#F19439",
+   "rgb": [
+    241,
+    148,
+    57
+   ],
+   "argb": 4294022201,
+   "argb_hex": "0xFFF19439",
+   "oiv7_equivalent": "Truck",
+   "oiv7_class_id": 558,
+   "group": "vehicle",
+   "group_zh": "交通 / 载具"
+  },
+  {
+   "id": 8,
+   "en": "boat",
+   "zh": "船",
+   "color": "#F3914F",
+   "rgb": [
+    243,
+    145,
+    79
+   ],
+   "argb": 4294152527,
+   "argb_hex": "0xFFF3914F",
+   "oiv7_equivalent": "Boat",
+   "oiv7_class_id": 52,
+   "group": "vehicle",
+   "group_zh": "交通 / 载具"
+  },
+  {
+   "id": 9,
+   "en": "traffic light",
+   "zh": "交通信号灯",
+   "color": "#BAA4A4",
+   "rgb": [
+    186,
+    164,
+    164
+   ],
+   "argb": 4290421924,
+   "argb_hex": "0xFFBAA4A4",
+   "oiv7_equivalent": "Traffic light",
+   "oiv7_class_id": 548,
+   "group": "other",
+   "group_zh": "其他"
+  },
+  {
+   "id": 10,
+   "en": "fire hydrant",
+   "zh": "消防栓",
+   "color": "#B9B3BC",
+   "rgb": [
+    185,
+    179,
+    188
+   ],
+   "argb": 4290360252,
+   "argb_hex": "0xFFB9B3BC",
+   "oiv7_equivalent": "Fire hydrant",
+   "oiv7_class_id": 190,
+   "group": "other",
+   "group_zh": "其他"
+  },
+  {
+   "id": 11,
+   "en": "stop sign",
+   "zh": "停车标志",
+   "color": "#C2BDC5",
+   "rgb": [
+    194,
+    189,
+    197
+   ],
+   "argb": 4290952645,
+   "argb_hex": "0xFFC2BDC5",
+   "oiv7_equivalent": "Stop sign",
+   "oiv7_class_id": 495,
+   "group": "other",
+   "group_zh": "其他"
+  },
+  {
+   "id": 12,
+   "en": "parking meter",
+   "zh": "停车计时器",
+   "color": "#9997A4",
+   "rgb": [
+    153,
+    151,
+    164
+   ],
+   "argb": 4288255908,
+   "argb_hex": "0xFF9997A4",
+   "oiv7_equivalent": "Parking meter",
+   "oiv7_class_id": 370,
+   "group": "other",
+   "group_zh": "其他"
+  },
+  {
+   "id": 13,
+   "en": "bench",
+   "zh": "长椅",
+   "color": "#90CDEA",
+   "rgb": [
+    144,
+    205,
+    234
+   ],
+   "argb": 4287679978,
+   "argb_hex": "0xFF90CDEA",
+   "oiv7_equivalent": "Bench",
+   "oiv7_class_id": 41,
+   "group": "furniture",
+   "group_zh": "家具 / 家居"
+  },
+  {
+   "id": 14,
+   "en": "bird",
+   "zh": "鸟",
+   "color": "#7DEDD4",
+   "rgb": [
+    125,
+    237,
+    212
+   ],
+   "argb": 4286442964,
+   "argb_hex": "0xFF7DEDD4",
+   "oiv7_equivalent": "Bird",
+   "oiv7_class_id": 49,
+   "group": "animal",
+   "group_zh": "动物 / 自然"
+  },
+  {
+   "id": 15,
+   "en": "cat",
+   "zh": "猫",
+   "color": "#64EAD2",
+   "rgb": [
+    100,
+    234,
+    210
+   ],
+   "argb": 4284803794,
+   "argb_hex": "0xFF64EAD2",
+   "oiv7_equivalent": "Cat",
+   "oiv7_class_id": 96,
+   "group": "animal",
+   "group_zh": "动物 / 自然"
+  },
+  {
+   "id": 16,
+   "en": "dog",
+   "zh": "狗",
+   "color": "#5EF0BB",
+   "rgb": [
+    94,
+    240,
+    187
+   ],
+   "argb": 4284412091,
+   "argb_hex": "0xFF5EF0BB",
+   "oiv7_equivalent": "Dog",
+   "oiv7_class_id": 160,
+   "group": "animal",
+   "group_zh": "动物 / 自然"
+  },
+  {
+   "id": 17,
+   "en": "horse",
+   "zh": "马",
+   "color": "#73F8D3",
+   "rgb": [
+    115,
+    248,
+    211
+   ],
+   "argb": 4285790419,
+   "argb_hex": "0xFF73F8D3",
+   "oiv7_equivalent": "Horse",
+   "oiv7_class_id": 255,
+   "group": "animal",
+   "group_zh": "动物 / 自然"
+  },
+  {
+   "id": 18,
+   "en": "sheep",
+   "zh": "羊",
+   "color": "#73F8D4",
+   "rgb": [
+    115,
+    248,
+    212
+   ],
+   "argb": 4285790420,
+   "argb_hex": "0xFF73F8D4",
+   "oiv7_equivalent": "Sheep",
+   "oiv7_class_id": 452,
+   "group": "animal",
+   "group_zh": "动物 / 自然"
+  },
+  {
+   "id": 19,
+   "en": "cow",
+   "zh": "牛",
+   "color": "#EF7150",
+   "rgb": [
+    239,
+    113,
+    80
+   ],
+   "argb": 4293882192,
+   "argb_hex": "0xFFEF7150",
+   "oiv7_equivalent": "Cow",
+   "oiv7_class_id": 381,
+   "group": "person",
+   "group_zh": "人物 / 服饰"
+  },
+  {
+   "id": 20,
+   "en": "elephant",
+   "zh": "大象",
+   "color": "#70DEAD",
+   "rgb": [
+    112,
+    222,
+    173
+   ],
+   "argb": 4285587117,
+   "argb_hex": "0xFF70DEAD",
+   "oiv7_equivalent": "Elephant",
+   "oiv7_class_id": 179,
+   "group": "animal",
+   "group_zh": "动物 / 自然"
+  },
+  {
+   "id": 21,
+   "en": "bear",
+   "zh": "熊",
+   "color": "#6BF1BF",
+   "rgb": [
+    107,
+    241,
+    191
+   ],
+   "argb": 4285264319,
+   "argb_hex": "0xFF6BF1BF",
+   "oiv7_equivalent": "Bear",
+   "oiv7_class_id": 33,
+   "group": "animal",
+   "group_zh": "动物 / 自然"
+  },
+  {
+   "id": 22,
+   "en": "zebra",
+   "zh": "斑马",
+   "color": "#70DEC8",
+   "rgb": [
+    112,
+    222,
+    200
+   ],
+   "argb": 4285587144,
+   "argb_hex": "0xFF70DEC8",
+   "oiv7_equivalent": "Zebra",
+   "oiv7_class_id": 599,
+   "group": "animal",
+   "group_zh": "动物 / 自然"
+  },
+  {
+   "id": 23,
+   "en": "giraffe",
+   "zh": "长颈鹿",
+   "color": "#20F3C3",
+   "rgb": [
+    32,
+    243,
+    195
+   ],
+   "argb": 4280349635,
+   "argb_hex": "0xFF20F3C3",
+   "oiv7_equivalent": "Giraffe",
+   "oiv7_class_id": 215,
+   "group": "animal",
+   "group_zh": "动物 / 自然"
+  },
+  {
+   "id": 24,
+   "en": "backpack",
+   "zh": "背包",
+   "color": "#F55C56",
+   "rgb": [
+    245,
+    92,
+    86
+   ],
+   "argb": 4294270038,
+   "argb_hex": "0xFFF55C56",
+   "oiv7_equivalent": "Backpack",
+   "oiv7_class_id": 15,
+   "group": "person",
+   "group_zh": "人物 / 服饰"
+  },
+  {
+   "id": 25,
+   "en": "umbrella",
+   "zh": "雨伞",
+   "color": "#E66571",
+   "rgb": [
+    230,
+    101,
+    113
+   ],
+   "argb": 4293289329,
+   "argb_hex": "0xFFE66571",
+   "oiv7_equivalent": "Umbrella",
+   "oiv7_class_id": 562,
+   "group": "person",
+   "group_zh": "人物 / 服饰"
+  },
+  {
+   "id": 26,
+   "en": "handbag",
+   "zh": "手提包",
+   "color": "#EF947F",
+   "rgb": [
+    239,
+    148,
+    127
+   ],
+   "argb": 4293891199,
+   "argb_hex": "0xFFEF947F",
+   "oiv7_equivalent": "Handbag",
+   "oiv7_class_id": 237,
+   "group": "person",
+   "group_zh": "人物 / 服饰"
+  },
+  {
+   "id": 27,
+   "en": "tie",
+   "zh": "领带",
+   "color": "#F4868C",
+   "rgb": [
+    244,
+    134,
+    140
+   ],
+   "argb": 4294215308,
+   "argb_hex": "0xFFF4868C",
+   "oiv7_equivalent": "Tie",
+   "oiv7_class_id": 533,
+   "group": "person",
+   "group_zh": "人物 / 服饰"
+  },
+  {
+   "id": 28,
+   "en": "suitcase",
+   "zh": "行李箱",
+   "color": "#F05B6D",
+   "rgb": [
+    240,
+    91,
+    109
+   ],
+   "argb": 4293942125,
+   "argb_hex": "0xFFF05B6D",
+   "oiv7_equivalent": "Suitcase",
+   "oiv7_class_id": 503,
+   "group": "person",
+   "group_zh": "人物 / 服饰"
+  },
+  {
+   "id": 29,
+   "en": "frisbee",
+   "zh": "飞盘",
+   "color": "#B4AAB3",
+   "rgb": [
+    180,
+    170,
+    179
+   ],
+   "argb": 4290030259,
+   "argb_hex": "0xFFB4AAB3",
+   "oiv7_equivalent": "Flying disc",
+   "oiv7_class_id": 198,
+   "group": "other",
+   "group_zh": "其他"
+  },
+  {
+   "id": 30,
+   "en": "skis",
+   "zh": "滑雪板",
+   "color": "#9D9598",
+   "rgb": [
+    157,
+    149,
+    152
+   ],
+   "argb": 4288517528,
+   "argb_hex": "0xFF9D9598",
+   "oiv7_equivalent": "Ski",
+   "oiv7_class_id": 462,
+   "group": "other",
+   "group_zh": "其他"
+  },
+  {
+   "id": 31,
+   "en": "snowboard",
+   "zh": "单板滑雪板",
+   "color": "#BBB5B5",
+   "rgb": [
+    187,
+    181,
+    181
+   ],
+   "argb": 4290491829,
+   "argb_hex": "0xFFBBB5B5",
+   "oiv7_equivalent": "Snowboard",
+   "oiv7_class_id": 471,
+   "group": "other",
+   "group_zh": "其他"
+  },
+  {
+   "id": 32,
+   "en": "sports ball",
+   "zh": "运动球",
+   "color": "#BEB2B6",
+   "rgb": [
+    190,
+    178,
+    182
+   ],
+   "argb": 4290687670,
+   "argb_hex": "0xFFBEB2B6",
+   "oiv7_equivalent": "Ball",
+   "oiv7_class_id": 19,
+   "group": "other",
+   "group_zh": "其他"
+  },
+  {
+   "id": 33,
+   "en": "kite",
+   "zh": "风筝",
+   "color": "#B0A5A5",
+   "rgb": [
+    176,
+    165,
+    165
+   ],
+   "argb": 4289766821,
+   "argb_hex": "0xFFB0A5A5",
+   "oiv7_equivalent": "Kite",
+   "oiv7_class_id": 295,
+   "group": "other",
+   "group_zh": "其他"
+  },
+  {
+   "id": 34,
+   "en": "baseball bat",
+   "zh": "棒球棒",
+   "color": "#D4D9D9",
+   "rgb": [
+    212,
+    217,
+    217
+   ],
+   "argb": 4292139481,
+   "argb_hex": "0xFFD4D9D9",
+   "oiv7_equivalent": "Baseball bat",
+   "oiv7_class_id": 26,
+   "group": "other",
+   "group_zh": "其他"
+  },
+  {
+   "id": 35,
+   "en": "baseball glove",
+   "zh": "棒球手套",
+   "color": "#CDD6D7",
+   "rgb": [
+    205,
+    214,
+    215
+   ],
+   "argb": 4291679959,
+   "argb_hex": "0xFFCDD6D7",
+   "oiv7_equivalent": "Baseball glove",
+   "oiv7_class_id": 27,
+   "group": "other",
+   "group_zh": "其他"
+  },
+  {
+   "id": 36,
+   "en": "skateboard",
+   "zh": "滑板",
+   "color": "#ACA297",
+   "rgb": [
+    172,
+    162,
+    151
+   ],
+   "argb": 4289503895,
+   "argb_hex": "0xFFACA297",
+   "oiv7_equivalent": "Skateboard",
+   "oiv7_class_id": 461,
+   "group": "other",
+   "group_zh": "其他"
+  },
+  {
+   "id": 37,
+   "en": "surfboard",
+   "zh": "冲浪板",
+   "color": "#9DA19A",
+   "rgb": [
+    157,
+    161,
+    154
+   ],
+   "argb": 4288520602,
+   "argb_hex": "0xFF9DA19A",
+   "oiv7_equivalent": "Surfboard",
+   "oiv7_class_id": 506,
+   "group": "other",
+   "group_zh": "其他"
+  },
+  {
+   "id": 38,
+   "en": "tennis racket",
+   "zh": "网球拍",
+   "color": "#CCCCC7",
+   "rgb": [
+    204,
+    204,
+    199
+   ],
+   "argb": 4291611847,
+   "argb_hex": "0xFFCCCCC7",
+   "oiv7_equivalent": "Tennis racket",
+   "oiv7_class_id": 529,
+   "group": "other",
+   "group_zh": "其他"
+  },
+  {
+   "id": 39,
+   "en": "bottle",
+   "zh": "瓶子",
+   "color": "#49F73E",
+   "rgb": [
+    73,
+    247,
+    62
+   ],
+   "argb": 4283037502,
+   "argb_hex": "0xFF49F73E",
+   "oiv7_equivalent": "Bottle",
+   "oiv7_class_id": 57,
+   "group": "tableware",
+   "group_zh": "餐具 / 容器"
+  },
+  {
+   "id": 40,
+   "en": "wine glass",
+   "zh": "红酒杯",
+   "color": "#83EF80",
+   "rgb": [
+    131,
+    239,
+    128
+   ],
+   "argb": 4286836608,
+   "argb_hex": "0xFF83EF80",
+   "oiv7_equivalent": "Wine glass",
+   "oiv7_class_id": 590,
+   "group": "tableware",
+   "group_zh": "餐具 / 容器"
+  },
+  {
+   "id": 41,
+   "en": "cup",
+   "zh": "杯子",
+   "color": "#42D676",
+   "rgb": [
+    66,
+    214,
+    118
+   ],
+   "argb": 4282570358,
+   "argb_hex": "0xFF42D676",
+   "oiv7_equivalent": "Mug",
+   "oiv7_class_id": 345,
+   "group": "tableware",
+   "group_zh": "餐具 / 容器"
+  },
+  {
+   "id": 42,
+   "en": "fork",
+   "zh": "叉子",
+   "color": "#78E88E",
+   "rgb": [
+    120,
+    232,
+    142
+   ],
+   "argb": 4286113934,
+   "argb_hex": "0xFF78E88E",
+   "oiv7_equivalent": "Fork",
+   "oiv7_class_id": 204,
+   "group": "tableware",
+   "group_zh": "餐具 / 容器"
+  },
+  {
+   "id": 43,
+   "en": "knife",
+   "zh": "刀",
+   "color": "#14F564",
+   "rgb": [
+    20,
+    245,
+    100
+   ],
+   "argb": 4279563620,
+   "argb_hex": "0xFF14F564",
+   "oiv7_equivalent": "Knife",
+   "oiv7_class_id": 296,
+   "group": "tableware",
+   "group_zh": "餐具 / 容器"
+  },
+  {
+   "id": 44,
+   "en": "spoon",
+   "zh": "勺子",
+   "color": "#75F36D",
+   "rgb": [
+    117,
+    243,
+    109
+   ],
+   "argb": 4285920109,
+   "argb_hex": "0xFF75F36D",
+   "oiv7_equivalent": "Spoon",
+   "oiv7_class_id": 483,
+   "group": "tableware",
+   "group_zh": "餐具 / 容器"
+  },
+  {
+   "id": 45,
+   "en": "bowl",
+   "zh": "碗",
+   "color": "#42D661",
+   "rgb": [
+    66,
+    214,
+    97
+   ],
+   "argb": 4282570337,
+   "argb_hex": "0xFF42D661",
+   "oiv7_equivalent": "Bowl",
+   "oiv7_class_id": 60,
+   "group": "tableware",
+   "group_zh": "餐具 / 容器"
+  },
+  {
+   "id": 46,
+   "en": "banana",
+   "zh": "香蕉",
+   "color": "#F5D73C",
+   "rgb": [
+    245,
+    215,
+    60
+   ],
+   "argb": 4294301500,
+   "argb_hex": "0xFFF5D73C",
+   "oiv7_equivalent": "Banana",
+   "oiv7_class_id": 21,
+   "group": "food",
+   "group_zh": "食品 / 饮品"
+  },
+  {
+   "id": 47,
+   "en": "apple",
+   "zh": "苹果",
+   "color": "#E7B43C",
+   "rgb": [
+    231,
+    180,
+    60
+   ],
+   "argb": 4293375036,
+   "argb_hex": "0xFFE7B43C",
+   "oiv7_equivalent": "Apple",
+   "oiv7_class_id": 10,
+   "group": "food",
+   "group_zh": "食品 / 饮品"
+  },
+  {
+   "id": 48,
+   "en": "sandwich",
+   "zh": "三明治",
+   "color": "#FCDC5C",
+   "rgb": [
+    252,
+    220,
+    92
+   ],
+   "argb": 4294761564,
+   "argb_hex": "0xFFFCDC5C",
+   "oiv7_equivalent": "Sandwich",
+   "oiv7_class_id": 433,
+   "group": "food",
+   "group_zh": "食品 / 饮品"
+  },
+  {
+   "id": 49,
+   "en": "orange",
+   "zh": "橙子",
+   "color": "#FBC529",
+   "rgb": [
+    251,
+    197,
+    41
+   ],
+   "argb": 4294690089,
+   "argb_hex": "0xFFFBC529",
+   "oiv7_equivalent": "Orange",
+   "oiv7_class_id": 356,
+   "group": "food",
+   "group_zh": "食品 / 饮品"
+  },
+  {
+   "id": 50,
+   "en": "broccoli",
+   "zh": "西兰花",
+   "color": "#E7D63C",
+   "rgb": [
+    231,
+    214,
+    60
+   ],
+   "argb": 4293383740,
+   "argb_hex": "0xFFE7D63C",
+   "oiv7_equivalent": "Broccoli",
+   "oiv7_class_id": 67,
+   "group": "food",
+   "group_zh": "食品 / 饮品"
+  },
+  {
+   "id": 51,
+   "en": "carrot",
+   "zh": "胡萝卜",
+   "color": "#FCF85C",
+   "rgb": [
+    252,
+    248,
+    92
+   ],
+   "argb": 4294768732,
+   "argb_hex": "0xFFFCF85C",
+   "oiv7_equivalent": "Carrot",
+   "oiv7_class_id": 92,
+   "group": "food",
+   "group_zh": "食品 / 饮品"
+  },
+  {
+   "id": 52,
+   "en": "hot dog",
+   "zh": "热狗",
+   "color": "#F3CA16",
+   "rgb": [
+    243,
+    202,
+    22
+   ],
+   "argb": 4294167062,
+   "argb_hex": "0xFFF3CA16",
+   "oiv7_equivalent": "Hot dog",
+   "oiv7_class_id": 256,
+   "group": "food",
+   "group_zh": "食品 / 饮品"
+  },
+  {
+   "id": 53,
+   "en": "pizza",
+   "zh": "披萨",
+   "color": "#F0C74E",
+   "rgb": [
+    240,
+    199,
+    78
+   ],
+   "argb": 4293969742,
+   "argb_hex": "0xFFF0C74E",
+   "oiv7_equivalent": "Pizza",
+   "oiv7_class_id": 391,
+   "group": "food",
+   "group_zh": "食品 / 饮品"
+  },
+  {
+   "id": 54,
+   "en": "donut",
+   "zh": "甜甜圈",
+   "color": "#EAD77B",
+   "rgb": [
+    234,
+    215,
+    123
+   ],
+   "argb": 4293580667,
+   "argb_hex": "0xFFEAD77B",
+   "oiv7_equivalent": "Doughnut",
+   "oiv7_class_id": 166,
+   "group": "food",
+   "group_zh": "食品 / 饮品"
+  },
+  {
+   "id": 55,
+   "en": "cake",
+   "zh": "蛋糕",
+   "color": "#F7DA6E",
+   "rgb": [
+    247,
+    218,
+    110
+   ],
+   "argb": 4294433390,
+   "argb_hex": "0xFFF7DA6E",
+   "oiv7_equivalent": "Cake",
+   "oiv7_class_id": 78,
+   "group": "food",
+   "group_zh": "食品 / 饮品"
+  },
+  {
+   "id": 56,
+   "en": "chair",
+   "zh": "椅子",
+   "color": "#7397F9",
+   "rgb": [
+    115,
+    151,
+    249
+   ],
+   "argb": 4285765625,
+   "argb_hex": "0xFF7397F9",
+   "oiv7_equivalent": "Chair",
+   "oiv7_class_id": 104,
+   "group": "furniture",
+   "group_zh": "家具 / 家居"
+  },
+  {
+   "id": 57,
+   "en": "couch",
+   "zh": "沙发",
+   "color": "#4188F7",
+   "rgb": [
+    65,
+    136,
+    247
+   ],
+   "argb": 4282484983,
+   "argb_hex": "0xFF4188F7",
+   "oiv7_equivalent": "Couch",
+   "oiv7_class_id": 136,
+   "group": "furniture",
+   "group_zh": "家具 / 家居"
+  },
+  {
+   "id": 58,
+   "en": "potted plant",
+   "zh": "盆栽",
+   "color": "#A4E718",
+   "rgb": [
+    164,
+    231,
+    24
+   ],
+   "argb": 4288997144,
+   "argb_hex": "0xFFA4E718",
+   "oiv7_equivalent": "Houseplant",
+   "oiv7_class_id": 258,
+   "group": "plant",
+   "group_zh": "植物 / 装饰 / 文具"
+  },
+  {
+   "id": 59,
+   "en": "bed",
+   "zh": "床",
+   "color": "#41D3F7",
+   "rgb": [
+    65,
+    211,
+    247
+   ],
+   "argb": 4282504183,
+   "argb_hex": "0xFF41D3F7",
+   "oiv7_equivalent": "Bed",
+   "oiv7_class_id": 34,
+   "group": "furniture",
+   "group_zh": "家具 / 家居"
+  },
+  {
+   "id": 60,
+   "en": "dining table",
+   "zh": "餐桌",
+   "color": "#6FB8E3",
+   "rgb": [
+    111,
+    184,
+    227
+   ],
+   "argb": 4285511907,
+   "argb_hex": "0xFF6FB8E3",
+   "oiv7_equivalent": "Kitchen & dining room table",
+   "oiv7_class_id": 290,
+   "group": "furniture",
+   "group_zh": "家具 / 家居"
+  },
+  {
+   "id": 61,
+   "en": "toilet",
+   "zh": "马桶",
+   "color": "#90B2CE",
+   "rgb": [
+    144,
+    178,
+    206
+   ],
+   "argb": 4287673038,
+   "argb_hex": "0xFF90B2CE",
+   "oiv7_equivalent": "Toilet",
+   "oiv7_class_id": 538,
+   "group": "structure",
+   "group_zh": "建筑 / 门窗 / 卫浴"
+  },
+  {
+   "id": 62,
+   "en": "tv",
+   "zh": "电视",
+   "color": "#8D55ED",
+   "rgb": [
+    141,
+    85,
+    237
+   ],
+   "argb": 4287452653,
+   "argb_hex": "0xFF8D55ED",
+   "oiv7_equivalent": "Television",
+   "oiv7_class_id": 527,
+   "group": "electronics",
+   "group_zh": "电子 / 电器"
+  },
+  {
+   "id": 63,
+   "en": "laptop",
+   "zh": "笔记本电脑",
+   "color": "#EE89EA",
+   "rgb": [
+    238,
+    137,
+    234
+   ],
+   "argb": 4293822954,
+   "argb_hex": "0xFFEE89EA",
+   "oiv7_equivalent": "Laptop",
+   "oiv7_class_id": 304,
+   "group": "electronics",
+   "group_zh": "电子 / 电器"
+  },
+  {
+   "id": 64,
+   "en": "mouse",
+   "zh": "鼠标",
+   "color": "#BE8CF7",
+   "rgb": [
+    190,
+    140,
+    247
+   ],
+   "argb": 4290678007,
+   "argb_hex": "0xFFBE8CF7",
+   "oiv7_equivalent": "Computer mouse",
+   "oiv7_class_id": 129,
+   "group": "electronics",
+   "group_zh": "电子 / 电器"
+  },
+  {
+   "id": 65,
+   "en": "remote",
+   "zh": "遥控器",
+   "color": "#AC6DF0",
+   "rgb": [
+    172,
+    109,
+    240
+   ],
+   "argb": 4289490416,
+   "argb_hex": "0xFFAC6DF0",
+   "oiv7_equivalent": "Remote control",
+   "oiv7_class_id": 420,
+   "group": "electronics",
+   "group_zh": "电子 / 电器"
+  },
+  {
+   "id": 66,
+   "en": "keyboard",
+   "zh": "键盘",
+   "color": "#ED4FF3",
+   "rgb": [
+    237,
+    79,
+    243
+   ],
+   "argb": 4293742579,
+   "argb_hex": "0xFFED4FF3",
+   "oiv7_equivalent": "Computer keyboard",
+   "oiv7_class_id": 127,
+   "group": "electronics",
+   "group_zh": "电子 / 电器"
+  },
+  {
+   "id": 67,
+   "en": "cell phone",
+   "zh": "手机",
+   "color": "#E98DD0",
+   "rgb": [
+    233,
+    141,
+    208
+   ],
+   "argb": 4293496272,
+   "argb_hex": "0xFFE98DD0",
+   "oiv7_equivalent": "Mobile phone",
+   "oiv7_class_id": 339,
+   "group": "electronics",
+   "group_zh": "电子 / 电器"
+  },
+  {
+   "id": 68,
+   "en": "microwave",
+   "zh": "微波炉",
+   "color": "#B36DF0",
+   "rgb": [
+    179,
+    109,
+    240
+   ],
+   "argb": 4289949168,
+   "argb_hex": "0xFFB36DF0",
+   "oiv7_equivalent": "Microwave oven",
+   "oiv7_class_id": 332,
+   "group": "electronics",
+   "group_zh": "电子 / 电器"
+  },
+  {
+   "id": 69,
+   "en": "oven",
+   "zh": "烤箱",
+   "color": "#DB94EF",
+   "rgb": [
+    219,
+    148,
+    239
+   ],
+   "argb": 4292580591,
+   "argb_hex": "0xFFDB94EF",
+   "oiv7_equivalent": "Oven",
+   "oiv7_class_id": 360,
+   "group": "electronics",
+   "group_zh": "电子 / 电器"
+  },
+  {
+   "id": 70,
+   "en": "toaster",
+   "zh": "烤面包机",
+   "color": "#B678F1",
+   "rgb": [
+    182,
+    120,
+    241
+   ],
+   "argb": 4290148593,
+   "argb_hex": "0xFFB678F1",
+   "oiv7_equivalent": "Toaster",
+   "oiv7_class_id": 537,
+   "group": "electronics",
+   "group_zh": "电子 / 电器"
+  },
+  {
+   "id": 71,
+   "en": "sink",
+   "zh": "水槽",
+   "color": "#B4C6D8",
+   "rgb": [
+    180,
+    198,
+    216
+   ],
+   "argb": 4290037464,
+   "argb_hex": "0xFFB4C6D8",
+   "oiv7_equivalent": "Sink",
+   "oiv7_class_id": 460,
+   "group": "structure",
+   "group_zh": "建筑 / 门窗 / 卫浴"
+  },
+  {
+   "id": 72,
+   "en": "refrigerator",
+   "zh": "冰箱",
+   "color": "#E26FFB",
+   "rgb": [
+    226,
+    111,
+    251
+   ],
+   "argb": 4293029883,
+   "argb_hex": "0xFFE26FFB",
+   "oiv7_equivalent": "Refrigerator",
+   "oiv7_class_id": 419,
+   "group": "electronics",
+   "group_zh": "电子 / 电器"
+  },
+  {
+   "id": 73,
+   "en": "book",
+   "zh": "书",
+   "color": "#BEF93B",
+   "rgb": [
+    190,
+    249,
+    59
+   ],
+   "argb": 4290705723,
+   "argb_hex": "0xFFBEF93B",
+   "oiv7_equivalent": "Book",
+   "oiv7_class_id": 54,
+   "group": "plant",
+   "group_zh": "植物 / 装饰 / 文具"
+  },
+  {
+   "id": 74,
+   "en": "clock",
+   "zh": "时钟",
+   "color": "#5F90F3",
+   "rgb": [
+    95,
+    144,
+    243
+   ],
+   "argb": 4284453107,
+   "argb_hex": "0xFF5F90F3",
+   "oiv7_equivalent": "Clock",
+   "oiv7_class_id": 113,
+   "group": "furniture",
+   "group_zh": "家具 / 家居"
+  },
+  {
+   "id": 75,
+   "en": "vase",
+   "zh": "花瓶",
+   "color": "#AAE237",
+   "rgb": [
+    170,
+    226,
+    55
+   ],
+   "argb": 4289389111,
+   "argb_hex": "0xFFAAE237",
+   "oiv7_equivalent": "Vase",
+   "oiv7_class_id": 565,
+   "group": "plant",
+   "group_zh": "植物 / 装饰 / 文具"
+  },
+  {
+   "id": 76,
+   "en": "scissors",
+   "zh": "剪刀",
+   "color": "#B0DF55",
+   "rgb": [
+    176,
+    223,
+    85
+   ],
+   "argb": 4289781589,
+   "argb_hex": "0xFFB0DF55",
+   "oiv7_equivalent": "Scissors",
+   "oiv7_class_id": 438,
+   "group": "plant",
+   "group_zh": "植物 / 装饰 / 文具"
+  },
+  {
+   "id": 77,
+   "en": "teddy bear",
+   "zh": "泰迪熊",
+   "color": "#B2F821",
+   "rgb": [
+    178,
+    248,
+    33
+   ],
+   "argb": 4289919009,
+   "argb_hex": "0xFFB2F821",
+   "oiv7_equivalent": "Teddy bear",
+   "oiv7_class_id": 525,
+   "group": "plant",
+   "group_zh": "植物 / 装饰 / 文具"
+  },
+  {
+   "id": 78,
+   "en": "hair drier",
+   "zh": "吹风机",
+   "color": "#B96FFB",
+   "rgb": [
+    185,
+    111,
+    251
+   ],
+   "argb": 4290342907,
+   "argb_hex": "0xFFB96FFB",
+   "oiv7_equivalent": "Hair dryer",
+   "oiv7_class_id": 231,
+   "group": "electronics",
+   "group_zh": "电子 / 电器"
+  },
+  {
+   "id": 79,
+   "en": "toothbrush",
+   "zh": "牙刷",
+   "color": "#CDD6C6",
+   "rgb": [
+    205,
+    214,
+    198
+   ],
+   "argb": 4291679942,
+   "argb_hex": "0xFFCDD6C6",
+   "oiv7_equivalent": "Toothbrush",
+   "oiv7_class_id": 542,
+   "group": "other",
+   "group_zh": "其他"
+  }
+ ]
+}

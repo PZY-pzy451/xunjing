@@ -1,0 +1,529 @@
+{
+  "schema": "xunjing.semantic.labels_coco80/1",
+  "dataset": "COCO 2017 detection (80 object classes)",
+  "languages": [
+    "en",
+    "zh-CN"
+  ],
+  "note": "English names follow the canonical COCO-80 class order (class_id 0..79). Chinese labels are display translations for the xunjing semantic map MVP. Class ids match the model output channel order of the bundled YOLOv8n ONNX. Model weights are AGPL-3.0 (Ultralytics); label text and dataset annotations are not part of the model.",
+  "indoor_common_ids": [
+    0,
+    24,
+    25,
+    26,
+    28,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79
+  ],
+  "labels": [
+    {
+      "id": 0,
+      "en": "person",
+      "zh": "人",
+      "indoor_common": true
+    },
+    {
+      "id": 1,
+      "en": "bicycle",
+      "zh": "自行车",
+      "indoor_common": false
+    },
+    {
+      "id": 2,
+      "en": "car",
+      "zh": "汽车",
+      "indoor_common": false
+    },
+    {
+      "id": 3,
+      "en": "motorcycle",
+      "zh": "摩托车",
+      "indoor_common": false
+    },
+    {
+      "id": 4,
+      "en": "airplane",
+      "zh": "飞机",
+      "indoor_common": false
+    },
+    {
+      "id": 5,
+      "en": "bus",
+      "zh": "公交车",
+      "indoor_common": false
+    },
+    {
+      "id": 6,
+      "en": "train",
+      "zh": "火车",
+      "indoor_common": false
+    },
+    {
+      "id": 7,
+      "en": "truck",
+      "zh": "卡车",
+      "indoor_common": false
+    },
+    {
+      "id": 8,
+      "en": "boat",
+      "zh": "船",
+      "indoor_common": false
+    },
+    {
+      "id": 9,
+      "en": "traffic light",
+      "zh": "交通信号灯",
+      "indoor_common": false
+    },
+    {
+      "id": 10,
+      "en": "fire hydrant",
+      "zh": "消防栓",
+      "indoor_common": false
+    },
+    {
+      "id": 11,
+      "en": "stop sign",
+      "zh": "停车标志",
+      "indoor_common": false
+    },
+    {
+      "id": 12,
+      "en": "parking meter",
+      "zh": "停车计时器",
+      "indoor_common": false
+    },
+    {
+      "id": 13,
+      "en": "bench",
+      "zh": "长椅",
+      "indoor_common": false
+    },
+    {
+      "id": 14,
+      "en": "bird",
+      "zh": "鸟",
+      "indoor_common": false
+    },
+    {
+      "id": 15,
+      "en": "cat",
+      "zh": "猫",
+      "indoor_common": false
+    },
+    {
+      "id": 16,
+      "en": "dog",
+      "zh": "狗",
+      "indoor_common": false
+    },
+    {
+      "id": 17,
+      "en": "horse",
+      "zh": "马",
+      "indoor_common": false
+    },
+    {
+      "id": 18,
+      "en": "sheep",
+      "zh": "羊",
+      "indoor_common": false
+    },
+    {
+      "id": 19,
+      "en": "cow",
+      "zh": "牛",
+      "indoor_common": false
+    },
+    {
+      "id": 20,
+      "en": "elephant",
+      "zh": "大象",
+      "indoor_common": false
+    },
+    {
+      "id": 21,
+      "en": "bear",
+      "zh": "熊",
+      "indoor_common": false
+    },
+    {
+      "id": 22,
+      "en": "zebra",
+      "zh": "斑马",
+      "indoor_common": false
+    },
+    {
+      "id": 23,
+      "en": "giraffe",
+      "zh": "长颈鹿",
+      "indoor_common": false
+    },
+    {
+      "id": 24,
+      "en": "backpack",
+      "zh": "背包",
+      "indoor_common": true
+    },
+    {
+      "id": 25,
+      "en": "umbrella",
+      "zh": "雨伞",
+      "indoor_common": true
+    },
+    {
+      "id": 26,
+      "en": "handbag",
+      "zh": "手提包",
+      "indoor_common": true
+    },
+    {
+      "id": 27,
+      "en": "tie",
+      "zh": "领带",
+      "indoor_common": false
+    },
+    {
+      "id": 28,
+      "en": "suitcase",
+      "zh": "行李箱",
+      "indoor_common": true
+    },
+    {
+      "id": 29,
+      "en": "frisbee",
+      "zh": "飞盘",
+      "indoor_common": false
+    },
+    {
+      "id": 30,
+      "en": "skis",
+      "zh": "滑雪板",
+      "indoor_common": false
+    },
+    {
+      "id": 31,
+      "en": "snowboard",
+      "zh": "单板滑雪板",
+      "indoor_common": false
+    },
+    {
+      "id": 32,
+      "en": "sports ball",
+      "zh": "运动球",
+      "indoor_common": false
+    },
+    {
+      "id": 33,
+      "en": "kite",
+      "zh": "风筝",
+      "indoor_common": false
+    },
+    {
+      "id": 34,
+      "en": "baseball bat",
+      "zh": "棒球棒",
+      "indoor_common": false
+    },
+    {
+      "id": 35,
+      "en": "baseball glove",
+      "zh": "棒球手套",
+      "indoor_common": false
+    },
+    {
+      "id": 36,
+      "en": "skateboard",
+      "zh": "滑板",
+      "indoor_common": false
+    },
+    {
+      "id": 37,
+      "en": "surfboard",
+      "zh": "冲浪板",
+      "indoor_common": false
+    },
+    {
+      "id": 38,
+      "en": "tennis racket",
+      "zh": "网球拍",
+      "indoor_common": false
+    },
+    {
+      "id": 39,
+      "en": "bottle",
+      "zh": "瓶子",
+      "indoor_common": true
+    },
+    {
+      "id": 40,
+      "en": "wine glass",
+      "zh": "红酒杯",
+      "indoor_common": true
+    },
+    {
+      "id": 41,
+      "en": "cup",
+      "zh": "杯子",
+      "indoor_common": true
+    },
+    {
+      "id": 42,
+      "en": "fork",
+      "zh": "叉子",
+      "indoor_common": true
+    },
+    {
+      "id": 43,
+      "en": "knife",
+      "zh": "刀",
+      "indoor_common": true
+    },
+    {
+      "id": 44,
+      "en": "spoon",
+      "zh": "勺子",
+      "indoor_common": true
+    },
+    {
+      "id": 45,
+      "en": "bowl",
+      "zh": "碗",
+      "indoor_common": true
+    },
+    {
+      "id": 46,
+      "en": "banana",
+      "zh": "香蕉",
+      "indoor_common": false
+    },
+    {
+      "id": 47,
+      "en": "apple",
+      "zh": "苹果",
+      "indoor_common": false
+    },
+    {
+      "id": 48,
+      "en": "sandwich",
+      "zh": "三明治",
+      "indoor_common": false
+    },
+    {
+      "id": 49,
+      "en": "orange",
+      "zh": "橙子",
+      "indoor_common": false
+    },
+    {
+      "id": 50,
+      "en": "broccoli",
+      "zh": "西兰花",
+      "indoor_common": false
+    },
+    {
+      "id": 51,
+      "en": "carrot",
+      "zh": "胡萝卜",
+      "indoor_common": false
+    },
+    {
+      "id": 52,
+      "en": "hot dog",
+      "zh": "热狗",
+      "indoor_common": false
+    },
+    {
+      "id": 53,
+      "en": "pizza",
+      "zh": "披萨",
+      "indoor_common": false
+    },
+    {
+      "id": 54,
+      "en": "donut",
+      "zh": "甜甜圈",
+      "indoor_common": false
+    },
+    {
+      "id": 55,
+      "en": "cake",
+      "zh": "蛋糕",
+      "indoor_common": false
+    },
+    {
+      "id": 56,
+      "en": "chair",
+      "zh": "椅子",
+      "indoor_common": true
+    },
+    {
+      "id": 57,
+      "en": "couch",
+      "zh": "沙发",
+      "indoor_common": true
+    },
+    {
+      "id": 58,
+      "en": "potted plant",
+      "zh": "盆栽",
+      "indoor_common": true
+    },
+    {
+      "id": 59,
+      "en": "bed",
+      "zh": "床",
+      "indoor_common": true
+    },
+    {
+      "id": 60,
+      "en": "dining table",
+      "zh": "餐桌",
+      "indoor_common": true
+    },
+    {
+      "id": 61,
+      "en": "toilet",
+      "zh": "马桶",
+      "indoor_common": true
+    },
+    {
+      "id": 62,
+      "en": "tv",
+      "zh": "电视",
+      "indoor_common": true
+    },
+    {
+      "id": 63,
+      "en": "laptop",
+      "zh": "笔记本电脑",
+      "indoor_common": true
+    },
+    {
+      "id": 64,
+      "en": "mouse",
+      "zh": "鼠标",
+      "indoor_common": true
+    },
+    {
+      "id": 65,
+      "en": "remote",
+      "zh": "遥控器",
+      "indoor_common": true
+    },
+    {
+      "id": 66,
+      "en": "keyboard",
+      "zh": "键盘",
+      "indoor_common": true
+    },
+    {
+      "id": 67,
+      "en": "cell phone",
+      "zh": "手机",
+      "indoor_common": true
+    },
+    {
+      "id": 68,
+      "en": "microwave",
+      "zh": "微波炉",
+      "indoor_common": true
+    },
+    {
+      "id": 69,
+      "en": "oven",
+      "zh": "烤箱",
+      "indoor_common": true
+    },
+    {
+      "id": 70,
+      "en": "toaster",
+      "zh": "烤面包机",
+      "indoor_common": true
+    },
+    {
+      "id": 71,
+      "en": "sink",
+      "zh": "水槽",
+      "indoor_common": true
+    },
+    {
+      "id": 72,
+      "en": "refrigerator",
+      "zh": "冰箱",
+      "indoor_common": true
+    },
+    {
+      "id": 73,
+      "en": "book",
+      "zh": "书",
+      "indoor_common": true
+    },
+    {
+      "id": 74,
+      "en": "clock",
+      "zh": "时钟",
+      "indoor_common": true
+    },
+    {
+      "id": 75,
+      "en": "vase",
+      "zh": "花瓶",
+      "indoor_common": true
+    },
+    {
+      "id": 76,
+      "en": "scissors",
+      "zh": "剪刀",
+      "indoor_common": true
+    },
+    {
+      "id": 77,
+      "en": "teddy bear",
+      "zh": "泰迪熊",
+      "indoor_common": true
+    },
+    {
+      "id": 78,
+      "en": "hair drier",
+      "zh": "吹风机",
+      "indoor_common": true
+    },
+    {
+      "id": 79,
+      "en": "toothbrush",
+      "zh": "牙刷",
+      "indoor_common": true
+    }
+  ]
+}

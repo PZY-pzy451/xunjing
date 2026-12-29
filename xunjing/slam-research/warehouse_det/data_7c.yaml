@@ -1,0 +1,13 @@
+path: D:/视觉仓储/xunjing/slam-research/warehouse_det/dataset
+train: images/train
+val: images/val
+test: images/test
+nc: 7
+names:
+  0: floor
+  1: wall
+  2: ceiling
+  3: shelf
+  4: pallet
+  5: carton
+  6: other

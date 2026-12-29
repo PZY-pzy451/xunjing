@@ -1,0 +1,293 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "xunjing.spatial.benchmark.v1",
+  "title": "Xunjing ikd-Tree incremental map benchmark",
+  "type": "object",
+  "required": [
+    "schema",
+    "schema_version",
+    "compiler",
+    "build",
+    "method",
+    "knn20",
+    "incremental_voxel_dedup",
+    "notes"
+  ],
+  "properties": {
+    "schema": {
+      "const": "xunjing.spatial.benchmark.v1"
+    },
+    "schema_version": {
+      "type": "string"
+    },
+    "compiler": {
+      "type": "string"
+    },
+    "build": {
+      "type": "string"
+    },
+    "method": {
+      "type": "object"
+    },
+    "knn20": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": [
+          "N",
+          "seed",
+          "insert_ms",
+          "insert_ns_per_point",
+          "insert_batch_size",
+          "insert_batch_mean_ms",
+          "height",
+          "rebuilds",
+          "rebuilds_balance",
+          "stored_nodes",
+          "tree_node_bytes",
+          "tree_memory_mb",
+          "vector_memory_mb",
+          "knn20",
+          "radius"
+        ],
+        "properties": {
+          "N": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "insert_ms": {
+            "type": "number",
+            "minimum": 0.0
+          },
+          "insert_ns_per_point": {
+            "type": "number",
+            "minimum": 0.0
+          },
+          "insert_batch_size": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "insert_batch_mean_ms": {
+            "type": "number",
+            "minimum": 0.0
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "rebuilds": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rebuilds_balance": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "stored_nodes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "tree_node_bytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "tree_memory_mb": {
+            "type": "number",
+            "minimum": 0.0
+          },
+          "vector_memory_mb": {
+            "type": "number",
+            "minimum": 0.0
+          },
+          "knn20": {
+            "type": "object",
+            "required": [
+              "k",
+              "queries",
+              "tree_mean_ms",
+              "tree_p50_ms",
+              "tree_p95_ms",
+              "brute_mean_ms",
+              "brute_p50_ms",
+              "brute_p95_ms",
+              "speedup_mean",
+              "speedup_p95",
+              "mismatches"
+            ],
+            "properties": {
+              "k": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "queries": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "tree_mean_ms": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "tree_p50_ms": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "tree_p95_ms": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "brute_mean_ms": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "brute_p50_ms": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "brute_p95_ms": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "speedup_mean": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "speedup_p95": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "mismatches": {
+                "type": "integer",
+                "const": 0
+              }
+            }
+          },
+          "radius": {
+            "type": "object",
+            "required": [
+              "radius",
+              "queries",
+              "tree_mean_ms",
+              "tree_p95_ms",
+              "brute_mean_ms",
+              "brute_p95_ms",
+              "speedup_mean",
+              "mismatches"
+            ],
+            "properties": {
+              "radius": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "queries": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "tree_mean_ms": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "tree_p95_ms": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "brute_mean_ms": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "brute_p95_ms": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "speedup_mean": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "mismatches": {
+                "type": "integer",
+                "const": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "incremental_voxel_dedup": {
+      "type": "object",
+      "required": [
+        "voxel_size",
+        "frames",
+        "points_per_frame",
+        "total_input",
+        "total_inserted",
+        "total_duplicates",
+        "dedup_ratio",
+        "active_points",
+        "total_ms",
+        "ms_per_frame",
+        "ns_per_input_point",
+        "per_frame"
+      ],
+      "properties": {
+        "voxel_size": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "frames": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "points_per_frame": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "total_input": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "total_inserted": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_duplicates": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dedup_ratio": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "active_points": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_ms": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "ms_per_frame": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "ns_per_input_point": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "per_frame": {
+          "type": "array"
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

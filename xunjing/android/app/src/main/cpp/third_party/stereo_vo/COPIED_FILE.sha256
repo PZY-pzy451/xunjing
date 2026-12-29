@@ -1,0 +1,2 @@
+﻿2fce5a5556a92dcb95c33fc154f34232ee36f76845fba18795b11a915eec77f5  stereo_vo.cpp (copied verbatim from xunjing/slam-research/vio_eval/stereo_vo/src/stereo_vo.cpp)
+Note: compiled in Android with -Dmain=xunjing_stereo_vo_main so the JNI bridge can call the unchanged CLI entry; no algorithm edits.

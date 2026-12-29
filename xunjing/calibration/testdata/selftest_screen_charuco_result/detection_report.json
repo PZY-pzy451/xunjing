@@ -1,0 +1,11 @@
+{
+  "total": 1,
+  "detected": 1,
+  "failures": [],
+  "detections": [
+    {
+      "file": "screen.png",
+      "corners": 91
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+﻿group,scenario,planner,start_cell,goal_cell,start_state,goal_state,start_clearance_m,goal_clearance_m,reached,status,n_cells,path_length_m,smoothed_length_m,min_clearance_m,min_clearance_cells,unknown_cells_on_path,unknown_fraction,expanded,time_ms
+real_nearfield,N1_camera_start_to_safe_subarea_entry,esdf,"[32, 2]","[35, 22]",1,1,0.113,0.339,False,start_not_passable,0,,,,,,,0,0.006
+real_nearfield,N1_camera_start_to_safe_subarea_entry,v3,"[32, 2]","[35, 22]",1,1,0.113,0.339,True,ok,32,2.9386,2.7347,0.0799,1.0,1,0.0312,237,5.133
+real_nearfield,N2_safe_subarea_comp0_route,esdf,"[35, 22]","[93, 64]",1,1,0.339,0.357,True,ok,64,6.2547,5.9923,0.3388,4.243,0,0.0,324,6.861
+real_nearfield,N2_safe_subarea_comp0_route,v3,"[35, 22]","[93, 64]",1,1,0.339,0.357,True,ok,59,6.0208,5.7876,0.1786,2.236,0,0.0,164,1.679
+real_nearfield,N3_safe_subarea_comp1_route,esdf,"[20, 57]","[0, 67]",1,1,0.319,0.559,True,ok,23,2.0214,1.9165,0.3194,4.0,0,0.0,125,1.104
+real_nearfield,N3_safe_subarea_comp1_route,v3,"[20, 57]","[0, 67]",1,1,0.319,0.559,True,ok,21,1.9279,1.7856,0.1597,2.0,1,0.0476,120,0.914
+real_nearfield,N4_camera_start_to_click_ground_patch,esdf,"[32, 2]","[41, 45]",1,2,0.113,0.0,False,start_not_passable,0,,,,,,,0,0.004
+real_nearfield,N4_camera_start_to_click_ground_patch,v3,"[32, 2]","[41, 45]",1,2,0.113,0.0,False,goal_not_passable,0,,,,,,,0,0.003
+real_nearfield,N5_nearest_passable_snap_from_camera,esdf,"[32, 2]","[18, 13]",1,1,0.113,0.319,False,start_not_passable,0,,,,,,,0,0.002
+real_nearfield,N5_nearest_passable_snap_from_camera,v3,"[32, 2]","[18, 13]",1,1,0.113,0.319,True,ok,16,1.5286,1.4597,0.0799,1.0,1,0.0625,22,0.298
+real_nearfield,N6_micro_robot_r0.09_from_camera,esdf,"[32, 2]","[42, 9]",1,1,0.113,0.16,False,unreachable,0,,,,,,,2,0.05
+radius_sweep,r=0.06,esdf_feasibility,,,,,0.113,,True,start_passable,1313,,,,,,,,
+radius_sweep,r=0.08,esdf_feasibility,,,,,0.113,,True,start_passable,18,,,,,,,,
+radius_sweep,r=0.1,esdf_feasibility,,,,,0.113,,True,start_passable,18,,,,,,,,
+radius_sweep,r=0.11,esdf_feasibility,,,,,0.113,,True,start_passable,18,,,,,,,,
+radius_sweep,r=0.12,esdf_feasibility,,,,,0.113,,False,start_not_passable,0,,,,,,,,
+radius_sweep,r=0.15,esdf_feasibility,,,,,0.113,,False,start_not_passable,0,,,,,,,,
+radius_sweep,r=0.2,esdf_feasibility,,,,,0.113,,False,start_not_passable,0,,,,,,,,
+radius_sweep,r=0.25,esdf_feasibility,,,,,0.113,,False,start_not_passable,0,,,,,,,,
+radius_sweep,r=0.3,esdf_feasibility,,,,,0.113,,False,start_not_passable,0,,,,,,,,
+radius_sweep,r=0.4,esdf_feasibility,,,,,0.113,,False,start_not_passable,0,,,,,,,,
+radius_sweep,r=0.5,esdf_feasibility,,,,,0.113,,False,start_not_passable,0,,,,,,,,
+obstacle_hit_threshold_sweep,T=1,occupancy_stats,,,,,0.113,,False,start_not_passable,59,,,,,,,,
+obstacle_hit_threshold_sweep,T=2,occupancy_stats,,,,,0.113,,False,start_not_passable,165,,,,,,,,
+obstacle_hit_threshold_sweep,T=4,occupancy_stats,,,,,0.113,,False,start_not_passable,184,,,,,,,,
+obstacle_hit_threshold_sweep,T=8,occupancy_stats,,,,,0.113,,False,start_not_passable,414,,,,,,,,
+obstacle_hit_threshold_sweep,T=12,occupancy_stats,,,,,0.113,,False,start_not_passable,553,,,,,,,,
+obstacle_hit_threshold_sweep,T=20,occupancy_stats,,,,,0.179,,False,start_not_passable,752,,,,,,,,

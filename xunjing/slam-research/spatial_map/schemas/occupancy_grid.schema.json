@@ -1,0 +1,198 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "xunjing.spatial.occupancy_grid.v1",
+  "title": "Xunjing 2D occupancy / traversability grid",
+  "type": "object",
+  "required": [
+    "schema",
+    "schema_version",
+    "dataset",
+    "status",
+    "cols",
+    "rows",
+    "cell_units",
+    "cell_m",
+    "scale_m_per_unit",
+    "metric",
+    "gravity_aligned",
+    "anchor_mode",
+    "origin",
+    "u_axis",
+    "v_axis",
+    "up_axis",
+    "states",
+    "cells",
+    "ascii_legend",
+    "ascii",
+    "trajectory_cells",
+    "stats",
+    "options"
+  ],
+  "properties": {
+    "schema": {
+      "const": "xunjing.spatial.occupancy_grid.v1"
+    },
+    "schema_version": {
+      "type": "string"
+    },
+    "dataset": {
+      "type": "string"
+    },
+    "note": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "cols": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "rows": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cell_units": {
+      "type": "number",
+      "minimum": 0.0
+    },
+    "cell_m": {
+      "type": "number",
+      "minimum": 0.0
+    },
+    "scale_m_per_unit": {
+      "type": "number",
+      "minimum": 0.0
+    },
+    "metric": {
+      "type": "boolean"
+    },
+    "gravity_aligned": {
+      "type": "boolean"
+    },
+    "anchor_mode": {
+      "type": "string"
+    },
+    "origin": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "u_axis": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "v_axis": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "up_axis": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "states": {
+      "type": "object"
+    },
+    "cells": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "enum": [
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    "ascii_legend": {
+      "type": "object"
+    },
+    "ascii": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "trajectory_cells": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2
+      }
+    },
+    "stats": {
+      "type": "object",
+      "required": [
+        "input_points",
+        "obstacle_points_used",
+        "ground_points_used",
+        "points_outside_bounds",
+        "trajectory_cells",
+        "dilated_cells",
+        "free_cells",
+        "occupied_cells",
+        "unknown_cells"
+      ],
+      "properties": {
+        "input_points": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "obstacle_points_used": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ground_points_used": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "points_outside_bounds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "trajectory_cells": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dilated_cells": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "free_cells": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "occupied_cells": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unknown_cells": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "options": {
+      "type": "object"
+    }
+  }
+}

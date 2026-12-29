@@ -1,0 +1,5 @@
+// Root build file for the minimal Xunjing Android native-shell project.
+// Java thin shell + JNI + C++17 library; no Kotlin/Compose dependencies on purpose.
+plugins {
+    id 'com.android.application' version '8.6.1' apply false
+}

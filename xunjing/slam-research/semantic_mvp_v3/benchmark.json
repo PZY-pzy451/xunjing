@@ -1,0 +1,4174 @@
+{
+ "schema": "xunjing.semantic.benchmark/3",
+ "case": "task-21: indoor-biased detection model study, same-data comparison, fixed per-class colors",
+ "generated_utc": "2026-12-28T09:56:13Z",
+ "detector_version": "xunjing-yolo/2.0.0",
+ "summary": {
+  "headline": "YOLOv8n-oiv7 (601 classes) adds valuable new indoor classes (cabinet/shelf, desk, door, window, curtain, lamp, box, ...) but is NOT a drop-in replacement for COCO YOLOv8n on common COCO classes. Best available: COCO primary + OIV7 auxiliary restricted to OIV7-only indoor classes (hybrid).",
+  "key_numbers": {
+   "coco_indoor_subset_200img_COCO80_mAP50": {
+    "coco_320": 0.295646,
+    "coco_416": 0.345844,
+    "coco_640": 0.414744,
+    "oiv7_320": 0.118499,
+    "oiv7_416": 0.179093,
+    "oiv7_640": 0.191486
+   },
+   "oiv7_indoor_subset_240img_unified37_mAP50": {
+    "coco_320": 0.34989,
+    "coco_416": 0.34559,
+    "coco_640": 0.322263,
+    "oiv7_320": 0.393568,
+    "oiv7_320_core": 0.3878,
+    "oiv7_416": 0.415084,
+    "oiv7_416_core": 0.404847,
+    "oiv7_640": 0.398988
+   },
+   "oiv7_indoor_common_subset_mAP50": {
+    "coco_320": 0.562867,
+    "coco_416": 0.555949,
+    "oiv7_320": 0.449235,
+    "oiv7_416": 0.464042
+   },
+   "hybrid_fusion_unified37_mAP50": {
+    "fused_320": 0.464204,
+    "fused_416": 0.472215,
+    "fused_640": 0.431476
+   },
+   "oiv7_native_mAP50_124classes": {
+    "oiv7_320": 0.276877,
+    "oiv7_416": 0.311271,
+    "oiv7_640": 0.30765
+   },
+   "host_latency_ms_1thread": {
+    "oiv7_320": 29.897,
+    "oiv7_416": 48.133,
+    "oiv7_640": 107.935,
+    "oiv7_320_core": 29.753,
+    "coco_320": 23.735,
+    "coco_416": 40.139
+   }
+  },
+  "recommendation": "A) timebox minimal: keep COCO-320 primary + fixed colors (class_colors.json coco80_fallback) + COCO indoor allowlist (47 ids) + conf 0.35. B) best quality: add OIV7-320 auxiliary with indoor_filter=3 (new_indoor 29 classes), conf 0.20-0.25, every 2-3 detections; keep COCO as primary. C) if single OIV7 only: use 416 with conf 0.20-0.25 and core allowlist; accept common-class drop."
+ },
+ "environment": {
+  "wsl": "Ubuntu 20.04.5 LTS WSL2, 2 logical CPUs (1 core x2 threads of Intel i9-14900KF), 1904 MB RAM + 5119 MB swap; g++ 9.4; OpenCV 4.10.0 source build (/opt/opencv-4.10.0)",
+  "android_opencv": "4.10.0 (same as xunjing/android SDK)",
+  "latency_protocol": "WSL2 host, OpenCV 4.10 DNN CPU, -O2, warmup 8 + 60 iters x 2 real indoor 640x480 images; full detect() = letterbox+blob+forward+decode+NMS; NOT phone performance."
+ },
+ "tests": {
+  "pass": 120,
+  "fail": 0,
+  "log": "results/test_yolo.log"
+ },
+ "models": {
+  "oiv7_320": {
+   "path": "models/yolov8n-oiv7-320.onnx",
+   "bytes": 14065244,
+   "sha256": "757901f89bafc87e242f0b441cdf608393263c68fcb56bc22ee91fb5b4f6c36f",
+   "input_size": 320,
+   "family": "oiv7-601"
+  },
+  "oiv7_416": {
+   "path": "models/yolov8n-oiv7-416.onnx",
+   "bytes": 14082634,
+   "sha256": "56d9af0e94d69c68989c99187c71a794cebaa244e9f8f7ff83009d2a45b6e87b",
+   "input_size": 416,
+   "family": "oiv7-601"
+  },
+  "oiv7_640": {
+   "path": "models/yolov8n-oiv7-640.onnx",
+   "bytes": 14140886,
+   "sha256": "c6622309db9daf5d5f84d9c839b1d4db40db725b81a8e3279e6339fff0276dd5",
+   "input_size": 640,
+   "family": "oiv7-601"
+  },
+  "coco_320": {
+   "path": "../semantic_mvp/models/yolov8n-320.onnx",
+   "bytes": 12693522,
+   "sha256": "dba1a59075c213b1839e718626cc9776b28aac4679b6d3a553507662f0ad90cc",
+   "input_size": 320,
+   "family": "coco-80"
+  },
+  "coco_416": {
+   "path": "../semantic_mvp/models/yolov8n-416.onnx",
+   "bytes": 12710912,
+   "sha256": "9c9eb91c9871a5fa2925b9fbd6c8ae90f599867fb48f83d3170e600d9e3a3d1f",
+   "input_size": 416,
+   "family": "coco-80"
+  },
+  "coco_640": {
+   "path": "../semantic_mvp/models/yolov8n-640.onnx",
+   "bytes": 12769164,
+   "sha256": "a98024999d33e133969a0081e17c1e810778b6f59974f95543e408a992ccc235",
+   "input_size": 640,
+   "family": "coco-80"
+  }
+ },
+ "model_provenance": {
+  "weights": [
+   {
+    "path": "models/yolov8n-oiv7.pt",
+    "bytes": 7226939,
+    "sha256": "3851dfbf39ed2a076b1f39215cc22dba64eb5646f282bf964703785b0bed6a41"
+   }
+  ],
+  "source_urls": {
+   "weights": "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8n-oiv7.pt",
+   "classes": "https://storage.googleapis.com/openimages/v7/oidv7-class-descriptions-boxable.csv",
+   "val_boxes": "https://storage.googleapis.com/openimages/v5/validation-annotations-bbox.csv",
+   "val_images_meta": "https://storage.googleapis.com/openimages/2018_04/validation/validation-images-with-rotation.csv",
+   "coco_val": "http://images.cocodataset.org/zips/val2017.zip ; http://images.cocodataset.org/annotations/annotations_trainval2017.zip",
+   "ultralytics": "https://github.com/ultralytics/ultralytics"
+  },
+  "export": "ultralytics 8.4.264 / torch 2.16.0 / onnx 1.24.0 / onnxslim 0.1.101; export_models.py --weights models/yolov8n-oiv7.pt --sizes 320 416 640 --opset 12 (simplify=True, dynamic=False, batch=1, half=False, nms=False)",
+  "input_shape": {
+   "320": [
+    1,
+    3,
+    320,
+    320
+   ],
+   "416": [
+    1,
+    3,
+    416,
+    416
+   ],
+   "640": [
+    1,
+    3,
+    640,
+    640
+   ]
+  },
+  "output_shape": {
+   "320": [
+    1,
+    605,
+    2100
+   ],
+   "416": [
+    1,
+    605,
+    3549
+   ],
+   "640": [
+    1,
+    605,
+    8400
+   ]
+  },
+  "class_count": 601,
+  "class_count_note": "Ultralytics open-images-v7.yaml + downloaded oidv7-class-descriptions-boxable.csv both contain 601 boxable classes (0 Accordion .. 600 Zucchini); Google's docs round to 600. Model output attributes = 4 + 601 = 605.",
+  "license": "YOLOv8n-oiv7 weights/ONNX: AGPL-3.0 (Ultralytics). COCO baseline same. OIV7/COCO datasets used for evaluation only (not shipped)."
+ },
+ "datasets": {
+  "oiv7_indoor_subset": {
+   "source": "Open Images V7 validation, annotation-only indoor selection (deterministic; not chosen by model outputs)",
+   "num_images": 240,
+   "num_boxes": 1317,
+   "gt_file": "results/oiv7_subset/gt.json",
+   "selection_file": "results/oiv7_subset/selection.json",
+   "key_class_coverage": {
+    "Bathroom cabinet": 5,
+    "Bathtub": 2,
+    "Bed": 28,
+    "Book": 4,
+    "Bookcase": 10,
+    "Bottle": 5,
+    "Bowl": 3,
+    "Box": 4,
+    "Cabinetry": 53,
+    "Chair": 31,
+    "Coffee cup": 12,
+    "Coffee table": 12,
+    "Computer keyboard": 16,
+    "Computer monitor": 14,
+    "Computer mouse": 3,
+    "Couch": 9,
+    "Cupboard": 41,
+    "Desk": 44,
+    "Door": 20,
+    "Drawer": 40,
+    "Filing cabinet": 20,
+    "Flowerpot": 40,
+    "Houseplant": 37,
+    "Kitchen & dining room table": 3,
+    "Lamp": 6,
+    "Laptop": 10,
+    "Mug": 11,
+    "Plate": 5,
+    "Shelf": 29,
+    "Sink": 9,
+    "Table": 70,
+    "Television": 7,
+    "Toilet": 5,
+    "Vase": 18,
+    "Wardrobe": 2,
+    "Window": 33,
+    "Wine glass": 3
+   },
+   "notes": "OIV7 val is not in OIV7 train (clean for OIV7 model). COCO baseline may have seen some Flickr images in COCO train2017; overlap not measured. Thumbnails ~640px downloaded from Thumbnail300KURL (normalized GT boxes remain valid); licenses/authors recorded per image in selection.json. GT here excludes IsGroupOf/IsDepiction and uses Confidence==1."
+  },
+  "coco_indoor_subset": {
+   "source": "COCO val2017, annotation-only indoor selection (deterministic)",
+   "num_images": 200,
+   "num_boxes": 4074,
+   "gt_file": "results/coco_indoor_subset/gt.json",
+   "selection_file": "results/coco_indoor_subset/selection.json",
+   "notes": "COCO val2017 is clean held-out for COCO model. OIV7 model may have seen some COCO val images during OIV7 pretraining (overlap not measured). iscrowd skipped."
+  },
+  "prior_v1_clean_val_mini256": {
+   "note": "v1 task-17 numbers (COCO model on first 256 val2017 images) remain in ../semantic_mvp/results/benchmark.json: COCO-320/416/640 mAP50 0.449/0.499/0.566. Different subset from the 200-image indoor subset, do not compare absolute values across subsets."
+  }
+ },
+ "latency": {
+  "oiv7_320": {
+   "threads_1": {
+    "raw_file": "results/bench/oiv7_320_t1.json",
+    "threads": 1,
+    "warmup": 8,
+    "iters": 60,
+    "images": [
+     "samples/indoor/living_room_tv_couch.jpg",
+     "samples/indoor/kitchen_cabinets_sink_fridge.jpg"
+    ],
+    "aggregate": {
+     "samples": 120,
+     "latency_ms": {
+      "mean": 29.897,
+      "median": 29.894,
+      "p90": 30.586,
+      "p95": 30.921,
+      "min": 28.636,
+      "max": 33.231,
+      "stddev": 0.638
+     },
+     "fps_mean": 33.448,
+     "fps_median": 33.451,
+     "stage_mean_ms": {
+      "preprocess": 0.408,
+      "forward": 28.746,
+      "postprocess": 0.741,
+      "total": 29.897
+     }
+    },
+    "load_ms": 73.895,
+    "filter": "all"
+   },
+   "threads_2": {
+    "raw_file": "results/bench/oiv7_320_t2.json",
+    "threads": 2,
+    "warmup": 8,
+    "iters": 60,
+    "images": [
+     "samples/indoor/living_room_tv_couch.jpg",
+     "samples/indoor/kitchen_cabinets_sink_fridge.jpg"
+    ],
+    "aggregate": {
+     "samples": 120,
+     "latency_ms": {
+      "mean": 17.935,
+      "median": 17.932,
+      "p90": 18.495,
+      "p95": 18.677,
+      "min": 16.9,
+      "max": 19.001,
+      "stddev": 0.432
+     },
+     "fps_mean": 55.757,
+     "fps_median": 55.765,
+     "stage_mean_ms": {
+      "preprocess": 0.389,
+      "forward": 16.665,
+      "postprocess": 0.879,
+      "total": 17.935
+     }
+    },
+    "load_ms": 71.035,
+    "filter": "all"
+   }
+  },
+  "oiv7_416": {
+   "threads_1": {
+    "raw_file": "results/bench/oiv7_416_t1.json",
+    "threads": 1,
+    "warmup": 8,
+    "iters": 60,
+    "images": [
+     "samples/indoor/living_room_tv_couch.jpg",
+     "samples/indoor/kitchen_cabinets_sink_fridge.jpg"
+    ],
+    "aggregate": {
+     "samples": 120,
+     "latency_ms": {
+      "mean": 48.133,
+      "median": 47.742,
+      "p90": 49.762,
+      "p95": 50.615,
+      "min": 45.051,
+      "max": 54.22,
+      "stddev": 1.41
+     },
+     "fps_mean": 20.776,
+     "fps_median": 20.946,
+     "stage_mean_ms": {
+      "preprocess": 0.725,
+      "forward": 45.677,
+      "postprocess": 1.728,
+      "total": 48.133
+     }
+    },
+    "load_ms": 96.58,
+    "filter": "all"
+   },
+   "threads_2": {
+    "raw_file": "results/bench/oiv7_416_t2.json",
+    "threads": 2,
+    "warmup": 8,
+    "iters": 60,
+    "images": [
+     "samples/indoor/living_room_tv_couch.jpg",
+     "samples/indoor/kitchen_cabinets_sink_fridge.jpg"
+    ],
+    "aggregate": {
+     "samples": 120,
+     "latency_ms": {
+      "mean": 30.673,
+      "median": 29.953,
+      "p90": 32.814,
+      "p95": 37.038,
+      "min": 27.861,
+      "max": 41.767,
+      "stddev": 2.434
+     },
+     "fps_mean": 32.602,
+     "fps_median": 33.386,
+     "stage_mean_ms": {
+      "preprocess": 0.726,
+      "forward": 27.474,
+      "postprocess": 2.469,
+      "total": 30.673
+     }
+    },
+    "load_ms": 95.823,
+    "filter": "all"
+   }
+  },
+  "oiv7_640": {
+   "threads_1": {
+    "raw_file": "results/bench/oiv7_640_t1.json",
+    "threads": 1,
+    "warmup": 8,
+    "iters": 60,
+    "images": [
+     "samples/indoor/living_room_tv_couch.jpg",
+     "samples/indoor/kitchen_cabinets_sink_fridge.jpg"
+    ],
+    "aggregate": {
+     "samples": 120,
+     "latency_ms": {
+      "mean": 107.935,
+      "median": 107.897,
+      "p90": 110.856,
+      "p95": 111.922,
+      "min": 102.998,
+      "max": 117.245,
+      "stddev": 2.55
+     },
+     "fps_mean": 9.265,
+     "fps_median": 9.268,
+     "stage_mean_ms": {
+      "preprocess": 1.441,
+      "forward": 102.83,
+      "postprocess": 3.659,
+      "total": 107.935
+     }
+    },
+    "load_ms": 70.099,
+    "filter": "all"
+   },
+   "threads_2": {
+    "raw_file": "results/bench/oiv7_640_t2.json",
+    "threads": 2,
+    "warmup": 8,
+    "iters": 60,
+    "images": [
+     "samples/indoor/living_room_tv_couch.jpg",
+     "samples/indoor/kitchen_cabinets_sink_fridge.jpg"
+    ],
+    "aggregate": {
+     "samples": 120,
+     "latency_ms": {
+      "mean": 62.472,
+      "median": 62.136,
+      "p90": 64.385,
+      "p95": 65.139,
+      "min": 59.724,
+      "max": 78.661,
+      "stddev": 2.209
+     },
+     "fps_mean": 16.007,
+     "fps_median": 16.094,
+     "stage_mean_ms": {
+      "preprocess": 1.421,
+      "forward": 57.389,
+      "postprocess": 3.658,
+      "total": 62.472
+     }
+    },
+    "load_ms": 171.972,
+    "filter": "all"
+   }
+  },
+  "oiv7_320_core": {
+   "threads_1": {
+    "raw_file": "results/bench/oiv7_320_core_t1.json",
+    "threads": 1,
+    "warmup": 8,
+    "iters": 60,
+    "images": [
+     "samples/indoor/living_room_tv_couch.jpg",
+     "samples/indoor/kitchen_cabinets_sink_fridge.jpg"
+    ],
+    "aggregate": {
+     "samples": 120,
+     "latency_ms": {
+      "mean": 29.753,
+      "median": 29.668,
+      "p90": 30.708,
+      "p95": 31.088,
+      "min": 27.895,
+      "max": 31.764,
+      "stddev": 0.674
+     },
+     "fps_mean": 33.61,
+     "fps_median": 33.706,
+     "stage_mean_ms": {
+      "preprocess": 0.408,
+      "forward": 28.58,
+      "postprocess": 0.761,
+      "total": 29.753
+     }
+    },
+    "load_ms": 105.808,
+    "filter": "core"
+   }
+  },
+  "coco_320": {
+   "threads_1": {
+    "raw_file": "results/bench/coco_320_t1.json",
+    "threads": 1,
+    "warmup": 8,
+    "iters": 60,
+    "images": [
+     "samples/indoor/living_room_tv_couch.jpg",
+     "samples/indoor/kitchen_cabinets_sink_fridge.jpg"
+    ],
+    "aggregate": {
+     "samples": 120,
+     "latency_ms": {
+      "mean": 23.735,
+      "median": 23.674,
+      "p90": 24.055,
+      "p95": 24.332,
+      "min": 22.92,
+      "max": 27.924,
+      "stddev": 0.491
+     },
+     "fps_mean": 42.132,
+     "fps_median": 42.241,
+     "stage_mean_ms": {
+      "preprocess": 0.363,
+      "forward": 23.239,
+      "postprocess": 0.131,
+      "total": 23.735
+     }
+    },
+    "load_ms": 59.256,
+    "filter": "all"
+   },
+   "threads_2": {
+    "raw_file": "results/bench/coco_320_t2.json",
+    "threads": 2,
+    "warmup": 8,
+    "iters": 60,
+    "images": [
+     "samples/indoor/living_room_tv_couch.jpg",
+     "samples/indoor/kitchen_cabinets_sink_fridge.jpg"
+    ],
+    "aggregate": {
+     "samples": 120,
+     "latency_ms": {
+      "mean": 14.177,
+      "median": 14.13,
+      "p90": 14.606,
+      "p95": 14.941,
+      "min": 13.182,
+      "max": 17.132,
+      "stddev": 0.468
+     },
+     "fps_mean": 70.538,
+     "fps_median": 70.772,
+     "stage_mean_ms": {
+      "preprocess": 0.331,
+      "forward": 13.711,
+      "postprocess": 0.133,
+      "total": 14.177
+     }
+    },
+    "load_ms": 61.521,
+    "filter": "all"
+   }
+  },
+  "coco_416": {
+   "threads_1": {
+    "raw_file": "results/bench/coco_416_t1.json",
+    "threads": 1,
+    "warmup": 8,
+    "iters": 60,
+    "images": [
+     "samples/indoor/living_room_tv_couch.jpg",
+     "samples/indoor/kitchen_cabinets_sink_fridge.jpg"
+    ],
+    "aggregate": {
+     "samples": 120,
+     "latency_ms": {
+      "mean": 40.139,
+      "median": 39.574,
+      "p90": 40.522,
+      "p95": 41.281,
+      "min": 38.267,
+      "max": 54.314,
+      "stddev": 2.679
+     },
+     "fps_mean": 24.913,
+     "fps_median": 25.269,
+     "stage_mean_ms": {
+      "preprocess": 0.689,
+      "forward": 39.242,
+      "postprocess": 0.206,
+      "total": 40.139
+     }
+    },
+    "load_ms": 109.927,
+    "filter": "all"
+   },
+   "threads_2": {
+    "raw_file": "results/bench/coco_416_t2.json",
+    "threads": 2,
+    "warmup": 8,
+    "iters": 60,
+    "images": [
+     "samples/indoor/living_room_tv_couch.jpg",
+     "samples/indoor/kitchen_cabinets_sink_fridge.jpg"
+    ],
+    "aggregate": {
+     "samples": 120,
+     "latency_ms": {
+      "mean": 23.027,
+      "median": 22.616,
+      "p90": 23.817,
+      "p95": 26.285,
+      "min": 21.668,
+      "max": 30.826,
+      "stddev": 1.574
+     },
+     "fps_mean": 43.428,
+     "fps_median": 44.217,
+     "stage_mean_ms": {
+      "preprocess": 0.587,
+      "forward": 22.229,
+      "postprocess": 0.207,
+      "total": 23.027
+     }
+    },
+    "load_ms": 99.929,
+    "filter": "all"
+   }
+  }
+ },
+ "accuracy": {
+  "experiment_A_oiv7_indoor_subset_unified_taxonomy": {
+   "description": "240 OIV7 val indoor images; GT mapped OIV7->unified indoor taxonomy (37 classes present; duplicate labels merged NMS 0.6); detections: COCO->taxonomy or OIV7->taxonomy (duplicates merged NMS 0.6); COCO-style AP, 101-pt, greedy match.",
+   "models": {
+    "coco_320": {
+     "map50": 0.34989,
+     "map50_95": 0.264505,
+     "num_gt_classes_present": 37,
+     "num_gt_boxes": 824,
+     "map50_common_subset": 0.562867,
+     "map50_95_common_subset": 0.425508,
+     "operating_points": {
+      "0.15": {
+       "tp": 244,
+       "fp": 414,
+       "fn": 580,
+       "precision": 0.37082,
+       "recall": 0.29612,
+       "f1": 0.32928
+      },
+      "0.20": {
+       "tp": 231,
+       "fp": 295,
+       "fn": 593,
+       "precision": 0.43916,
+       "recall": 0.28034,
+       "f1": 0.34222
+      },
+      "0.25": {
+       "tp": 219,
+       "fp": 230,
+       "fn": 605,
+       "precision": 0.48775,
+       "recall": 0.26578,
+       "f1": 0.34407
+      },
+      "0.30": {
+       "tp": 204,
+       "fp": 184,
+       "fn": 620,
+       "precision": 0.52577,
+       "recall": 0.24757,
+       "f1": 0.33663
+      },
+      "0.35": {
+       "tp": 200,
+       "fp": 142,
+       "fn": 624,
+       "precision": 0.5848,
+       "recall": 0.24272,
+       "f1": 0.34305
+      },
+      "0.45": {
+       "tp": 175,
+       "fp": 95,
+       "fn": 649,
+       "precision": 0.64815,
+       "recall": 0.21238,
+       "f1": 0.31993
+      }
+     }
+    },
+    "coco_416": {
+     "map50": 0.34559,
+     "map50_95": 0.262672,
+     "num_gt_classes_present": 37,
+     "num_gt_boxes": 824,
+     "map50_common_subset": 0.555949,
+     "map50_95_common_subset": 0.422559,
+     "operating_points": {
+      "0.15": {
+       "tp": 253,
+       "fp": 488,
+       "fn": 571,
+       "precision": 0.34143,
+       "recall": 0.30704,
+       "f1": 0.32332
+      },
+      "0.20": {
+       "tp": 235,
+       "fp": 369,
+       "fn": 589,
+       "precision": 0.38907,
+       "recall": 0.28519,
+       "f1": 0.32913
+      },
+      "0.25": {
+       "tp": 224,
+       "fp": 283,
+       "fn": 600,
+       "precision": 0.44181,
+       "recall": 0.27184,
+       "f1": 0.33659
+      },
+      "0.30": {
+       "tp": 215,
+       "fp": 232,
+       "fn": 609,
+       "precision": 0.48098,
+       "recall": 0.26092,
+       "f1": 0.33832
+      },
+      "0.35": {
+       "tp": 204,
+       "fp": 189,
+       "fn": 620,
+       "precision": 0.51908,
+       "recall": 0.24757,
+       "f1": 0.33525
+      },
+      "0.45": {
+       "tp": 178,
+       "fp": 126,
+       "fn": 646,
+       "precision": 0.58553,
+       "recall": 0.21602,
+       "f1": 0.3156
+      }
+     }
+    },
+    "coco_640": {
+     "map50": 0.322263,
+     "map50_95": 0.239901,
+     "num_gt_classes_present": 37,
+     "num_gt_boxes": 824,
+     "map50_common_subset": 0.518423,
+     "map50_95_common_subset": 0.385928,
+     "operating_points": {
+      "0.15": {
+       "tp": 250,
+       "fp": 694,
+       "fn": 574,
+       "precision": 0.26483,
+       "recall": 0.3034,
+       "f1": 0.28281
+      },
+      "0.20": {
+       "tp": 230,
+       "fp": 519,
+       "fn": 594,
+       "precision": 0.30708,
+       "recall": 0.27913,
+       "f1": 0.29243
+      },
+      "0.25": {
+       "tp": 217,
+       "fp": 405,
+       "fn": 607,
+       "precision": 0.34887,
+       "recall": 0.26335,
+       "f1": 0.30014
+      },
+      "0.30": {
+       "tp": 206,
+       "fp": 318,
+       "fn": 618,
+       "precision": 0.39313,
+       "recall": 0.25,
+       "f1": 0.30564
+      },
+      "0.35": {
+       "tp": 191,
+       "fp": 267,
+       "fn": 633,
+       "precision": 0.41703,
+       "recall": 0.2318,
+       "f1": 0.29797
+      },
+      "0.45": {
+       "tp": 163,
+       "fp": 187,
+       "fn": 661,
+       "precision": 0.46571,
+       "recall": 0.19782,
+       "f1": 0.27768
+      }
+     }
+    },
+    "oiv7_320": {
+     "map50": 0.393568,
+     "map50_95": 0.282481,
+     "num_gt_classes_present": 37,
+     "num_gt_boxes": 824,
+     "map50_common_subset": 0.449235,
+     "map50_95_common_subset": 0.320311,
+     "operating_points": {
+      "0.15": {
+       "tp": 258,
+       "fp": 269,
+       "fn": 566,
+       "precision": 0.48956,
+       "recall": 0.31311,
+       "f1": 0.38194
+      },
+      "0.20": {
+       "tp": 218,
+       "fp": 188,
+       "fn": 606,
+       "precision": 0.53695,
+       "recall": 0.26456,
+       "f1": 0.35447
+      },
+      "0.25": {
+       "tp": 185,
+       "fp": 134,
+       "fn": 639,
+       "precision": 0.57994,
+       "recall": 0.22451,
+       "f1": 0.32371
+      },
+      "0.30": {
+       "tp": 156,
+       "fp": 90,
+       "fn": 668,
+       "precision": 0.63415,
+       "recall": 0.18932,
+       "f1": 0.29159
+      },
+      "0.35": {
+       "tp": 134,
+       "fp": 66,
+       "fn": 690,
+       "precision": 0.67,
+       "recall": 0.16262,
+       "f1": 0.26172
+      },
+      "0.45": {
+       "tp": 93,
+       "fp": 24,
+       "fn": 731,
+       "precision": 0.79487,
+       "recall": 0.11286,
+       "f1": 0.19766
+      }
+     }
+    },
+    "oiv7_320_core": {
+     "map50": 0.3878,
+     "map50_95": 0.278228,
+     "num_gt_classes_present": 37,
+     "num_gt_boxes": 824,
+     "map50_common_subset": 0.443201,
+     "map50_95_common_subset": 0.316685,
+     "operating_points": {
+      "0.15": {
+       "tp": 235,
+       "fp": 262,
+       "fn": 589,
+       "precision": 0.47284,
+       "recall": 0.28519,
+       "f1": 0.35579
+      },
+      "0.20": {
+       "tp": 200,
+       "fp": 184,
+       "fn": 624,
+       "precision": 0.52083,
+       "recall": 0.24272,
+       "f1": 0.33113
+      },
+      "0.25": {
+       "tp": 168,
+       "fp": 133,
+       "fn": 656,
+       "precision": 0.55814,
+       "recall": 0.20388,
+       "f1": 0.29867
+      },
+      "0.30": {
+       "tp": 140,
+       "fp": 90,
+       "fn": 684,
+       "precision": 0.6087,
+       "recall": 0.1699,
+       "f1": 0.26565
+      },
+      "0.35": {
+       "tp": 119,
+       "fp": 66,
+       "fn": 705,
+       "precision": 0.64324,
+       "recall": 0.14442,
+       "f1": 0.23588
+      },
+      "0.45": {
+       "tp": 82,
+       "fp": 24,
+       "fn": 742,
+       "precision": 0.77358,
+       "recall": 0.09951,
+       "f1": 0.17634
+      }
+     }
+    },
+    "oiv7_320_extended": {
+     "map50": 0.393568,
+     "map50_95": 0.282481,
+     "num_gt_classes_present": 37,
+     "num_gt_boxes": 824,
+     "map50_common_subset": 0.449235,
+     "map50_95_common_subset": 0.320311,
+     "operating_points": {
+      "0.15": {
+       "tp": 258,
+       "fp": 269,
+       "fn": 566,
+       "precision": 0.48956,
+       "recall": 0.31311,
+       "f1": 0.38194
+      },
+      "0.20": {
+       "tp": 218,
+       "fp": 188,
+       "fn": 606,
+       "precision": 0.53695,
+       "recall": 0.26456,
+       "f1": 0.35447
+      },
+      "0.25": {
+       "tp": 185,
+       "fp": 134,
+       "fn": 639,
+       "precision": 0.57994,
+       "recall": 0.22451,
+       "f1": 0.32371
+      },
+      "0.30": {
+       "tp": 156,
+       "fp": 90,
+       "fn": 668,
+       "precision": 0.63415,
+       "recall": 0.18932,
+       "f1": 0.29159
+      },
+      "0.35": {
+       "tp": 134,
+       "fp": 66,
+       "fn": 690,
+       "precision": 0.67,
+       "recall": 0.16262,
+       "f1": 0.26172
+      },
+      "0.45": {
+       "tp": 93,
+       "fp": 24,
+       "fn": 731,
+       "precision": 0.79487,
+       "recall": 0.11286,
+       "f1": 0.19766
+      }
+     }
+    },
+    "oiv7_416": {
+     "map50": 0.415084,
+     "map50_95": 0.306243,
+     "num_gt_classes_present": 37,
+     "num_gt_boxes": 824,
+     "map50_common_subset": 0.464042,
+     "map50_95_common_subset": 0.335876,
+     "operating_points": {
+      "0.15": {
+       "tp": 304,
+       "fp": 331,
+       "fn": 520,
+       "precision": 0.47874,
+       "recall": 0.36893,
+       "f1": 0.41672
+      },
+      "0.20": {
+       "tp": 266,
+       "fp": 213,
+       "fn": 558,
+       "precision": 0.55532,
+       "recall": 0.32282,
+       "f1": 0.40829
+      },
+      "0.25": {
+       "tp": 222,
+       "fp": 163,
+       "fn": 602,
+       "precision": 0.57662,
+       "recall": 0.26942,
+       "f1": 0.36725
+      },
+      "0.30": {
+       "tp": 196,
+       "fp": 118,
+       "fn": 628,
+       "precision": 0.6242,
+       "recall": 0.23786,
+       "f1": 0.34446
+      },
+      "0.35": {
+       "tp": 170,
+       "fp": 81,
+       "fn": 654,
+       "precision": 0.67729,
+       "recall": 0.20631,
+       "f1": 0.31628
+      },
+      "0.45": {
+       "tp": 114,
+       "fp": 34,
+       "fn": 710,
+       "precision": 0.77027,
+       "recall": 0.13835,
+       "f1": 0.23457
+      }
+     }
+    },
+    "oiv7_416_core": {
+     "map50": 0.404847,
+     "map50_95": 0.297836,
+     "num_gt_classes_present": 37,
+     "num_gt_boxes": 824,
+     "map50_common_subset": 0.451956,
+     "map50_95_common_subset": 0.326325,
+     "operating_points": {
+      "0.15": {
+       "tp": 273,
+       "fp": 322,
+       "fn": 551,
+       "precision": 0.45882,
+       "recall": 0.33131,
+       "f1": 0.38478
+      },
+      "0.20": {
+       "tp": 238,
+       "fp": 208,
+       "fn": 586,
+       "precision": 0.53363,
+       "recall": 0.28883,
+       "f1": 0.3748
+      },
+      "0.25": {
+       "tp": 199,
+       "fp": 160,
+       "fn": 625,
+       "precision": 0.55432,
+       "recall": 0.2415,
+       "f1": 0.33643
+      },
+      "0.30": {
+       "tp": 175,
+       "fp": 116,
+       "fn": 649,
+       "precision": 0.60137,
+       "recall": 0.21238,
+       "f1": 0.3139
+      },
+      "0.35": {
+       "tp": 151,
+       "fp": 79,
+       "fn": 673,
+       "precision": 0.65652,
+       "recall": 0.18325,
+       "f1": 0.28653
+      },
+      "0.45": {
+       "tp": 101,
+       "fp": 34,
+       "fn": 723,
+       "precision": 0.74815,
+       "recall": 0.12257,
+       "f1": 0.21064
+      }
+     }
+    },
+    "oiv7_416_extended": {
+     "map50": 0.415084,
+     "map50_95": 0.306243,
+     "num_gt_classes_present": 37,
+     "num_gt_boxes": 824,
+     "map50_common_subset": 0.464042,
+     "map50_95_common_subset": 0.335876,
+     "operating_points": {
+      "0.15": {
+       "tp": 304,
+       "fp": 331,
+       "fn": 520,
+       "precision": 0.47874,
+       "recall": 0.36893,
+       "f1": 0.41672
+      },
+      "0.20": {
+       "tp": 266,
+       "fp": 213,
+       "fn": 558,
+       "precision": 0.55532,
+       "recall": 0.32282,
+       "f1": 0.40829
+      },
+      "0.25": {
+       "tp": 222,
+       "fp": 163,
+       "fn": 602,
+       "precision": 0.57662,
+       "recall": 0.26942,
+       "f1": 0.36725
+      },
+      "0.30": {
+       "tp": 196,
+       "fp": 118,
+       "fn": 628,
+       "precision": 0.6242,
+       "recall": 0.23786,
+       "f1": 0.34446
+      },
+      "0.35": {
+       "tp": 170,
+       "fp": 81,
+       "fn": 654,
+       "precision": 0.67729,
+       "recall": 0.20631,
+       "f1": 0.31628
+      },
+      "0.45": {
+       "tp": 114,
+       "fp": 34,
+       "fn": 710,
+       "precision": 0.77027,
+       "recall": 0.13835,
+       "f1": 0.23457
+      }
+     }
+    },
+    "oiv7_640": {
+     "map50": 0.398988,
+     "map50_95": 0.272593,
+     "num_gt_classes_present": 37,
+     "num_gt_boxes": 824,
+     "map50_common_subset": 0.466161,
+     "map50_95_common_subset": 0.319037,
+     "operating_points": {
+      "0.15": {
+       "tp": 328,
+       "fp": 436,
+       "fn": 496,
+       "precision": 0.42932,
+       "recall": 0.39806,
+       "f1": 0.4131
+      },
+      "0.20": {
+       "tp": 295,
+       "fp": 302,
+       "fn": 529,
+       "precision": 0.49414,
+       "recall": 0.35801,
+       "f1": 0.4152
+      },
+      "0.25": {
+       "tp": 258,
+       "fp": 204,
+       "fn": 566,
+       "precision": 0.55844,
+       "recall": 0.31311,
+       "f1": 0.40124
+      },
+      "0.30": {
+       "tp": 209,
+       "fp": 163,
+       "fn": 615,
+       "precision": 0.56183,
+       "recall": 0.25364,
+       "f1": 0.3495
+      },
+      "0.35": {
+       "tp": 174,
+       "fp": 111,
+       "fn": 650,
+       "precision": 0.61053,
+       "recall": 0.21117,
+       "f1": 0.3138
+      },
+      "0.45": {
+       "tp": 114,
+       "fp": 51,
+       "fn": 710,
+       "precision": 0.69091,
+       "recall": 0.13835,
+       "f1": 0.23054
+      }
+     }
+    },
+    "oiv7_640_core": {
+     "map50": 0.38306,
+     "map50_95": 0.25956,
+     "num_gt_classes_present": 37,
+     "num_gt_boxes": 824,
+     "map50_common_subset": 0.444641,
+     "map50_95_common_subset": 0.302193,
+     "operating_points": {
+      "0.15": {
+       "tp": 301,
+       "fp": 426,
+       "fn": 523,
+       "precision": 0.41403,
+       "recall": 0.36529,
+       "f1": 0.38814
+      },
+      "0.20": {
+       "tp": 264,
+       "fp": 294,
+       "fn": 560,
+       "precision": 0.47312,
+       "recall": 0.32039,
+       "f1": 0.38205
+      },
+      "0.25": {
+       "tp": 228,
+       "fp": 200,
+       "fn": 596,
+       "precision": 0.53271,
+       "recall": 0.2767,
+       "f1": 0.36422
+      },
+      "0.30": {
+       "tp": 184,
+       "fp": 161,
+       "fn": 640,
+       "precision": 0.53333,
+       "recall": 0.2233,
+       "f1": 0.3148
+      },
+      "0.35": {
+       "tp": 154,
+       "fp": 110,
+       "fn": 670,
+       "precision": 0.58333,
+       "recall": 0.18689,
+       "f1": 0.28309
+      },
+      "0.45": {
+       "tp": 100,
+       "fp": 50,
+       "fn": 724,
+       "precision": 0.66667,
+       "recall": 0.12136,
+       "f1": 0.20534
+      }
+     }
+    },
+    "oiv7_640_extended": {
+     "map50": 0.398988,
+     "map50_95": 0.272593,
+     "num_gt_classes_present": 37,
+     "num_gt_boxes": 824,
+     "map50_common_subset": 0.466161,
+     "map50_95_common_subset": 0.319037,
+     "operating_points": {
+      "0.15": {
+       "tp": 328,
+       "fp": 436,
+       "fn": 496,
+       "precision": 0.42932,
+       "recall": 0.39806,
+       "f1": 0.4131
+      },
+      "0.20": {
+       "tp": 295,
+       "fp": 302,
+       "fn": 529,
+       "precision": 0.49414,
+       "recall": 0.35801,
+       "f1": 0.4152
+      },
+      "0.25": {
+       "tp": 258,
+       "fp": 204,
+       "fn": 566,
+       "precision": 0.55844,
+       "recall": 0.31311,
+       "f1": 0.40124
+      },
+      "0.30": {
+       "tp": 209,
+       "fp": 163,
+       "fn": 615,
+       "precision": 0.56183,
+       "recall": 0.25364,
+       "f1": 0.3495
+      },
+      "0.35": {
+       "tp": 174,
+       "fp": 111,
+       "fn": 650,
+       "precision": 0.61053,
+       "recall": 0.21117,
+       "f1": 0.3138
+      },
+      "0.45": {
+       "tp": 114,
+       "fp": 51,
+       "fn": 710,
+       "precision": 0.69091,
+       "recall": 0.13835,
+       "f1": 0.23054
+      }
+     }
+    }
+   },
+   "per_class_key_table": [
+    {
+     "taxonomy": "cabinet_shelf",
+     "zh": "柜子/书架/架子",
+     "gt": 178,
+     "common": false,
+     "coco_320": 0.0,
+     "coco_416": 0.0,
+     "oiv7_320": 0.366022,
+     "oiv7_416": 0.38358,
+     "oiv7_640": 0.330546,
+     "fused_320": 0.366022,
+     "fused_416": 0.38358,
+     "fused_640": 0.330546
+    },
+    {
+     "taxonomy": "potted_plant",
+     "zh": "盆栽/植物",
+     "gt": 108,
+     "common": true,
+     "coco_320": 0.42128,
+     "coco_416": 0.387871,
+     "oiv7_320": 0.478572,
+     "oiv7_416": 0.489953,
+     "oiv7_640": 0.475397,
+     "fused_320": 0.42128,
+     "fused_416": 0.387871,
+     "fused_640": 0.33324
+    },
+    {
+     "taxonomy": "table",
+     "zh": "桌子/餐桌/茶几",
+     "gt": 94,
+     "common": true,
+     "coco_320": 0.278961,
+     "coco_416": 0.279591,
+     "oiv7_320": 0.425612,
+     "oiv7_416": 0.509612,
+     "oiv7_640": 0.519897,
+     "fused_320": 0.278961,
+     "fused_416": 0.279591,
+     "fused_640": 0.28875
+    },
+    {
+     "taxonomy": "desk",
+     "zh": "书桌",
+     "gt": 51,
+     "common": false,
+     "coco_320": 0.0,
+     "coco_416": 0.0,
+     "oiv7_320": 0.20229,
+     "oiv7_416": 0.188783,
+     "oiv7_640": 0.211419,
+     "fused_320": 0.20229,
+     "fused_416": 0.188783,
+     "fused_640": 0.211419
+    },
+    {
+     "taxonomy": "chair",
+     "zh": "椅子",
+     "gt": 40,
+     "common": true,
+     "coco_320": 0.397024,
+     "coco_416": 0.438109,
+     "oiv7_320": 0.244418,
+     "oiv7_416": 0.308968,
+     "oiv7_640": 0.322515,
+     "fused_320": 0.397024,
+     "fused_416": 0.438109,
+     "fused_640": 0.354956
+    },
+    {
+     "taxonomy": "window",
+     "zh": "窗户",
+     "gt": 39,
+     "common": false,
+     "coco_320": 0.0,
+     "coco_416": 0.0,
+     "oiv7_320": 0.278879,
+     "oiv7_416": 0.330125,
+     "oiv7_640": 0.374439,
+     "fused_320": 0.278879,
+     "fused_416": 0.330125,
+     "fused_640": 0.374439
+    },
+    {
+     "taxonomy": "bed",
+     "zh": "床",
+     "gt": 35,
+     "common": true,
+     "coco_320": 0.814079,
+     "coco_416": 0.835471,
+     "oiv7_320": 0.67733,
+     "oiv7_416": 0.73171,
+     "oiv7_640": 0.716509,
+     "fused_320": 0.814079,
+     "fused_416": 0.835471,
+     "fused_640": 0.838253
+    },
+    {
+     "taxonomy": "door",
+     "zh": "门",
+     "gt": 24,
+     "common": false,
+     "coco_320": 0.0,
+     "coco_416": 0.0,
+     "oiv7_320": 0.200599,
+     "oiv7_416": 0.229976,
+     "oiv7_640": 0.290577,
+     "fused_320": 0.200599,
+     "fused_416": 0.229976,
+     "fused_640": 0.290577
+    },
+    {
+     "taxonomy": "tv_monitor",
+     "zh": "电视/显示器",
+     "gt": 24,
+     "common": true,
+     "coco_320": 0.682775,
+     "coco_416": 0.748225,
+     "oiv7_320": 0.597357,
+     "oiv7_416": 0.638908,
+     "oiv7_640": 0.639985,
+     "fused_320": 0.682775,
+     "fused_416": 0.748225,
+     "fused_640": 0.731052
+    },
+    {
+     "taxonomy": "person",
+     "zh": "人",
+     "gt": 23,
+     "common": true,
+     "coco_320": 0.500948,
+     "coco_416": 0.488892,
+     "oiv7_320": 0.407013,
+     "oiv7_416": 0.410527,
+     "oiv7_640": 0.426391,
+     "fused_320": 0.500948,
+     "fused_416": 0.488892,
+     "fused_640": 0.590838
+    },
+    {
+     "taxonomy": "vase",
+     "zh": "花瓶",
+     "gt": 19,
+     "common": true,
+     "coco_320": 0.732893,
+     "coco_416": 0.737127,
+     "oiv7_320": 0.598533,
+     "oiv7_416": 0.508355,
+     "oiv7_640": 0.444581,
+     "fused_320": 0.732893,
+     "fused_416": 0.737127,
+     "fused_640": 0.74748
+    },
+    {
+     "taxonomy": "couch_sofa",
+     "zh": "沙发",
+     "gt": 18,
+     "common": true,
+     "coco_320": 0.684555,
+     "coco_416": 0.700178,
+     "oiv7_320": 0.419024,
+     "oiv7_416": 0.402714,
+     "oiv7_640": 0.551516,
+     "fused_320": 0.684555,
+     "fused_416": 0.700178,
+     "fused_640": 0.726927
+    },
+    {
+     "taxonomy": "curtain",
+     "zh": "窗帘",
+     "gt": 18,
+     "common": false,
+     "coco_320": 0.0,
+     "coco_416": 0.0,
+     "oiv7_320": 0.462912,
+     "oiv7_416": 0.492592,
+     "oiv7_640": 0.535817,
+     "fused_320": 0.462912,
+     "fused_416": 0.492592,
+     "fused_640": 0.535817
+    },
+    {
+     "taxonomy": "keyboard",
+     "zh": "键盘",
+     "gt": 17,
+     "common": true,
+     "coco_320": 0.575992,
+     "coco_416": 0.597531,
+     "oiv7_320": 0.51565,
+     "oiv7_416": 0.620834,
+     "oiv7_640": 0.610269,
+     "fused_320": 0.575992,
+     "fused_416": 0.597531,
+     "fused_640": 0.617073
+    },
+    {
+     "taxonomy": "pillow",
+     "zh": "枕头",
+     "gt": 16,
+     "common": false,
+     "coco_320": 0.0,
+     "coco_416": 0.0,
+     "oiv7_320": 0.097999,
+     "oiv7_416": 0.151455,
+     "oiv7_640": 0.245968,
+     "fused_320": 0.097999,
+     "fused_416": 0.151455,
+     "fused_640": 0.245968
+    },
+    {
+     "taxonomy": "cup_mug",
+     "zh": "杯子/马克杯",
+     "gt": 13,
+     "common": true,
+     "coco_320": 0.750672,
+     "coco_416": 0.717509,
+     "oiv7_320": 0.709514,
+     "oiv7_416": 0.688593,
+     "oiv7_640": 0.531865,
+     "fused_320": 0.750672,
+     "fused_416": 0.717509,
+     "fused_640": 0.561625
+    },
+    {
+     "taxonomy": "plate_bowl",
+     "zh": "盘子/碗",
+     "gt": 13,
+     "common": true,
+     "coco_320": 0.146858,
+     "coco_416": 0.131521,
+     "oiv7_320": 0.491249,
+     "oiv7_416": 0.505677,
+     "oiv7_640": 0.560604,
+     "fused_320": 0.146858,
+     "fused_416": 0.131521,
+     "fused_640": 0.050902
+    },
+    {
+     "taxonomy": "laptop",
+     "zh": "笔记本电脑",
+     "gt": 10,
+     "common": true,
+     "coco_320": 0.824493,
+     "coco_416": 0.940594,
+     "oiv7_320": 0.563263,
+     "oiv7_416": 0.681178,
+     "oiv7_640": 0.509021,
+     "fused_320": 0.824493,
+     "fused_416": 0.940594,
+     "fused_640": 0.74311
+    },
+    {
+     "taxonomy": "microwave_oven",
+     "zh": "微波炉/烤箱/灶",
+     "gt": 10,
+     "common": true,
+     "coco_320": 0.665229,
+     "coco_416": 0.657892,
+     "oiv7_320": 0.180823,
+     "oiv7_416": 0.332178,
+     "oiv7_640": 0.434818,
+     "fused_320": 0.665229,
+     "fused_416": 0.657892,
+     "fused_640": 0.655158
+    },
+    {
+     "taxonomy": "sink",
+     "zh": "水槽",
+     "gt": 9,
+     "common": true,
+     "coco_320": 0.637883,
+     "coco_416": 0.716099,
+     "oiv7_320": 0.259437,
+     "oiv7_416": 0.351082,
+     "oiv7_640": 0.342028,
+     "fused_320": 0.637883,
+     "fused_416": 0.716099,
+     "fused_640": 0.860269
+    },
+    {
+     "taxonomy": "lamp",
+     "zh": "台灯",
+     "gt": 7,
+     "common": false,
+     "coco_320": 0.0,
+     "coco_416": 0.0,
+     "oiv7_320": 0.371247,
+     "oiv7_416": 0.393267,
+     "oiv7_640": 0.316562,
+     "fused_320": 0.371247,
+     "fused_416": 0.393267,
+     "fused_640": 0.316562
+    },
+    {
+     "taxonomy": "utensils",
+     "zh": "刀叉勺/餐具",
+     "gt": 7,
+     "common": true,
+     "coco_320": 0.552439,
+     "coco_416": 0.551076,
+     "oiv7_320": 0.77467,
+     "oiv7_416": 0.519292,
+     "oiv7_640": 0.649208,
+     "fused_320": 0.552439,
+     "fused_416": 0.551076,
+     "fused_640": 0.448387
+    },
+    {
+     "taxonomy": "book",
+     "zh": "书",
+     "gt": 5,
+     "common": true,
+     "coco_320": 0.27843,
+     "coco_416": 0.219805,
+     "oiv7_320": 0.015279,
+     "oiv7_416": 0.010756,
+     "oiv7_640": 0.016973,
+     "fused_320": 0.27843,
+     "fused_416": 0.219805,
+     "fused_640": 0.02395
+    },
+    {
+     "taxonomy": "bottle",
+     "zh": "瓶子",
+     "gt": 5,
+     "common": true,
+     "coco_320": 0.246415,
+     "coco_416": 0.040927,
+     "oiv7_320": 0.565994,
+     "oiv7_416": 0.280501,
+     "oiv7_640": 0.412614,
+     "fused_320": 0.246415,
+     "fused_416": 0.040927,
+     "fused_640": 0.049687
+    },
+    {
+     "taxonomy": "box",
+     "zh": "盒子",
+     "gt": 5,
+     "common": false,
+     "coco_320": 0.0,
+     "coco_416": 0.0,
+     "oiv7_320": 0.208302,
+     "oiv7_416": 0.206552,
+     "oiv7_640": 0.203161,
+     "fused_320": 0.208302,
+     "fused_416": 0.206552,
+     "fused_640": 0.203161
+    },
+    {
+     "taxonomy": "mirror",
+     "zh": "镜子",
+     "gt": 5,
+     "common": false,
+     "coco_320": 0.0,
+     "coco_416": 0.0,
+     "oiv7_320": 0.0,
+     "oiv7_416": 0.0,
+     "oiv7_640": 0.165842,
+     "fused_320": 0.0,
+     "fused_416": 0.0,
+     "fused_640": 0.165842
+    },
+    {
+     "taxonomy": "toilet",
+     "zh": "马桶",
+     "gt": 5,
+     "common": true,
+     "coco_320": 0.990099,
+     "coco_416": 0.924092,
+     "oiv7_320": 0.665017,
+     "oiv7_416": 0.80396,
+     "oiv7_640": 0.653235,
+     "fused_320": 0.990099,
+     "fused_416": 0.924092,
+     "fused_640": 0.795695
+    },
+    {
+     "taxonomy": "candle",
+     "zh": "蜡烛",
+     "gt": 3,
+     "common": false,
+     "coco_320": 0.0,
+     "coco_416": 0.0,
+     "oiv7_320": 0.761386,
+     "oiv7_416": 0.676184,
+     "oiv7_640": 0.0,
+     "fused_320": 0.761386,
+     "fused_416": 0.676184,
+     "fused_640": 0.0
+    },
+    {
+     "taxonomy": "clock",
+     "zh": "时钟",
+     "gt": 3,
+     "common": true,
+     "coco_320": 0.665228,
+     "coco_416": 0.443831,
+     "oiv7_320": 0.774455,
+     "oiv7_416": 0.73002,
+     "oiv7_640": 0.717822,
+     "fused_320": 0.665228,
+     "fused_416": 0.443831,
+     "fused_640": 0.664615
+    },
+    {
+     "taxonomy": "mouse",
+     "zh": "鼠标",
+     "gt": 3,
+     "common": true,
+     "coco_320": 0.432611,
+     "coco_416": 0.495332,
+     "oiv7_320": 0.223045,
+     "oiv7_416": 0.373119,
+     "oiv7_640": 0.427616,
+     "fused_320": 0.432611,
+     "fused_416": 0.495332,
+     "fused_640": 0.267798
+    },
+    {
+     "taxonomy": "picture_frame",
+     "zh": "相框/海报",
+     "gt": 3,
+     "common": false,
+     "coco_320": 0.0,
+     "coco_416": 0.0,
+     "oiv7_320": 0.289851,
+     "oiv7_416": 0.476662,
+     "oiv7_640": 0.100856,
+     "fused_320": 0.289851,
+     "fused_416": 0.476662,
+     "fused_640": 0.100856
+    },
+    {
+     "taxonomy": "refrigerator",
+     "zh": "冰箱",
+     "gt": 3,
+     "common": true,
+     "coco_320": 0.67698,
+     "coco_416": 0.990099,
+     "oiv7_320": 0.052494,
+     "oiv7_416": 0.097178,
+     "oiv7_640": 0.069828,
+     "fused_320": 0.67698,
+     "fused_416": 0.990099,
+     "fused_640": 0.908416
+    },
+    {
+     "taxonomy": "wine_glass",
+     "zh": "红酒杯",
+     "gt": 3,
+     "common": true,
+     "coco_320": 0.990099,
+     "coco_416": 0.74505,
+     "oiv7_320": 0.693663,
+     "oiv7_416": 0.677856,
+     "oiv7_640": 0.689002,
+     "fused_320": 0.990099,
+     "fused_416": 0.74505,
+     "fused_640": 0.665559
+    },
+    {
+     "taxonomy": "bathtub_shower",
+     "zh": "浴缸/淋浴",
+     "gt": 2,
+     "common": false,
+     "coco_320": 0.0,
+     "coco_416": 0.0,
+     "oiv7_320": 0.0,
+     "oiv7_416": 0.165842,
+     "oiv7_640": 0.275578,
+     "fused_320": 0.0,
+     "fused_416": 0.165842,
+     "fused_640": 0.275578
+    },
+    {
+     "taxonomy": "fireplace",
+     "zh": "壁炉",
+     "gt": 2,
+     "common": false,
+     "coco_320": 0.0,
+     "coco_416": 0.0,
+     "oiv7_320": 0.0,
+     "oiv7_416": 0.0,
+     "oiv7_640": 0.0,
+     "fused_320": 0.0,
+     "fused_416": 0.0,
+     "fused_640": 0.0
+    },
+    {
+     "taxonomy": "stairs",
+     "zh": "楼梯",
+     "gt": 2,
+     "common": false,
+     "coco_320": 0.0,
+     "coco_416": 0.0,
+     "oiv7_320": 0.990099,
+     "oiv7_416": 0.990099,
+     "oiv7_640": 0.990099,
+     "fused_320": 0.990099,
+     "fused_416": 0.990099,
+     "fused_640": 0.990099
+    },
+    {
+     "taxonomy": "toy",
+     "zh": "玩具/玩偶",
+     "gt": 2,
+     "common": true,
+     "coco_320": 0.0,
+     "coco_416": 0.0,
+     "oiv7_320": 0.0,
+     "oiv7_416": 0.0,
+     "oiv7_640": 0.0,
+     "fused_320": 0.0,
+     "fused_416": 0.0,
+     "fused_640": 0.0
+    }
+   ],
+   "raw_eval_file": "results/eval/oiv7subset__taxonomy.json"
+  },
+  "experiment_B_coco_indoor_subset_coco80": {
+   "description": "200 COCO val2017 indoor images; COCO-80 GT; COCO model direct; OIV7 mapped OIV7->COCO-80 (defensible mapping only, merged NMS 0.7 per mapped class).",
+   "models": {
+    "coco_320": {
+     "map50": 0.295646,
+     "map50_95": 0.190139,
+     "num_gt_classes_present": 46,
+     "num_gt_boxes": 4074,
+     "operating_points": {
+      "0.15": {
+       "tp": 1183,
+       "fp": 1127,
+       "fn": 2891,
+       "precision": 0.51212,
+       "recall": 0.29038,
+       "f1": 0.37061
+      },
+      "0.20": {
+       "tp": 1080,
+       "fp": 713,
+       "fn": 2994,
+       "precision": 0.60234,
+       "recall": 0.2651,
+       "f1": 0.36816
+      },
+      "0.25": {
+       "tp": 988,
+       "fp": 501,
+       "fn": 3086,
+       "precision": 0.66353,
+       "recall": 0.24251,
+       "f1": 0.3552
+      },
+      "0.30": {
+       "tp": 909,
+       "fp": 363,
+       "fn": 3165,
+       "precision": 0.71462,
+       "recall": 0.22312,
+       "f1": 0.34007
+      },
+      "0.35": {
+       "tp": 847,
+       "fp": 245,
+       "fn": 3227,
+       "precision": 0.77564,
+       "recall": 0.2079,
+       "f1": 0.32791
+      },
+      "0.45": {
+       "tp": 723,
+       "fp": 128,
+       "fn": 3351,
+       "precision": 0.84959,
+       "recall": 0.17747,
+       "f1": 0.2936
+      }
+     }
+    },
+    "coco_416": {
+     "map50": 0.345844,
+     "map50_95": 0.231144,
+     "num_gt_classes_present": 46,
+     "num_gt_boxes": 4074,
+     "operating_points": {
+      "0.15": {
+       "tp": 1438,
+       "fp": 1309,
+       "fn": 2636,
+       "precision": 0.52348,
+       "recall": 0.35297,
+       "f1": 0.42164
+      },
+      "0.20": {
+       "tp": 1307,
+       "fp": 878,
+       "fn": 2767,
+       "precision": 0.59817,
+       "recall": 0.32081,
+       "f1": 0.41764
+      },
+      "0.25": {
+       "tp": 1213,
+       "fp": 624,
+       "fn": 2861,
+       "precision": 0.66032,
+       "recall": 0.29774,
+       "f1": 0.41042
+      },
+      "0.30": {
+       "tp": 1119,
+       "fp": 446,
+       "fn": 2955,
+       "precision": 0.71502,
+       "recall": 0.27467,
+       "f1": 0.39688
+      },
+      "0.35": {
+       "tp": 1027,
+       "fp": 319,
+       "fn": 3047,
+       "precision": 0.763,
+       "recall": 0.25209,
+       "f1": 0.37897
+      },
+      "0.45": {
+       "tp": 889,
+       "fp": 158,
+       "fn": 3185,
+       "precision": 0.84909,
+       "recall": 0.21821,
+       "f1": 0.3472
+      }
+     }
+    },
+    "coco_640": {
+     "map50": 0.414744,
+     "map50_95": 0.283195,
+     "num_gt_classes_present": 46,
+     "num_gt_boxes": 4074,
+     "operating_points": {
+      "0.15": {
+       "tp": 1859,
+       "fp": 1703,
+       "fn": 2215,
+       "precision": 0.5219,
+       "recall": 0.45631,
+       "f1": 0.4869
+      },
+      "0.20": {
+       "tp": 1699,
+       "fp": 1138,
+       "fn": 2375,
+       "precision": 0.59887,
+       "recall": 0.41703,
+       "f1": 0.49168
+      },
+      "0.25": {
+       "tp": 1556,
+       "fp": 823,
+       "fn": 2518,
+       "precision": 0.65406,
+       "recall": 0.38193,
+       "f1": 0.48226
+      },
+      "0.30": {
+       "tp": 1419,
+       "fp": 594,
+       "fn": 2655,
+       "precision": 0.70492,
+       "recall": 0.34831,
+       "f1": 0.46624
+      },
+      "0.35": {
+       "tp": 1330,
+       "fp": 450,
+       "fn": 2744,
+       "precision": 0.74719,
+       "recall": 0.32646,
+       "f1": 0.45439
+      },
+      "0.45": {
+       "tp": 1156,
+       "fp": 238,
+       "fn": 2918,
+       "precision": 0.82927,
+       "recall": 0.28375,
+       "f1": 0.42282
+      }
+     }
+    },
+    "oiv7_320": {
+     "map50": 0.118499,
+     "map50_95": 0.073235,
+     "num_gt_classes_present": 46,
+     "num_gt_boxes": 4074,
+     "operating_points": {
+      "0.15": {
+       "tp": 434,
+       "fp": 152,
+       "fn": 3640,
+       "precision": 0.74061,
+       "recall": 0.10653,
+       "f1": 0.18627
+      },
+      "0.20": {
+       "tp": 365,
+       "fp": 101,
+       "fn": 3709,
+       "precision": 0.78326,
+       "recall": 0.08959,
+       "f1": 0.16079
+      },
+      "0.25": {
+       "tp": 301,
+       "fp": 66,
+       "fn": 3773,
+       "precision": 0.82016,
+       "recall": 0.07388,
+       "f1": 0.13556
+      },
+      "0.30": {
+       "tp": 242,
+       "fp": 42,
+       "fn": 3832,
+       "precision": 0.85211,
+       "recall": 0.0594,
+       "f1": 0.11106
+      },
+      "0.35": {
+       "tp": 182,
+       "fp": 24,
+       "fn": 3892,
+       "precision": 0.8835,
+       "recall": 0.04467,
+       "f1": 0.08505
+      },
+      "0.45": {
+       "tp": 95,
+       "fp": 3,
+       "fn": 3979,
+       "precision": 0.96939,
+       "recall": 0.02332,
+       "f1": 0.04554
+      }
+     }
+    },
+    "oiv7_416": {
+     "map50": 0.179093,
+     "map50_95": 0.121329,
+     "num_gt_classes_present": 46,
+     "num_gt_boxes": 4074,
+     "operating_points": {
+      "0.15": {
+       "tp": 511,
+       "fp": 188,
+       "fn": 3563,
+       "precision": 0.73104,
+       "recall": 0.12543,
+       "f1": 0.21412
+      },
+      "0.20": {
+       "tp": 439,
+       "fp": 109,
+       "fn": 3635,
+       "precision": 0.80109,
+       "recall": 0.10776,
+       "f1": 0.18996
+      },
+      "0.25": {
+       "tp": 372,
+       "fp": 70,
+       "fn": 3702,
+       "precision": 0.84163,
+       "recall": 0.09131,
+       "f1": 0.16475
+      },
+      "0.30": {
+       "tp": 307,
+       "fp": 47,
+       "fn": 3767,
+       "precision": 0.86723,
+       "recall": 0.07536,
+       "f1": 0.13866
+      },
+      "0.35": {
+       "tp": 242,
+       "fp": 30,
+       "fn": 3832,
+       "precision": 0.88971,
+       "recall": 0.0594,
+       "f1": 0.11137
+      },
+      "0.45": {
+       "tp": 134,
+       "fp": 11,
+       "fn": 3940,
+       "precision": 0.92414,
+       "recall": 0.03289,
+       "f1": 0.06352
+      }
+     }
+    },
+    "oiv7_640": {
+     "map50": 0.191486,
+     "map50_95": 0.127656,
+     "num_gt_classes_present": 46,
+     "num_gt_boxes": 4074,
+     "operating_points": {
+      "0.15": {
+       "tp": 622,
+       "fp": 289,
+       "fn": 3452,
+       "precision": 0.68277,
+       "recall": 0.15268,
+       "f1": 0.24955
+      },
+      "0.20": {
+       "tp": 549,
+       "fp": 174,
+       "fn": 3525,
+       "precision": 0.75934,
+       "recall": 0.13476,
+       "f1": 0.22889
+      },
+      "0.25": {
+       "tp": 475,
+       "fp": 116,
+       "fn": 3599,
+       "precision": 0.80372,
+       "recall": 0.11659,
+       "f1": 0.20364
+      },
+      "0.30": {
+       "tp": 412,
+       "fp": 64,
+       "fn": 3662,
+       "precision": 0.86555,
+       "recall": 0.10113,
+       "f1": 0.1811
+      },
+      "0.35": {
+       "tp": 345,
+       "fp": 41,
+       "fn": 3729,
+       "precision": 0.89378,
+       "recall": 0.08468,
+       "f1": 0.15471
+      },
+      "0.45": {
+       "tp": 222,
+       "fp": 16,
+       "fn": 3852,
+       "precision": 0.93277,
+       "recall": 0.05449,
+       "f1": 0.10297
+      }
+     }
+    }
+   },
+   "raw_eval_file": "results/eval/cocosubset__coco80.json",
+   "indoor_classes_only": {
+    "description": "Restricted to COCO indoor classes (GT & detections); 'allowlist' drops non-indoor COCO classes from detections.",
+    "variants": {
+     "coco_320": {
+      "all": {
+       "map50": 0.295646,
+       "map50_95": 0.190139
+      },
+      "allowlist": {
+       "map50": 0.295646,
+       "map50_95": 0.190139
+      },
+      "op25_all": {
+       "tp": 988,
+       "fp": 501,
+       "fn": 3086,
+       "precision": 0.66353,
+       "recall": 0.24251
+      },
+      "op35_all": {
+       "tp": 847,
+       "fp": 245,
+       "fn": 3227,
+       "precision": 0.77564,
+       "recall": 0.2079
+      },
+      "op25_allow": {
+       "tp": 988,
+       "fp": 493,
+       "fn": 3086,
+       "precision": 0.66712,
+       "recall": 0.24251
+      },
+      "op35_allow": {
+       "tp": 847,
+       "fp": 241,
+       "fn": 3227,
+       "precision": 0.77849,
+       "recall": 0.2079
+      }
+     },
+     "coco_416": {
+      "all": {
+       "map50": 0.345844,
+       "map50_95": 0.231144
+      },
+      "allowlist": {
+       "map50": 0.345844,
+       "map50_95": 0.231144
+      },
+      "op25_all": {
+       "tp": 1213,
+       "fp": 624,
+       "fn": 2861,
+       "precision": 0.66032,
+       "recall": 0.29774
+      },
+      "op35_all": {
+       "tp": 1027,
+       "fp": 319,
+       "fn": 3047,
+       "precision": 0.763,
+       "recall": 0.25209
+      },
+      "op25_allow": {
+       "tp": 1213,
+       "fp": 610,
+       "fn": 2861,
+       "precision": 0.66539,
+       "recall": 0.29774
+      },
+      "op35_allow": {
+       "tp": 1027,
+       "fp": 311,
+       "fn": 3047,
+       "precision": 0.76756,
+       "recall": 0.25209
+      }
+     },
+     "coco_640": {
+      "all": {
+       "map50": 0.414744,
+       "map50_95": 0.283195
+      },
+      "allowlist": {
+       "map50": 0.414744,
+       "map50_95": 0.283195
+      },
+      "op25_all": {
+       "tp": 1556,
+       "fp": 823,
+       "fn": 2518,
+       "precision": 0.65406,
+       "recall": 0.38193
+      },
+      "op35_all": {
+       "tp": 1330,
+       "fp": 450,
+       "fn": 2744,
+       "precision": 0.74719,
+       "recall": 0.32646
+      },
+      "op25_allow": {
+       "tp": 1556,
+       "fp": 807,
+       "fn": 2518,
+       "precision": 0.65848,
+       "recall": 0.38193
+      },
+      "op35_allow": {
+       "tp": 1330,
+       "fp": 437,
+       "fn": 2744,
+       "precision": 0.75269,
+       "recall": 0.32646
+      }
+     },
+     "oiv7_320": {
+      "all": {
+       "map50": 0.118499,
+       "map50_95": 0.073235
+      },
+      "allowlist": {
+       "map50": 0.118499,
+       "map50_95": 0.073235
+      },
+      "op25_all": {
+       "tp": 301,
+       "fp": 66,
+       "fn": 3773,
+       "precision": 0.82016,
+       "recall": 0.07388
+      },
+      "op35_all": {
+       "tp": 182,
+       "fp": 24,
+       "fn": 3892,
+       "precision": 0.8835,
+       "recall": 0.04467
+      },
+      "op25_allow": {
+       "tp": 301,
+       "fp": 66,
+       "fn": 3773,
+       "precision": 0.82016,
+       "recall": 0.07388
+      },
+      "op35_allow": {
+       "tp": 182,
+       "fp": 24,
+       "fn": 3892,
+       "precision": 0.8835,
+       "recall": 0.04467
+      }
+     },
+     "oiv7_416": {
+      "all": {
+       "map50": 0.179093,
+       "map50_95": 0.121329
+      },
+      "allowlist": {
+       "map50": 0.179093,
+       "map50_95": 0.121329
+      },
+      "op25_all": {
+       "tp": 372,
+       "fp": 70,
+       "fn": 3702,
+       "precision": 0.84163,
+       "recall": 0.09131
+      },
+      "op35_all": {
+       "tp": 242,
+       "fp": 30,
+       "fn": 3832,
+       "precision": 0.88971,
+       "recall": 0.0594
+      },
+      "op25_allow": {
+       "tp": 372,
+       "fp": 70,
+       "fn": 3702,
+       "precision": 0.84163,
+       "recall": 0.09131
+      },
+      "op35_allow": {
+       "tp": 242,
+       "fp": 30,
+       "fn": 3832,
+       "precision": 0.88971,
+       "recall": 0.0594
+      }
+     },
+     "oiv7_640": {
+      "all": {
+       "map50": 0.191486,
+       "map50_95": 0.127656
+      },
+      "allowlist": {
+       "map50": 0.191486,
+       "map50_95": 0.127656
+      },
+      "op25_all": {
+       "tp": 475,
+       "fp": 116,
+       "fn": 3599,
+       "precision": 0.80372,
+       "recall": 0.11659
+      },
+      "op35_all": {
+       "tp": 345,
+       "fp": 41,
+       "fn": 3729,
+       "precision": 0.89378,
+       "recall": 0.08468
+      },
+      "op25_allow": {
+       "tp": 475,
+       "fp": 116,
+       "fn": 3599,
+       "precision": 0.80372,
+       "recall": 0.11659
+      },
+      "op35_allow": {
+       "tp": 345,
+       "fp": 41,
+       "fn": 3729,
+       "precision": 0.89378,
+       "recall": 0.08468
+      }
+     }
+    },
+    "raw_file": "results/eval/cocoindoor__indoor_classes.json"
+   }
+  },
+  "experiment_C_oiv7_native_labels": {
+   "description": "240 OIV7 val indoor images, native OIV7 labels (multi-label; IsGroupOf/IsDepiction excluded); OIV7 model evaluated per OIV7 class over 124 classes present. Supplementary: native labels overlap (Person/Man/Woman etc.).",
+   "models": {
+    "oiv7_320": {
+     "map50": 0.276877,
+     "map50_95": 0.212607,
+     "num_gt_classes_present": 124,
+     "num_gt_boxes": 1317,
+     "operating_points": {
+      "0.15": {
+       "tp": 297,
+       "fp": 379,
+       "fn": 1020,
+       "precision": 0.43935,
+       "recall": 0.22551,
+       "f1": 0.29804
+      },
+      "0.20": {
+       "tp": 250,
+       "fp": 269,
+       "fn": 1067,
+       "precision": 0.4817,
+       "recall": 0.18983,
+       "f1": 0.27233
+      },
+      "0.25": {
+       "tp": 203,
+       "fp": 189,
+       "fn": 1114,
+       "precision": 0.51786,
+       "recall": 0.15414,
+       "f1": 0.23757
+      },
+      "0.30": {
+       "tp": 167,
+       "fp": 130,
+       "fn": 1150,
+       "precision": 0.56229,
+       "recall": 0.1268,
+       "f1": 0.20694
+      },
+      "0.35": {
+       "tp": 145,
+       "fp": 93,
+       "fn": 1172,
+       "precision": 0.60924,
+       "recall": 0.1101,
+       "f1": 0.1865
+      },
+      "0.45": {
+       "tp": 94,
+       "fp": 37,
+       "fn": 1223,
+       "precision": 0.71756,
+       "recall": 0.07137,
+       "f1": 0.12983
+      }
+     }
+    },
+    "oiv7_416": {
+     "map50": 0.311271,
+     "map50_95": 0.243977,
+     "num_gt_classes_present": 124,
+     "num_gt_boxes": 1317,
+     "operating_points": {
+      "0.15": {
+       "tp": 353,
+       "fp": 479,
+       "fn": 964,
+       "precision": 0.42428,
+       "recall": 0.26803,
+       "f1": 0.32852
+      },
+      "0.20": {
+       "tp": 302,
+       "fp": 305,
+       "fn": 1015,
+       "precision": 0.49753,
+       "recall": 0.22931,
+       "f1": 0.31393
+      },
+      "0.25": {
+       "tp": 257,
+       "fp": 228,
+       "fn": 1060,
+       "precision": 0.5299,
+       "recall": 0.19514,
+       "f1": 0.28524
+      },
+      "0.30": {
+       "tp": 224,
+       "fp": 158,
+       "fn": 1093,
+       "precision": 0.58639,
+       "recall": 0.17008,
+       "f1": 0.26368
+      },
+      "0.35": {
+       "tp": 187,
+       "fp": 115,
+       "fn": 1130,
+       "precision": 0.61921,
+       "recall": 0.14199,
+       "f1": 0.23101
+      },
+      "0.45": {
+       "tp": 124,
+       "fp": 46,
+       "fn": 1193,
+       "precision": 0.72941,
+       "recall": 0.09415,
+       "f1": 0.16678
+      }
+     }
+    },
+    "oiv7_640": {
+     "map50": 0.30765,
+     "map50_95": 0.229692,
+     "num_gt_classes_present": 124,
+     "num_gt_boxes": 1317,
+     "operating_points": {
+      "0.15": {
+       "tp": 373,
+       "fp": 671,
+       "fn": 944,
+       "precision": 0.35728,
+       "recall": 0.28322,
+       "f1": 0.31597
+      },
+      "0.20": {
+       "tp": 325,
+       "fp": 450,
+       "fn": 992,
+       "precision": 0.41935,
+       "recall": 0.24677,
+       "f1": 0.31071
+      },
+      "0.25": {
+       "tp": 282,
+       "fp": 298,
+       "fn": 1035,
+       "precision": 0.48621,
+       "recall": 0.21412,
+       "f1": 0.29731
+      },
+      "0.30": {
+       "tp": 235,
+       "fp": 222,
+       "fn": 1082,
+       "precision": 0.51422,
+       "recall": 0.17844,
+       "f1": 0.26494
+      },
+      "0.35": {
+       "tp": 198,
+       "fp": 154,
+       "fn": 1119,
+       "precision": 0.5625,
+       "recall": 0.15034,
+       "f1": 0.23727
+      },
+      "0.45": {
+       "tp": 126,
+       "fp": 75,
+       "fn": 1191,
+       "precision": 0.62687,
+       "recall": 0.09567,
+       "f1": 0.16601
+      }
+     }
+    }
+   },
+   "raw_eval_file": "results/eval/oiv7subset__native_oiv7.json"
+  },
+  "experiment_D_hybrid_fusion": {
+   "description": "COCO primary (all taxonomy-mappable classes) + OIV7 auxiliary only for OIV7-only taxonomy classes (new_indoor, core allowlist used in eval; merged NMS 0.6); evaluated on 240 OIV7 indoor images unified taxonomy.",
+   "variants": {
+    "fused_320": {
+     "map50": 0.464204,
+     "map50_95": 0.347874,
+     "num_gt_classes_present": 37,
+     "num_gt_boxes": 824,
+     "map50_common_subset": 0.562867,
+     "map50_95_common_subset": 0.425508,
+     "map50_new_subset": 0.302113,
+     "map50_95_new_subset": 0.220332,
+     "operating_points": {
+      "0.15": {
+       "tp": 319,
+       "fp": 490,
+       "fn": 505,
+       "precision": 0.39431,
+       "recall": 0.38714,
+       "f1": 0.39069
+      },
+      "0.20": {
+       "tp": 294,
+       "fp": 338,
+       "fn": 530,
+       "precision": 0.46519,
+       "recall": 0.3568,
+       "f1": 0.40385
+      },
+      "0.25": {
+       "tp": 274,
+       "fp": 251,
+       "fn": 550,
+       "precision": 0.5219,
+       "recall": 0.33252,
+       "f1": 0.40623
+      },
+      "0.30": {
+       "tp": 249,
+       "fp": 197,
+       "fn": 575,
+       "precision": 0.5583,
+       "recall": 0.30218,
+       "f1": 0.39213
+      },
+      "0.35": {
+       "tp": 234,
+       "fp": 147,
+       "fn": 590,
+       "precision": 0.61417,
+       "recall": 0.28398,
+       "f1": 0.38838
+      },
+      "0.45": {
+       "tp": 197,
+       "fp": 96,
+       "fn": 627,
+       "precision": 0.67235,
+       "recall": 0.23908,
+       "f1": 0.35273
+      }
+     }
+    },
+    "fused_416": {
+     "map50": 0.472215,
+     "map50_95": 0.360127,
+     "num_gt_classes_present": 37,
+     "num_gt_boxes": 824,
+     "map50_common_subset": 0.555949,
+     "map50_95_common_subset": 0.422559,
+     "map50_new_subset": 0.334651,
+     "map50_95_new_subset": 0.25756,
+     "operating_points": {
+      "0.15": {
+       "tp": 353,
+       "fp": 589,
+       "fn": 471,
+       "precision": 0.37473,
+       "recall": 0.4284,
+       "f1": 0.39977
+      },
+      "0.20": {
+       "tp": 312,
+       "fp": 428,
+       "fn": 512,
+       "precision": 0.42162,
+       "recall": 0.37864,
+       "f1": 0.39898
+      },
+      "0.25": {
+       "tp": 290,
+       "fp": 326,
+       "fn": 534,
+       "precision": 0.47078,
+       "recall": 0.35194,
+       "f1": 0.40278
+      },
+      "0.30": {
+       "tp": 271,
+       "fp": 256,
+       "fn": 553,
+       "precision": 0.51423,
+       "recall": 0.32888,
+       "f1": 0.40118
+      },
+      "0.35": {
+       "tp": 247,
+       "fp": 202,
+       "fn": 577,
+       "precision": 0.55011,
+       "recall": 0.29976,
+       "f1": 0.38806
+      },
+      "0.45": {
+       "tp": 206,
+       "fp": 129,
+       "fn": 618,
+       "precision": 0.61493,
+       "recall": 0.25,
+       "f1": 0.35548
+      }
+     }
+    },
+    "fused_640": {
+     "map50": 0.431476,
+     "map50_95": 0.314174,
+     "num_gt_classes_present": 37,
+     "num_gt_boxes": 824,
+     "map50_common_subset": 0.518423,
+     "map50_95_common_subset": 0.385928,
+     "map50_new_subset": 0.288633,
+     "map50_95_new_subset": 0.196292,
+     "operating_points": {
+      "0.15": {
+       "tp": 352,
+       "fp": 831,
+       "fn": 472,
+       "precision": 0.29755,
+       "recall": 0.42718,
+       "f1": 0.35077
+      },
+      "0.20": {
+       "tp": 314,
+       "fp": 609,
+       "fn": 510,
+       "precision": 0.3402,
+       "recall": 0.38107,
+       "f1": 0.35947
+      },
+      "0.25": {
+       "tp": 293,
+       "fp": 461,
+       "fn": 531,
+       "precision": 0.38859,
+       "recall": 0.35558,
+       "f1": 0.37136
+      },
+      "0.30": {
+       "tp": 265,
+       "fp": 360,
+       "fn": 559,
+       "precision": 0.424,
+       "recall": 0.3216,
+       "f1": 0.36577
+      },
+      "0.35": {
+       "tp": 235,
+       "fp": 292,
+       "fn": 589,
+       "precision": 0.44592,
+       "recall": 0.28519,
+       "f1": 0.34789
+      },
+      "0.45": {
+       "tp": 189,
+       "fp": 193,
+       "fn": 635,
+       "precision": 0.49476,
+       "recall": 0.22937,
+       "f1": 0.31343
+      }
+     }
+    }
+   },
+   "new_only_taxonomy_classes": [
+    "书桌 desk",
+    "柜子/书架/架子 cabinet_shelf",
+    "浴缸/淋浴 bathtub_shower",
+    "盒子 box",
+    "门 door",
+    "窗户 window",
+    "台灯 lamp",
+    "枕头 pillow",
+    "窗帘 curtain",
+    "毛巾 towel",
+    "相框/海报 picture_frame",
+    "镜子 mirror",
+    "楼梯 stairs",
+    "壁炉 fireplace",
+    "白板 whiteboard",
+    "蜡烛 candle"
+   ],
+   "per_class_key_table": [
+    {
+     "taxonomy": "person",
+     "zh": "人",
+     "gt": 23,
+     "common": true,
+     "coco_320": 0.500948,
+     "coco_416": 0.488892,
+     "oiv7_320": 0.407013,
+     "oiv7_416": 0.410527,
+     "oiv7_640": 0.426391,
+     "fused_320": 0.500948,
+     "fused_416": 0.488892,
+     "fused_640": 0.590838
+    },
+    {
+     "taxonomy": "chair",
+     "zh": "椅子",
+     "gt": 40,
+     "common": true,
+     "coco_320": 0.397024,
+     "coco_416": 0.438109,
+     "oiv7_320": 0.244418,
+     "oiv7_416": 0.308968,
+     "oiv7_640": 0.322515,
+     "fused_320": 0.397024,
+     "fused_416": 0.438109,
+     "fused_640": 0.354956
+    },
+    {
+     "taxonomy": "couch_sofa",
+     "zh": "沙发",
+     "gt": 18,
+     "common": true,
+     "coco_320": 0.684555,
+     "coco_416": 0.700178,
+     "oiv7_320": 0.419024,
+     "oiv7_416": 0.402714,
+     "oiv7_640": 0.551516,
+     "fused_320": 0.684555,
+     "fused_416": 0.700178,
+     "fused_640": 0.726927
+    },
+    {
+     "taxonomy": "table",
+     "zh": "桌子/餐桌/茶几",
+     "gt": 94,
+     "common": true,
+     "coco_320": 0.278961,
+     "coco_416": 0.279591,
+     "oiv7_320": 0.425612,
+     "oiv7_416": 0.509612,
+     "oiv7_640": 0.519897,
+     "fused_320": 0.278961,
+     "fused_416": 0.279591,
+     "fused_640": 0.28875
+    },
+    {
+     "taxonomy": "desk",
+     "zh": "书桌",
+     "gt": 51,
+     "common": false,
+     "coco_320": 0.0,
+     "coco_416": 0.0,
+     "oiv7_320": 0.20229,
+     "oiv7_416": 0.188783,
+     "oiv7_640": 0.211419,
+     "fused_320": 0.20229,
+     "fused_416": 0.188783,
+     "fused_640": 0.211419
+    },
+    {
+     "taxonomy": "bed",
+     "zh": "床",
+     "gt": 35,
+     "common": true,
+     "coco_320": 0.814079,
+     "coco_416": 0.835471,
+     "oiv7_320": 0.67733,
+     "oiv7_416": 0.73171,
+     "oiv7_640": 0.716509,
+     "fused_320": 0.814079,
+     "fused_416": 0.835471,
+     "fused_640": 0.838253
+    },
+    {
+     "taxonomy": "cabinet_shelf",
+     "zh": "柜子/书架/架子",
+     "gt": 178,
+     "common": false,
+     "coco_320": 0.0,
+     "coco_416": 0.0,
+     "oiv7_320": 0.366022,
+     "oiv7_416": 0.38358,
+     "oiv7_640": 0.330546,
+     "fused_320": 0.366022,
+     "fused_416": 0.38358,
+     "fused_640": 0.330546
+    },
+    {
+     "taxonomy": "tv_monitor",
+     "zh": "电视/显示器",
+     "gt": 24,
+     "common": true,
+     "coco_320": 0.682775,
+     "coco_416": 0.748225,
+     "oiv7_320": 0.597357,
+     "oiv7_416": 0.638908,
+     "oiv7_640": 0.639985,
+     "fused_320": 0.682775,
+     "fused_416": 0.748225,
+     "fused_640": 0.731052
+    },
+    {
+     "taxonomy": "laptop",
+     "zh": "笔记本电脑",
+     "gt": 10,
+     "common": true,
+     "coco_320": 0.824493,
+     "coco_416": 0.940594,
+     "oiv7_320": 0.563263,
+     "oiv7_416": 0.681178,
+     "oiv7_640": 0.509021,
+     "fused_320": 0.824493,
+     "fused_416": 0.940594,
+     "fused_640": 0.74311
+    },
+    {
+     "taxonomy": "keyboard",
+     "zh": "键盘",
+     "gt": 17,
+     "common": true,
+     "coco_320": 0.575992,
+     "coco_416": 0.597531,
+     "oiv7_320": 0.51565,
+     "oiv7_416": 0.620834,
+     "oiv7_640": 0.610269,
+     "fused_320": 0.575992,
+     "fused_416": 0.597531,
+     "fused_640": 0.617073
+    },
+    {
+     "taxonomy": "mouse",
+     "zh": "鼠标",
+     "gt": 3,
+     "common": true,
+     "coco_320": 0.432611,
+     "coco_416": 0.495332,
+     "oiv7_320": 0.223045,
+     "oiv7_416": 0.373119,
+     "oiv7_640": 0.427616,
+     "fused_320": 0.432611,
+     "fused_416": 0.495332,
+     "fused_640": 0.267798
+    },
+    {
+     "taxonomy": "phone_remote",
+     "zh": "手机/遥控器",
+     "gt": 0,
+     "common": true,
+     "coco_320": null,
+     "coco_416": null,
+     "oiv7_320": null,
+     "oiv7_416": null,
+     "oiv7_640": null,
+     "fused_320": null,
+     "fused_416": null,
+     "fused_640": null
+    },
+    {
+     "taxonomy": "bottle",
+     "zh": "瓶子",
+     "gt": 5,
+     "common": true,
+     "coco_320": 0.246415,
+     "coco_416": 0.040927,
+     "oiv7_320": 0.565994,
+     "oiv7_416": 0.280501,
+     "oiv7_640": 0.412614,
+     "fused_320": 0.246415,
+     "fused_416": 0.040927,
+     "fused_640": 0.049687
+    },
+    {
+     "taxonomy": "cup_mug",
+     "zh": "杯子/马克杯",
+     "gt": 13,
+     "common": true,
+     "coco_320": 0.750672,
+     "coco_416": 0.717509,
+     "oiv7_320": 0.709514,
+     "oiv7_416": 0.688593,
+     "oiv7_640": 0.531865,
+     "fused_320": 0.750672,
+     "fused_416": 0.717509,
+     "fused_640": 0.561625
+    },
+    {
+     "taxonomy": "wine_glass",
+     "zh": "红酒杯",
+     "gt": 3,
+     "common": true,
+     "coco_320": 0.990099,
+     "coco_416": 0.74505,
+     "oiv7_320": 0.693663,
+     "oiv7_416": 0.677856,
+     "oiv7_640": 0.689002,
+     "fused_320": 0.990099,
+     "fused_416": 0.74505,
+     "fused_640": 0.665559
+    },
+    {
+     "taxonomy": "plate_bowl",
+     "zh": "盘子/碗",
+     "gt": 13,
+     "common": true,
+     "coco_320": 0.146858,
+     "coco_416": 0.131521,
+     "oiv7_320": 0.491249,
+     "oiv7_416": 0.505677,
+     "oiv7_640": 0.560604,
+     "fused_320": 0.146858,
+     "fused_416": 0.131521,
+     "fused_640": 0.050902
+    },
+    {
+     "taxonomy": "utensils",
+     "zh": "刀叉勺/餐具",
+     "gt": 7,
+     "common": true,
+     "coco_320": 0.552439,
+     "coco_416": 0.551076,
+     "oiv7_320": 0.77467,
+     "oiv7_416": 0.519292,
+     "oiv7_640": 0.649208,
+     "fused_320": 0.552439,
+     "fused_416": 0.551076,
+     "fused_640": 0.448387
+    },
+    {
+     "taxonomy": "book",
+     "zh": "书",
+     "gt": 5,
+     "common": true,
+     "coco_320": 0.27843,
+     "coco_416": 0.219805,
+     "oiv7_320": 0.015279,
+     "oiv7_416": 0.010756,
+     "oiv7_640": 0.016973,
+     "fused_320": 0.27843,
+     "fused_416": 0.219805,
+     "fused_640": 0.02395
+    },
+    {
+     "taxonomy": "potted_plant",
+     "zh": "盆栽/植物",
+     "gt": 108,
+     "common": true,
+     "coco_320": 0.42128,
+     "coco_416": 0.387871,
+     "oiv7_320": 0.478572,
+     "oiv7_416": 0.489953,
+     "oiv7_640": 0.475397,
+     "fused_320": 0.42128,
+     "fused_416": 0.387871,
+     "fused_640": 0.33324
+    },
+    {
+     "taxonomy": "vase",
+     "zh": "花瓶",
+     "gt": 19,
+     "common": true,
+     "coco_320": 0.732893,
+     "coco_416": 0.737127,
+     "oiv7_320": 0.598533,
+     "oiv7_416": 0.508355,
+     "oiv7_640": 0.444581,
+     "fused_320": 0.732893,
+     "fused_416": 0.737127,
+     "fused_640": 0.74748
+    },
+    {
+     "taxonomy": "sink",
+     "zh": "水槽",
+     "gt": 9,
+     "common": true,
+     "coco_320": 0.637883,
+     "coco_416": 0.716099,
+     "oiv7_320": 0.259437,
+     "oiv7_416": 0.351082,
+     "oiv7_640": 0.342028,
+     "fused_320": 0.637883,
+     "fused_416": 0.716099,
+     "fused_640": 0.860269
+    },
+    {
+     "taxonomy": "bathtub_shower",
+     "zh": "浴缸/淋浴",
+     "gt": 2,
+     "common": false,
+     "coco_320": 0.0,
+     "coco_416": 0.0,
+     "oiv7_320": 0.0,
+     "oiv7_416": 0.165842,
+     "oiv7_640": 0.275578,
+     "fused_320": 0.0,
+     "fused_416": 0.165842,
+     "fused_640": 0.275578
+    },
+    {
+     "taxonomy": "toilet",
+     "zh": "马桶",
+     "gt": 5,
+     "common": true,
+     "coco_320": 0.990099,
+     "coco_416": 0.924092,
+     "oiv7_320": 0.665017,
+     "oiv7_416": 0.80396,
+     "oiv7_640": 0.653235,
+     "fused_320": 0.990099,
+     "fused_416": 0.924092,
+     "fused_640": 0.795695
+    },
+    {
+     "taxonomy": "refrigerator",
+     "zh": "冰箱",
+     "gt": 3,
+     "common": true,
+     "coco_320": 0.67698,
+     "coco_416": 0.990099,
+     "oiv7_320": 0.052494,
+     "oiv7_416": 0.097178,
+     "oiv7_640": 0.069828,
+     "fused_320": 0.67698,
+     "fused_416": 0.990099,
+     "fused_640": 0.908416
+    },
+    {
+     "taxonomy": "microwave_oven",
+     "zh": "微波炉/烤箱/灶",
+     "gt": 10,
+     "common": true,
+     "coco_320": 0.665229,
+     "coco_416": 0.657892,
+     "oiv7_320": 0.180823,
+     "oiv7_416": 0.332178,
+     "oiv7_640": 0.434818,
+     "fused_320": 0.665229,
+     "fused_416": 0.657892,
+     "fused_640": 0.655158
+    },
+    {
+     "taxonomy": "box",
+     "zh": "盒子",
+     "gt": 5,
+     "common": false,
+     "coco_320": 0.0,
+     "coco_416": 0.0,
+     "oiv7_320": 0.208302,
+     "oiv7_416": 0.206552,
+     "oiv7_640": 0.203161,
+     "fused_320": 0.208302,
+     "fused_416": 0.206552,
+     "fused_640": 0.203161
+    },
+    {
+     "taxonomy": "door",
+     "zh": "门",
+     "gt": 24,
+     "common": false,
+     "coco_320": 0.0,
+     "coco_416": 0.0,
+     "oiv7_320": 0.200599,
+     "oiv7_416": 0.229976,
+     "oiv7_640": 0.290577,
+     "fused_320": 0.200599,
+     "fused_416": 0.229976,
+     "fused_640": 0.290577
+    },
+    {
+     "taxonomy": "window",
+     "zh": "窗户",
+     "gt": 39,
+     "common": false,
+     "coco_320": 0.0,
+     "coco_416": 0.0,
+     "oiv7_320": 0.278879,
+     "oiv7_416": 0.330125,
+     "oiv7_640": 0.374439,
+     "fused_320": 0.278879,
+     "fused_416": 0.330125,
+     "fused_640": 0.374439
+    },
+    {
+     "taxonomy": "lamp",
+     "zh": "台灯",
+     "gt": 7,
+     "common": false,
+     "coco_320": 0.0,
+     "coco_416": 0.0,
+     "oiv7_320": 0.371247,
+     "oiv7_416": 0.393267,
+     "oiv7_640": 0.316562,
+     "fused_320": 0.371247,
+     "fused_416": 0.393267,
+     "fused_640": 0.316562
+    },
+    {
+     "taxonomy": "clock",
+     "zh": "时钟",
+     "gt": 3,
+     "common": true,
+     "coco_320": 0.665228,
+     "coco_416": 0.443831,
+     "oiv7_320": 0.774455,
+     "oiv7_416": 0.73002,
+     "oiv7_640": 0.717822,
+     "fused_320": 0.665228,
+     "fused_416": 0.443831,
+     "fused_640": 0.664615
+    },
+    {
+     "taxonomy": "pillow",
+     "zh": "枕头",
+     "gt": 16,
+     "common": false,
+     "coco_320": 0.0,
+     "coco_416": 0.0,
+     "oiv7_320": 0.097999,
+     "oiv7_416": 0.151455,
+     "oiv7_640": 0.245968,
+     "fused_320": 0.097999,
+     "fused_416": 0.151455,
+     "fused_640": 0.245968
+    },
+    {
+     "taxonomy": "curtain",
+     "zh": "窗帘",
+     "gt": 18,
+     "common": false,
+     "coco_320": 0.0,
+     "coco_416": 0.0,
+     "oiv7_320": 0.462912,
+     "oiv7_416": 0.492592,
+     "oiv7_640": 0.535817,
+     "fused_320": 0.462912,
+     "fused_416": 0.492592,
+     "fused_640": 0.535817
+    },
+    {
+     "taxonomy": "towel",
+     "zh": "毛巾",
+     "gt": 0,
+     "common": false,
+     "coco_320": null,
+     "coco_416": null,
+     "oiv7_320": null,
+     "oiv7_416": null,
+     "oiv7_640": null,
+     "fused_320": null,
+     "fused_416": null,
+     "fused_640": null
+    },
+    {
+     "taxonomy": "toy",
+     "zh": "玩具/玩偶",
+     "gt": 2,
+     "common": true,
+     "coco_320": 0.0,
+     "coco_416": 0.0,
+     "oiv7_320": 0.0,
+     "oiv7_416": 0.0,
+     "oiv7_640": 0.0,
+     "fused_320": 0.0,
+     "fused_416": 0.0,
+     "fused_640": 0.0
+    },
+    {
+     "taxonomy": "picture_frame",
+     "zh": "相框/海报",
+     "gt": 3,
+     "common": false,
+     "coco_320": 0.0,
+     "coco_416": 0.0,
+     "oiv7_320": 0.289851,
+     "oiv7_416": 0.476662,
+     "oiv7_640": 0.100856,
+     "fused_320": 0.289851,
+     "fused_416": 0.476662,
+     "fused_640": 0.100856
+    },
+    {
+     "taxonomy": "mirror",
+     "zh": "镜子",
+     "gt": 5,
+     "common": false,
+     "coco_320": 0.0,
+     "coco_416": 0.0,
+     "oiv7_320": 0.0,
+     "oiv7_416": 0.0,
+     "oiv7_640": 0.165842,
+     "fused_320": 0.0,
+     "fused_416": 0.0,
+     "fused_640": 0.165842
+    },
+    {
+     "taxonomy": "stairs",
+     "zh": "楼梯",
+     "gt": 2,
+     "common": false,
+     "coco_320": 0.0,
+     "coco_416": 0.0,
+     "oiv7_320": 0.990099,
+     "oiv7_416": 0.990099,
+     "oiv7_640": 0.990099,
+     "fused_320": 0.990099,
+     "fused_416": 0.990099,
+     "fused_640": 0.990099
+    },
+    {
+     "taxonomy": "fireplace",
+     "zh": "壁炉",
+     "gt": 2,
+     "common": false,
+     "coco_320": 0.0,
+     "coco_416": 0.0,
+     "oiv7_320": 0.0,
+     "oiv7_416": 0.0,
+     "oiv7_640": 0.0,
+     "fused_320": 0.0,
+     "fused_416": 0.0,
+     "fused_640": 0.0
+    },
+    {
+     "taxonomy": "whiteboard",
+     "zh": "白板",
+     "gt": 0,
+     "common": false,
+     "coco_320": null,
+     "coco_416": null,
+     "oiv7_320": null,
+     "oiv7_416": null,
+     "oiv7_640": null,
+     "fused_320": null,
+     "fused_416": null,
+     "fused_640": null
+    },
+    {
+     "taxonomy": "bag_luggage",
+     "zh": "包/行李箱",
+     "gt": 0,
+     "common": true,
+     "coco_320": null,
+     "coco_416": null,
+     "oiv7_320": null,
+     "oiv7_416": null,
+     "oiv7_640": null,
+     "fused_320": null,
+     "fused_416": null,
+     "fused_640": null
+    },
+    {
+     "taxonomy": "umbrella",
+     "zh": "雨伞",
+     "gt": 0,
+     "common": true,
+     "coco_320": null,
+     "coco_416": null,
+     "oiv7_320": null,
+     "oiv7_416": null,
+     "oiv7_640": null,
+     "fused_320": null,
+     "fused_416": null,
+     "fused_640": null
+    },
+    {
+     "taxonomy": "candle",
+     "zh": "蜡烛",
+     "gt": 3,
+     "common": false,
+     "coco_320": 0.0,
+     "coco_416": 0.0,
+     "oiv7_320": 0.761386,
+     "oiv7_416": 0.676184,
+     "oiv7_640": 0.0,
+     "fused_320": 0.761386,
+     "fused_416": 0.676184,
+     "fused_640": 0.0
+    }
+   ],
+   "raw_eval_file": "results/eval/fusion.json"
+  },
+  "evaluator_caveat": "Compact COCO-style evaluator in scripts/eval_v3.py (not pycocotools): 101-point interpolation, score-ordered greedy matching, IoU 0.50:0.05:0.95, AP over classes present in GT. Taxonomy mapping/merging is our evaluation construct (scripts/taxonomy.py); native AP is supplementary. Small GT counts (e.g., stairs/bathtub/toilet=2-5) make per-class AP noisy."
+ },
+ "colors": {
+  "file": "class_colors.json",
+  "sha256": "11e52f254f721862b49602a9d9f4bc22dbb49f652e92faec491d16e16b869a6d",
+  "num_classes_oiv7": 601,
+  "unique_colors": 601,
+  "min_contrast_vs_dark_bg": 4.2,
+  "max_contrast": 16.9,
+  "dark_bg": "#0B1118",
+  "groups": [
+   {
+    "id": "person",
+    "zh": "人物 / 服饰",
+    "color_family": "红 / 橙红",
+    "count": 58
+   },
+   {
+    "id": "furniture",
+    "zh": "家具 / 家居",
+    "color_family": "青 / 蓝",
+    "count": 41
+   },
+   {
+    "id": "electronics",
+    "zh": "电子 / 电器",
+    "color_family": "紫 / 粉",
+    "count": 48
+   },
+   {
+    "id": "tableware",
+    "zh": "餐具 / 容器",
+    "color_family": "绿",
+    "count": 43
+   },
+   {
+    "id": "plant",
+    "zh": "植物 / 装饰 / 文具",
+    "color_family": "黄绿 lime",
+    "count": 38
+   },
+   {
+    "id": "food",
+    "zh": "食品 / 饮品",
+    "color_family": "黄 / 琥珀",
+    "count": 79
+   },
+   {
+    "id": "vehicle",
+    "zh": "交通 / 载具",
+    "color_family": "橙",
+    "count": 37
+   },
+   {
+    "id": "animal",
+    "zh": "动物 / 自然",
+    "color_family": "青绿",
+    "count": 109
+   },
+   {
+    "id": "structure",
+    "zh": "建筑 / 门窗 / 卫浴",
+    "color_family": "灰蓝",
+    "count": 31
+   },
+   {
+    "id": "other",
+    "zh": "其他",
+    "color_family": "中性灰",
+    "count": 117
+   }
+  ],
+  "allowlist_counts": {
+   "core": 107,
+   "extended": 192,
+   "new_indoor": 29
+  },
+  "coco80_indoor_allowlist_count": 47,
+  "legend_png": [
+   "results/legend/legend_indoor_core.png",
+   "results/legend/legend_indoor_extended.png",
+   "results/legend/legend_indoor_new_only.png"
+  ],
+  "key_class_colors": {
+   "Bed": "#41D3F7",
+   "Book": "#BEF93B",
+   "Bottle": "#49F73E",
+   "Box": "#98EA85",
+   "Cabinetry": "#4DBBF8",
+   "Chair": "#7397F9",
+   "Coffee cup": "#7BF483",
+   "Couch": "#4188F7",
+   "Door": "#A8C5D8",
+   "Houseplant": "#A4E718",
+   "Kitchen & dining room table": "#6FB8E3",
+   "Laptop": "#EE89EA",
+   "Mug": "#42D676",
+   "Person": "#EF7150",
+   "Shelf": "#5E78E7",
+   "Sink": "#B4C6D8",
+   "Table": "#5EC6E7",
+   "Television": "#8D55ED",
+   "Window": "#7DA1CA"
+  },
+  "canonicalization": {
+   "description": "Optional alias merge for overlapping OIV7 labels of the same semantic object. Man/Woman/Boy/Girl (OIV7 often scores these higher than Person) -> canonical Person (381). If the app wants one semantic object per person, map class_id through this table and use the canonical class's label/color for 3D points, object centers, map JSON and legend; raw 2D boxes may keep the raw OIV7 label/color. Every non-alias class maps to itself; every class still has its own unique fixed color.",
+   "map": {
+    "0": 0,
+    "1": 1,
+    "2": 2,
+    "3": 3,
+    "4": 4,
+    "5": 5,
+    "6": 6,
+    "7": 7,
+    "8": 8,
+    "9": 9,
+    "10": 10,
+    "11": 11,
+    "12": 12,
+    "13": 13,
+    "14": 14,
+    "15": 15,
+    "16": 16,
+    "17": 17,
+    "18": 18,
+    "19": 19,
+    "20": 20,
+    "21": 21,
+    "22": 22,
+    "23": 23,
+    "24": 24,
+    "25": 25,
+    "26": 26,
+    "27": 27,
+    "28": 28,
+    "29": 29,
+    "30": 30,
+    "31": 31,
+    "32": 32,
+    "33": 33,
+    "34": 34,
+    "35": 35,
+    "36": 36,
+    "37": 37,
+    "38": 38,
+    "39": 39,
+    "40": 40,
+    "41": 41,
+    "42": 42,
+    "43": 43,
+    "44": 44,
+    "45": 45,
+    "46": 46,
+    "47": 47,
+    "48": 48,
+    "49": 49,
+    "50": 50,
+    "51": 51,
+    "52": 52,
+    "53": 53,
+    "54": 54,
+    "55": 55,
+    "56": 56,
+    "57": 57,
+    "58": 58,
+    "59": 59,
+    "60": 60,
+    "61": 61,
+    "62": 62,
+    "63": 381,
+    "64": 64,
+    "65": 65,
+    "66": 66,
+    "67": 67,
+    "68": 68,
+    "69": 69,
+    "70": 70,
+    "71": 71,
+    "72": 72,
+    "73": 73,
+    "74": 74,
+    "75": 75,
+    "76": 76,
+    "77": 77,
+    "78": 78,
+    "79": 79,
+    "80": 80,
+    "81": 81,
+    "82": 82,
+    "83": 83,
+    "84": 84,
+    "85": 85,
+    "86": 86,
+    "87": 87,
+    "88": 88,
+    "89": 89,
+    "90": 90,
+    "91": 91,
+    "92": 92,
+    "93": 93,
+    "94": 94,
+    "95": 95,
+    "96": 96,
+    "97": 97,
+    "98": 98,
+    "99": 99,
+    "100": 100,
+    "101": 101,
+    "102": 102,
+    "103": 103,
+    "104": 104,
+    "105": 105,
+    "106": 106,
+    "107": 107,
+    "108": 108,
+    "109": 109,
+    "110": 110,
+    "111": 111,
+    "112": 112,
+    "113": 113,
+    "114": 114,
+    "115": 115,
+    "116": 116,
+    "117": 117,
+    "118": 118,
+    "119": 119,
+    "120": 120,
+    "121": 121,
+    "122": 122,
+    "123": 123,
+    "124": 124,
+    "125": 125,
+    "126": 126,
+    "127": 127,
+    "128": 128,
+    "129": 129,
+    "130": 130,
+    "131": 131,
+    "132": 132,
+    "133": 133,
+    "134": 134,
+    "135": 135,
+    "136": 136,
+    "137": 137,
+    "138": 138,
+    "139": 139,
+    "140": 140,
+    "141": 141,
+    "142": 142,
+    "143": 143,
+    "144": 144,
+    "145": 145,
+    "146": 146,
+    "147": 147,
+    "148": 148,
+    "149": 149,
+    "150": 150,
+    "151": 151,
+    "152": 152,
+    "153": 153,
+    "154": 154,
+    "155": 155,
+    "156": 156,
+    "157": 157,
+    "158": 158,
+    "159": 159,
+    "160": 160,
+    "161": 161,
+    "162": 162,
+    "163": 163,
+    "164": 164,
+    "165": 165,
+    "166": 166,
+    "167": 167,
+    "168": 168,
+    "169": 169,
+    "170": 170,
+    "171": 171,
+    "172": 172,
+    "173": 173,
+    "174": 174,
+    "175": 175,
+    "176": 176,
+    "177": 177,
+    "178": 178,
+    "179": 179,
+    "180": 180,
+    "181": 181,
+    "182": 182,
+    "183": 183,
+    "184": 184,
+    "185": 185,
+    "186": 186,
+    "187": 187,
+    "188": 188,
+    "189": 189,
+    "190": 190,
+    "191": 191,
+    "192": 192,
+    "193": 193,
+    "194": 194,
+    "195": 195,
+    "196": 196,
+    "197": 197,
+    "198": 198,
+    "199": 199,
+    "200": 200,
+    "201": 201,
+    "202": 202,
+    "203": 203,
+    "204": 204,
+    "205": 205,
+    "206": 206,
+    "207": 207,
+    "208": 208,
+    "209": 209,
+    "210": 210,
+    "211": 211,
+    "212": 212,
+    "213": 213,
+    "214": 214,
+    "215": 215,
+    "216": 381,
+    "217": 217,
+    "218": 218,
+    "219": 219,
+    "220": 220,
+    "221": 221,
+    "222": 222,
+    "223": 223,
+    "224": 224,
+    "225": 225,
+    "226": 226,
+    "227": 227,
+    "228": 228,
+    "229": 229,
+    "230": 230,
+    "231": 231,
+    "232": 232,
+    "233": 233,
+    "234": 234,
+    "235": 235,
+    "236": 236,
+    "237": 237,
+    "238": 238,
+    "239": 239,
+    "240": 240,
+    "241": 241,
+    "242": 242,
+    "243": 243,
+    "244": 244,
+    "245": 245,
+    "246": 246,
+    "247": 247,
+    "248": 248,
+    "249": 249,
+    "250": 250,
+    "251": 251,
+    "252": 252,
+    "253": 253,
+    "254": 254,
+    "255": 255,
+    "256": 256,
+    "257": 257,
+    "258": 258,
+    "259": 259,
+    "260": 260,
+    "261": 261,
+    "262": 262,
+    "263": 263,
+    "264": 264,
+    "265": 265,
+    "266": 266,
+    "267": 267,
+    "268": 268,
+    "269": 269,
+    "270": 270,
+    "271": 271,
+    "272": 272,
+    "273": 273,
+    "274": 274,
+    "275": 275,
+    "276": 276,
+    "277": 277,
+    "278": 278,
+    "279": 279,
+    "280": 280,
+    "281": 281,
+    "282": 282,
+    "283": 283,
+    "284": 284,
+    "285": 285,
+    "286": 286,
+    "287": 287,
+    "288": 288,
+    "289": 289,
+    "290": 290,
+    "291": 291,
+    "292": 292,
+    "293": 293,
+    "294": 294,
+    "295": 295,
+    "296": 296,
+    "297": 297,
+    "298": 298,
+    "299": 299,
+    "300": 300,
+    "301": 301,
+    "302": 302,
+    "303": 303,
+    "304": 304,
+    "305": 305,
+    "306": 306,
+    "307": 307,
+    "308": 308,
+    "309": 309,
+    "310": 310,
+    "311": 311,
+    "312": 312,
+    "313": 313,
+    "314": 314,
+    "315": 315,
+    "316": 316,
+    "317": 317,
+    "318": 318,
+    "319": 319,
+    "320": 320,
+    "321": 321,
+    "322": 381,
+    "323": 323,
+    "324": 324,
+    "325": 325,
+    "326": 326,
+    "327": 327,
+    "328": 328,
+    "329": 329,
+    "330": 330,
+    "331": 331,
+    "332": 332,
+    "333": 333,
+    "334": 334,
+    "335": 335,
+    "336": 336,
+    "337": 337,
+    "338": 338,
+    "339": 339,
+    "340": 340,
+    "341": 341,
+    "342": 342,
+    "343": 343,
+    "344": 344,
+    "345": 345,
+    "346": 346,
+    "347": 347,
+    "348": 348,
+    "349": 349,
+    "350": 350,
+    "351": 351,
+    "352": 352,
+    "353": 353,
+    "354": 354,
+    "355": 355,
+    "356": 356,
+    "357": 357,
+    "358": 358,
+    "359": 359,
+    "360": 360,
+    "361": 361,
+    "362": 362,
+    "363": 363,
+    "364": 364,
+    "365": 365,
+    "366": 366,
+    "367": 367,
+    "368": 368,
+    "369": 369,
+    "370": 370,
+    "371": 371,
+    "372": 372,
+    "373": 373,
+    "374": 374,
+    "375": 375,
+    "376": 376,
+    "377": 377,
+    "378": 378,
+    "379": 379,
+    "380": 380,
+    "381": 381,
+    "382": 382,
+    "383": 383,
+    "384": 384,
+    "385": 385,
+    "386": 386,
+    "387": 387,
+    "388": 388,
+    "389": 389,
+    "390": 390,
+    "391": 391,
+    "392": 392,
+    "393": 393,
+    "394": 394,
+    "395": 395,
+    "396": 396,
+    "397": 397,
+    "398": 398,
+    "399": 399,
+    "400": 400,
+    "401": 401,
+    "402": 402,
+    "403": 403,
+    "404": 404,
+    "405": 405,
+    "406": 406,
+    "407": 407,
+    "408": 408,
+    "409": 409,
+    "410": 410,
+    "411": 411,
+    "412": 412,
+    "413": 413,
+    "414": 414,
+    "415": 415,
+    "416": 416,
+    "417": 417,
+    "418": 418,
+    "419": 419,
+    "420": 420,
+    "421": 421,
+    "422": 422,
+    "423": 423,
+    "424": 424,
+    "425": 425,
+    "426": 426,
+    "427": 427,
+    "428": 428,
+    "429": 429,
+    "430": 430,
+    "431": 431,
+    "432": 432,
+    "433": 433,
+    "434": 434,
+    "435": 435,
+    "436": 436,
+    "437": 437,
+    "438": 438,
+    "439": 439,
+    "440": 440,
+    "441": 441,
+    "442": 442,
+    "443": 443,
+    "444": 444,
+    "445": 445,
+    "446": 446,
+    "447": 447,
+    "448": 448,
+    "449": 449,
+    "450": 450,
+    "451": 451,
+    "452": 452,
+    "453": 453,
+    "454": 454,
+    "455": 455,
+    "456": 456,
+    "457": 457,
+    "458": 458,
+    "459": 459,
+    "460": 460,
+    "461": 461,
+    "462": 462,
+    "463": 463,
+    "464": 464,
+    "465": 465,
+    "466": 466,
+    "467": 467,
+    "468": 468,
+    "469": 469,
+    "470": 470,
+    "471": 471,
+    "472": 472,
+    "473": 473,
+    "474": 474,
+    "475": 475,
+    "476": 476,
+    "477": 477,
+    "478": 478,
+    "479": 479,
+    "480": 480,
+    "481": 481,
+    "482": 482,
+    "483": 483,
+    "484": 484,
+    "485": 485,
+    "486": 486,
+    "487": 487,
+    "488": 488,
+    "489": 489,
+    "490": 490,
+    "491": 491,
+    "492": 492,
+    "493": 493,
+    "494": 494,
+    "495": 495,
+    "496": 496,
+    "497": 497,
+    "498": 498,
+    "499": 499,
+    "500": 500,
+    "501": 501,
+    "502": 502,
+    "503": 503,
+    "504": 504,
+    "505": 505,
+    "506": 506,
+    "507": 507,
+    "508": 508,
+    "509": 509,
+    "510": 510,
+    "511": 511,
+    "512": 512,
+    "513": 513,
+    "514": 514,
+    "515": 515,
+    "516": 516,
+    "517": 517,
+    "518": 518,
+    "519": 519,
+    "520": 520,
+    "521": 521,
+    "522": 522,
+    "523": 523,
+    "524": 524,
+    "525": 525,
+    "526": 526,
+    "527": 527,
+    "528": 528,
+    "529": 529,
+    "530": 530,
+    "531": 531,
+    "532": 532,
+    "533": 533,
+    "534": 534,
+    "535": 535,
+    "536": 536,
+    "537": 537,
+    "538": 538,
+    "539": 539,
+    "540": 540,
+    "541": 541,
+    "542": 542,
+    "543": 543,
+    "544": 544,
+    "545": 545,
+    "546": 546,
+    "547": 547,
+    "548": 548,
+    "549": 549,
+    "550": 550,
+    "551": 551,
+    "552": 552,
+    "553": 553,
+    "554": 554,
+    "555": 555,
+    "556": 556,
+    "557": 557,
+    "558": 558,
+    "559": 559,
+    "560": 560,
+    "561": 561,
+    "562": 562,
+    "563": 563,
+    "564": 564,
+    "565": 565,
+    "566": 566,
+    "567": 567,
+    "568": 568,
+    "569": 569,
+    "570": 570,
+    "571": 571,
+    "572": 572,
+    "573": 573,
+    "574": 574,
+    "575": 575,
+    "576": 576,
+    "577": 577,
+    "578": 578,
+    "579": 579,
+    "580": 580,
+    "581": 581,
+    "582": 582,
+    "583": 583,
+    "584": 584,
+    "585": 585,
+    "586": 586,
+    "587": 587,
+    "588": 588,
+    "589": 589,
+    "590": 590,
+    "591": 591,
+    "592": 592,
+    "593": 593,
+    "594": 381,
+    "595": 595,
+    "596": 596,
+    "597": 597,
+    "598": 598,
+    "599": 599,
+    "600": 600
+   },
+   "aliases": {
+    "322": 381,
+    "594": 381,
+    "63": 381,
+    "216": 381
+   },
+   "note": "Canonicalization does NOT mean these are different colors for the same semantic class when canonicalized: after mapping, use canonical_id's color (Person red-orange) consistently."
+  }
+ },
+ "sample_comparison_images": {
+  "dir": "results/compare/",
+  "panels": "A COCO-320 baseline(conf .35) | B OIV7-320 core(conf .20) | C OIV7-416 core(conf .20) | D hybrid COCO-320 + OIV7-320 new-only(conf .20)",
+  "files": [
+   "living_room_tv_couch_compare.jpg",
+   "kitchen_cabinets_sink_fridge_compare.jpg",
+   "bookcase_person_books_compare.jpg",
+   "living_room_dog_tv_compare.jpg"
+  ],
+  "raw_detections_dir": "results/samples_v3/"
+ },
+ "android_recommendation": {
+  "timebox_minimal": "Keep COCO yolov8n-320 primary; add class_colors.json; use coco80_fallback.classes colors + indoor_allowlist (47 ids); conf 0.35; no JNI changes needed.",
+  "best_available_hybrid": "COCO-320/416 primary + OIV7-320/416 auxiliary only for new_indoor (29 classes, indoor_filter=3), conf 0.20-0.25, every 2-3 triggers; needs second handle + family-aware labels/colors (JSON or handle-aware JNI).",
+  "single_model_oiv7": "OIV7-416 only, conf 0.20-0.25, core allowlist; accept major common-class accuracy drop; not recommended as sole replacement.",
+  "thresholds": {
+   "coco_primary": {
+    "conf": 0.35,
+    "iou": 0.45,
+    "max_det": 50
+   },
+   "oiv7_aux_new": {
+    "conf": 0.2,
+    "iou": 0.45,
+    "max_det": 30
+   },
+   "oiv7_single_416": {
+    "conf": 0.2,
+    "iou": 0.45,
+    "max_det": 50
+   }
+  },
+  "api_doc": "android_ready/README_ANDROID_V3.md",
+  "arm64_compile_verified": "build/yolo_detector_v3_arm64.o (NDK 26.2.11394342 aarch64-linux-android29-clang++ -std=c++17 -O2 -Wall -Wextra, OpenCV Android 4.10 headers; 0 warnings)"
+ },
+ "caveats": [
+  "Host = WSL2 2-vCPU; numbers are not phone FPS. No Android device/emulator measurement by semantic-dev; android-build must measure.",
+  "OIV7 val subset is a deterministic annotation-selected indoor subset (not random over all 5000 val images); COCO subset is 200 images selected similarly. Per-class GT counts can be small; mAP is over classes present in GT.",
+  "OIV7 val is clean for OIV7; COCO baseline may have seen some OIV7-val Flickr images in COCO train2017 (overlap not measured). COCO val is clean for COCO; OIV7 may have seen some COCO val images in OIV7 train (overlap not measured). Both models are public pretrained checkpoints; no fine-tuning was done.",
+  "The unified 37-class taxonomy and OIV7->COCO-80 mapping are our evaluation constructs (scripts/taxonomy.py); taxonomy classes merge multiple native labels (e.g., Mug+Coffee cup->cup_mug; Table+Coffee table+Kitchen table->table; cabinet/shelf group). OIV7 native AP is reported separately and uses overlapping native labels.",
+  "COCO-80 baseline gets AP=0 on OIV7-only taxonomy classes by construction (it has no such classes); that is a coverage difference, not a bug. Conversely OIV7->COCO-80 mapping only includes defensible mappings (44 COCO classes), so COCO classes without an OIV7 equivalent score 0 for OIV7.",
+  "OIV7 class count is 601 (Ultralytics YAML + official oidv7-class-descriptions-boxable.csv); Google docs round to 600. Output attrs=605.",
+  "OIV7 confidence scores are lower than COCO's for common objects; thresholds must be lower (0.20-0.25) and OIV7's overlapping hierarchy labels (Person/Man/Woman, Table/Coffee table, Couch/Studio couch) need canonicalization/allowlist for a clean UI (see class_colors.json canonicalization and allowlists).",
+  "Latency measured with conf=0.25, iou=0.45, max_det=100, filter=all (plus one core variant); actual app conf/threshold and allowlist may change latency slightly (OIV7-320 core 29.8 vs 29.9 ms, negligible).",
+  "No model fine-tuning, quantization, or other architectures (SUN RGB-D/NYUv2 fine-tuned detectors, YOLOv8s-oiv7, YOLO-World) were evaluated; only YOLOv8n-oiv7 and COCO YOLOv8n baseline. YOLOv8s-oiv7 / fine-tuned indoor models remain future options.",
+  "Model weights (OIV7 and COCO) are AGPL-3.0 (Ultralytics); redistribution in APK triggers AGPL obligations or requires commercial license. Datasets evaluated only; not shipped in APK."
+ ],
+ "artifacts_sha256": {
+  "models/yolov8n-oiv7-320.onnx": {
+   "bytes": 14065244,
+   "sha256": "757901f89bafc87e242f0b441cdf608393263c68fcb56bc22ee91fb5b4f6c36f"
+  },
+  "models/yolov8n-oiv7-416.onnx": {
+   "bytes": 14082634,
+   "sha256": "56d9af0e94d69c68989c99187c71a794cebaa244e9f8f7ff83009d2a45b6e87b"
+  },
+  "models/yolov8n-oiv7-640.onnx": {
+   "bytes": 14140886,
+   "sha256": "c6622309db9daf5d5f84d9c839b1d4db40db725b81a8e3279e6339fff0276dd5"
+  },
+  "models/yolov8n-oiv7.pt": {
+   "bytes": 7226939,
+   "sha256": "3851dfbf39ed2a076b1f39215cc22dba64eb5646f282bf964703785b0bed6a41"
+  },
+  "class_colors.json": {
+   "bytes": 315932,
+   "sha256": "11e52f254f721862b49602a9d9f4bc22dbb49f652e92faec491d16e16b869a6d"
+  },
+  "labels/labels_oiv7_601_zh.json": {
+   "bytes": 254660,
+   "sha256": "da86ddb175e1a3dd47c30b68ecfe16335a0c71854a384b2fd07399d0b2cd6138"
+  },
+  "labels/labels_coco80_zh.json": {
+   "bytes": 9607,
+   "sha256": "cc8153cae644fb34290e38fdd9b28efb1b374e31b47a43f832ba972f36bd4af9"
+  },
+  "labels/oiv7_allowlists.json": {
+   "bytes": 2427,
+   "sha256": "4fe147dfabc698ac9065dd623962ed0e87a24c0659f7d049750575f8be7eb3dd"
+  },
+  "results/test_yolo.log": {
+   "bytes": 7047,
+   "sha256": "938ecbac626435d4865d176d686b57358e8b5edfc1d4e4c783f78d03da60f6d6"
+  },
+  "results/eval/fusion.json": {
+   "bytes": 171141,
+   "sha256": "0fee80b1f8c5f3fa6f8a796971a7b13a0cefd9fbfcd1ca95c3179ca8c48844f3"
+  },
+  "results/compare/kitchen_cabinets_sink_fridge_compare.jpg": {
+   "bytes": 440230,
+   "sha256": "4c5d839226f7286527f32900053bb94cf348c548b74dfb94acf2020264bce6fa"
+  },
+  "results/legend/legend_indoor_new_only.png": {
+   "bytes": 91416,
+   "sha256": "6e33364e8c14eaf1072e8a6987fd5dce292da0475e5865ab9e5c9b9cbd7fe887"
+  }
+ }
+}

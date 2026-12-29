@@ -1,0 +1,351 @@
+{
+  "generated_at": "2026-12-28T14:35:33",
+  "report": "01_ORB-SLAM3_Mono_基线实测报告.md",
+  "scope_note": "Upstream ORB-SLAM3 mono_euroc pure monocular baseline (cam0 only, NO IMU). This is NOT the self-developed mono_vo prototype and must not be confused with it.",
+  "dataset": {
+    "name": "EuRoC MAV MH_01_easy",
+    "n_samples": 36382,
+    "t_start_s": 1403636580.8385556,
+    "t_end_s": 1403636762.7435555,
+    "duration_s": 181.90499997138977,
+    "path_length_m": 80.62621184727759
+  },
+  "method": {
+    "key": "orbslam3_mono",
+    "display_name": "ORB-SLAM3 monocular (no IMU)",
+    "repo": "UZ-SLAMLab/ORB_SLAM3",
+    "commit": "4452a3c4ab75b1cde34e5505a36ec3f9edcdc4c4",
+    "example": "Examples/Monocular/mono_euroc.cc",
+    "config": "Examples/Monocular/EuRoC.yaml (upstream; 600x350 resize, 1000 features, no IMU)",
+    "build": {
+      "status": "built_and_ran",
+      "build_exit_code": 0,
+      "binary": "/root/slam_ws/src/ORB_SLAM3/Examples/Monocular/mono_euroc",
+      "binary_bytes": 99832,
+      "patch": "patches/orbslam3_mono_fastmode.patch",
+      "command": "bash scripts/wsl/07_build_mono_euroc.sh (swapon /swapfile; make -j1 mono_euroc; example pacing gated by ORB_REALTIME; viewer=false)",
+      "note": "Built from existing ORB-SLAM3 library; only mono_euroc example TU compiled & linked; -O2 -DNDEBUG cache retained."
+    },
+    "run": {
+      "method": "ORB-SLAM3 monocular (no IMU, mono_euroc, viewer off, offline fast mode)",
+      "dataset": "EuRoC MH_01_easy (cam0 only)",
+      "start_iso": "2026-12-28T14:31:04+08:00",
+      "end_iso": "2026-12-28T14:33:03+08:00",
+      "wall_seconds": 119.22,
+      "exit_code": 0,
+      "poses_written_frame": 3679,
+      "poses_written_keyframe": 316,
+      "trajectory_raw": "/root/euroc_eval/results/orbslam3_mono/f_MH01.txt",
+      "keyframe_trajectory_raw": "/root/euroc_eval/results/orbslam3_mono/kf_MH01.txt",
+      "config_file": "/root/slam_ws/src/ORB_SLAM3/Examples/Monocular/EuRoC.yaml",
+      "config_copy": "/root/euroc_eval/results/orbslam3_mono/EuRoC_mono_upstream.yaml",
+      "run_log": "/root/euroc_eval/logs/run_mono_euroc.log",
+      "time_log": "/root/euroc_eval/logs/run_mono_euroc_time.log",
+      "status": "completed",
+      "notes": "Pure monocular, cam0 only; no IMU. Upstream Monocular/EuRoC.yaml resizes 752x480 -> 600x350 (Camera.newWidth/newHeight). Output f_MH01.txt is SaveTrajectoryEuRoC non-IMU branch = Twc (camera0/left frame); evaluation converts to body frame via T_b_c0 from mav0/cam0/sensor.yaml before ATE."
+    },
+    "eval": {
+      "method": "ORB-SLAM3 monocular (no IMU)",
+      "dataset": "EuRoC MH_01_easy (cam0 only, no IMU)",
+      "raw_file": "xunjing\\slam-research\\euroc_eval\\results\\orbslam3_mono\\f_MH01.txt",
+      "gt_file": "xunjing\\slam-research\\datasets\\Euroc\\MH_01_easy\\mav0\\state_groundtruth_estimate0\\data.csv",
+      "sensor_yaml": "xunjing\\slam-research\\datasets\\Euroc\\MH_01_easy\\mav0\\cam0\\sensor.yaml",
+      "frame_conversion": "f_MH01.txt = Twc (camera0 frame). Converted to body: T_wb = T_wc * inv(T_b_c0), T_b_c0 = T_BS from mav0/cam0/sensor.yaml.",
+      "T_b_c0": [
+        [
+          0.0148655429818,
+          -0.999880929698,
+          0.00414029679422,
+          -0.0216401454975
+        ],
+        [
+          0.999557249008,
+          0.0149672133247,
+          0.025715529948,
+          -0.064676986768
+        ],
+        [
+          -0.0257744366974,
+          0.00375618835797,
+          0.999660727178,
+          0.00981073058949
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "n_est_poses": 3679,
+      "n_matched": 3638,
+      "match_tolerance_s": 0.01,
+      "est_time_span_s": [
+        1403636579.9135556,
+        1403636763.8135555
+      ],
+      "matched_time_span_s": [
+        1403636580.8635557,
+        1403636762.7135556
+      ],
+      "est_duration_s": 183.89999985694885,
+      "gt_full_span_s": [
+        1403636580.8385556,
+        1403636762.7435555
+      ],
+      "gt_full_duration_s": 181.90499997138977,
+      "coverage_fraction_of_gt_duration": 0.9997,
+      "matched_fraction_of_emitted_poses": 0.98886,
+      "first_pose_delay_vs_gt_start_s": 0.02500009536743164,
+      "first_output_delay_vs_cam0_start_s": 0.15000009536743164,
+      "frames_before_first_output": 3,
+      "headline_alignment": "Sim3 Umeyama (scale estimated) est->gt; monocular scale is unobservable / arbitrary",
+      "sim3_scale": 5.136545574299148,
+      "ate_rmse_m": 0.15451174052769318,
+      "ate_mean_m": 0.12139678231221575,
+      "ate_median_m": 0.09731292143760097,
+      "ate_std_m": 0.09558608269584899,
+      "ate_min_m": 0.005241978231896375,
+      "ate_max_m": 0.39265488232573975,
+      "ate_p95_m": 0.3299617281211715,
+      "ate_fraction_lt_0.1m": 0.5065970313358988,
+      "ate_fraction_lt_0.2m": 0.7872457394172623,
+      "ate_fraction_lt_0.5m": 1.0,
+      "late_segment_ate_rmse_m": 0.10951722864528649,
+      "ate_rmse_se3_reference_m": 3.4701252821606747,
+      "ate_mean_se3_reference_m": 3.1932453768980147,
+      "ate_max_se3_reference_m": 6.036384266950347,
+      "se3_reference_note": "SE3 alignment without scale is invalid for monocular (arbitrary map scale); reported only as reference/diagnostic.",
+      "rot_rmse_deg": 1.1903559772427883,
+      "rot_mean_deg": 0.9618296063640769,
+      "rot_median_deg": 0.8190060900048179,
+      "rot_max_deg": 3.0090616563711987,
+      "rot_p95_deg": 2.4921248918371677,
+      "rpe": {
+        "0.1s": {
+          "delta_s": 0.1,
+          "tol_s": 0.03,
+          "n_pairs": 3636,
+          "trans_rmse_m": 0.009292718911296334,
+          "trans_mean_m": 0.007163128796691661,
+          "trans_max_m": 0.05936684143369492,
+          "rot_rmse_deg": 0.07399028799018748,
+          "rot_mean_deg": 0.0610342995643094
+        },
+        "0.5s": {
+          "delta_s": 0.5,
+          "tol_s": 0.03,
+          "n_pairs": 3628,
+          "trans_rmse_m": 0.026378838611045785,
+          "trans_mean_m": 0.019203669200063847,
+          "trans_max_m": 0.10667000993311077,
+          "rot_rmse_deg": 0.10243772037780238,
+          "rot_mean_deg": 0.08597703037758704
+        },
+        "1.0s": {
+          "delta_s": 1.0,
+          "tol_s": 0.03,
+          "n_pairs": 3618,
+          "trans_rmse_m": 0.04235429470017467,
+          "trans_mean_m": 0.03002748101001377,
+          "trans_max_m": 0.16099162269089115,
+          "rot_rmse_deg": 0.12317262196852068,
+          "rot_mean_deg": 0.10501310714676898
+        }
+      },
+      "rpe_note": "RPE translation computed on Sim3-scaled trajectory (scale factor s above); rotation is scale-independent.",
+      "segments": [
+        {
+          "segment": 1,
+          "t_start": 1403636580.8635557,
+          "t_end": 1403636626.3260555,
+          "n": 910,
+          "ate_rmse_m": 0.031841241195936204,
+          "ate_max_m": 0.06832292527609957
+        },
+        {
+          "segment": 2,
+          "t_start": 1403636626.3260555,
+          "t_end": 1403636671.7885556,
+          "n": 909,
+          "ate_rmse_m": 0.2260664904712816,
+          "ate_max_m": 0.39265488232573975
+        },
+        {
+          "segment": 3,
+          "t_start": 1403636671.7885556,
+          "t_end": 1403636717.2510557,
+          "n": 909,
+          "ate_rmse_m": 0.17725626475533776,
+          "ate_max_m": 0.2724600706353163
+        },
+        {
+          "segment": 4,
+          "t_start": 1403636717.2510557,
+          "t_end": 1403636762.7135556,
+          "n": 910,
+          "ate_rmse_m": 0.10951722864528649,
+          "ate_max_m": 0.19700943246885652
+        }
+      ],
+      "path_length_gt_m": 80.51447030843528,
+      "path_length_est_scaled_m": 84.10300937846836,
+      "path_length_est_raw_map_units": 16.373457250974297,
+      "gt_bounds_min": [
+        -2.784546,
+        -2.052183,
+        -1.274313
+      ],
+      "gt_bounds_max": [
+        4.99546,
+        9.119273,
+        1.17233
+      ],
+      "est_aligned_bounds_min": [
+        -2.781710039306482,
+        -2.0334756210914957,
+        -1.3123627179557518
+      ],
+      "est_aligned_bounds_max": [
+        5.021331526202042,
+        9.184502742918468,
+        1.1885222889619056
+      ],
+      "diverged_flag": false,
+      "tracking": {
+        "frames_in_sequence": 3682,
+        "frames_output": 3679,
+        "frames_missing_total": 3,
+        "frames_missing_before_first_pose": 3,
+        "frames_missing_after_first_pose_in_gaps": 0,
+        "frames_missing_tail_after_last_pose": 0,
+        "lost_gaps_after_init": [],
+        "n_lost_episodes": 0,
+        "relocalization_resumes_after_lost": 0,
+        "init_time_data_s": 0.15000009536743164,
+        "init_time_note": "data-time from cam0 first frame to first saved pose; wall-clock init not separately instrumented (offline fast mode).",
+        "timestamp_grid": {
+          "cam0_start": 1403636579.7635555,
+          "cam0_end": 1403636763.8135555,
+          "frame_dt_s": 0.050000128,
+          "max_grid_residual_s": 0.0004712156837172188
+        },
+        "first_pose_t": 1403636579.9135556,
+        "last_pose_t": 1403636763.8135555,
+        "continuous_tracking_after_init": true
+      },
+      "log_events": {
+        "log_lines": 60,
+        "relocalized_lines": 0,
+        "track_lost_lines": 0,
+        "new_map_lines": [
+          "New Map created with 271 points"
+        ],
+        "map_kf_lines": [
+          "Map 0 has 315 KFs"
+        ],
+        "maps_in_atlas_lines": [
+          "There are 1 maps in the atlas"
+        ],
+        "shutdown_normal": true
+      },
+      "gt_path_duration_s": 181.90499997138977,
+      "diverged": false,
+      "aligned_tum_file": "xunjing\\slam-research\\euroc_eval\\results\\orbslam3_mono\\mono_mh01_aligned_tum.txt"
+    }
+  },
+  "comparison": {
+    "note": "Mono headline uses Sim3 (scale estimated; monocular scale is unobservable). Stereo-inertial and VINS-Fusion are metric systems and use SE3 (no scale). Comparing mono Sim3 ATE with stereo/vins SE3 ATE mixes alignment types; the like-for-like comparison is Sim3-to-Sim3 (row 'sim3') or SE3-to-SE3 (mono SE3 is invalid because raw map scale is arbitrary, reported only as diagnostic).",
+    "headline_ate_rmse_m": {
+      "orbslam3_mono": 0.15451174052769318,
+      "orbslam3_stereo_inertial": 0.04076120130784303,
+      "vins_fusion": 0.25238935833478565
+    },
+    "headline_alignment": {
+      "orbslam3_mono": "Sim3",
+      "orbslam3_stereo_inertial": "SE3",
+      "vins_fusion": "SE3"
+    },
+    "sim3_aligned_ate_rmse_m": {
+      "orbslam3_mono": 0.15451174052769318,
+      "orbslam3_stereo_inertial": 0.02075590018933136,
+      "vins_fusion": 0.1633055565073528
+    },
+    "se3_aligned_ate_rmse_m": {
+      "orbslam3_mono": 3.4701252821606747,
+      "orbslam3_stereo_inertial": 0.04076120130784303,
+      "vins_fusion": 0.25238935833478565
+    },
+    "sim3_scale": {
+      "orbslam3_mono": 5.136545574299148,
+      "orbslam3_stereo_inertial": 1.0082110719859827,
+      "vins_fusion": 1.0467987436985287
+    },
+    "rot_rmse_deg": {
+      "orbslam3_mono": 1.1903559772427883,
+      "orbslam3_stereo_inertial": 1.2088212260224438,
+      "vins_fusion": 2.09645852120176
+    },
+    "rpe_1s_trans_rmse_m": {
+      "orbslam3_mono": 0.04235429470017467,
+      "orbslam3_stereo_inertial": 0.01337295919446051,
+      "vins_fusion": 0.023943964085374185
+    },
+    "rpe_1s_rot_rmse_deg": {
+      "orbslam3_mono": 0.12317262196852068,
+      "orbslam3_stereo_inertial": 0.07263037347370255,
+      "vins_fusion": 0.4639248486628833
+    },
+    "coverage_fraction": {
+      "orbslam3_mono": 0.9997,
+      "orbslam3_stereo_inertial": 0.9997,
+      "vins_fusion": 0.99942
+    },
+    "init_data_time_s": {
+      "orbslam3_mono": 0.15,
+      "orbslam3_stereo_inertial": 0.2,
+      "vins_fusion": 1.05
+    },
+    "frames_before_first_output": {
+      "orbslam3_mono": 3,
+      "orbslam3_stereo_inertial": 4,
+      "vins_fusion": 21
+    },
+    "lost_episodes": {
+      "orbslam3_mono": 0,
+      "orbslam3_stereo_inertial": 0,
+      "vins_fusion": 0
+    },
+    "relocalizations": {
+      "orbslam3_mono": 0,
+      "orbslam3_stereo_inertial": 0,
+      "vins_fusion": 0
+    },
+    "wall_seconds": {
+      "orbslam3_mono": 119.22,
+      "orbslam3_stereo_inertial": 244.93,
+      "vins_fusion": 225.38
+    },
+    "mono_vs_stereo_inertial": {
+      "headline_ate_ratio": 3.7906571830591003,
+      "sim3_ate_ratio": 7.444232199917448,
+      "rot_rmse_ratio": 0.9847245826081212,
+      "rpe_1s_trans_ratio": 3.1671594958368763,
+      "rpe_1s_rot_ratio": 1.6958830868895103
+    },
+    "mono_vs_vins": {
+      "sim3_ate_ratio": 0.9461511526751775,
+      "rpe_1s_trans_ratio": 1.7688923416839804,
+      "rpe_1s_rot_ratio": 0.26550123866726866
+    }
+  },
+  "notes": [
+    "All numbers are from real runs on EuRoC MH_01_easy; none fabricated.",
+    "Mono output f_MH01.txt is Twc (camera0 frame) with arbitrary map scale; converted to body via T_wb = T_wc * inv(T_b_c0) (T_BS from mav0/cam0/sensor.yaml), then Sim3 Umeyama-aligned to body GT. Headline ATE is Sim3-aligned; SE3 (no-scale) ATE is invalid/reference only.",
+    "Mono RPE translation is computed after applying the Sim3 scale factor (5.1365); rotation RPE is scale-free.",
+    "Tracking loss / relocalization: mono saved 3679 of 3682 frames, timestamp grid has ZERO gaps after first pose (50 ms cadence, max grid residual 0.47 ms), tail complete; stdout has 0 'Track Lost...' and 0 'Relocalized!!' lines; log 60 lines; 1 map, 315 KFs logged (kf_MH01.txt has 316 unique KF poses), initial map 271 points. Therefore lost episodes = 0, relocalizations = 0 in this run.",
+    "Init time: mono first saved pose at cam0_start + 0.15 s (3 frames before first output; data-time). Wall-clock init not separately instrumented in offline fast mode. Compare: stereo-inertial first pose +0.20 s (4 frames); VINS first pose +1.05 s (~21 frames).",
+    "Mono ran offline fast mode (ORB_REALTIME unset; example sleep gated; algorithm unchanged), viewer off; upstream Monocular/EuRoC.yaml resizes 752x480 -> 600x350 and uses 1000 features (vs stereo-inertial 752x480, 1200 features + IMU). So wall 119.22 s vs 244.93 s is not a pure efficiency comparison.",
+    "Single run per method, single sequence MH_01_easy, upstream default configs, no tuning, no repeats/error bars; not a general benchmark. Mono Sim3 fit uses one global scale; per-segment errors (peak 0.226 m in Q2; max 0.393 m) show scale drift that a single global scale cannot fully remove."
+  ]
+}

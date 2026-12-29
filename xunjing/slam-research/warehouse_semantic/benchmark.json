@@ -1,0 +1,4164 @@
+{
+ "schema": "xunjing.warehouse_semantic.benchmark/1",
+ "task": "task-39 C2: warehouse fine-tuning (lightweight segmentation, Android-ready ONNX)",
+ "generated_utc": "2026-12-28T16:28:52Z",
+ "summary": {
+  "headline": "Trained UNetSmall from scratch (1.20M params, 4.83MB ONNX) on Isaac P0 synthetic warehouse 100-frame RL masks (train70/val15/test15 temporal). Held-out full-res test pixel mIoU 0.9385 / acc 0.9788 (7 classes); ONNX Runtime 0.9372; OpenCV 4.10 C++ 0.9358 (host 1T 36.1ms, 2T 20.2ms, RSS ~108MB). Zero-shot COCO-320 (0 dets) mIoU 0.0121 / OIV7-416 (Shelf/Bookcase only) 0.0869. Small synthetic single-scene, temporal split -> optimistic; NOT real-warehouse generalization; no Android device test; no instance head/YOLO-seg.",
+  "primary_model": {
+   "file": "models/warehouse_unet_small.onnx",
+   "bytes": 4832612,
+   "sha256": "cad73939371e73e75a7b70f6e7b8e6f0856d0efe75d8825487a45ccfbb93fa89",
+   "params": 1205399,
+   "input": [
+    1,
+    3,
+    240,
+    320
+   ],
+   "output": [
+    1,
+    7,
+    240,
+    320
+   ],
+   "output_type": "softmax probs"
+  },
+  "heldout_test_full_640x480": {
+   "pixel_miou": 0.9385,
+   "pixel_accuracy": 0.9788,
+   "per_class_iou": {
+    "floor": 0.9861,
+    "wall": 0.8468,
+    "ceiling": 0.9834,
+    "shelf": 0.9458,
+    "pallet": 0.8966,
+    "carton": 0.9498,
+    "other": 0.9608
+   }
+  },
+  "val_full_miou": 0.9432,
+  "best_val_miou_resized": 0.9318,
+  "best_epoch": 28,
+  "train_time_s": 283.0,
+  "onnx_runtime_test_miou": 0.9372,
+  "opencv410_cpp": {
+   "test_miou": 0.9358,
+   "test_acc": 0.9778,
+   "argmax_agreement_vs_pytorch": 0.9908,
+   "threads1": {
+    "schema": "xunjing.warehouse_semantic.cpp_bench/1",
+    "model": "models/warehouse_unet_small.onnx",
+    "images": 15,
+    "threads": 1,
+    "input_w": 320,
+    "input_h": 240,
+    "out_c": 7,
+    "out_w": 320,
+    "out_h": 240,
+    "preprocess_forward_post_ms": {
+     "mean": 36.11,
+     "median": 35.94,
+     "p95": 38.91,
+     "min": 33.34,
+     "max": 39.8
+    },
+    "fps_mean": 27.69,
+    "bench_forward_ms": {
+     "iters": 15,
+     "mean": 30.56,
+     "median": 30.41,
+     "p95": 31.71
+    },
+    "total_s": 1.164
+   },
+   "threads2": {
+    "schema": "xunjing.warehouse_semantic.cpp_bench/1",
+    "model": "models/warehouse_unet_small.onnx",
+    "images": 15,
+    "threads": 2,
+    "input_w": 320,
+    "input_h": 240,
+    "out_c": 7,
+    "out_w": 320,
+    "out_h": 240,
+    "preprocess_forward_post_ms": {
+     "mean": 20.19,
+     "median": 19.89,
+     "p95": 22.16,
+     "min": 19.13,
+     "max": 22.18
+    },
+    "fps_mean": 49.54,
+    "bench_forward_ms": {
+     "iters": 15,
+     "mean": 21.84,
+     "median": 18.61,
+     "p95": 30.76
+    },
+    "total_s": 0.673
+   }
+  },
+  "zero_shot": {
+   "coco320": {
+    "miou": 0.0121,
+    "raw_dets": {},
+    "mapped": {}
+   },
+   "oiv7416": {
+    "miou": 0.0869,
+    "raw_dets": {
+     "Bookcase": 15,
+     "Shelf": 30,
+     "Building": 15
+    },
+    "mapped": {
+     "shelf": 45
+    },
+    "per_class_iou": {
+     "floor": 0.0,
+     "wall": 0.0,
+     "ceiling": 0.0,
+     "shelf": 0.3143,
+     "pallet": 0.0,
+     "carton": 0.0,
+     "other": 0.2944
+    }
+   }
+  },
+  "derived_instance_mAP50": {
+   "segmentation_components": 0.422,
+   "per_class": {
+    "shelf": 0.2,
+    "pallet": 1.0,
+    "carton": 0.0832,
+    "other": 0.4048
+   },
+   "zeroshot_oiv7416_mAP50": 0.0417,
+   "note": "supplementary; NOT an instance detector; floor/wall/ceiling excluded"
+  },
+  "label_version_robustness": {
+   "rl_model_on_fallback_gt_miou": 0.9411,
+   "geom_model_on_rl_gt_miou": 0.9382,
+   "geom_model_on_fallback_gt_miou": 0.9414,
+   "independent_geom_fallback_vs_rl_agreement": 0.999861,
+   "task38_rl_vs_fallback_agreement": {
+    "schema": "xj-sim/warehouse_semantic_crosscheck/1.0",
+    "task": "task-38 C1 cross-validation: RL annotator (data_rl) vs prim-path/AABB geometry z-buffer fallback (data)",
+    "created_utc": "2026-12-28T15:38:48.450998+00:00",
+    "frames": 100,
+    "pixels_total": 30720000,
+    "semantic": {
+     "valid_pixels_both": 30676481,
+     "agree_pixels": 30652240,
+     "agreement": 0.9992097855031026,
+     "mismatch_pixels": 24241,
+     "note": "RL semantic_segmentation (RTX ID pass) vs geometry fallback semantic masks; both independently derived from scene geometry, different mechanisms (RL rasterization vs P0-depth backprojection + AABB SDF)"
+    },
+    "instance": {
+     "pixels_both_instance_gt0": 30531203,
+     "agree_pixels": 30505391,
+     "agreement": 0.9991545698346704,
+     "mismatch_pixels": 25812,
+     "rl_instance_gap_pixels": 145278,
+     "rl_instance_gap_fraction_of_all_pixels": 0.0047291015625,
+     "gap_by_rl_semantic_class": {
+      "floor": 488,
+      "shelf": 116277,
+      "carton": 1511,
+      "other": 27002
+     },
+     "fallback_class_equals_rl_semantic_on_gap_px": true,
+     "final_instance_mask": "RL instance where available; geometric fallback instance for 145,278 gap px; after fill semantic<->instance mismatch = 0"
+    },
+    "rl_vs_fallback_class_pixel_deltas": null,
+    "frames_with_instance_gap": 76,
+    "gaps_per_frame": {
+     "0": 0,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0,
+     "13": 0,
+     "14": 0,
+     "15": 0,
+     "16": 0,
+     "17": 0,
+     "18": 0,
+     "19": 0,
+     "20": 0,
+     "21": 0,
+     "22": 0,
+     "23": 0,
+     "24": 10,
+     "25": 11,
+     "26": 21,
+     "27": 52,
+     "28": 45,
+     "29": 91,
+     "30": 99,
+     "31": 133,
+     "32": 124,
+     "33": 173,
+     "34": 197,
+     "35": 244,
+     "36": 243,
+     "37": 306,
+     "38": 360,
+     "39": 416,
+     "40": 472,
+     "41": 487,
+     "42": 539,
+     "43": 590,
+     "44": 666,
+     "45": 698,
+     "46": 747,
+     "47": 802,
+     "48": 900,
+     "49": 936,
+     "50": 994,
+     "51": 1086,
+     "52": 1156,
+     "53": 1258,
+     "54": 1359,
+     "55": 1498,
+     "56": 1618,
+     "57": 1811,
+     "58": 1963,
+     "59": 2141,
+     "60": 2402,
+     "61": 2640,
+     "62": 2837,
+     "63": 3146,
+     "64": 3488,
+     "65": 3718,
+     "66": 3936,
+     "67": 3879,
+     "68": 3764,
+     "69": 3655,
+     "70": 3577,
+     "71": 3487,
+     "72": 3385,
+     "73": 3335,
+     "74": 3225,
+     "75": 3148,
+     "76": 3047,
+     "77": 2971,
+     "78": 2936,
+     "79": 2898,
+     "80": 2819,
+     "81": 2819,
+     "82": 2754,
+     "83": 2734,
+     "84": 2777,
+     "85": 2777,
+     "86": 2777,
+     "87": 2777,
+     "88": 2777,
+     "89": 2777,
+     "90": 2777,
+     "91": 2777,
+     "92": 2777,
+     "93": 2777,
+     "94": 2777,
+     "95": 2777,
+     "96": 2777,
+     "97": 2777,
+     "98": 2777,
+     "99": 2777
+    },
+    "final_rl_totals": {
+     "semantic_instance_mismatch_px": 0
+    },
+    "wall_s": 12.28
+   }
+  },
+  "training": {
+   "arch": "UNetSmall from scratch",
+   "params": 1205399,
+   "epochs": 28,
+   "batch": 8,
+   "lr": 0.002,
+   "seed": 20261228,
+   "input_wh": [
+    320,
+    240
+   ],
+   "train_time_s": 283.0,
+   "augment": "random crop-scale 0.82-1.0, hflip .5, color jitter, Gaussian noise(sigma2), resize 384x288",
+   "loss": "CE(weight, label_smoothing .03) + 0.5 * soft multiclass Dice",
+   "class_weights": {
+    "floor": 0.5599193572998047,
+    "wall": 1.2992879152297974,
+    "ceiling": 0.595893919467926,
+    "shelf": 0.5981497168540955,
+    "pallet": 2.4023003578186035,
+    "carton": 0.5235912203788757,
+    "other": 1.020857572555542
+   }
+  },
+  "data": {
+   "root": "isaac_semantic/data_rl (task-38 RL annotator masks; primary)",
+   "frames": 100,
+   "cam": "cam0 640x480",
+   "classes": [
+    "floor",
+    "wall",
+    "ceiling",
+    "shelf",
+    "pallet",
+    "carton",
+    "other"
+   ],
+   "split": {
+    "train": "0..69 (70)",
+    "val": "70..84 (15)",
+    "test": "85..99 (15)",
+    "policy": "chronological temporal split, same scene -> optimistic"
+   },
+   "mask_source": "Isaac Sim 6.2 RTX semantic/instance annotators (data_rl); semantic pure RL; instance 0.473% geom gap-fill (not used in semantic training)",
+   "ignore_px_pct": 0.142,
+   "class_pct_labeled": {
+    "floor": 22.61,
+    "wall": 4.12,
+    "ceiling": 19.37,
+    "shelf": 20.59,
+    "pallet": 1.38,
+    "carton": 24.68,
+    "other": 7.26
+   },
+   "nos": "single synthetic scene; no augmentation dataset; no real warehouse images; no cam1; no cross-scene split"
+  },
+  "android": {
+   "onnx": "models/warehouse_unet_small.onnx (4.83 MB)",
+   "opencv410_verified": true,
+   "host_1t_ms": 36.11,
+   "host_2t_ms": 20.19,
+   "rss_mb": 108.4,
+   "device_tested": "API35 x86_64 AVD (android-build v6.0.0/code15; on-device OpenCV DNN CPU); physical device & arm64 NOT tested",
+   "integration_doc": "INTEGRATION.md",
+   "recommendation": "optional experimental 'warehouse semantic' 2D overlay mode (implemented by android-build in v6.0.0); default off; do not replace OIV7/COCO main pipeline; no on-device mesh semantic/projection voting",
+   "on_device_avd": {
+    "by": "android-build (task-27 v6.0.0 / code15)",
+    "avd": "API35 x86_64 bench (Android 15, 2048MB, 1080x2340)",
+    "entry": "More -> 仓库语义识别（Isaac 微调）",
+    "model_sha256_prefix": "cad73939",
+    "model_bytes": 4832612,
+    "samples": {
+     "085_first_uncached": {
+      "total_ms": 294.2,
+      "load_ms": 148.4,
+      "pre_ms": 4.8,
+      "fwd_ms": 127.9,
+      "post_ms": 13.1,
+      "cached": false,
+      "mean_conf": 0.897
+     },
+     "092_cached": {
+      "total_ms": 58.0,
+      "pre_ms": 1.2,
+      "fwd_ms": 53.8,
+      "post_ms": 2.9,
+      "cached": true
+     },
+     "099_cached": {
+      "total_ms": 49.6,
+      "pre_ms": 0.7,
+      "fwd_ms": 45.1,
+      "post_ms": 3.8,
+      "cached": true
+     }
+    },
+    "page_pss_kb": 187781,
+    "rss_kb": 284804,
+    "gt_scoring_on_device": false,
+    "evidence_dir": "xunjing/android/artifacts/v6.0.0-warehouse-semantic-nearfield/device-run/",
+    "evidence_files": [
+     "v60-02-warehouse-seg-sample085.png",
+     "v60-03-warehouse-seg-sample092.png",
+     "v60-04-warehouse-seg-sample099.png",
+     "v60-04b-warehouse-limits.png",
+     "v60-session-slamv2.log",
+     "v60-logcat-slamv2.txt",
+     "v60-meminfo-warehouse.txt",
+     "README_V6_SEMANTIC_NEARFIELD.md §2"
+    ],
+    "not_done": [
+     "physical phone / arm64 run",
+     "on-device mesh semantic colouring / projection voting (2D pixels only; v4 overlay not applied)",
+     "live per-frame camera inference",
+     "quantization/NCNN/TFLite"
+    ],
+    "note": "On-device numbers are from AVD (not host, not physical phone); no GT mIoU was computed on AVD; mIoU 0.9385/0.9358 are host PyTorch/OpenCV-C++ vs GT."
+   }
+  },
+  "generalization": {
+   "source_file": "results/generalization/eval_unet_rl_on_multi_ood.json",
+   "evaluated_by": "lead/root using our best.pt (results/unet_small_rl/best.pt); semantic-dev verified/file-recorded; NOT used for training",
+   "protocol": "full 640x480, ignore 255, no TTA; task-45 data_multi (290 frames; seqC val 60 closeup, seqD test 70 reverse; semantic GT=RL annotator) and data_multi_ood (40 frames new layout/recolor/brighter; semantic GT=RL); data_multi/OOD instance masks are geometric-fallback hybrid (not used in semantic eval); this checkpoint never saw multi/OOD",
+   "unet_rl_trained_on_data_rl": {
+    "multi_val": {
+     "n": 60,
+     "miou": 0.7276590113516639,
+     "pixel_acc": 0.865029278197835,
+     "per_class": {
+      "floor": 0.8209,
+      "wall": 0.525,
+      "ceiling": 0.8924,
+      "shelf": 0.7543,
+      "pallet": 0.5431,
+      "carton": 0.7297,
+      "other": 0.8282
+     },
+     "seconds": 4.4
+    },
+    "multi_test": {
+     "n": 70,
+     "miou": 0.5351823455814382,
+     "pixel_acc": 0.5773005564531742,
+     "per_class": {
+      "floor": 0.3918,
+      "wall": 0.0688,
+      "ceiling": 0.5938,
+      "shelf": 0.779,
+      "pallet": 0.5056,
+      "carton": 0.8077,
+      "other": 0.5997
+     },
+     "seconds": 5.1
+    },
+    "ood_test": {
+     "n": 40,
+     "miou": 0.48356013193246977,
+     "pixel_acc": 0.7065014379649494,
+     "per_class": {
+      "floor": 0.8049,
+      "wall": 0.1219,
+      "ceiling": 0.5976,
+      "shelf": 0.576,
+      "pallet": 0.0904,
+      "carton": 0.5295,
+      "other": 0.6646
+     },
+     "seconds": 3.0
+    }
+   },
+   "p0_test_reference": {
+    "miou": 0.9385,
+    "pixel_accuracy": 0.9788
+   },
+   "yolo_task44_same_data_rl_training": {
+    "object4_AP50_AP50_95": {
+     "p0_test": [
+      0.9622,
+      0.7425
+     ],
+     "seqC_val": [
+      0.8302,
+      0.5701
+     ],
+     "seqD_test": [
+      0.7584,
+      0.4688
+     ],
+     "seqD_reverse_core": [
+      0.7673,
+      0.4781
+     ],
+     "ood_test": [
+      0.6046,
+      0.4186
+     ]
+    },
+    "note": "4c YOLOv8n (shelf/pallet/carton/other); see ../warehouse_det/REPORT.md; 7c all7: P0 .9709 -> seqC .7870 / seqD .7915 / reverse-core .8367 / OOD .6256"
+   },
+   "conclusion": "0.9385 (UNet) and 0.96-0.97 (YOLO) are ONLY on the same-scene temporal P0 test. The same UNet checkpoint drops to mIoU .7277 (seqC) / .5352 (seqD reverse) / .4836 (OOD) (acc .8650/.5773/.7065); per-class wall .525/.0688/.1219, pallet OOD .0904. Large OOD/new-view drop confirms synthetic-domain overfit; NOT real-warehouse generalization. v6 UI should add this limitation."
+  }
+ },
+ "metrics_primary": {
+  "schema": "xunjing.warehouse_semantic.metrics/1",
+  "task": "task-39",
+  "created": "2026-12-28T15:48:20Z",
+  "data_root": "D:\\视觉仓储\\xunjing\\slam-research\\isaac_semantic\\data_rl",
+  "arch": "unet",
+  "base": 16,
+  "params": 1205399,
+  "model_fp32_mb": 4.82,
+  "train_size_wh": [
+   320,
+   240
+  ],
+  "eval_size": "full 640x480 (logits bilinear upsampled) + train size 384x288",
+  "split": {
+   "train": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69
+   ],
+   "val": [
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84
+   ],
+   "test": [
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99
+   ],
+   "split_source": "isaac_semantic/split.json (temporal 70/15/15)"
+  },
+  "class_names": [
+   "floor",
+   "wall",
+   "ceiling",
+   "shelf",
+   "pallet",
+   "carton",
+   "other"
+  ],
+  "class_weights": {
+   "floor": 0.5599193572998047,
+   "wall": 1.2992879152297974,
+   "ceiling": 0.595893919467926,
+   "shelf": 0.5981497168540955,
+   "pallet": 2.4023003578186035,
+   "carton": 0.5235912203788757,
+   "other": 1.020857572555542
+  },
+  "class_pixel_counts_train_fullres": {
+   "floor": 4832698,
+   "wall": 897473,
+   "ceiling": 4266802,
+   "shelf": 4234680,
+   "pallet": 262514,
+   "carton": 5526576,
+   "other": 1453804
+  },
+  "hyperparams": {
+   "epochs": 28,
+   "batch": 8,
+   "lr": 0.002,
+   "weight_decay": 0.0001,
+   "seed": 20261228,
+   "loss": "CE(weight, label_smoothing .03) + 0.5 * soft multiclass Dice",
+   "optimizer": "AdamW + cosine",
+   "augment": "random crop-scale 0.82-1.0, hflip .5, color jitter, Gaussian noise(sigma2), resize 384x288",
+   "pretrained": false
+  },
+  "train_time_s": 283.0,
+  "best_epoch": 28,
+  "best_val_miou_resized": 0.9317977268508582,
+  "val_resized": {
+   "num_pixels": 1150259,
+   "pixel_accuracy": 0.9752194940443848,
+   "miou_present": 0.9317977268508582,
+   "num_classes_present": 7,
+   "per_class": {
+    "floor": {
+     "iou": 0.9844559001873552,
+     "gt_pixels": 265518,
+     "pred_pixels": 263020
+    },
+    "wall": {
+     "iou": 0.8329756097560975,
+     "gt_pixels": 46015,
+     "pred_pixels": 47925
+    },
+    "ceiling": {
+     "iou": 0.9783949160064589,
+     "gt_pixels": 209208,
+     "pred_pixels": 209820
+    },
+    "shelf": {
+     "iou": 0.9350397175639894,
+     "gt_pixels": 258671,
+     "pred_pixels": 256543
+    },
+    "pallet": {
+     "iou": 0.9021439581484423,
+     "gt_pixels": 19721,
+     "pred_pixels": 21002
+    },
+    "carton": {
+     "iou": 0.9425498007968127,
+     "gt_pixels": 255614,
+     "pred_pixels": 256345
+    },
+    "other": {
+     "iou": 0.947024185496852,
+     "gt_pixels": 95512,
+     "pred_pixels": 95604
+    }
+   },
+   "confusion_matrix": [
+    [
+     262199,
+     199,
+     0,
+     1659,
+     1294,
+     167,
+     0
+    ],
+    [
+     0,
+     42690,
+     124,
+     1318,
+     0,
+     810,
+     1073
+    ],
+    [
+     0,
+     76,
+     207226,
+     187,
+     0,
+     206,
+     1513
+    ],
+    [
+     472,
+     2473,
+     374,
+     248959,
+     0,
+     6393,
+     0
+    ],
+    [
+     78,
+     0,
+     0,
+     0,
+     19314,
+     329,
+     0
+    ],
+    [
+     271,
+     1407,
+     653,
+     4420,
+     394,
+     248409,
+     60
+    ],
+    [
+     0,
+     1080,
+     1443,
+     0,
+     0,
+     31,
+     92958
+    ]
+   ],
+   "class_names": [
+    "floor",
+    "wall",
+    "ceiling",
+    "shelf",
+    "pallet",
+    "carton",
+    "other"
+   ],
+   "fwiou": 0.9523490940244277
+  },
+  "val_full": {
+   "num_pixels": 4600984,
+   "pixel_accuracy": 0.9800442687911977,
+   "miou_present": 0.9431530409494562,
+   "num_classes_present": 7,
+   "per_class": {
+    "floor": {
+     "iou": 0.9874303307569688,
+     "gt_pixels": 1057968,
+     "pred_pixels": 1051578
+    },
+    "wall": {
+     "iou": 0.8586339607948845,
+     "gt_pixels": 183586,
+     "pred_pixels": 188756
+    },
+    "ceiling": {
+     "iou": 0.9828328708000961,
+     "gt_pixels": 841840,
+     "pred_pixels": 841482
+    },
+    "shelf": {
+     "iou": 0.9475942494275394,
+     "gt_pixels": 1034813,
+     "pred_pixels": 1027738
+    },
+    "pallet": {
+     "iou": 0.9114987155877212,
+     "gt_pixels": 78258,
+     "pred_pixels": 84703
+    },
+    "carton": {
+     "iou": 0.9531169215213057,
+     "gt_pixels": 1022814,
+     "pred_pixels": 1024658
+    },
+    "other": {
+     "iou": 0.9609642377576774,
+     "gt_pixels": 381705,
+     "pred_pixels": 382069
+    }
+   },
+   "confusion_matrix": [
+    [
+     1048102,
+     307,
+     0,
+     4621,
+     4187,
+     751,
+     0
+    ],
+    [
+     9,
+     172011,
+     206,
+     3584,
+     0,
+     5014,
+     2762
+    ],
+    [
+     0,
+     375,
+     834374,
+     788,
+     0,
+     1473,
+     4830
+    ],
+    [
+     2522,
+     9847,
+     1061,
+     1003526,
+     0,
+     17857,
+     0
+    ],
+    [
+     285,
+     0,
+     0,
+     0,
+     77708,
+     265,
+     0
+    ],
+    [
+     660,
+     3559,
+     1214,
+     15219,
+     2808,
+     999162,
+     192
+    ],
+    [
+     0,
+     2657,
+     4627,
+     0,
+     0,
+     136,
+     374285
+    ]
+   ],
+   "class_names": [
+    "floor",
+    "wall",
+    "ceiling",
+    "shelf",
+    "pallet",
+    "carton",
+    "other"
+   ],
+   "fwiou": 0.9613752167602935
+  },
+  "test_resized": {
+   "num_pixels": 1150245,
+   "pixel_accuracy": 0.9747888493320989,
+   "miou_present": 0.9310439586616146,
+   "num_classes_present": 7,
+   "per_class": {
+    "floor": {
+     "iou": 0.9837610318043256,
+     "gt_pixels": 261735,
+     "pred_pixels": 259524
+    },
+    "wall": {
+     "iou": 0.8247324989142022,
+     "gt_pixels": 44748,
+     "pred_pixels": 47682
+    },
+    "ceiling": {
+     "iou": 0.9779580430252133,
+     "gt_pixels": 207063,
+     "pred_pixels": 207697
+    },
+    "shelf": {
+     "iou": 0.9348139815424693,
+     "gt_pixels": 263806,
+     "pred_pixels": 259062
+    },
+    "pallet": {
+     "iou": 0.9070669664506459,
+     "gt_pixels": 20829,
+     "pred_pixels": 22429
+    },
+    "carton": {
+     "iou": 0.9423541028857262,
+     "gt_pixels": 253752,
+     "pred_pixels": 255710
+    },
+    "other": {
+     "iou": 0.9466210860087197,
+     "gt_pixels": 98312,
+     "pred_pixels": 98141
+    }
+   },
+   "confusion_matrix": [
+    [
+     258496,
+     0,
+     0,
+     1559,
+     1496,
+     184,
+     0
+    ],
+    [
+     0,
+     41776,
+     125,
+     1120,
+     0,
+     716,
+     1011
+    ],
+    [
+     0,
+     75,
+     205069,
+     67,
+     0,
+     270,
+     1582
+    ],
+    [
+     582,
+     2937,
+     421,
+     252626,
+     0,
+     7240,
+     0
+    ],
+    [
+     140,
+     0,
+     0,
+     0,
+     20575,
+     114,
+     0
+    ],
+    [
+     306,
+     1619,
+     593,
+     3690,
+     358,
+     247171,
+     15
+    ],
+    [
+     0,
+     1275,
+     1489,
+     0,
+     0,
+     15,
+     95533
+    ]
+   ],
+   "class_names": [
+    "floor",
+    "wall",
+    "ceiling",
+    "shelf",
+    "pallet",
+    "carton",
+    "other"
+   ],
+   "fwiou": 0.9516059929543608
+  },
+  "test_full": {
+   "num_pixels": 4600950,
+   "pixel_accuracy": 0.9788045947032677,
+   "miou_present": 0.9384641497841003,
+   "num_classes_present": 7,
+   "per_class": {
+    "floor": {
+     "iou": 0.9860783859020277,
+     "gt_pixels": 1044171,
+     "pred_pixels": 1036975
+    },
+    "wall": {
+     "iou": 0.8468146597902185,
+     "gt_pixels": 182372,
+     "pred_pixels": 188256
+    },
+    "ceiling": {
+     "iou": 0.9834075774205914,
+     "gt_pixels": 833327,
+     "pred_pixels": 832779
+    },
+    "shelf": {
+     "iou": 0.9457669645336103,
+     "gt_pixels": 1045739,
+     "pred_pixels": 1035681
+    },
+    "pallet": {
+     "iou": 0.8966080554543748,
+     "gt_pixels": 81763,
+     "pred_pixels": 90064
+    },
+    "carton": {
+     "iou": 0.9497896312044983,
+     "gt_pixels": 1022567,
+     "pred_pixels": 1024367
+    },
+    "other": {
+     "iou": 0.9607837741833809,
+     "gt_pixels": 391011,
+     "pred_pixels": 392828
+    }
+   },
+   "confusion_matrix": [
+    [
+     1033279,
+     32,
+     0,
+     4590,
+     5304,
+     966,
+     0
+    ],
+    [
+     0,
+     169943,
+     264,
+     3342,
+     0,
+     4852,
+     3971
+    ],
+    [
+     0,
+     521,
+     826084,
+     494,
+     0,
+     1576,
+     4652
+    ],
+    [
+     2645,
+     10759,
+     1203,
+     1011703,
+     0,
+     19429,
+     0
+    ],
+    [
+     242,
+     0,
+     0,
+     0,
+     81230,
+     291,
+     0
+    ],
+    [
+     809,
+     4255,
+     1186,
+     15552,
+     3530,
+     997111,
+     124
+    ],
+    [
+     0,
+     2746,
+     4042,
+     0,
+     0,
+     142,
+     384081
+    ]
+   ],
+   "class_names": [
+    "floor",
+    "wall",
+    "ceiling",
+    "shelf",
+    "pallet",
+    "carton",
+    "other"
+   ],
+   "fwiou": 0.9591073899937566
+  },
+  "test_per_frame_full": [
+   {
+    "frame": 85,
+    "pixel_accuracy": 0.9792292896032341,
+    "miou": 0.9393275194290734
+   },
+   {
+    "frame": 86,
+    "pixel_accuracy": 0.9789391321357546,
+    "miou": 0.9393758724890241
+   },
+   {
+    "frame": 87,
+    "pixel_accuracy": 0.9789391321357546,
+    "miou": 0.9393808405601254
+   },
+   {
+    "frame": 88,
+    "pixel_accuracy": 0.9789554331170737,
+    "miou": 0.9392550683513973
+   },
+   {
+    "frame": 89,
+    "pixel_accuracy": 0.9788543670328954,
+    "miou": 0.938754185927056
+   },
+   {
+    "frame": 90,
+    "pixel_accuracy": 0.9788217650702572,
+    "miou": 0.938452191410794
+   },
+   {
+    "frame": 91,
+    "pixel_accuracy": 0.978736999967398,
+    "miou": 0.9378956211233934
+   },
+   {
+    "frame": 92,
+    "pixel_accuracy": 0.9788054640889382,
+    "miou": 0.9384040782481319
+   },
+   {
+    "frame": 93,
+    "pixel_accuracy": 0.978684836827177,
+    "miou": 0.9379825840812666
+   },
+   {
+    "frame": 94,
+    "pixel_accuracy": 0.9786261532944284,
+    "miou": 0.9378807430516535
+   },
+   {
+    "frame": 95,
+    "pixel_accuracy": 0.9786554950608026,
+    "miou": 0.9380628708159063
+   },
+   {
+    "frame": 96,
+    "pixel_accuracy": 0.9787565611449809,
+    "miou": 0.9380491661778826
+   },
+   {
+    "frame": 97,
+    "pixel_accuracy": 0.978684836827177,
+    "miou": 0.9381909146470415
+   },
+   {
+    "frame": 98,
+    "pixel_accuracy": 0.9786717960421217,
+    "miou": 0.9379520409304624
+   },
+   {
+    "frame": 99,
+    "pixel_accuracy": 0.9787076582010237,
+    "miou": 0.9380141925352735
+   }
+  ],
+  "test_inference_torch_cpu_ms": {
+   "mean_ms": 28.00472577412923,
+   "median_ms": 27.82571315765381,
+   "min_ms": 26.381969451904297,
+   "max_ms": 30.931711196899414,
+   "threads": 8
+  },
+  "notes": [
+   "Small synthetic single-scene dataset (Isaac Sim P0, one straight aisle, 100 frames); temporal split 70/15/15 -> near-domain held-out frames, optimistic vs real warehouse.",
+   "Metrics are pixel semantic segmentation (mIoU over classes present in GT); no instance mAP for this segmentation model (see zeroshot baseline / derived instance note).",
+   "No GT depth/labels from real warehouse; masks are synthetic GT from task-38 (isaac_semantic)."
+  ]
+ },
+ "metrics_geomfallback_trained": {
+  "schema": "xunjing.warehouse_semantic.metrics/1",
+  "task": "task-39",
+  "created": "2026-12-28T15:42:59Z",
+  "data_root": "D:\\视觉仓储\\xunjing\\slam-research\\isaac_semantic",
+  "arch": "unet",
+  "base": 16,
+  "params": 1205399,
+  "model_fp32_mb": 4.82,
+  "train_size_wh": [
+   320,
+   240
+  ],
+  "eval_size": "full 640x480 (logits bilinear upsampled) + train size 384x288",
+  "split": {
+   "train": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69
+   ],
+   "val": [
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84
+   ],
+   "test": [
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99
+   ],
+   "split_source": "isaac_semantic/split.json (temporal 70/15/15)"
+  },
+  "class_names": [
+   "floor",
+   "wall",
+   "ceiling",
+   "shelf",
+   "pallet",
+   "carton",
+   "other"
+  ],
+  "class_weights": {
+   "floor": 0.5604773163795471,
+   "wall": 1.2994619607925415,
+   "ceiling": 0.5961236953735352,
+   "shelf": 0.5985512137413025,
+   "pallet": 2.4005632400512695,
+   "carton": 0.5235146880149841,
+   "other": 1.0213079452514648
+  },
+  "class_pixel_counts_train_fullres": {
+   "floor": 4827152,
+   "wall": 897990,
+   "ceiling": 4267112,
+   "shelf": 4232570,
+   "pallet": 263116,
+   "carton": 5532859,
+   "other": 1453748
+  },
+  "hyperparams": {
+   "epochs": 28,
+   "batch": 8,
+   "lr": 0.002,
+   "weight_decay": 0.0001,
+   "seed": 20261228,
+   "loss": "CE(weight, label_smoothing .03) + 0.5 * soft multiclass Dice",
+   "optimizer": "AdamW + cosine",
+   "augment": "random crop-scale 0.82-1.0, hflip .5, color jitter, Gaussian noise(sigma2), resize 384x288",
+   "pretrained": false
+  },
+  "train_time_s": 293.3,
+  "best_epoch": 28,
+  "best_val_miou_resized": 0.9314057562651576,
+  "val_resized": {
+   "num_pixels": 1150259,
+   "pixel_accuracy": 0.9749873724091704,
+   "miou_present": 0.9314057562651576,
+   "num_classes_present": 7,
+   "per_class": {
+    "floor": {
+     "iou": 0.9843163060031209,
+     "gt_pixels": 265284,
+     "pred_pixels": 262435
+    },
+    "wall": {
+     "iou": 0.8299972580202907,
+     "gt_pixels": 46015,
+     "pred_pixels": 47421
+    },
+    "ceiling": {
+     "iou": 0.9785361939153626,
+     "gt_pixels": 209208,
+     "pred_pixels": 209935
+    },
+    "shelf": {
+     "iou": 0.9341212601322305,
+     "gt_pixels": 258627,
+     "pred_pixels": 256532
+    },
+    "pallet": {
+     "iou": 0.9042369318447236,
+     "gt_pixels": 19693,
+     "pred_pixels": 21071
+    },
+    "carton": {
+     "iou": 0.9421101844736274,
+     "gt_pixels": 255920,
+     "pred_pixels": 257102
+    },
+    "other": {
+     "iou": 0.9465221594667481,
+     "gt_pixels": 95512,
+     "pred_pixels": 95763
+    }
+   },
+   "confusion_matrix": [
+    [
+     261774,
+     200,
+     0,
+     1784,
+     1341,
+     185,
+     0
+    ],
+    [
+     0,
+     42378,
+     138,
+     1393,
+     0,
+     833,
+     1273
+    ],
+    [
+     0,
+     71,
+     207298,
+     229,
+     0,
+     224,
+     1386
+    ],
+    [
+     394,
+     2403,
+     321,
+     248806,
+     0,
+     6703,
+     0
+    ],
+    [
+     70,
+     0,
+     0,
+     0,
+     19357,
+     266,
+     0
+    ],
+    [
+     197,
+     1425,
+     646,
+     4320,
+     373,
+     248865,
+     94
+    ],
+    [
+     0,
+     944,
+     1532,
+     0,
+     0,
+     26,
+     93010
+    ]
+   ],
+   "class_names": [
+    "floor",
+    "wall",
+    "ceiling",
+    "shelf",
+    "pallet",
+    "carton",
+    "other"
+   ],
+   "fwiou": 0.9519060235605165
+  },
+  "val_full": {
+   "num_pixels": 4600984,
+   "pixel_accuracy": 0.9801025172006684,
+   "miou_present": 0.9435695488210623,
+   "num_classes_present": 7,
+   "per_class": {
+    "floor": {
+     "iou": 0.987270626832201,
+     "gt_pixels": 1056804,
+     "pred_pixels": 1048745
+    },
+    "wall": {
+     "iou": 0.8591374946751197,
+     "gt_pixels": 183586,
+     "pred_pixels": 187377
+    },
+    "ceiling": {
+     "iou": 0.9834605028515968,
+     "gt_pixels": 841840,
+     "pred_pixels": 842114
+    },
+    "shelf": {
+     "iou": 0.9473861083316027,
+     "gt_pixels": 1034527,
+     "pred_pixels": 1028417
+    },
+    "pallet": {
+     "iou": 0.9119292630792053,
+     "gt_pixels": 78581,
+     "pred_pixels": 85105
+    },
+    "carton": {
+     "iou": 0.9524873805759388,
+     "gt_pixels": 1023941,
+     "pred_pixels": 1027270
+    },
+    "other": {
+     "iou": 0.9633154654017714,
+     "gt_pixels": 381705,
+     "pred_pixels": 381956
+    }
+   },
+   "confusion_matrix": [
+    [
+     1046031,
+     665,
+     0,
+     4942,
+     4285,
+     881,
+     0
+    ],
+    [
+     0,
+     171428,
+     268,
+     3858,
+     0,
+     4961,
+     3071
+    ],
+    [
+     0,
+     385,
+     834956,
+     983,
+     0,
+     1611,
+     3905
+    ],
+    [
+     1975,
+     9317,
+     839,
+     1003604,
+     0,
+     18792,
+     0
+    ],
+    [
+     255,
+     0,
+     0,
+     0,
+     78073,
+     253,
+     0
+    ],
+    [
+     484,
+     3525,
+     1223,
+     15030,
+     2747,
+     1000648,
+     284
+    ],
+    [
+     0,
+     2057,
+     4828,
+     0,
+     0,
+     124,
+     374696
+    ]
+   ],
+   "class_names": [
+    "floor",
+    "wall",
+    "ceiling",
+    "shelf",
+    "pallet",
+    "carton",
+    "other"
+   ],
+   "fwiou": 0.9614777156208927
+  },
+  "test_resized": {
+   "num_pixels": 1150245,
+   "pixel_accuracy": 0.9750461858125877,
+   "miou_present": 0.9333992773976322,
+   "num_classes_present": 7,
+   "per_class": {
+    "floor": {
+     "iou": 0.9846683413828988,
+     "gt_pixels": 261615,
+     "pred_pixels": 259029
+    },
+    "wall": {
+     "iou": 0.8297430573579029,
+     "gt_pixels": 44748,
+     "pred_pixels": 46902
+    },
+    "ceiling": {
+     "iou": 0.9781286521811721,
+     "gt_pixels": 207063,
+     "pred_pixels": 207622
+    },
+    "shelf": {
+     "iou": 0.9341184053579499,
+     "gt_pixels": 263521,
+     "pred_pixels": 258602
+    },
+    "pallet": {
+     "iou": 0.9176460153443612,
+     "gt_pixels": 20859,
+     "pred_pixels": 22382
+    },
+    "carton": {
+     "iou": 0.9416894664842681,
+     "gt_pixels": 254127,
+     "pred_pixels": 256848
+    },
+    "other": {
+     "iou": 0.9478010036748725,
+     "gt_pixels": 98312,
+     "pred_pixels": 98860
+    }
+   },
+   "confusion_matrix": [
+    [
+     258311,
+     0,
+     0,
+     1657,
+     1379,
+     268,
+     0
+    ],
+    [
+     0,
+     41561,
+     139,
+     1128,
+     0,
+     692,
+     1228
+    ],
+    [
+     0,
+     90,
+     205050,
+     90,
+     0,
+     220,
+     1613
+    ],
+    [
+     420,
+     2817,
+     353,
+     252169,
+     0,
+     7762,
+     0
+    ],
+    [
+     76,
+     0,
+     0,
+     0,
+     20692,
+     91,
+     0
+    ],
+    [
+     222,
+     1543,
+     603,
+     3558,
+     311,
+     247815,
+     75
+    ],
+    [
+     0,
+     891,
+     1477,
+     0,
+     0,
+     0,
+     95944
+    ]
+   ],
+   "class_names": [
+    "floor",
+    "wall",
+    "ceiling",
+    "shelf",
+    "pallet",
+    "carton",
+    "other"
+   ],
+   "fwiou": 0.9520211167386605
+  },
+  "test_full": {
+   "num_pixels": 4600950,
+   "pixel_accuracy": 0.979369043349743,
+   "miou_present": 0.9414064860753699,
+   "num_classes_present": 7,
+   "per_class": {
+    "floor": {
+     "iou": 0.9862789421831332,
+     "gt_pixels": 1041839,
+     "pred_pixels": 1032736
+    },
+    "wall": {
+     "iou": 0.8505061017407098,
+     "gt_pixels": 182372,
+     "pred_pixels": 187472
+    },
+    "ceiling": {
+     "iou": 0.9842896971745978,
+     "gt_pixels": 833327,
+     "pred_pixels": 833520
+    },
+    "shelf": {
+     "iou": 0.9462963517530003,
+     "gt_pixels": 1045049,
+     "pred_pixels": 1034701
+    },
+    "pallet": {
+     "iou": 0.9069927023200087,
+     "gt_pixels": 83809,
+     "pred_pixels": 91272
+    },
+    "carton": {
+     "iou": 0.949799523113051,
+     "gt_pixels": 1023543,
+     "pred_pixels": 1028116
+    },
+    "other": {
+     "iou": 0.9656820842430882,
+     "gt_pixels": 391011,
+     "pred_pixels": 393133
+    }
+   },
+   "confusion_matrix": [
+    [
+     1030122,
+     1211,
+     0,
+     4864,
+     4496,
+     1146,
+     0
+    ],
+    [
+     0,
+     169983,
+     281,
+     3401,
+     0,
+     4693,
+     4014
+    ],
+    [
+     0,
+     603,
+     826825,
+     689,
+     0,
+     1553,
+     3657
+    ],
+    [
+     1890,
+     10087,
+     989,
+     1011182,
+     0,
+     20901,
+     0
+    ],
+    [
+     249,
+     0,
+     0,
+     0,
+     83271,
+     289,
+     0
+    ],
+    [
+     475,
+     4116,
+     1229,
+     14565,
+     3505,
+     999418,
+     235
+    ],
+    [
+     0,
+     1472,
+     4196,
+     0,
+     0,
+     116,
+     385227
+    ]
+   ],
+   "class_names": [
+    "floor",
+    "wall",
+    "ceiling",
+    "shelf",
+    "pallet",
+    "carton",
+    "other"
+   ],
+   "fwiou": 0.9601453448372055
+  },
+  "test_per_frame_full": [
+   {
+    "frame": 85,
+    "pixel_accuracy": 0.9795976917810452,
+    "miou": 0.9424215428335186
+   },
+   {
+    "frame": 86,
+    "pixel_accuracy": 0.9793955596126886,
+    "miou": 0.9419918562104458
+   },
+   {
+    "frame": 87,
+    "pixel_accuracy": 0.9793564372575229,
+    "miou": 0.9417383013614617
+   },
+   {
+    "frame": 88,
+    "pixel_accuracy": 0.9794998858931308,
+    "miou": 0.9417337218401233
+   },
+   {
+    "frame": 89,
+    "pixel_accuracy": 0.9794216411827992,
+    "miou": 0.9418611604423077
+   },
+   {
+    "frame": 90,
+    "pixel_accuracy": 0.9794086003977439,
+    "miou": 0.941514379528358
+   },
+   {
+    "frame": 91,
+    "pixel_accuracy": 0.9793662178463144,
+    "miou": 0.9412299236062449
+   },
+   {
+    "frame": 92,
+    "pixel_accuracy": 0.9792977537247742,
+    "miou": 0.941030262325812
+   },
+   {
+    "frame": 93,
+    "pixel_accuracy": 0.9793107945098295,
+    "miou": 0.9412885962528882
+   },
+   {
+    "frame": 94,
+    "pixel_accuracy": 0.9792977537247742,
+    "miou": 0.9412503798971154
+   },
+   {
+    "frame": 95,
+    "pixel_accuracy": 0.9793336158836762,
+    "miou": 0.9413103774320261
+   },
+   {
+    "frame": 96,
+    "pixel_accuracy": 0.9793531770612591,
+    "miou": 0.9409011590927719
+   },
+   {
+    "frame": 97,
+    "pixel_accuracy": 0.9792781925471914,
+    "miou": 0.9410015765961232
+   },
+   {
+    "frame": 98,
+    "pixel_accuracy": 0.9793075343135657,
+    "miou": 0.9408803682745429
+   },
+   {
+    "frame": 99,
+    "pixel_accuracy": 0.9793107945098295,
+    "miou": 0.9409556199666811
+   }
+  ],
+  "test_inference_torch_cpu_ms": {
+   "mean_ms": 26.451269785563152,
+   "median_ms": 26.221752166748047,
+   "min_ms": 25.35080909729004,
+   "max_ms": 28.484821319580078,
+   "threads": 8
+  },
+  "notes": [
+   "Small synthetic single-scene dataset (Isaac Sim P0, one straight aisle, 100 frames); temporal split 70/15/15 -> near-domain held-out frames, optimistic vs real warehouse.",
+   "Metrics are pixel semantic segmentation (mIoU over classes present in GT); no instance mAP for this segmentation model (see zeroshot baseline / derived instance note).",
+   "No GT depth/labels from real warehouse; masks are synthetic GT from task-38 (isaac_semantic)."
+  ]
+ },
+ "zeroshot_full": {
+  "schema": "xunjing.warehouse_semantic.zeroshot/1",
+  "data_root": "D:\\视觉仓储\\xunjing\\slam-research\\isaac_semantic\\data_rl",
+  "test_ids": [
+   85,
+   86,
+   87,
+   88,
+   89,
+   90,
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   98,
+   99
+  ],
+  "class_names": [
+   "floor",
+   "wall",
+   "ceiling",
+   "shelf",
+   "pallet",
+   "carton",
+   "other"
+  ],
+  "mapping": {
+   "oiv7_to_warehouse": {
+    "shelf": [
+     "bathroom cabinet",
+     "bookcase",
+     "cabinet",
+     "cabinetry",
+     "chest of drawers",
+     "cupboard",
+     "filing cabinet",
+     "shelf",
+     "wardrobe"
+    ],
+    "carton": [
+     "box",
+     "carton"
+    ],
+    "other": [
+     "door",
+     "door handle",
+     "lamp",
+     "light bulb",
+     "light switch",
+     "stop sign",
+     "traffic sign"
+    ],
+    "no_equivalent": [
+     "floor",
+     "wall",
+     "ceiling",
+     "pallet"
+    ]
+   },
+   "coco": "no COCO-80 class maps defensibly to warehouse classes (raw detections only; mIoU=0 by construction)",
+   "uncovered_pixels": "assigned to class 'other' (6) for a complete map"
+  },
+  "models": {
+   "coco320": {
+    "pixel_accuracy": 0.08498484008737325,
+    "miou_present": 0.012140691441053323,
+    "per_class": {
+     "floor": {
+      "iou": 0.0,
+      "gt_pixels": 1044171,
+      "pred_pixels": 0
+     },
+     "wall": {
+      "iou": 0.0,
+      "gt_pixels": 182372,
+      "pred_pixels": 0
+     },
+     "ceiling": {
+      "iou": 0.0,
+      "gt_pixels": 833327,
+      "pred_pixels": 0
+     },
+     "shelf": {
+      "iou": 0.0,
+      "gt_pixels": 1045739,
+      "pred_pixels": 0
+     },
+     "pallet": {
+      "iou": 0.0,
+      "gt_pixels": 81763,
+      "pred_pixels": 0
+     },
+     "carton": {
+      "iou": 0.0,
+      "gt_pixels": 1022567,
+      "pred_pixels": 0
+     },
+     "other": {
+      "iou": 0.085,
+      "gt_pixels": 391011,
+      "pred_pixels": 4600950
+     }
+    },
+    "confusion_matrix": [
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1044171
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      182372
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      833327
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1045739
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      81763
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1022567
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      391011
+     ]
+    ],
+    "class_names": [
+     "floor",
+     "wall",
+     "ceiling",
+     "shelf",
+     "pallet",
+     "carton",
+     "other"
+    ],
+    "raw_detection_counts": {},
+    "mapped_detection_counts": {},
+    "test_frames": 15
+   },
+   "oiv7416": {
+    "pixel_accuracy": 0.30952607613645006,
+    "miou_present": 0.08694992764406265,
+    "per_class": {
+     "floor": {
+      "iou": 0.0,
+      "gt_pixels": 1044171,
+      "pred_pixels": 0
+     },
+     "wall": {
+      "iou": 0.0,
+      "gt_pixels": 182372,
+      "pred_pixels": 0
+     },
+     "ceiling": {
+      "iou": 0.0,
+      "gt_pixels": 833327,
+      "pred_pixels": 0
+     },
+     "shelf": {
+      "iou": 0.3143,
+      "gt_pixels": 1045739,
+      "pred_pixels": 3314225
+     },
+     "pallet": {
+      "iou": 0.0,
+      "gt_pixels": 81763,
+      "pred_pixels": 0
+     },
+     "carton": {
+      "iou": 0.0,
+      "gt_pixels": 1022567,
+      "pred_pixels": 0
+     },
+     "other": {
+      "iou": 0.2944,
+      "gt_pixels": 391011,
+      "pred_pixels": 1286725
+     }
+    },
+    "confusion_matrix": [
+     [
+      0,
+      0,
+      0,
+      520795,
+      0,
+      0,
+      523376
+     ],
+     [
+      0,
+      0,
+      0,
+      115652,
+      0,
+      0,
+      66720
+     ],
+     [
+      0,
+      0,
+      0,
+      563544,
+      0,
+      0,
+      269783
+     ],
+     [
+      0,
+      0,
+      0,
+      1042540,
+      0,
+      0,
+      3199
+     ],
+     [
+      0,
+      0,
+      0,
+      69758,
+      0,
+      0,
+      12005
+     ],
+     [
+      0,
+      0,
+      0,
+      992499,
+      0,
+      0,
+      30068
+     ],
+     [
+      0,
+      0,
+      0,
+      9437,
+      0,
+      0,
+      381574
+     ]
+    ],
+    "class_names": [
+     "floor",
+     "wall",
+     "ceiling",
+     "shelf",
+     "pallet",
+     "carton",
+     "other"
+    ],
+    "raw_detection_counts": {
+     "Bookcase": 15,
+     "Shelf": 30,
+     "Building": 15
+    },
+    "mapped_detection_counts": {
+     "shelf": 45
+    },
+    "test_frames": 15
+   }
+  }
+ },
+ "instance_metrics": {
+  "schema": "xunjing.warehouse_semantic.instance_eval/1",
+  "run_dir": "results\\unet_small_rl",
+  "data_root": "D:\\视觉仓储\\xunjing\\slam-research\\isaac_semantic\\data_rl",
+  "test_ids": [
+   85,
+   86,
+   87,
+   88,
+   89,
+   90,
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   98,
+   99
+  ],
+  "min_px": 64,
+  "iou_thr": 0.5,
+  "classes": [
+   "shelf",
+   "pallet",
+   "carton",
+   "other"
+  ],
+  "note": "Supplementary: derived boxes from semantic segmentation connected components (not an instance detector); zero-shot OIV7 mapped boxes. floor/wall/ceiling (stuff) excluded; AP50 all-point, greedy IoU>=0.5 per frame/class.",
+  "derived_from_segmentation": {
+   "shelf": {
+    "ap50": 0.2,
+    "tp": 30,
+    "fp": 0,
+    "fn": 120,
+    "n_gt": 150,
+    "n_pred": 30,
+    "precision": 1.0,
+    "recall": 0.2
+   },
+   "pallet": {
+    "ap50": 1.0,
+    "tp": 60,
+    "fp": 0,
+    "fn": 0,
+    "n_gt": 60,
+    "n_pred": 60,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "carton": {
+    "ap50": 0.0832,
+    "tp": 165,
+    "fp": 345,
+    "fn": 735,
+    "n_gt": 900,
+    "n_pred": 510,
+    "precision": 0.3235,
+    "recall": 0.1833
+   },
+   "other": {
+    "ap50": 0.4048,
+    "tp": 45,
+    "fp": 60,
+    "fn": 45,
+    "n_gt": 90,
+    "n_pred": 105,
+    "precision": 0.4286,
+    "recall": 0.5
+   }
+  },
+  "zeroshot_oiv7416": {
+   "shelf": {
+    "ap50": 0.1667,
+    "tp": 30,
+    "fp": 15,
+    "fn": 120,
+    "n_gt": 150,
+    "n_pred": 45,
+    "precision": 0.6667,
+    "recall": 0.2
+   },
+   "pallet": {
+    "ap50": 0.0,
+    "tp": 0,
+    "fp": 0,
+    "fn": 60,
+    "n_gt": 60,
+    "n_pred": 0,
+    "precision": 0.0,
+    "recall": 0.0
+   },
+   "carton": {
+    "ap50": 0.0,
+    "tp": 0,
+    "fp": 0,
+    "fn": 900,
+    "n_gt": 900,
+    "n_pred": 0,
+    "precision": 0.0,
+    "recall": 0.0
+   },
+   "other": {
+    "ap50": 0.0,
+    "tp": 0,
+    "fp": 0,
+    "fn": 90,
+    "n_gt": 90,
+    "n_pred": 0,
+    "precision": 0.0,
+    "recall": 0.0
+   }
+  },
+  "derived_from_segmentation_mAP50": 0.422,
+  "zeroshot_oiv7416_mAP50": 0.0417
+ },
+ "instance_metrics_fallback": {
+  "schema": "xunjing.warehouse_semantic.instance_eval/1",
+  "run_dir": "results\\unet_small",
+  "data_root": "D:\\视觉仓储\\xunjing\\slam-research\\isaac_semantic\\data",
+  "test_ids": [
+   85,
+   86,
+   87,
+   88,
+   89,
+   90,
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   98,
+   99
+  ],
+  "min_px": 64,
+  "iou_thr": 0.5,
+  "classes": [
+   "shelf",
+   "pallet",
+   "carton",
+   "other"
+  ],
+  "note": "Supplementary: derived boxes from semantic segmentation connected components (not an instance detector); zero-shot OIV7 mapped boxes. floor/wall/ceiling (stuff) excluded; AP50 all-point, greedy IoU>=0.5 per frame/class.",
+  "derived_from_segmentation": {
+   "shelf": {
+    "ap50": 0.2,
+    "tp": 30,
+    "fp": 0,
+    "fn": 120,
+    "n_gt": 150,
+    "n_pred": 30,
+    "precision": 1.0,
+    "recall": 0.2
+   },
+   "pallet": {
+    "ap50": 1.0,
+    "tp": 60,
+    "fp": 0,
+    "fn": 0,
+    "n_gt": 60,
+    "n_pred": 60,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "carton": {
+    "ap50": 0.0756,
+    "tp": 150,
+    "fp": 360,
+    "fn": 750,
+    "n_gt": 900,
+    "n_pred": 510,
+    "precision": 0.2941,
+    "recall": 0.1667
+   },
+   "other": {
+    "ap50": 0.4048,
+    "tp": 45,
+    "fp": 60,
+    "fn": 45,
+    "n_gt": 90,
+    "n_pred": 105,
+    "precision": 0.4286,
+    "recall": 0.5
+   }
+  },
+  "zeroshot_oiv7416": {
+   "shelf": {
+    "ap50": 0.1667,
+    "tp": 30,
+    "fp": 15,
+    "fn": 120,
+    "n_gt": 150,
+    "n_pred": 45,
+    "precision": 0.6667,
+    "recall": 0.2
+   },
+   "pallet": {
+    "ap50": 0.0,
+    "tp": 0,
+    "fp": 0,
+    "fn": 60,
+    "n_gt": 60,
+    "n_pred": 0,
+    "precision": 0.0,
+    "recall": 0.0
+   },
+   "carton": {
+    "ap50": 0.0,
+    "tp": 0,
+    "fp": 0,
+    "fn": 900,
+    "n_gt": 900,
+    "n_pred": 0,
+    "precision": 0.0,
+    "recall": 0.0
+   },
+   "other": {
+    "ap50": 0.0,
+    "tp": 0,
+    "fp": 0,
+    "fn": 90,
+    "n_gt": 90,
+    "n_pred": 0,
+    "precision": 0.0,
+    "recall": 0.0
+   }
+  },
+  "derived_from_segmentation_mAP50": 0.4201,
+  "zeroshot_oiv7416_mAP50": 0.0417
+ },
+ "cpp_eval": {
+  "schema": "xunjing.warehouse_semantic.cpp_eval/1",
+  "run_dir": "results/unet_small_rl",
+  "data_root": "../isaac_semantic/data_rl",
+  "cpp_dir": "results/cpp_rl_t1",
+  "opencv": "4.10.0",
+  "frames": [
+   85,
+   86,
+   87,
+   88,
+   89,
+   90,
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   98,
+   99
+  ],
+  "cpp_vs_pytorch_argmax_agreement": {
+   "mean": 0.9908,
+   "min": 0.99061,
+   "max": 0.99133
+  },
+  "cpp_opencv_vs_gt": {
+   "miou_present": 0.9358,
+   "pixel_accuracy": 0.9778,
+   "per_class_iou": {
+    "floor": 0.988,
+    "wall": 0.8288,
+    "ceiling": 0.98,
+    "shelf": 0.9454,
+    "pallet": 0.9095,
+    "carton": 0.9496,
+    "other": 0.9493
+   },
+   "confusion_matrix": [
+    [
+     1034419,
+     7,
+     0,
+     5270,
+     3729,
+     746,
+     0
+    ],
+    [
+     0,
+     168190,
+     226,
+     3662,
+     0,
+     5624,
+     4670
+    ],
+    [
+     0,
+     543,
+     825327,
+     765,
+     0,
+     1626,
+     5066
+    ],
+    [
+     1785,
+     11867,
+     1046,
+     1012871,
+     0,
+     18170,
+     0
+    ],
+    [
+     243,
+     0,
+     0,
+     0,
+     81226,
+     294,
+     0
+    ],
+    [
+     761,
+     3869,
+     1660,
+     15909,
+     3820,
+     996216,
+     332
+    ],
+    [
+     0,
+     4276,
+     5936,
+     0,
+     0,
+     68,
+     380731
+    ]
+   ]
+  },
+  "bench": {
+   "schema": "xunjing.warehouse_semantic.cpp_bench/1",
+   "model": "models/warehouse_unet_small.onnx",
+   "images": 15,
+   "threads": 1,
+   "input_w": 320,
+   "input_h": 240,
+   "out_c": 7,
+   "out_w": 320,
+   "out_h": 240,
+   "preprocess_forward_post_ms": {
+    "mean": 36.11,
+    "median": 35.94,
+    "p95": 38.91,
+    "min": 33.34,
+    "max": 39.8
+   },
+   "fps_mean": 27.69,
+   "bench_forward_ms": {
+    "iters": 15,
+    "mean": 30.56,
+    "median": 30.41,
+    "p95": 31.71
+   },
+   "total_s": 1.164
+  },
+  "note": "C++ path: RGB resize 320x240 bilinear -> /255 -> ImageNet norm -> OpenCV DNN forward -> argmax upsample probs to 640x480 (INTER_LINEAR) -> class map. Small argmax differences vs PyTorch (~0.9% pixels) due resize/interpolation implementation; metrics verified against GT."
+ },
+ "cpp_eval_fallback": {
+  "schema": "xunjing.warehouse_semantic.cpp_eval/1",
+  "run_dir": "results/unet_small",
+  "data_root": "../isaac_semantic/data",
+  "cpp_dir": "results/cpp_fallback_t1",
+  "opencv": "4.10.0",
+  "frames": [
+   85,
+   86,
+   87,
+   88,
+   89,
+   90,
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   98,
+   99
+  ],
+  "cpp_vs_pytorch_argmax_agreement": {
+   "mean": 0.99139,
+   "min": 0.99121,
+   "max": 0.99174
+  },
+  "cpp_opencv_vs_gt": {
+   "miou_present": 0.9379,
+   "pixel_accuracy": 0.9785,
+   "per_class_iou": {
+    "floor": 0.9871,
+    "wall": 0.8354,
+    "ceiling": 0.9815,
+    "shelf": 0.9463,
+    "pallet": 0.9091,
+    "carton": 0.9503,
+    "other": 0.9554
+   },
+   "confusion_matrix": [
+    [
+     1031156,
+     364,
+     0,
+     5522,
+     3602,
+     1195,
+     0
+    ],
+    [
+     0,
+     167649,
+     158,
+     4218,
+     0,
+     5575,
+     4772
+    ],
+    [
+     0,
+     846,
+     826582,
+     1168,
+     0,
+     1458,
+     3273
+    ],
+    [
+     1276,
+     10480,
+     780,
+     1014370,
+     0,
+     18143,
+     0
+    ],
+    [
+     990,
+     0,
+     0,
+     0,
+     82590,
+     229,
+     0
+    ],
+    [
+     543,
+     3548,
+     1689,
+     15923,
+     3435,
+     997985,
+     420
+    ],
+    [
+     0,
+     3066,
+     6250,
+     0,
+     0,
+     31,
+     381664
+    ]
+   ]
+  },
+  "bench": {
+   "schema": "xunjing.warehouse_semantic.cpp_bench/1",
+   "model": "models/warehouse_unet_small.onnx",
+   "images": 15,
+   "threads": 1,
+   "input_w": 320,
+   "input_h": 240,
+   "out_c": 7,
+   "out_w": 320,
+   "out_h": 240,
+   "preprocess_forward_post_ms": {
+    "mean": 41.84,
+    "median": 40.13,
+    "p95": 53.66,
+    "min": 34.93,
+    "max": 55.3
+   },
+   "fps_mean": 23.9,
+   "bench_forward_ms": {
+    "iters": 15,
+    "mean": 36.16,
+    "median": 34.82,
+    "p95": 44.76
+   },
+   "total_s": 1.019
+  },
+  "note": "C++ path: RGB resize 320x240 bilinear -> /255 -> ImageNet norm -> OpenCV DNN forward -> argmax upsample probs to 640x480 (INTER_LINEAR) -> class map. Small argmax differences vs PyTorch (~0.9% pixels) due resize/interpolation implementation; metrics verified against GT."
+ },
+ "cross_label_eval": {
+  "note": "cross-label-version evaluation: models trained on data_rl (RL masks) vs data (geometry fallback masks); no retraining; test frames 85..99 (15)",
+  "rl_model_trained_on_data_rl": {
+   "on_data_rl_gt": {
+    "miou": 0.9385,
+    "acc": 0.9788,
+    "per_class": {
+     "floor": 0.9861,
+     "wall": 0.8468,
+     "ceiling": 0.9834,
+     "shelf": 0.9458,
+     "pallet": 0.8966,
+     "carton": 0.9498,
+     "other": 0.9608
+    }
+   },
+   "on_data_fallback_gt": {
+    "miou": 0.9411,
+    "acc": 0.979,
+    "per_class": {
+     "floor": 0.9877,
+     "wall": 0.8468,
+     "ceiling": 0.9834,
+     "shelf": 0.945,
+     "pallet": 0.9146,
+     "carton": 0.949,
+     "other": 0.9608
+    }
+   }
+  },
+  "geom_model_trained_on_data_fallback": {
+   "on_data_rl_gt": {
+    "miou": 0.9382,
+    "acc": 0.979,
+    "per_class": {
+     "floor": 0.9844,
+     "wall": 0.8505,
+     "ceiling": 0.9843,
+     "shelf": 0.9468,
+     "pallet": 0.8854,
+     "carton": 0.9502,
+     "other": 0.9657
+    }
+   },
+   "on_data_fallback_gt": {
+    "miou": 0.9414,
+    "acc": 0.9794,
+    "per_class": {
+     "floor": 0.9863,
+     "wall": 0.8505,
+     "ceiling": 0.9843,
+     "shelf": 0.9463,
+     "pallet": 0.907,
+     "carton": 0.9498,
+     "other": 0.9657
+    }
+   }
+  }
+ },
+ "independent_fallback_crosscheck": {
+  "note": "semantic-dev independent geometric z-buffer fallback (our make_fallback_masks.py) vs task-38 masks, all 100 frames",
+  "vs_data_rl_agreement_mean": 0.999861,
+  "vs_data_rl_min": 0.99138,
+  "vs_data_fallback_agreement_mean": 0.999085,
+  "frames": 100
+ },
+ "onnx_meta": {
+  "schema": "xunjing.warehouse_semantic.onnx/1",
+  "created": "2026-12-28T15:48:42Z",
+  "onnx_file": "warehouse_unet_small.onnx",
+  "bytes": 4832612,
+  "sha256": "cad73939371e73e75a7b70f6e7b8e6f0856d0efe75d8825487a45ccfbb93fa89",
+  "opset": 13,
+  "arch": "unet",
+  "base": 16,
+  "params": 1205399,
+  "num_classes": 7,
+  "class_names": [
+   "floor",
+   "wall",
+   "ceiling",
+   "shelf",
+   "pallet",
+   "carton",
+   "other"
+  ],
+  "input": {
+   "name": "images",
+   "shape": [
+    1,
+    3,
+    240,
+    320
+   ],
+   "layout": "NCHW float32 RGB",
+   "resize": "RGB bilinear to 320x240",
+   "normalize": "x/255 then ImageNet mean [0.485,0.456,0.406] std [0.229,0.224,0.225]"
+  },
+  "output": {
+   "name": "probs",
+   "shape": [
+    1,
+    7,
+    240,
+    320
+   ],
+   "layout": "NCHW float32 softmax probabilities (sum over C = 1)",
+   "postprocess": "argmax over C -> uint8 class ids at model res; bilinear-upsample probs (or logits) to source 640x480 for display; class ids 0..6"
+  },
+  "preprocess": "see input.normalize; BGR->RGB first if using OpenCV imread",
+  "training_split": {
+   "train": 70,
+   "val": 15,
+   "test": 15,
+   "split_file": "isaac_semantic/split.json"
+  },
+  "dataset": "Isaac Sim warehouse_smoke_01 synthetic P0 (camera-only, single straight aisle, 100 frames 640x480); masks from task-38 isaac_semantic (synthetic GT; no real warehouse data)",
+  "weights_origin": "trained from scratch in this task (PyTorch CPU); no external pretrained weights used",
+  "license": "Project-trained weights; training data synthetic Isaac Sim per task-38; torchvision BSD-3-Clause if pretrained encoder used. Not validated on real warehouse imagery.",
+  "ort_verification": {
+   "test_miou_full": 0.9372,
+   "test_pixel_accuracy": 0.9786,
+   "per_class_iou": {
+    "floor": 0.9865,
+    "wall": 0.8404,
+    "ceiling": 0.983,
+    "shelf": 0.9461,
+    "pallet": 0.8974,
+    "carton": 0.9503,
+    "other": 0.9567
+   },
+   "seconds": 1.27
+  }
+ },
+ "labels": {
+  "schema": "xunjing.warehouse_semantic.labels/1",
+  "num_classes": 7,
+  "classes": [
+   {
+    "id": 0,
+    "en": "floor",
+    "zh": "地面",
+    "color": "#8C7B6B",
+    "rgb": [
+     140,
+     123,
+     107
+    ]
+   },
+   {
+    "id": 1,
+    "en": "wall",
+    "zh": "墙",
+    "color": "#5B7DB1",
+    "rgb": [
+     91,
+     125,
+     177
+    ]
+   },
+   {
+    "id": 2,
+    "en": "ceiling",
+    "zh": "天花板",
+    "color": "#B8C4D0",
+    "rgb": [
+     184,
+     196,
+     208
+    ]
+   },
+   {
+    "id": 3,
+    "en": "shelf",
+    "zh": "货架",
+    "color": "#E08A2E",
+    "rgb": [
+     224,
+     138,
+     46
+    ]
+   },
+   {
+    "id": 4,
+    "en": "pallet",
+    "zh": "托盘",
+    "color": "#9C6B3C",
+    "rgb": [
+     156,
+     107,
+     60
+    ]
+   },
+   {
+    "id": 5,
+    "en": "carton",
+    "zh": "纸箱",
+    "color": "#F2D16B",
+    "rgb": [
+     242,
+     209,
+     107
+    ]
+   },
+   {
+    "id": 6,
+    "en": "other",
+    "zh": "其他",
+    "color": "#A78BFA",
+    "rgb": [
+     167,
+     139,
+     250
+    ]
+   }
+  ],
+  "id_note": "pixel value = class id 0..6; semantics as above; see metrics for per-class held-out IoU"
+ },
+ "training_history": [
+  {
+   "epoch": 1,
+   "train_loss": 2.0596,
+   "val_miou": 0.0523,
+   "val_pixel_accuracy": 0.2372,
+   "val_per_class_iou": {
+    "floor": 0.2785,
+    "wall": 0.0,
+    "ceiling": 0.0,
+    "shelf": 0.007,
+    "pallet": 0.0,
+    "carton": 0.0158,
+    "other": 0.0646
+   },
+   "lr": 0.001994,
+   "epoch_s": 10.17
+  },
+  {
+   "epoch": 2,
+   "train_loss": 1.6636,
+   "val_miou": 0.1172,
+   "val_pixel_accuracy": 0.2949,
+   "val_per_class_iou": {
+    "floor": 0.334,
+    "wall": 0.0,
+    "ceiling": 0.0,
+    "shelf": 0.0071,
+    "pallet": 0.0871,
+    "carton": 0.1363,
+    "other": 0.2557
+   },
+   "lr": 0.001976,
+   "epoch_s": 10.09
+  },
+  {
+   "epoch": 3,
+   "train_loss": 1.4304,
+   "val_miou": 0.2163,
+   "val_pixel_accuracy": 0.4041,
+   "val_per_class_iou": {
+    "floor": 0.4087,
+    "wall": 0.0,
+    "ceiling": 0.3095,
+    "shelf": 0.0293,
+    "pallet": 0.0682,
+    "carton": 0.2286,
+    "other": 0.4697
+   },
+   "lr": 0.001947,
+   "epoch_s": 10.04
+  },
+  {
+   "epoch": 4,
+   "train_loss": 1.253,
+   "val_miou": 0.6005,
+   "val_pixel_accuracy": 0.8381,
+   "val_per_class_iou": {
+    "floor": 0.8691,
+    "wall": 0.0,
+    "ceiling": 0.8866,
+    "shelf": 0.6585,
+    "pallet": 0.3681,
+    "carton": 0.6903,
+    "other": 0.7306
+   },
+   "lr": 0.001906,
+   "epoch_s": 9.85
+  },
+  {
+   "epoch": 5,
+   "train_loss": 1.1038,
+   "val_miou": 0.6598,
+   "val_pixel_accuracy": 0.8671,
+   "val_per_class_iou": {
+    "floor": 0.957,
+    "wall": 0.0008,
+    "ceiling": 0.8811,
+    "shelf": 0.7001,
+    "pallet": 0.6318,
+    "carton": 0.7184,
+    "other": 0.7292
+   },
+   "lr": 0.001854,
+   "epoch_s": 10.09
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.972,
+   "val_miou": 0.7441,
+   "val_pixel_accuracy": 0.9039,
+   "val_per_class_iou": {
+    "floor": 0.9634,
+    "wall": 0.3522,
+    "ceiling": 0.9169,
+    "shelf": 0.795,
+    "pallet": 0.6394,
+    "carton": 0.8133,
+    "other": 0.7283
+   },
+   "lr": 0.001793,
+   "epoch_s": 9.96
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.8506,
+   "val_miou": 0.8262,
+   "val_pixel_accuracy": 0.9315,
+   "val_per_class_iou": {
+    "floor": 0.9699,
+    "wall": 0.5365,
+    "ceiling": 0.9252,
+    "shelf": 0.8338,
+    "pallet": 0.8156,
+    "carton": 0.8739,
+    "other": 0.8285
+   },
+   "lr": 0.001722,
+   "epoch_s": 9.88
+  },
+  {
+   "epoch": 8,
+   "train_loss": 0.7498,
+   "val_miou": 0.8569,
+   "val_pixel_accuracy": 0.9457,
+   "val_per_class_iou": {
+    "floor": 0.9695,
+    "wall": 0.635,
+    "ceiling": 0.9531,
+    "shelf": 0.8558,
+    "pallet": 0.798,
+    "carton": 0.8833,
+    "other": 0.9036
+   },
+   "lr": 0.001642,
+   "epoch_s": 10.02
+  },
+  {
+   "epoch": 9,
+   "train_loss": 0.6697,
+   "val_miou": 0.8699,
+   "val_pixel_accuracy": 0.9512,
+   "val_per_class_iou": {
+    "floor": 0.9751,
+    "wall": 0.6816,
+    "ceiling": 0.9646,
+    "shelf": 0.8824,
+    "pallet": 0.8026,
+    "carton": 0.8823,
+    "other": 0.9005
+   },
+   "lr": 0.001555,
+   "epoch_s": 10.05
+  },
+  {
+   "epoch": 10,
+   "train_loss": 0.616,
+   "val_miou": 0.8876,
+   "val_pixel_accuracy": 0.9565,
+   "val_per_class_iou": {
+    "floor": 0.9729,
+    "wall": 0.7377,
+    "ceiling": 0.9632,
+    "shelf": 0.8849,
+    "pallet": 0.838,
+    "carton": 0.8978,
+    "other": 0.9185
+   },
+   "lr": 0.001462,
+   "epoch_s": 10.13
+  },
+  {
+   "epoch": 11,
+   "train_loss": 0.565,
+   "val_miou": 0.8931,
+   "val_pixel_accuracy": 0.9601,
+   "val_per_class_iou": {
+    "floor": 0.9759,
+    "wall": 0.7351,
+    "ceiling": 0.9649,
+    "shelf": 0.8976,
+    "pallet": 0.8474,
+    "carton": 0.9101,
+    "other": 0.921
+   },
+   "lr": 0.001364,
+   "epoch_s": 10.07
+  },
+  {
+   "epoch": 12,
+   "train_loss": 0.5264,
+   "val_miou": 0.8987,
+   "val_pixel_accuracy": 0.9628,
+   "val_per_class_iou": {
+    "floor": 0.98,
+    "wall": 0.7534,
+    "ceiling": 0.9629,
+    "shelf": 0.9064,
+    "pallet": 0.8546,
+    "carton": 0.9174,
+    "other": 0.9165
+   },
+   "lr": 0.001261,
+   "epoch_s": 10.19
+  },
+  {
+   "epoch": 13,
+   "train_loss": 0.4994,
+   "val_miou": 0.8968,
+   "val_pixel_accuracy": 0.9609,
+   "val_per_class_iou": {
+    "floor": 0.976,
+    "wall": 0.7545,
+    "ceiling": 0.9699,
+    "shelf": 0.8971,
+    "pallet": 0.8429,
+    "carton": 0.9026,
+    "other": 0.9345
+   },
+   "lr": 0.001156,
+   "epoch_s": 9.86
+  },
+  {
+   "epoch": 14,
+   "train_loss": 0.4767,
+   "val_miou": 0.8987,
+   "val_pixel_accuracy": 0.9627,
+   "val_per_class_iou": {
+    "floor": 0.98,
+    "wall": 0.7333,
+    "ceiling": 0.968,
+    "shelf": 0.9088,
+    "pallet": 0.8706,
+    "carton": 0.9074,
+    "other": 0.9226
+   },
+   "lr": 0.00105,
+   "epoch_s": 9.97
+  },
+  {
+   "epoch": 15,
+   "train_loss": 0.4627,
+   "val_miou": 0.9057,
+   "val_pixel_accuracy": 0.9664,
+   "val_per_class_iou": {
+    "floor": 0.9783,
+    "wall": 0.7723,
+    "ceiling": 0.9701,
+    "shelf": 0.917,
+    "pallet": 0.8564,
+    "carton": 0.926,
+    "other": 0.9201
+   },
+   "lr": 0.000944,
+   "epoch_s": 9.96
+  },
+  {
+   "epoch": 16,
+   "train_loss": 0.4465,
+   "val_miou": 0.9139,
+   "val_pixel_accuracy": 0.9672,
+   "val_per_class_iou": {
+    "floor": 0.9832,
+    "wall": 0.774,
+    "ceiling": 0.9722,
+    "shelf": 0.9171,
+    "pallet": 0.896,
+    "carton": 0.9192,
+    "other": 0.9355
+   },
+   "lr": 0.000839,
+   "epoch_s": 10.04
+  },
+  {
+   "epoch": 17,
+   "train_loss": 0.4355,
+   "val_miou": 0.9185,
+   "val_pixel_accuracy": 0.9708,
+   "val_per_class_iou": {
+    "floor": 0.9832,
+    "wall": 0.7908,
+    "ceiling": 0.974,
+    "shelf": 0.9287,
+    "pallet": 0.8883,
+    "carton": 0.9323,
+    "other": 0.9318
+   },
+   "lr": 0.000736,
+   "epoch_s": 9.97
+  },
+  {
+   "epoch": 18,
+   "train_loss": 0.4272,
+   "val_miou": 0.9238,
+   "val_pixel_accuracy": 0.9717,
+   "val_per_class_iou": {
+    "floor": 0.9828,
+    "wall": 0.8142,
+    "ceiling": 0.9742,
+    "shelf": 0.927,
+    "pallet": 0.897,
+    "carton": 0.9343,
+    "other": 0.937
+   },
+   "lr": 0.000638,
+   "epoch_s": 9.96
+  },
+  {
+   "epoch": 19,
+   "train_loss": 0.4196,
+   "val_miou": 0.9169,
+   "val_pixel_accuracy": 0.9686,
+   "val_per_class_iou": {
+    "floor": 0.9788,
+    "wall": 0.7797,
+    "ceiling": 0.9762,
+    "shelf": 0.9192,
+    "pallet": 0.899,
+    "carton": 0.9253,
+    "other": 0.9402
+   },
+   "lr": 0.000545,
+   "epoch_s": 9.88
+  },
+  {
+   "epoch": 20,
+   "train_loss": 0.4154,
+   "val_miou": 0.922,
+   "val_pixel_accuracy": 0.9719,
+   "val_per_class_iou": {
+    "floor": 0.9815,
+    "wall": 0.811,
+    "ceiling": 0.975,
+    "shelf": 0.9292,
+    "pallet": 0.8815,
+    "carton": 0.9352,
+    "other": 0.9408
+   },
+   "lr": 0.000458,
+   "epoch_s": 9.77
+  },
+  {
+   "epoch": 21,
+   "train_loss": 0.4092,
+   "val_miou": 0.9246,
+   "val_pixel_accuracy": 0.9723,
+   "val_per_class_iou": {
+    "floor": 0.9849,
+    "wall": 0.8068,
+    "ceiling": 0.9763,
+    "shelf": 0.9274,
+    "pallet": 0.9033,
+    "carton": 0.9352,
+    "other": 0.9386
+   },
+   "lr": 0.000378,
+   "epoch_s": 10.07
+  },
+  {
+   "epoch": 22,
+   "train_loss": 0.4053,
+   "val_miou": 0.9278,
+   "val_pixel_accuracy": 0.9729,
+   "val_per_class_iou": {
+    "floor": 0.9843,
+    "wall": 0.8242,
+    "ceiling": 0.9727,
+    "shelf": 0.9304,
+    "pallet": 0.9068,
+    "carton": 0.9368,
+    "other": 0.9395
+   },
+   "lr": 0.000307,
+   "epoch_s": 10.01
+  },
+  {
+   "epoch": 23,
+   "train_loss": 0.4001,
+   "val_miou": 0.9219,
+   "val_pixel_accuracy": 0.9722,
+   "val_per_class_iou": {
+    "floor": 0.9813,
+    "wall": 0.8058,
+    "ceiling": 0.9776,
+    "shelf": 0.9301,
+    "pallet": 0.882,
+    "carton": 0.9361,
+    "other": 0.9407
+   },
+   "lr": 0.000246,
+   "epoch_s": 9.93
+  },
+  {
+   "epoch": 24,
+   "train_loss": 0.399,
+   "val_miou": 0.9283,
+   "val_pixel_accuracy": 0.9735,
+   "val_per_class_iou": {
+    "floor": 0.9842,
+    "wall": 0.8206,
+    "ceiling": 0.9779,
+    "shelf": 0.9301,
+    "pallet": 0.905,
+    "carton": 0.9374,
+    "other": 0.9431
+   },
+   "lr": 0.000194,
+   "epoch_s": 9.93
+  },
+  {
+   "epoch": 25,
+   "train_loss": 0.3964,
+   "val_miou": 0.9253,
+   "val_pixel_accuracy": 0.9733,
+   "val_per_class_iou": {
+    "floor": 0.9829,
+    "wall": 0.8166,
+    "ceiling": 0.9761,
+    "shelf": 0.9321,
+    "pallet": 0.8874,
+    "carton": 0.9385,
+    "other": 0.9434
+   },
+   "lr": 0.000153,
+   "epoch_s": 9.87
+  },
+  {
+   "epoch": 26,
+   "train_loss": 0.3952,
+   "val_miou": 0.9283,
+   "val_pixel_accuracy": 0.9741,
+   "val_per_class_iou": {
+    "floor": 0.9839,
+    "wall": 0.8226,
+    "ceiling": 0.9773,
+    "shelf": 0.9328,
+    "pallet": 0.8978,
+    "carton": 0.9409,
+    "other": 0.9428
+   },
+   "lr": 0.000124,
+   "epoch_s": 9.93
+  },
+  {
+   "epoch": 27,
+   "train_loss": 0.3946,
+   "val_miou": 0.9277,
+   "val_pixel_accuracy": 0.9737,
+   "val_per_class_iou": {
+    "floor": 0.984,
+    "wall": 0.8173,
+    "ceiling": 0.9778,
+    "shelf": 0.9323,
+    "pallet": 0.9008,
+    "carton": 0.9388,
+    "other": 0.9433
+   },
+   "lr": 0.000106,
+   "epoch_s": 10.03
+  },
+  {
+   "epoch": 28,
+   "train_loss": 0.3914,
+   "val_miou": 0.9318,
+   "val_pixel_accuracy": 0.9752,
+   "val_per_class_iou": {
+    "floor": 0.9845,
+    "wall": 0.833,
+    "ceiling": 0.9784,
+    "shelf": 0.935,
+    "pallet": 0.9021,
+    "carton": 0.9425,
+    "other": 0.947
+   },
+   "lr": 0.0001,
+   "epoch_s": 10.08
+  }
+ ],
+ "dataset_task38_validation": {
+  "dataset": "D:\\视觉仓储\\xunjing\\slam-research\\isaac_semantic\\data_rl",
+  "validated_utc": "2026-12-28T15:41:57.174033+00:00",
+  "checks": {
+   "inventory": {
+    "passed": true,
+    "detail": {
+     "counts": {
+      "images": 100,
+      "sem_png": 100,
+      "sem_npy": 100,
+      "inst_png": 100,
+      "inst_npy": 100
+     },
+     "boxes2d_frames": 100,
+     "boxes3d_instances": 131,
+     "instance_map_total": 131
+    }
+   },
+   "mask_values_and_coverage": {
+    "passed": true,
+    "detail": {
+     "total_pixels": 30720000,
+     "labeled_pixels": 30676481,
+     "unlabeled_pixels": 43519,
+     "labeled_fraction": 0.9985833658854166,
+     "class_pixels": {
+      "floor": 6934837,
+      "wall": 1263431,
+      "ceiling": 5941969,
+      "shelf": 6315232,
+      "pallet": 422535,
+      "carton": 7571957,
+      "other": 2226520
+     },
+     "class_fractions_of_labeled": {
+      "floor": 0.22606364139354837,
+      "wall": 0.04118565620352608,
+      "ceiling": 0.1936978690613177,
+      "shelf": 0.20586559455760262,
+      "pallet": 0.013773907117964411,
+      "carton": 0.24683264680847847,
+      "other": 0.07258068485756237
+     }
+    }
+   },
+   "semantic_instance_consistent": {
+    "passed": true,
+    "detail": {
+     "class_mismatch_pixels": 0,
+     "valid_instance_vs_semantic_invalid_pixels": 0
+    }
+   },
+   "boxes2d_match_masks": {
+    "passed": true,
+    "detail": {
+     "boxes_checked": 9567,
+     "boxes_expected": 9567,
+     "errors": [],
+     "min_pixels": 16
+    }
+   },
+   "boxes3d_contain_masked_gt_depth_points": {
+    "passed": true,
+    "detail": {
+     "points_checked": 1916077,
+     "inside_aabb_plus_2cm": 1916077,
+     "fraction": 1.0,
+     "outside_points": 0,
+     "max_outside_distance_m": 0.0,
+     "note": "mask pixels (stride 4) back-projected with P0 GT z-depth + camera_poses.csv + K (cx=320,cy=240); checked against boxes3d world AABBs (+2cm tolerance)"
+    }
+   },
+   "split_disjoint_and_complete": {
+    "passed": true,
+    "detail": {
+     "counts": {
+      "train": 70,
+      "val": 15,
+      "test": 15
+     },
+     "policy": "chronological by camera frame index (0..99); disjoint frames; same scene/continuous trajectory -> SMALL-DATA split, not cross-scene generalisation",
+     "overlaps": 0
+    }
+   },
+   "boundary_alignment_with_depth_and_rgb": {
+    "passed": true,
+    "detail": {
+     "depth_discontinuity_gt2cm_at_instance_boundary_exact": 0.5196923459671534,
+     "depth_discontinuity_gt2cm_at_instance_boundary_dilated1px": 0.7053637133555449,
+     "rgb_sobel_grad_at_semantic_boundary": 140.01289901733398,
+     "rgb_sobel_grad_image_mean": 36.411024475097655,
+     "ratio": 3.845343574803616,
+     "frames_sampled": 20,
+     "note": "RGB/depth alignment diagnostic; geometry-fallback masks are constructed from depth/AABB so exact-boundary depth discontinuity is expected high; RGB gradient ratio is independent (RGB not used in mask construction)."
+    }
+   },
+   "images_match_p0_or_near": {
+    "passed": true,
+    "detail": {
+     "mean_abs_diff_sampled_frames": 0.0,
+     "max": 0.0,
+     "identical": true,
+     "mask_source": "rtx_semantic_instance_annotators",
+     "note": "geometry fallback copies P0 original RGB; RL annotator re-renders RGB at same poses (~1/255 diff)"
+    }
+   },
+   "labels_instance_stats_consistent": {
+    "passed": true,
+    "detail": {
+     "classes": [
+      "floor",
+      "wall",
+      "ceiling",
+      "shelf",
+      "pallet",
+      "carton",
+      "other"
+     ],
+     "instances": 131,
+     "visible": 107,
+     "stats_unlabeled": 43519,
+     "actual_unlabeled": 43519
+    }
+   }
+  },
+  "errors": [],
+  "overall_passed": true,
+  "critical_checks": [
+   "inventory",
+   "mask_values_and_coverage",
+   "semantic_instance_consistent",
+   "boxes2d_match_masks",
+   "boxes3d_contain_masked_gt_depth_points",
+   "split_disjoint_and_complete",
+   "labels_instance_stats_consistent",
+   "images_match_p0_or_near"
+  ],
+  "failed_checks": [],
+  "total_wall_s": 10.88
+ },
+ "task38_stats": {
+  "schema": "xj-sim/warehouse_semantic_stats/1.0",
+  "dataset": "isaac_p0_warehouse_semantic_cam0_v1",
+  "mask_source": "rtx_semantic_instance_annotators",
+  "annotation_note": "Real Isaac Sim 6.2 RTX Replicator annotators (semantic_segmentation + instance_segmentation, colorize=False) on P0 scene.usda with P0 GT poses; 7 class labels authored on all 463 Cube prims via OpenUSD SemanticsLabelsAPI. RGB re-rendered same pass (~1/160255 vs P0 RGB; raw rgb_audit); P0 GT depth audit 0.000m. Instance pass gaps (0.473% px) filled from geometry fallback in finalize_rl.py.",
+  "instance_gap_fill": {
+   "gap_pixels": 145278,
+   "gap_fraction_of_all_pixels": 0.0047291015625,
+   "frames_with_gap": 76,
+   "first_frame_with_gap": 24,
+   "by_rl_semantic_class": {
+    "floor": 488,
+    "shelf": 116277,
+    "carton": 1511,
+    "other": 27002
+   },
+   "fallback_class_equals_rl_semantic_on_gap_px": true,
+   "semantic_instance_mismatch_after_fill_px": 0,
+   "note": "RL instance_segmentation idToLabels covered 346/463 prim ids; in 76/100 frames from frame 24 on some shelf-bay/light-panel/carton/pallet pixels came back as BACKGROUND/UNLABELLED in the instance pass although semantic labels were valid. Filled from geometry fallback; fill pixels verified class==RL semantic; zero semantic/instance mismatch after fill."
+  },
+  "frames": 100,
+  "cam": "cam0 (left, +Y)",
+  "image_size_wh": [
+   640,
+   480
+  ],
+  "rgb": "P0 original cam0 RGB (images/cam0 == isaac_sim/out/warehouse_smoke_01/cam0)",
+  "classes": [
+   {
+    "id": 0,
+    "name": "floor",
+    "zh": "地面",
+    "color": "#8C7B6B",
+    "pixels_total": 6934837,
+    "pixel_fraction_of_labeled": 0.22606364139354837,
+    "pixel_fraction_of_all_pixels": 0.22574339192708334,
+    "mean_pixels_per_frame": 69348.37,
+    "instances_total": 1,
+    "instances_visible": 1,
+    "boxes2d_ge16px": 100
+   },
+   {
+    "id": 1,
+    "name": "wall",
+    "zh": "墙",
+    "color": "#5B7DB1",
+    "pixels_total": 1263431,
+    "pixel_fraction_of_labeled": 0.04118565620352608,
+    "pixel_fraction_of_all_pixels": 0.04112731119791667,
+    "mean_pixels_per_frame": 12634.31,
+    "instances_total": 4,
+    "instances_visible": 3,
+    "boxes2d_ge16px": 300
+   },
+   {
+    "id": 2,
+    "name": "ceiling",
+    "zh": "天花板",
+    "color": "#B8C4D0",
+    "pixels_total": 5941969,
+    "pixel_fraction_of_labeled": 0.1936978690613177,
+    "pixel_fraction_of_all_pixels": 0.19342347005208332,
+    "mean_pixels_per_frame": 59419.69,
+    "instances_total": 1,
+    "instances_visible": 1,
+    "boxes2d_ge16px": 100
+   },
+   {
+    "id": 3,
+    "name": "shelf",
+    "zh": "货架",
+    "color": "#E08A2E",
+    "pixels_total": 6315232,
+    "pixel_fraction_of_labeled": 0.20586559455760262,
+    "pixel_fraction_of_all_pixels": 0.20557395833333333,
+    "mean_pixels_per_frame": 63152.32,
+    "instances_total": 12,
+    "instances_visible": 11,
+    "boxes2d_ge16px": 1021
+   },
+   {
+    "id": 4,
+    "name": "pallet",
+    "zh": "托盘",
+    "color": "#9C6B3C",
+    "pixels_total": 422535,
+    "pixel_fraction_of_labeled": 0.013773907117964411,
+    "pixel_fraction_of_all_pixels": 0.01375439453125,
+    "mean_pixels_per_frame": 4225.35,
+    "instances_total": 5,
+    "instances_visible": 5,
+    "boxes2d_ge16px": 431
+   },
+   {
+    "id": 5,
+    "name": "carton",
+    "zh": "纸箱",
+    "color": "#F2D16B",
+    "pixels_total": 7571957,
+    "pixel_fraction_of_labeled": 0.24683264680847847,
+    "pixel_fraction_of_all_pixels": 0.24648297526041665,
+    "mean_pixels_per_frame": 75719.57,
+    "instances_total": 96,
+    "instances_visible": 79,
+    "boxes2d_ge16px": 6965
+   },
+   {
+    "id": 6,
+    "name": "other",
+    "zh": "其他",
+    "color": "#A78BFA",
+    "pixels_total": 2226520,
+    "pixel_fraction_of_labeled": 0.07258068485756237,
+    "pixel_fraction_of_all_pixels": 0.07247786458333333,
+    "mean_pixels_per_frame": 22265.2,
+    "instances_total": 12,
+    "instances_visible": 7,
+    "boxes2d_ge16px": 650
+   }
+  ],
+  "coverage": {
+   "total_pixels": 30720000,
+   "labeled_pixels": 30676481,
+   "unlabeled_pixels": 43519,
+   "labeled_fraction": 0.9985833658854166,
+   "unlabeled_fraction": 0.0014166341145833334,
+   "unlabeled_per_frame_min_max": [
+    396,
+    470
+   ],
+   "semantic_vs_instance_class_pixel_diff_max_abs": 0,
+   "semantic_vs_instance_mismatch_pixels": 0,
+   "semantic_vs_instance_mismatch_fraction": 0.0,
+   "note": "unlabeled = P0 GT depth invalid (+inf bright band, 396-470 px/frame) -> semantic 255 / instance 0. No inpainting."
+  },
+  "instances": {
+   "total": 131,
+   "visible": 107,
+   "never_visible": 24,
+   "visible_per_frame_min_median_max": [
+    87,
+    96.5,
+    106
+   ],
+   "never_visible_uids": [
+    "wall_front",
+    "shelf_r_bay0",
+    "carton_pallet_3_0_1",
+    "carton_pallet_3_1_1",
+    "carton_rack_l_0_0_0",
+    "carton_rack_l_0_1_0",
+    "carton_rack_l_0_1_1",
+    "carton_rack_l_0_2_0",
+    "carton_rack_l_0_2_1",
+    "carton_rack_l_0_3_0",
+    "carton_rack_l_1_3_0",
+    "carton_rack_r_0_0_0",
+    "carton_rack_r_0_0_1",
+    "carton_rack_r_0_1_0",
+    "carton_rack_r_0_2_0",
+    "carton_rack_r_0_2_1",
+    "carton_rack_r_0_3_0",
+    "carton_rack_r_0_3_1",
+    "carton_rack_r_1_0_0",
+    "light_panel_0",
+    "light_panel_1",
+    "light_panel_5",
+    "robot_rig",
+    "start_banner"
+   ],
+   "instance_pixel_coverage_fraction": 1.0
+  },
+  "boxes2d": {
+   "min_pixels": 16,
+   "total": 9567,
+   "per_class": {
+    "floor": 100,
+    "wall": 300,
+    "ceiling": 100,
+    "shelf": 1021,
+    "pallet": 431,
+    "carton": 6965,
+    "other": 650
+   },
+   "mean_per_frame": 95.67,
+   "tiny_instances_dropped": 19
+  },
+  "boxes3d": {
+   "format": "axis_aligned_aabb_world_metres",
+   "instances": 131,
+   "instances_with_aabb": 130
+  },
+  "split": {
+   "policy": "chronological by camera frame index (0..99); disjoint frames; same scene/continuous trajectory -> SMALL-DATA split, not cross-scene generalisation",
+   "counts": {
+    "train": 70,
+    "val": 15,
+    "test": 15
+   },
+   "per_split": {
+    "train": {
+     "frames": 70,
+     "pixels_total": 21504000,
+     "labeled_pixels": 21474547,
+     "class_pixel_fractions_of_labeled": {
+      "floor": 0.22504307075720853,
+      "wall": 0.04179240661048636,
+      "ceiling": 0.1986911295497875,
+      "shelf": 0.1971953121991351,
+      "pallet": 0.012224425502433182,
+      "carton": 0.2573547185884759,
+      "other": 0.06769893679247344
+     },
+     "boxes2d": 6954
+    },
+    "val": {
+     "frames": 15,
+     "pixels_total": 4608000,
+     "labeled_pixels": 4600984,
+     "class_pixel_fractions_of_labeled": {
+      "floor": 0.22994385548830423,
+      "wall": 0.03990146455627753,
+      "ceiling": 0.18296955607756948,
+      "shelf": 0.22491123637900068,
+      "pallet": 0.017008970255058483,
+      "carton": 0.22230331598631944,
+      "other": 0.08296160125747014
+     },
+     "boxes2d": 1308
+    },
+    "test": {
+     "frames": 15,
+     "pixels_total": 4608000,
+     "labeled_pixels": 4600950,
+     "class_pixel_fractions_of_labeled": {
+      "floor": 0.22694682619893716,
+      "wall": 0.039637900868298936,
+      "ceiling": 0.18112063812908205,
+      "shelf": 0.22728762538171465,
+      "pallet": 0.017770895141220835,
+      "carton": 0.2222512741933731,
+      "other": 0.08498484008737325
+     },
+     "boxes2d": 1305
+    }
+   }
+  },
+  "mask_depth_alignment": {
+   "depth_audit": {
+    "mean_abs_diff_m_max_over_frames": 1.0994803990041475e-05,
+    "median_abs_diff_m_max_over_frames": 9.5367431640625e-07,
+    "p95_abs_diff_m_max_over_frames": 3.337860107421875e-06,
+    "valid_px_this_pass_min": 306730,
+    "valid_px_p0_gt_min": 306730
+   },
+   "rgb_vs_p0": {
+    "min": 0.8781857638888889,
+    "mean": 1.2269103732638889,
+    "max": 1.8072894965277777
+   }
+  },
+  "top10_visible_instances_by_pixels": [
+   {
+    "instance_id": 1,
+    "uid": "floor",
+    "class_name": "floor",
+    "total_pixels": 6934837,
+    "n_visible_frames": 100
+   },
+   {
+    "instance_id": 6,
+    "uid": "ceiling",
+    "class_name": "ceiling",
+    "total_pixels": 5941969,
+    "n_visible_frames": 100
+   },
+   {
+    "instance_id": 9,
+    "uid": "shelf_l_bay2",
+    "class_name": "shelf",
+    "total_pixels": 1447956,
+    "n_visible_frames": 100
+   },
+   {
+    "instance_id": 15,
+    "uid": "shelf_r_bay2",
+    "class_name": "shelf",
+    "total_pixels": 1298055,
+    "n_visible_frames": 100
+   },
+   {
+    "instance_id": 120,
+    "uid": "end_door",
+    "class_name": "other",
+    "total_pixels": 1211493,
+    "n_visible_frames": 100
+   },
+   {
+    "instance_id": 8,
+    "uid": "shelf_l_bay1",
+    "class_name": "shelf",
+    "total_pixels": 1067171,
+    "n_visible_frames": 100
+   },
+   {
+    "instance_id": 14,
+    "uid": "shelf_r_bay1",
+    "class_name": "shelf",
+    "total_pixels": 785583,
+    "n_visible_frames": 100
+   },
+   {
+    "instance_id": 26,
+    "uid": "carton_pallet_0_1_0",
+    "class_name": "carton",
+    "total_pixels": 756755,
+    "n_visible_frames": 58
+   },
+   {
+    "instance_id": 2,
+    "uid": "wall_back",
+    "class_name": "wall",
+    "total_pixels": 737204,
+    "n_visible_frames": 100
+   },
+   {
+    "instance_id": 128,
+    "uid": "sign_0",
+    "class_name": "other",
+    "total_pixels": 598647,
+    "n_visible_frames": 100
+   }
+  ]
+ },
+ "limitations": [
+  "Small synthetic single-scene dataset (Isaac Sim P0, one straight aisle, 100 frames); temporal split 70/15/15 -> near-domain held-out frames, optimistic vs real warehouse.",
+  "Metrics are pixel semantic segmentation (mIoU over classes present in GT); no instance mAP for this segmentation model (see zeroshot baseline / derived instance note).",
+  "No GT depth/labels from real warehouse; masks are synthetic GT from task-38 (isaac_semantic).",
+  "100-frame single synthetic scene (Isaac P0 straight aisle) with temporal 70/15/15 split: held-out frames are later, visually near-identical views -> mIoU 0.94 is optimistic and NOT evidence of real-warehouse generalization.",
+  "Labels = Isaac RTX RL semantic annotator (semantic pure RL; instance 0.473% geometric gap-fill, not used by semantic training); not human/sensor annotations; independent geometric fallback agrees 99.986% with data_rl.",
+  "Only 7 classes (floor/wall/ceiling stuff; shelf/pallet/carton/other); other is heterogeneous; wall IoU lowest 0.847; thin shelf beams/small cartons/edges are main errors.",
+  "No instance head / YOLO-seg trained; derived connected-component instance mAP50 0.422 is supplementary only (carton 0.083, shelf 0.20 due merging). No detection mAP claim for the seg model.",
+  "No augmentation dataset, no cam1, no cross-scene/cross-layout test, single seed, no TTA/hyperparameter search/quantization/NCNN/TFLite/JNI/Android device test. Host OpenCV 4.10 C++ verified only; host numbers are WSL2 2-vCPU, not phone FPS.",
+  "Earlier base24/384x288 training attempt OOM-aborted after ~8 epochs under machine memory pressure (not used); final base16/320x240 28-epoch run completed; per-epoch best.pt checkpointing added.",
+  "License: from-scratch project weights; training data synthetic Isaac Sim per task-38; no external pretrained weights; PyTorch/torchvision BSD-3 toolchain, OpenCV Apache-2.0 runtime. Synthetic labels; do not claim real warehouse accuracy."
+ ],
+ "artifacts": {
+  "models/warehouse_unet_small.onnx": {
+   "path": "models/warehouse_unet_small.onnx",
+   "bytes": 4832612,
+   "sha256": "cad73939371e73e75a7b70f6e7b8e6f0856d0efe75d8825487a45ccfbb93fa89"
+  },
+  "models/warehouse_unet_small_meta.json": {
+   "path": "models/warehouse_unet_small_meta.json",
+   "bytes": 1949,
+   "sha256": "a4203926bd82dd1430352c3b33bc1d1f844e43e8945599494a270e455f053fab"
+  },
+  "models/warehouse_unet_small_labels.json": {
+   "path": "models/warehouse_unet_small_labels.json",
+   "bytes": 1142,
+   "sha256": "775957a73e5496f76550ea404533c06d3e17a37671a48a6ea945a0cee0ac60d4"
+  },
+  "models/warehouse_unet_small.pt": {
+   "path": "models/warehouse_unet_small.pt",
+   "bytes": 4865939,
+   "sha256": "5820c8707898b46b2862277c50f522077a67c3663222ca7ebb8e017ea539cc55"
+  },
+  "models/warehouse_unet_small_geomfallback.onnx": {
+   "path": "models/warehouse_unet_small_geomfallback.onnx",
+   "bytes": 4832612,
+   "sha256": "2ac0eb3e8e8dc36a04dd29d46348dad7a0bf16ce435a3f6e26238dee5ebbb4cd"
+  },
+  "models/warehouse_unet_small_geomfallback.pt": {
+   "path": "models/warehouse_unet_small_geomfallback.pt",
+   "bytes": 4859679,
+   "sha256": "be99ea3ae1a93827fb7a70483af8d24708fd343951d00380130ecfd90f155e97"
+  },
+  "README.md": {
+   "path": "README.md",
+   "bytes": 16914,
+   "sha256": "8775da328436c0969576a9f1d3cbabb57170c88742315deeebde0cdea4c459e3"
+  },
+  "REPORT.md": {
+   "path": "REPORT.md",
+   "bytes": 21205,
+   "sha256": "3c81eebc343bf50da97fd8e204acfa89f311ef8b91aaf4b70f85e9b243a2a2df"
+  },
+  "INTEGRATION.md": {
+   "path": "INTEGRATION.md",
+   "bytes": 12160,
+   "sha256": "56fc548242c17e5d9ddb32b80a30b5a89db1f1cde01ce8a58cc75490bcc7983b"
+  },
+  "src/models.py": {
+   "path": "src/models.py",
+   "bytes": 4883,
+   "sha256": "43206e724d11df1014306033b3301e6c7e96aa7b80b0e4269b204107cc06bb75"
+  },
+  "src/dataset.py": {
+   "path": "src/dataset.py",
+   "bytes": 7071,
+   "sha256": "59996cea5c3e4ccd15a805798db276f412db5bdb568566a48208e5b901044a79"
+  },
+  "src/seg_onnx_cli.cpp": {
+   "path": "src/seg_onnx_cli.cpp",
+   "bytes": 9809,
+   "sha256": "9b7a8336e8dd29454bbc7f9548e9eaef58db1f72764364abb2e5aba88e9cf90b"
+  },
+  "scripts/train_seg.py": {
+   "path": "scripts/train_seg.py",
+   "bytes": 16562,
+   "sha256": "d8669fa64afe0c72529a825828f46ebbf2683c5ffffda4e78c8eea8cbc8978b5"
+  },
+  "scripts/eval_ckpt.py": {
+   "path": "scripts/eval_ckpt.py",
+   "bytes": 6271,
+   "sha256": "b2d071871fd5b409b928ac0d194a20e628a593e574ad83356578a64424641d0e"
+  },
+  "scripts/export_onnx.py": {
+   "path": "scripts/export_onnx.py",
+   "bytes": 7948,
+   "sha256": "8699e74e8cf88ae2bcb8d031e72e71eac65378e49d9f14e9063de693e9c1e704"
+  },
+  "scripts/visualize_results.py": {
+   "path": "scripts/visualize_results.py",
+   "bytes": 6309,
+   "sha256": "7c3bbbbf95996fb413a328de3d8d8e9aab6738794773ed27f1538019f15813f9"
+  },
+  "scripts/evaluate_zeroshot.py": {
+   "path": "scripts/evaluate_zeroshot.py",
+   "bytes": 8585,
+   "sha256": "6c47dccd8b3500401e7331a46bce3b9b4129e38a0cab4522ec7b27af8187c16d"
+  },
+  "scripts/derived_instance_eval.py": {
+   "path": "scripts/derived_instance_eval.py",
+   "bytes": 7233,
+   "sha256": "fc669fa334b2921a08ef0d9b53ce92c6d594f5eca1258faaf77bfecd940d9208"
+  },
+  "scripts/cpp_eval_compare.py": {
+   "path": "scripts/cpp_eval_compare.py",
+   "bytes": 3420,
+   "sha256": "894332da053270571aaf1074c42a305c48fa6b009a2bc14de749863eb571ebc2"
+  },
+  "scripts/make_fallback_masks.py": {
+   "path": "scripts/make_fallback_masks.py",
+   "bytes": 13600,
+   "sha256": "e1179b2190f5da9c64c9603df8eb055f7f9fb3727fcaa5d0382859af279804a0"
+  },
+  "scripts/assemble_benchmark.py": {
+   "path": "scripts/assemble_benchmark.py",
+   "bytes": 17796,
+   "sha256": "91294fa26f16e6f7a034c21e3cc5926bcc4447424b11b852cf98c4f018b22b0b"
+  },
+  "results/unet_small_rl/metrics.json": {
+   "path": "results/unet_small_rl/metrics.json",
+   "bytes": 11281,
+   "sha256": "add77243d11a60ea35261a9e21fbff4317618fa21708319e3639728b876263c7"
+  },
+  "results/unet_small_rl/history.json": {
+   "path": "results/unet_small_rl/history.json",
+   "bytes": 10514,
+   "sha256": "3593e556d2636bc213061d054d0237f66ef63d1a2e9a507fcbda04531295baa3"
+  },
+  "results/unet_small_rl/best.pt": {
+   "path": "results/unet_small_rl/best.pt",
+   "bytes": 4865939,
+   "sha256": "5820c8707898b46b2862277c50f522077a67c3663222ca7ebb8e017ea539cc55"
+  },
+  "results/unet_small_rl/test_predictions.npz": {
+   "path": "results/unet_small_rl/test_predictions.npz",
+   "bytes": 6612590,
+   "sha256": "32976e466e8eb122f2d188bb367847c653509ab508860644f39f020160bd36d3"
+  },
+  "results/unet_small_rl/figures/contact_sheet.jpg": {
+   "path": "results/unet_small_rl/figures/contact_sheet.jpg",
+   "bytes": 1472368,
+   "sha256": "272dbf410b36f949dceffe9ec243752ebefa9f6e8db9f139de1c9d150a25ea2d"
+  },
+  "results/unet_small_rl/figures/confusion_matrix.png": {
+   "path": "results/unet_small_rl/figures/confusion_matrix.png",
+   "bytes": 42965,
+   "sha256": "334f16596a19f93cc089be12c35c7ad1a916fedc341b48acbd9108b2404db23d"
+  },
+  "results/unet_small_rl/figures/per_class_iou.png": {
+   "path": "results/unet_small_rl/figures/per_class_iou.png",
+   "bytes": 30781,
+   "sha256": "9af2f4b5fcc441d0b47b3c631c0f429f810dbff815aece1523faab6a4b37e7a5"
+  },
+  "results/unet_small_rl/figures/training_curve.png": {
+   "path": "results/unet_small_rl/figures/training_curve.png",
+   "bytes": 49123,
+   "sha256": "d70043af01dbe65e76dc50c96eb697e586fbfe5c31f7d456fefa23f6f8711aad"
+  },
+  "results/unet_small/metrics.json": {
+   "path": "results/unet_small/metrics.json",
+   "bytes": 11273,
+   "sha256": "832a9491f4e1d7916e9a17067fddf7a57d55eb32e772b177208ff52cc7fa1a5c"
+  },
+  "results/unet_small/figures/contact_sheet.jpg": {
+   "path": "results/unet_small/figures/contact_sheet.jpg",
+   "bytes": 1471905,
+   "sha256": "b7b62b30893a3cffe487a663f09b7d205a95bc26b32c83ecb7cc35738b45e864"
+  },
+  "results/zeroshot/metrics.json": {
+   "path": "results/zeroshot/metrics.json",
+   "bytes": 4456,
+   "sha256": "c7d3c008283830172b2800573b3b8297d9834b40e45835052669710804854576"
+  },
+  "results/zeroshot/contact_sheet.jpg": {
+   "path": "results/zeroshot/contact_sheet.jpg",
+   "bytes": 459830,
+   "sha256": "481efca6d0e3de69966582e1f4eee34ea24c24837dd94c448118e4a452a04db1"
+  },
+  "results/zeroshot/det_oiv7416.json": {
+   "path": "results/zeroshot/det_oiv7416.json",
+   "bytes": 22852,
+   "sha256": "da6549ad75086fb113b5055a19574b9d787889cb29a7d9ccdd6a8103d52e7e42"
+  },
+  "results/zeroshot/det_coco320.json": {
+   "path": "results/zeroshot/det_coco320.json",
+   "bytes": 5723,
+   "sha256": "b5df2ff3ab76b41203008f06c1ce7cc5b19576afa39d00dcf73ba00ce4c39268"
+  },
+  "results/instance_metrics.json": {
+   "path": "results/instance_metrics.json",
+   "bytes": 2039,
+   "sha256": "1c10ef0d828f792c699bb70889a02f4b7dd4d9fe72e23ed65e2683da6d9888fa"
+  },
+  "results/instance_metrics_fallback.json": {
+   "path": "results/instance_metrics_fallback.json",
+   "bytes": 2034,
+   "sha256": "fbbb4bbcdb134ecfd1612e76597746d486a186423ef23b6756ffc4ec8899e3f9"
+  },
+  "results/cpp_eval.json": {
+   "path": "results/cpp_eval.json",
+   "bytes": 2094,
+   "sha256": "e3cd539182972d429e78939a537202c7b4e318127a6f7f0423bc2c82855c5037"
+  },
+  "results/cpp_eval_fallback.json": {
+   "path": "results/cpp_eval_fallback.json",
+   "bytes": 2100,
+   "sha256": "e34cb95c65cfe4fa7c865cc08204fb5a2effdaff5c8d8ed1ba0ba69b1f8c8563"
+  },
+  "results/cross_label_eval.json": {
+   "path": "results/cross_label_eval.json",
+   "bytes": 1244,
+   "sha256": "0bd413e55b880e579b1adf05449622433b64094469b33b47476de9fc8fd6dec8"
+  },
+  "results/independent_fallback_crosscheck.json": {
+   "path": "results/independent_fallback_crosscheck.json",
+   "bytes": 265,
+   "sha256": "54f4c9853a7f8658d70b74b45be7678130bd601083abc4d54a6fb20dadb82bd2"
+  },
+  "results/cpp_rl_t1.log": {
+   "path": "results/cpp_rl_t1.log",
+   "bytes": 1802,
+   "sha256": "e39953cbdbc18338c9885358b5f58b4006d3f3ba175d03e59bb102db716033b4"
+  },
+  "results/cpp_rl_t2.log": {
+   "path": "results/cpp_rl_t2.log",
+   "bytes": 1801,
+   "sha256": "1246a706dc07cbc206ab9e1e823acf419754a05bc29244878b84d806dc7c2221"
+  },
+  "results/train_unet_small_rl.log": {
+   "path": "results/train_unet_small_rl.log",
+   "bytes": 6104,
+   "sha256": "3866d94e375e24401971589e028f1992506cc10cabfc27fa976a15a3776846ba"
+  },
+  "results/train_unet_small.log": {
+   "path": "results/train_unet_small.log",
+   "bytes": 6002,
+   "sha256": "2560067c85855b62f9a21d1f8dd906bfca8ae1c29f16bd80da95f4c69710c68f"
+  },
+  "results/generalization/eval_unet_rl_on_multi_ood.json": {
+   "path": "results/generalization/eval_unet_rl_on_multi_ood.json",
+   "bytes": 981,
+   "sha256": "6d83ac33b4080e20eaa92231c81f0b6e09feb102ebb0b6490db6f41a30ba5409"
+  }
+ }
+}

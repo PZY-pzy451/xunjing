@@ -1,0 +1,21 @@
+{
+  "schema": "xunjing.spatial.schema_index.v1",
+  "schemas": {
+    "geometry": "geometry.schema.json",
+    "anchor": "anchor.schema.json",
+    "occupancy_grid": "occupancy_grid.schema.json",
+    "path": "path.schema.json",
+    "benchmark": "benchmark.schema.json",
+    "ikd_map_stats": "ikd_map_stats.schema.json",
+    "scene": "scene.schema.json"
+  },
+  "matching": {
+    "out/*geometry.json": "geometry",
+    "out/*anchor.json": "anchor",
+    "out/*grid.json": "occupancy_grid",
+    "out/*path.json": "path",
+    "out/*scene.json": "scene",
+    "out/*ikd_map.json": "ikd_map_stats",
+    "benchmark.json": "benchmark"
+  }
+}
