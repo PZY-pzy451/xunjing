@@ -111,6 +111,12 @@ public final class MonoCalibration {
                 w, h, w, h, fx, fy, cx, cy, new double[0], fx, fy, cx, cy);
     }
 
+    static MonoCalibration streamProfile(CalibrationProfileStore.Profile p,int w,int h) {
+        double s=(double)w/p.imageSize[0];
+        return new MonoCalibration("stream_profile",p.profileId,p.profileId,p.source,"",
+            p.imageSize[0],p.imageSize[1],w,h,p.K[0][0]*s,p.K[1][1]*s,p.K[0][2]*s,p.K[1][2]*s,
+            p.D,p.K[0][0],p.K[1][1],p.K[0][2],p.K[1][2]);
+    }
     public boolean isMi8se() { return SCHEME_MI8SE.equals(scheme); }
 
     /** Calibration supplied by an offline replay dataset (e.g. EuRoC MH_01 cam0). */

@@ -2519,6 +2519,43 @@ MonoVoOutput MonoVoEngine::processImpl(const cv::Mat& raw_gray, std::int64_t tim
 
     // ---- PnP succeeded ----
     Pose new_pose = pr.pose;
+    // Active tracking only: verify old, same-segment map observations independently
+    // of KLT. Limit the correction; keep the original gauge for old landmarks.
+    std::vector<Impl::BaObs> loop_obs;
+    if (I.cfg.enable_online_feedback && frame % 8 == 0 && I.have_pose) {
+      std::vector<Impl::Keyframe> old;
+      for (const auto& k : I.keyframes) {
+        if (frame-k.frame_idx < 40 || k.frame_idx < 0 ||
+            k.frame_idx >= static_cast<int>(I.frame_pose_hist.size())) continue;
+        const auto& origin = I.frame_pose_hist[k.frame_idx];
+        double peak = 0;
+        for (int f=k.frame_idx+1; f<frame; ++f)
+          peak = std::max(peak, cv::norm(I.frame_pose_hist[f].t-origin.t));
+        if (peak > .6 && cv::norm(pr.pose.t-origin.t) < .65*peak) old.push_back(k);
+      }
+      int matches=0,inliers=0,checked=0;
+      Pose candidate;
+      std::vector<Impl::BaObs> verified;
+      if (!old.empty() && I.attemptRelocalizationAgainst(gray,I.landmarks,old,
+            candidate,matches,inliers,checked,verified) && inliers>=15 && inliers>=.4*matches &&
+          cv::norm(candidate.t-pr.pose.t)<.35 && cv::norm(candidate.R-pr.pose.R)<.12) {
+        std::vector<int> used;
+        for (const auto& ob : verified) {
+          if (std::find(used.begin(),used.end(),ob.lm)!=used.end()) continue;
+          used.push_back(ob.lm);
+          loop_obs.push_back(ob);
+        }
+        if (loop_obs.size() >= 12) {
+          cv::Vec3d delta;
+          cv::Rodrigues(pr.pose.R.t()*candidate.R,delta);
+          cv::Matx33d partial;
+          cv::Rodrigues(delta*.25,partial);
+          new_pose.R=pr.pose.R*partial;
+          new_pose.t=.75*pr.pose.t+.25*candidate.t;
+          out.stats.feedback_inliers=static_cast<int>(loop_obs.size());
+        } else loop_obs.clear();
+      }
+    }
     std::vector<cv::Point2f> kept_pts;
     std::vector<Track> kept_tracks;
     kept_pts.reserve(S);
@@ -2585,6 +2622,10 @@ MonoVoOutput MonoVoEngine::processImpl(const cv::Mat& raw_gray, std::int64_t tim
         }
       }
       I.recordFramePose(frame, new_pose);
+      for(const auto& ob:loop_obs) {
+        auto existing=std::find_if(cur_obs.begin(),cur_obs.end(),[&](const Impl::BaObs& b){return b.lm==ob.lm;});
+        if(existing==cur_obs.end()) cur_obs.push_back(ob);
+      }
       I.pushBaFrame(frame, new_pose, cur_obs);
       if (static_cast<int>(I.ba_win.size()) >= 3 && (frame % I.cfg.ba_every_n_frames == 0)) {
         const auto t_b0 = Clock::now();

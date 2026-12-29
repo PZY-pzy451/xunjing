@@ -1,0 +1,3 @@
+--------- beginning of main
+LIVE size=1280x960 realtimeClock=false pair=true full=false td=0.0
+SEM n=22 floor=107328 pixels=1228800

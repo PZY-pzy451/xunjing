@@ -117,6 +117,9 @@
             android:screenOrientation="portrait"
             android:theme="@style/Theme.XunjingStudio" />
 
+        <activity android:name=".StreamActivity" android:exported="false"
+            android:label="寻径 · 实时融合" android:screenOrientation="portrait"
+            android:theme="@style/Theme.XunjingStudio" />
         <!-- v6.0.0: on-device warehouse UNet semantic segmentation demo (Isaac synthetic only; not live/navigation). -->
         <activity
             android:name=".WarehouseSemanticActivity"

@@ -1,0 +1,149 @@
+{
+  "schema": "xunjing.v20.evidence/1",
+  "scope": "consistency + honest-limitations checks; NOT product/SLAM acceptance",
+  "passed": 28,
+  "total": 28,
+  "result": "PASS",
+  "checks": [
+    {
+      "check": "APK xunjing-v20-arm64-v8a.apk size/sha",
+      "ok": true,
+      "detail": "162706605"
+    },
+    {
+      "check": "APK xunjing-v20-x86_64.apk size/sha",
+      "ok": true,
+      "detail": "197029619"
+    },
+    {
+      "check": "zip exists",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "API35 replay RETURN present",
+      "ok": true,
+      "detail": "frames=239 tracked=235 ready=200 fused=199 depth=30 loops=11 imu=2383 drops=0 grid=74 freeMax=181 occMax=553 semantic=0 gyro=0 accel=0 elapsedMs=13321"
+    },
+    {
+      "check": "API35 replay counts",
+      "ok": true,
+      "detail": "frames=239 tracked=235 ready=200 fused=199 depth=30 loops=11 imu=2383 drops=0 grid=74 freeMax=181 occMax=553 semantic=0 gyro=0 accel=0 elapsedMs=13321"
+    },
+    {
+      "check": "API35 all 16 route plans refused start_not_passable qc=false",
+      "ok": true,
+      "detail": "['48 start_not_passable qc=false result=联合标定 / 运动质量不足', '60 start_not_passable qc=false result=联合标定 / 运动质量不足']"
+    },
+    {
+      "check": "API35 no FATAL/OOM report",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "API35 F lines parsed",
+      "ok": true,
+      "detail": "235"
+    },
+    {
+      "check": "API29 replay RETURN present",
+      "ok": true,
+      "detail": "frames=239 tracked=235 ready=200 fused=199 depth=31 loops=10 imu=2383 drops=0 grid=74 freeMax=158 occMax=617 semantic=0 gyro=0 accel=0 elapsedMs=61539"
+    },
+    {
+      "check": "API29 replay counts",
+      "ok": true,
+      "detail": "frames=239 tracked=235 ready=200 fused=199 depth=31 loops=10 imu=2383 drops=0 grid=74 freeMax=158 occMax=617 semantic=0 gyro=0 accel=0 elapsedMs=61539"
+    },
+    {
+      "check": "API29 all 16 route plans refused start_not_passable qc=false",
+      "ok": true,
+      "detail": "['48 start_not_passable qc=false result=联合标定 / 运动质量不足', '60 start_not_passable qc=false result=联合标定 / 运动质量不足']"
+    },
+    {
+      "check": "API29 no FATAL/OOM report",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "API29 F lines parsed",
+      "ok": true,
+      "detail": "235"
+    },
+    {
+      "check": "API35 forward feedback=4",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "API29 forward feedback=4",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "API35 return loops includes artificial 7",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "API29 return loops includes artificial 6",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "API35 posthoc scale shows >15% scale error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "API29 posthoc scale shows >15% scale error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "fused Sim3 worse than mono on both APIs",
+      "ok": true,
+      "detail": "0.0191/0.0160 0.0189/0.0161"
+    },
+    {
+      "check": "API35 live Camera2 processed >300 frames, tracking not initialized",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "API29 live Camera2 blocked (1 frame, no CAMERA periodic)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "API29 retry evidence exists",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "recorded API29 camera HAL disconnect",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "host joint conditioned_on_full_handeye (not full self-calibration)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "host joint tbc error >2cm and split >2cm",
+      "ok": true,
+      "detail": "t=35.5mm split=29.4mm"
+    },
+    {
+      "check": "VINS self-calibrated SE3 RMSE recorded",
+      "ok": true,
+      "detail": "0.2077m"
+    },
+    {
+      "check": "README and report exist",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

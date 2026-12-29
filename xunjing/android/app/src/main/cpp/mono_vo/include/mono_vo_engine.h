@@ -202,6 +202,7 @@ struct MonoVoConfig {
   double ba_outlier_px = 20.0;      ///< skip observations with residual > this during BA
 
   // ---- v2.0 ORB keyframe relocalization (default OFF -> 1.2 behaviour) ----
+  bool enable_online_feedback = false;
   bool enable_relocalization = false;
   int reloc_keyframe_every_frames = 6;   ///< add a keyframe every N tracked frames
   int reloc_keyframe_max = 40;           ///< ring buffer size of keyframes
@@ -306,6 +307,7 @@ struct MonoVoFrameStats {
   bool reloc_attempted = false;  ///< ORB relocalization attempted this frame
   bool relocalized = false;      ///< relocalization succeeded and pose recovered this frame
   int reloc_matches = 0;         ///< ORB matches used for the best candidate
+  int feedback_inliers = 0;
   int reloc_inliers = 0;         ///< PnP inliers of the accepted relocalization
   int reloc_keyframes_checked = 0;
   double reloc_ms = 0.0;

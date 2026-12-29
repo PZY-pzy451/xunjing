@@ -798,6 +798,9 @@ public final class MonoSlamActivity extends Activity {
         // --- v4.1 常用（先用户动作，后高级工具/诊断）
         LinearLayout qcard = MonoUi.card(this);
         qcard.addView(sectionTitle("常用"));
+        Button stream = MonoUi.pill(this, "实时 VIO · 近场地图  /  v20", true);
+        stream.setOnClickListener(v -> {closeMore(); startActivity(new Intent(this,StreamActivity.class));});
+        MonoUi.addTop(this,qcard,stream,6);
         Button qDense = MonoUi.pill(this, "● 稠密重建 · 查看 3D 网格", true);
         qDense.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { AppLog.event("UI", "open dense from More"); closeMore(); startActivity(new Intent(MonoSlamActivity.this, DenseMapActivity.class)); } });
         Button qSpatial = MonoUi.pill(this, "● 空间导航 · 规划路线", true);

@@ -1,0 +1,21 @@
+12-29 10:17:41.950 E/CameraService( 1747): CameraService::connect evicting conflicting client for camera ID 0
+12-29 10:17:42.266 E/CameraCaptureSession( 6368): Session 0: Exception while stopping repeating: 
+12-29 10:17:42.266 E/CameraCaptureSession( 6368): android.hardware.camera2.CameraAccessException: CAMERA_ERROR (3): cancelRequest:456: Camera 0: Error clearing streaming request: Function not implemented (-38)
+12-29 10:17:42.266 E/CameraCaptureSession( 6368): 	at android.hardware.camera2.CameraManager.throwAsPublicException(CameraManager.java:799)
+12-29 10:17:42.266 E/CameraCaptureSession( 6368): 	at android.hardware.camera2.impl.ICameraDeviceUserWrapper.cancelRequest(ICameraDeviceUserWrapper.java:97)
+12-29 10:17:42.266 E/CameraCaptureSession( 6368): 	at android.hardware.camera2.impl.CameraDeviceImpl.stopRepeating(CameraDeviceImpl.java:1138)
+12-29 10:17:42.266 E/CameraCaptureSession( 6368): 	at android.hardware.camera2.impl.CameraCaptureSessionImpl.close(CameraCaptureSessionImpl.java:526)
+12-29 10:17:42.266 E/CameraCaptureSession( 6368): 	at android.hardware.camera2.impl.CameraCaptureSessionImpl$2.onDisconnected(CameraCaptureSessionImpl.java:737)
+12-29 10:17:42.266 E/CameraCaptureSession( 6368): 	at android.hardware.camera2.impl.CameraDeviceImpl$7.run(CameraDeviceImpl.java:239)
+12-29 10:17:42.266 E/CameraCaptureSession( 6368): 	at android.os.Handler.handleCallback(Handler.java:883)
+12-29 10:17:42.266 E/CameraCaptureSession( 6368): 	at android.os.Handler.dispatchMessage(Handler.java:100)
+12-29 10:17:42.266 E/CameraCaptureSession( 6368): 	at android.os.Looper.loop(Looper.java:214)
+12-29 10:17:42.266 E/CameraCaptureSession( 6368): 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-29 10:17:42.266 E/CameraCaptureSession( 6368): Caused by: android.os.ServiceSpecificException: cancelRequest:456: Camera 0: Error clearing streaming request: Function not implemented (-38) (code 10)
+12-29 10:17:42.266 E/CameraCaptureSession( 6368): 	at android.os.Parcel.createException(Parcel.java:2085)
+12-29 10:17:42.266 E/CameraCaptureSession( 6368): 	at android.os.Parcel.readException(Parcel.java:2039)
+12-29 10:17:42.266 E/CameraCaptureSession( 6368): 	at android.os.Parcel.readException(Parcel.java:1987)
+12-29 10:17:42.266 E/CameraCaptureSession( 6368): 	at android.hardware.camera2.ICameraDeviceUser$Stub$Proxy.cancelRequest(ICameraDeviceUser.java:658)
+12-29 10:17:42.266 E/CameraCaptureSession( 6368): 	at android.hardware.camera2.impl.ICameraDeviceUserWrapper.cancelRequest(ICameraDeviceUserWrapper.java:95)
+12-29 10:17:42.266 E/CameraCaptureSession( 6368): 	... 8 more
+12-29 10:17:42.268 E/MonoSlam( 6368): CAMERA_FAIL 相机断开 onDisconnected

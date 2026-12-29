@@ -149,6 +149,7 @@ set(XUNJING_MONO_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/mono_vo")
 set(XUNJING_SEMANTIC_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/semantic")
 
 add_library(mono_slam SHARED
+    stream_vio.cpp
     mono_slam_jni.cpp
     yolo_jni.cpp
     klt_relrot_jni.cpp

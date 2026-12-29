@@ -143,6 +143,7 @@ xunjing::mono_vo::MonoVoConfig makeConfig(int w, int h, double fx, double fy, do
   // v6.0.0 experimental SLAM v2 flags (default OFF: all legacy presets byte-identical; only set when user toggles).
   // BA uses the host-recommended LIGHT config (w16/e4/i3) to limit overhead; reloc is derated for phones (ORB 600,
   // 5 keyframes tried, DB 20, every 8 tracked frames) because host measured ~101 ms/attempt at full defaults.
+  c.enable_online_feedback = (slamFlags & 16) != 0;
   if (slamFlags & 1) {
     c.enable_local_ba = true;
     c.ba_window_frames = 16;
@@ -292,9 +293,10 @@ static jint monoProcessImpl(JNIEnv* env, jlong handle, jbyteArray jgray, jlong t
   std::vector<float> out(kCapacity, 0.f);
   try {
     // Copy the Java grayscale bytes into a contiguous cv::Mat (the engine takes a const cv::Mat&).
-    std::vector<uint8_t> bytes(static_cast<size_t>(h->width) * h->height);
-    env->GetByteArrayRegion(jgray, 0, h->width * h->height, reinterpret_cast<jbyte*>(bytes.data()));
-    cv::Mat gray(h->height, h->width, CV_8UC1, bytes.data());
+    // The no-distortion path retains a shallow Mat in prev_gray across frames.
+    // Use ref-counted storage, never a view into a stack-local vector.
+    cv::Mat gray(h->height, h->width, CV_8UC1);
+    env->GetByteArrayRegion(jgray, 0, h->width * h->height, reinterpret_cast<jbyte*>(gray.data));
     // v5.1 mono_vo 1.2.0: optional dynamic boxes [count,(x1,y1,x2,y2,score,classId)*count], pixel xyxy in gray frame.
     // Empty/null boxes -> EXACT old process(gray,ts) path (no mask).
     std::vector<xunjing::mono_vo::MonoVoDynamicBox> dboxes;
@@ -354,7 +356,7 @@ static jint monoProcessImpl(JNIEnv* env, jlong handle, jbyteArray jgray, jlong t
     out[44] = static_cast<float>(o.stats.dynamic_boxes_used);
     out[45] = static_cast<float>(o.stats.dynamic_mask_px);
     out[46] = static_cast<float>(o.stats.klt_rejected_dynamic);
-    out[47] = static_cast<float>(o.stats.dynamic_mask_ms);
+    out[47] = (h->slamFlags & 16) ? -static_cast<float>(o.stats.feedback_inliers) : static_cast<float>(o.stats.dynamic_mask_ms);
     out[27] = 0.f;
 
     int n2 = static_cast<int>(std::min<size_t>(o.features2d.size(), kMax2d));
@@ -495,7 +497,7 @@ Java_com_xunjing_slam_MonoSlamEngine_nativeLoadMap(JNIEnv* env, jclass, jlong ha
 extern "C" JNIEXPORT jstring JNICALL
 Java_com_xunjing_slam_MonoSlamEngine_nativeVersion(JNIEnv* env, jclass) {
   std::string s = std::string(xunjing::mono_vo::monoVoVersion()) +
-        " | android libmono_slam 19.0.0 | pure monocular, no IMU (mono_vo 2.1.0 BA/reloc optional OFF + map persistence exp OFF + dynamic mask; warehouse UNet seg old-demo + home 24c zero-shot det JNI; v10 capture + v11 on-device calibration + v12 on-device KLT relative-rotation frontend klt_relrot_jni.cpp; v13 QC-fail diagnostic hand-eye transparency; v14 gyro-magnitude-gated KLT option (nativeSetGyro/gateDeg) + B10 f_scale_rad=0.002 option via existing options JSON + v13 KLT config comparison button + v16 on-device ESDF+A* nearfield planner (pure Java, reads built-in occupancy/states; not a VIO); v15 unpublished angle-norm reverted + v17 offline C++ loop-closure JNI/page (mono_vo_loop_closure 2.2.0-cpp; host600 demo pushed to app files loop_closure_demo/; 27 loops/556 rows; offline post-processing only: NOT current map/online, no map point updates, no VO feedback, no calibration profile writes, no GT/ATE) + v18 interactive goal selection (tap 2D map -> cell; presets default G0 / reachable G1 [60,30] / unsafe [34,22] goal_not_passable / other-comp [20,57] unreachable; start_not_passable priority; out_of_bounds; optional clearance-preserving LOS smoothing toggle, host-verified hashes; pure Java on-device planner v18)";
+        " | android libmono_slam 20.0.0 | pure monocular, no IMU (mono_vo 2.1.0 BA/reloc optional OFF + map persistence exp OFF + dynamic mask; warehouse UNet seg old-demo + home 24c zero-shot det JNI; v10 capture + v11 on-device calibration + v12 on-device KLT relative-rotation frontend klt_relrot_jni.cpp; v13 QC-fail diagnostic hand-eye transparency; v14 gyro-magnitude-gated KLT option (nativeSetGyro/gateDeg) + B10 f_scale_rad=0.002 option via existing options JSON + v13 KLT config comparison button + v16 on-device ESDF+A* nearfield planner (pure Java, reads built-in occupancy/states; not a VIO); v15 unpublished angle-norm reverted + v17 offline C++ loop-closure JNI/page (mono_vo_loop_closure 2.2.0-cpp; host600 demo pushed to app files loop_closure_demo/; 27 loops/556 rows; offline post-processing only: NOT current map/online, no map point updates, no VO feedback, no calibration profile writes, no GT/ATE) + v18 interactive goal selection (tap 2D map -> cell; presets default G0 / reachable G1 [60,30] / unsafe [34,22] goal_not_passable / other-comp [20,57] unreachable; start_not_passable priority; out_of_bounds; optional clearance-preserving LOS smoothing toggle, host-verified hashes; pure Java on-device planner v18)";
   return env->NewStringUTF(s.c_str());
 }
 

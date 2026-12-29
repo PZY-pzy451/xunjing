@@ -56,6 +56,7 @@ public final class MonoSlamEngine {
         public int segmentId = 0, segmentStartFrame = 0;
         public boolean approxAnchorValid = false, dynamicMaskApplied = false;
         public int dynamicBoxesUsed = 0, dynamicMaskPx = 0, kltRejectedDynamic = 0;
+        public int feedbackInliers;
         public float dynamicMaskMs = 0;
 
         public String stateName() { return MonoSlamEngine.stateName(state); }
@@ -152,7 +153,7 @@ public final class MonoSlamEngine {
         System.arraycopy(out, OFF3D, f.map3d, 0, f.map3d.length);
         f.segmentId = (int) hdr[40]; f.segmentStartFrame = (int) hdr[41]; f.approxAnchorValid = hdr[42] > 0.5f;
         f.dynamicMaskApplied = hdr[43] > 0.5f; f.dynamicBoxesUsed = (int) hdr[44]; f.dynamicMaskPx = (int) hdr[45];
-        f.kltRejectedDynamic = (int) hdr[46]; f.dynamicMaskMs = hdr[47];
+        f.kltRejectedDynamic = (int) hdr[46]; f.dynamicMaskMs = Math.max(0,hdr[47]); f.feedbackInliers = (int)Math.max(0,-hdr[47]);
         return f;
     }
 
