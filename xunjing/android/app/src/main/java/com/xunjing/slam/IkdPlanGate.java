@@ -135,6 +135,16 @@ public final class IkdPlanGate {
             } else if (!nSkipped && !g.optBoolean("pass", true)) {
                 g.put("reason", REASON_NEAR);
             }
+            // v25.1: route-corridor decision (still ikd-based, still NOT A*/ESDF/safe nav):
+            // sample a straight 3D line from the latest saved trajectory pose to the goal and
+            // query the same ikd index at each sample. Goal may pass while the straight corridor
+            // is blocked -> recorded as route.blocked=true (suggest detour), not silently hidden.
+            if (ok && !nSkipped) {
+                try {
+                    JSONObject route = evaluateRouteCorridor(ctx, map, xyz, radius, gx, gy, gz);
+                    if (route != null) g.put("route", route);
+                } catch (Throwable t) { Log.w(TAG, "route gate: " + t); }
+            }
             return g;
         } catch (Throwable t) {
             Log.w(TAG, "evaluateForWorld: " + t);
@@ -148,6 +158,65 @@ public final class IkdPlanGate {
                 && !gate.optBoolean("skipped", false) && !gate.optBoolean("pass", true);
     }
 
+    /** v25.1: true when the straight start->goal corridor (ikd-sampled) has at least one blocked sample. */
+    public static boolean isRouteBlocked(JSONObject gate) {
+        if (gate == null) return false;
+        JSONObject r = gate.optJSONObject("route");
+        return r != null && r.optBoolean("checked", false) && !r.optBoolean("pass", true);
+    }
+
+    /**
+     * Straight-line route corridor sampled with the ikd index from the latest saved camera pose to
+     * the goal. Honest scope: 16 samples / 3D straight line / same gap radius; NOT A*, ESDF, or a
+     * collision-free path. A blocked result means "straight corridor crosses an ikd gap zone".
+     */
+    private static JSONObject evaluateRouteCorridor(Context ctx, JSONObject map, float[] xyz,
+                                                    float radius, float gx, float gy, float gz) throws Exception {
+        JSONObject r = new JSONObject();
+        r.put("checked", false); r.put("pass", true); r.put("samples", 0); r.put("blocked", 0);
+        JSONArray tr = map.optJSONArray("trajectory");
+        if (tr == null || tr.length() == 0) { r.put("reason", "no_trajectory"); return r; }
+        double sx = Double.NaN, sy = Double.NaN, sz = Double.NaN;
+        for (int i = tr.length() - 1; i >= 0; i--) {
+            JSONObject row = tr.optJSONObject(i);
+            if (row == null) continue;
+            JSONArray tw = row.optJSONArray("twc");
+            if (tw == null) tw = row.optJSONArray("t");
+            if (tw != null && tw.length() >= 3) {
+                sx = tw.optDouble(0, Double.NaN); sy = tw.optDouble(1, Double.NaN); sz = tw.optDouble(2, Double.NaN);
+                if (Double.isFinite(sx) && Double.isFinite(sy) && Double.isFinite(sz)) break;
+            }
+        }
+        if (!Double.isFinite(sx)) { r.put("reason", "no_last_pose"); return r; }
+        double dx = gx - sx, dy = gy - sy, dz = gz - sz;
+        double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        r.put("start", new JSONArray().put(sx).put(sy).put(sz));
+        r.put("goal", new JSONArray().put(gx).put(gy).put(gz));
+        r.put("start_goal_dist", dist);
+        if (!(dist > 1e-6) || !(radius > 0f)) { r.put("reason", "degenerate"); return r; }
+        final int N = 16;
+        int blocked = 0; double minNearest = Double.POSITIVE_INFINITY;
+        // exclude the first 15% (near start, which is intentionally near the camera's own map points)
+        for (int i = 3; i <= N; i++) {
+            double t = i / (double) N;
+            float qx = (float) (sx + dx * t), qy = (float) (sy + dy * t), qz = (float) (sz + dz * t);
+            JSONObject qg = new JSONObject(IkdQueryNative.nativeGoalGate(xyz, qx, qy, qz, radius));
+            if (!qg.optBoolean("ok", false) || qg.optBoolean("skipped", false)) continue;
+            r.put("samples", r.optInt("samples", 0) + 1);
+            double nn = qg.optDouble("nearest_dist", -1);
+            if (nn >= 0 && nn < minNearest) minNearest = nn;
+            if (!qg.optBoolean("pass", true) || qg.optInt("inside_count", 0) > 0) blocked++;
+        }
+        r.put("checked", r.optInt("samples", 0) > 0);
+        r.put("blocked", blocked);
+        r.put("pass", blocked == 0);
+        if (minNearest < Double.POSITIVE_INFINITY) r.put("min_nearest_dist", minNearest);
+        r.put("method", "ikd_straight_line_corridor_gate_v25_1");
+        r.put("note", "16-point straight 3D corridor, same gap radius; NOT A*/ESDF/path planning/safe navigation");
+        if (blocked > 0) r.put("reason", "straight_corridor_blocked_by_ikd_obstacles");
+        return r;
+    }
+
     /** Human-readable one/two line summary for dialog/toast/log. */
     public static String describe(JSONObject gate) {
         if (gate == null) return "ikd门控无结果（未执行）";
@@ -157,7 +226,14 @@ public final class IkdPlanGate {
         String s = String.format(java.util.Locale.US, "nearest=%.4f / radius=%.4f（相对单位，非米制）· inside=%d · points=%d · %.2fms",
                 gate.optDouble("nearest_dist", -1), gate.optDouble("radius", 0),
                 gate.optInt("inside_count", 0), gate.optInt("n_points", 0), gate.optDouble("query_ms", 0));
-        return s + (gate.optBoolean("pass", true) ? " → 通过" : " → 未通过（太近 ikd 地图点）");
+        s += gate.optBoolean("pass", true) ? " → 通过" : " → 未通过（太近 ikd 地图点）";
+        JSONObject r = gate.optJSONObject("route");
+        if (r != null && r.optBoolean("checked", false)) {
+            s += String.format(java.util.Locale.US, "\n直线通道（ikd %d点采样，非A*）：%s", r.optInt("samples", 0),
+                    r.optBoolean("pass", true) ? "未见阻挡" : ("被阻挡 " + r.optInt("blocked", 0) + " 点，需绕行"));
+            if (r.has("min_nearest_dist")) s += String.format(java.util.Locale.US, " · minNearest=%.4f", r.optDouble("min_nearest_dist", -1));
+        }
+        return s;
     }
 
     /**

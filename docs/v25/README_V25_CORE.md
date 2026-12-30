@@ -1,7 +1,9 @@
-# v25.0.0 / code35 — 3D语义地图 · 保存时自动回环应用 · ikd 重定位候选/目标门控
+# v25.1.0 / code36 — 3D语义地图 · 保存时自动回环应用 · ikd 重定位候选/目标+直线走廊门控
 
 **日期**：2026-12-30｜**基线**：v24.1.0/code34（`d412e76`）｜**唯一入口**：`CoreActivity`
 **用户要求**：语义分割也加入，深度理解语义地图；在线回环自动应用；ikd 接入重定位/规划决策。
+
+> **v25.1 增补（相对 v25.0.0，目标/规划决策更实）**：WorldDetail 的 ikd 门控从「目标点间隙」扩展为 **目标间隙 + 起点→目标直线通道走廊**：从 `map.json` 最后轨迹位姿到目标采样 14 个 3D 点（i=3..16，避开近起点 15%），逐点用**同一 ikd 索引/同一 radius** 查询；结果写 `plan_gate.route{checked,samples,blocked,pass,min_nearest_dist,start,goal,start_goal_dist,method:"ikd_straight_line_corridor_gate_v25_1",note}`。目标本身通过但直线通道被挡时：**仍保存目标**，但提示“直线通道被 ikd 障碍阻挡，建议绕行”，信息卡显示 `直线通道（ikd 14点采样，非A*）：未见阻挡/被阻挡 N 点，需绕行 · minNearest=…`；这不是拒绝/不是完整路径规划。**AVD 实测**（新自动回环世界 `map_20261230_032013`，3206 点，radius4.8457）：目标 (134.36,133.38) → `nearest=51.3235 inside=0 2.60ms 通过`；`route samples=14 blocked=0 pass=true minNearest=6.6807` → “未见阻挡”；annotation `plan_gate.route` 持久化；截图 `12-route-gate.png`。旧世界 110517 的 goal 点/通道门控在 v25.0 已测（近点拒绝、远点通过）；**route.blocked=true 的 AVD 用例未触发**（只有该分支代码；属未测边界）。另：WorldDetail 回环提示不再重复“非实时在线”；v25.1 版本/code36、APK 重新构建（hash 见下表）。
 
 > **一句话**：v25 把语义从「2D 分割图/类别计数」升级为 **3D 语义地图**（2D 分割 → 多视投影 + z-buffer 可见性 + 概率投票 → 逐顶点类别/置信/支持帧 → 同类空间连通对象实例 → World 的 `semantic_map` 层，有模型域/mIoU/unknown/证据/查询）：API35 AVD 用 warehouse7 + Isaac 合成 40 关键帧/GT-depth 点云生成 **44,631 候选点 → known 43,258 (96.92%)、unknown 1,373、43 个对象，4.99s**；home24 DeepLab 25 类 JNI/资产也打通（2D 实验 mIoU_target24 **0.1623**，3D 无 GT；AVD 在 EuRoC 域外仅验证链路）。**回环**：新增「**保存时自动回环应用**」——保存地图后、稠密前自动回环检测并写回修正位姿（AVD：4 loops，cost 0.3744→0.0396，1.26s；随后稠密 38/38 帧 V16,980/T29,115）；**不是实时引擎内闭环**，不冒充在线。**ikd**：重定位候选由 ikd kNN 空间邻近 keyframe 优先（host A/B 30/17 vs 30/17，相等，无降级，额外≈1.2ms/次）；WorldDetail「设为目标」新增 **ikd 目标间隙门控**（AVD：近稀疏点 nearest0 → 拒绝；开阔点 nearest46.87/r4.58 → 通过并持久化 `plan_gate`）。**未测**：arm64/Mi8SE、API29、真实家庭多视 3D 语义、3D 语义 GT、实时在线闭环、ikd 对重定位成功率提升（未证明）。详见 [docs/006](<D:/视觉仓储/docs/006-v25-semantic-map.md>)、`docs/v25/{semantic,loop,ikd}`。
 
@@ -9,11 +11,11 @@
 
 | 产物 | 字节 | SHA-256 |
 |---|---:|---|
-| `xunjing-v25-arm64-v8a.apk`（仅 arm64-v8a；**未在真机运行**） | 204,870,397 | `9c14cbdf8fd78d441542d1983f275e8b464274be1d190882428fffc1f9310478` |
-| `xunjing-v25-bench-x86_64.apk`（API35 AVD 实测） | 239,258,943 | `7b281e9d7196ac0d7bdfcf21d9df1f33e8055fcc9ca64295d8b02e0fab30fc01` |
-| `xunjing-v25.0.0-arm64.zip`（arm64 APK + README + 标定板） | 见 `SHA256SUMS.txt` | 见 `SHA256SUMS.txt` |
+| `xunjing-v25.1-arm64-v8a.apk`（仅 arm64-v8a；**未在真机运行**） | 204,870,387 | `d4f0efbd0367f695c83df2f0bffcef81d80b7fa9845f9f57367dd63c15a8d0b5` |
+| `xunjing-v25.1-bench-x86_64.apk`（API35 AVD 实测；v25.1 route gate） | 239,258,942 | `91bda6b3909417acd02f527a7b7fc9a89d7aa66956a9eadbdd2113cee8344606` |
+| `xunjing-v25.1.0-arm64.zip`（arm64 APK + README + 标定板） | 见 `SHA256SUMS.txt` | 见 `SHA256SUMS.txt` |
 
-- 版本 `25.0.0/code35`；dev signed；arm64 APK 仅 arm64-v8a（+~42MB：home DeepLab 44MB 模型入 assets）。x86 bench 仅 x86_64。
+- 版本 `25.1.0/code36`；dev signed；arm64 APK 仅 arm64-v8a（+~42MB：home DeepLab 44MB 模型入 assets）。x86 bench 仅 x86_64。
 - Core 入口（唯一 Launcher）：①标定 ChArUco ②采集建图 VIO/IMU ③地图/结果 ④**语义地图 · 分割/对象** ⑤日志诊断 + 转发最新地图包/日志包 + 兼容单目扫描。
 - 语义模型：`assets/home_indoor_seg/home_deeplab_mobilenet.onnx` 44,133,115B sha `88decb7f…a39792`（DeepLabV3-MobileNetV3-Large，25类=24家居物体+bg；**实验/中低 mIoU_target24 0.1623**）；`assets/warehouse_semantic/warehouse_unet_small.onnx` 4.83MB（7类，**仅 Isaac 合成域**，host mIoU 0.9372 / acc 97.86%）。
 - 可选旧 DA V2 模型仍在 v24.1 交付目录/Release；v25 未改。

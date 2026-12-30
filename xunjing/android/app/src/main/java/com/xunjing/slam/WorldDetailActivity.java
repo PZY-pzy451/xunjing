@@ -345,7 +345,9 @@ public final class WorldDetailActivity extends Activity implements World2DView.O
         if (lp != null && lp.optBoolean("available", false)) {
             n.append("\n回环层：").append(lp.optString("summary", "回环摘要"));
             if (world.optBoolean("demo", false)) n.append("（离线 DEMO，非当前地图）");
-            else if (lp.optBoolean("applied", false)) n.append("（保存时自动回环已应用；非实时在线）");
+            else if (lp.optBoolean("applied", false)) {
+                if (!lp.optString("summary", "").contains("非实时在线")) n.append("（保存时自动回环已应用；非实时在线）");
+            }
             else n.append("（已生成；未应用）");
         }
         noteText.setText(n.toString());
@@ -676,12 +678,16 @@ public final class WorldDetailActivity extends Activity implements World2DView.O
             showInfo(nh);
             mapView.setData(traj3, sparse3, objects, people, annotations);
             boolean skipped = gate == null || gate.optBoolean("skipped", true);
+            boolean routeBlocked = IkdPlanGate.isRouteBlocked(gate);
             toast(skipped ? "已设为目标（ikd门控未执行：" + (gate == null ? "no_result" : gate.optString("reason", "skipped")) + "）"
-                    : "已设为目标（ikd间隙通过；仅保存标注，不驱动设备）");
+                    : (routeBlocked ? "已设为目标（目标间隙通过；直线通道被ikd障碍阻挡，建议绕行）"
+                    : "已设为目标（ikd间隙+直线通道通过；仅保存标注，不驱动设备）"));
             AppLog.event("WORLD", "goal_set world=" + worldId + " target=" + tk + ":" + tid + " ann=" + a.optString("id")
-                    + " plan_gate_ok=" + (gate != null && gate.optBoolean("ok", false)) + " skipped=" + skipped + " plan_gate_attached=" + attached);
+                    + " plan_gate_ok=" + (gate != null && gate.optBoolean("ok", false)) + " skipped=" + skipped + " plan_gate_attached=" + attached
+                    + " route_blocked=" + routeBlocked);
             Log.i(TAG, "WORLD_GOAL_SET world=" + worldId + " target=" + tk + ":" + tid + " ann=" + a.optString("id")
-                    + " plan_gate_ok=" + (gate != null && gate.optBoolean("ok", false)) + " skipped=" + skipped + " attached=" + attached);
+                    + " plan_gate_ok=" + (gate != null && gate.optBoolean("ok", false)) + " skipped=" + skipped + " attached=" + attached
+                    + " route_blocked=" + routeBlocked);
             Log.i(TAG, "IKD_PLAN_GATE ok=" + (gate != null && gate.optBoolean("ok", false)) + " skipped=" + skipped
                     + " pass=" + (gate == null || gate.optBoolean("pass", true)) + " world=" + worldId + " ann=" + a.optString("id")
                     + " nearest_dist=" + (gate == null ? -1 : gate.optDouble("nearest_dist", -1))

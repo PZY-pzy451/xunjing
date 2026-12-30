@@ -1,10 +1,10 @@
 {
-  "schema": "xunjing.verification.v25",
-  "version": "25.0.0",
-  "version_code": 35,
+  "schema": "xunjing.verification.v25_1",
+  "version": "25.1.0",
+  "version_code": 36,
   "date": "2026-12-30",
   "status": "PASS_WITH_CAVEATS",
-  "pass_count": 16,
+  "pass_count": 18,
   "fail_count": 0,
   "passes": [
     "Build v25.0.0/code35: arm64 204,870,397B sha 9c14cbdf…0478 (only arm64-v8a); x86 bench 239,258,943B sha 7b281e9d…fc01 (only x86_64); home_deeplab 44.13MB bundled; old v24 artifacts untouched",
@@ -22,7 +22,9 @@
     "API35 AVD goal gate on world map_20261229_110517 (3215 pts, radius4.5761): sparse-point goal nearest0 inside120 3.50ms -> IKD_PLAN_GATE ok=false reason=goal_too_close_to_ikd_obstacle, not saved; open goal (125.55,127.62) nearest46.8696 inside0 5.19ms -> pass, annotation plan_gate persisted, info card shown",
     "Goal gate host (real map_points): 110651 1565pts r1.369 near0/inside163 false far33.416 true; 110517 3215pts r4.576 near0/inside988 false far141.138 true; query 0.12-0.29ms host",
     "WorldStore v25: semantic_map layer load/refresh/delete + loop applied fields; legacy semantics preserved; Core/Manifest SemanticMapActivity wired; old pages still hidden",
-    "No FATAL/OOM in v25 text logcat evidence; screenshots/logs/dumps archived in artifacts and docs/v25"
+    "No FATAL/OOM in v25 text logcat evidence; screenshots/logs/dumps archived in artifacts and docs/v25",
+    "v25.1 ikd route corridor: IkdPlanGate adds 14-point straight start→goal corridor (last map trajectory pose; samples i=3..16; same ikd radius) written as plan_gate.route{checked,samples,blocked,pass,min_nearest_dist,start,goal,start_goal_dist,method,note}; goal pass + blocked corridor keeps goal but warns detour; WorldDetail info card shows corridor; no duplicate non-realtime note",
+    "API35 AVD v25.1 route corridor on world map_20261230_032013 (3206 pts, radius4.8457): goal(134.36,133.38) nearest=51.3235 inside0 2.60ms pass; route samples14 blocked0 pass=true minNearest=6.6807; plan_gate.route persisted; screenshot 12-route-gate.png"
   ],
   "api35_avd": {
     "bench_sha256": "7b281e9d7196ac0d7bdfcf21d9df1f33e8055fcc9ca64295d8b02e0fab30fc01",
@@ -30,13 +32,14 @@
     "semantic_warehouse7": "map_semfb1 40KF: candidates44631 known43258 unknown1373 objects43 ms4985",
     "semantic_home24": "map_fb1 40KF out-of-domain: candidates23140 known20348 unknown2792 objects10 ms6648 (chain only)",
     "autoloop": "new map map_20261230_032013: 4 loops cost0.374429->0.039579 runtime971ms total1256ms rows235; dense 38/38 V16980 T29115 27731ms",
-    "ikd_goal_gate": "map_20261229_110517: near blocked (nearest0 inside120), far pass (nearest46.8696 radius4.5761 inside0)"
+    "ikd_goal_gate": "map_20261229_110517: near blocked (nearest0 inside120), far pass (nearest46.8696 radius4.5761 inside0)",
+    "route_gate": "map_20261230_032013: 14 samples blocked=0 minNearest=6.6807 (goal nearest51.3235/r4.8457 pass); route.blocked=true branch not triggered on AVD"
   },
   "builds": {
-    "arm64_apk_bytes": 204870397,
-    "arm64_apk_sha256": "9c14cbdf8fd78d441542d1983f275e8b464274be1d190882428fffc1f9310478",
-    "x86_bench_bytes": 239258943,
-    "x86_bench_sha256": "7b281e9d7196ac0d7bdfcf21d9df1f33e8055fcc9ca64295d8b02e0fab30fc01",
+    "arm64_apk_bytes": 204870387,
+    "arm64_apk_sha256": "d4f0efbd0367f695c83df2f0bffcef81d80b7fa9845f9f57367dd63c15a8d0b5",
+    "x86_bench_bytes": 239258942,
+    "x86_bench_sha256": "91bda6b3909417acd02f527a7b7fc9a89d7aa66956a9eadbdd2113cee8344606",
     "home_model_bytes": 44133115,
     "home_model_sha256": "88decb7f314be93b9a8319f4c123d3dc752de9055420fc59a45688cd00a39792"
   },
@@ -50,7 +53,8 @@
     "real warehouse loop trajectories; auto-loop long runs",
     "ikd reloc success-rate improvement (A/B equal 17/30) / warehouse data",
     "full path planning / ESDF / safety validation with ikd goal gate",
-    "PSS/thermal/long-run; QQ/WeChat; legacy source removal"
+    "PSS/thermal/long-run; QQ/WeChat; legacy source removal",
+    "ikd route corridor blocked=true AVD/host case (code path present; only pass case exercised on AVD)"
   ],
   "known_limitations": [
     "Home24 DeepLab mIoU_target24 0.1623 is experimental/low-mid, 2D COCO-home subset only; warehouse7 0.9372 synthetic-only; 3D semantic layer has NO GT mIoU/mAP",
@@ -60,6 +64,7 @@
     "ikd relocalization only changes candidate ordering; host A/B success equal (17/30 both), trajectory 6 rows differ, extra ~1.2ms/attempt; no success gain proven",
     "ikd goal gate is a sparse-point gap check only (relative units; 2% extent radius), not A*/ESDF/path planning or safety; pass != traversable",
     "APK grew to 204.9MB arm64 / 239.3MB x86 due to 44MB home model; home real 3D unverified; old v24 limits (tbc, arm64 untested, DA device, etc.) remain",
-    "Legacy pages/source remain; entry points consolidated only"
+    "Legacy pages/source remain; entry points consolidated only",
+    "Route corridor is a 16-sample straight 3D line (i=3..16) with the same gap radius; NOT A*/ESDF/path planning/safety; a blocked corridor only warns, does not reject or reroute; blocked branch untested"
   ]
 }
