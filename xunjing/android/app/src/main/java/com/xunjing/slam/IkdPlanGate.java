@@ -217,23 +217,64 @@ public final class IkdPlanGate {
         return r;
     }
 
-    /** Human-readable one/two line summary for dialog/toast/log. */
+    /**
+     * v26: short human-readable summary (1-2 lines) for the info card / toast / dialog:
+     * "目标间隙 ✓ nearest 51.32 / r 4.85 · inside 0" + optional "直线通道 ✓ 未见阻挡 · min 6.68".
+     * Gate logic/fields are untouched; use {@link #describeDetail(JSONObject)} for the long
+     * technical + boundary text shown in the collapsed "详情与边界" card.
+     */
     public static String describe(JSONObject gate) {
-        if (gate == null) return "ikd门控无结果（未执行）";
+        if (gate == null) return "ikd 门控无结果（未执行）";
         if (gate.optBoolean("skipped", false)) {
-            return "ikd间隙门控未执行：" + gate.optString("reason", "skipped") + "（仍保存目标；无门控证据）";
+            return "ikd 间隙门控未执行：" + gate.optString("reason", "skipped") + "（仍保存目标；无门控证据）";
         }
-        String s = String.format(java.util.Locale.US, "nearest=%.4f / radius=%.4f（相对单位，非米制）· inside=%d · points=%d · %.2fms",
-                gate.optDouble("nearest_dist", -1), gate.optDouble("radius", 0),
-                gate.optInt("inside_count", 0), gate.optInt("n_points", 0), gate.optDouble("query_ms", 0));
-        s += gate.optBoolean("pass", true) ? " → 通过" : " → 未通过（太近 ikd 地图点）";
+        boolean pass = gate.optBoolean("pass", true);
+        String s = String.format(java.util.Locale.US, "目标间隙 %s nearest %.2f / r %.2f · inside %d%s",
+                pass ? "✓" : "✗", gate.optDouble("nearest_dist", -1), gate.optDouble("radius", 0),
+                gate.optInt("inside_count", 0), pass ? "" : " · 未通过（太近稀疏点）");
         JSONObject r = gate.optJSONObject("route");
         if (r != null && r.optBoolean("checked", false)) {
-            s += String.format(java.util.Locale.US, "\n直线通道（ikd %d点采样，非A*）：%s", r.optInt("samples", 0),
-                    r.optBoolean("pass", true) ? "未见阻挡" : ("被阻挡 " + r.optInt("blocked", 0) + " 点，需绕行"));
-            if (r.has("min_nearest_dist")) s += String.format(java.util.Locale.US, " · minNearest=%.4f", r.optDouble("min_nearest_dist", -1));
+            boolean rp = r.optBoolean("pass", true);
+            s += String.format(java.util.Locale.US, "\n直线通道 %s %s", rp ? "✓" : "✗",
+                    rp ? "未见阻挡" : ("阻挡 " + r.optInt("blocked", 0) + "/" + r.optInt("samples", 0) + " 点，需绕行"));
+            if (r.has("min_nearest_dist")) s += String.format(java.util.Locale.US, " · min %.2f", r.optDouble("min_nearest_dist", -1));
         }
         return s;
+    }
+
+    /** v26: long technical/boundary explanation for the collapsed "详情与边界" section (and logs). */
+    public static String describeDetail(JSONObject gate) {
+        if (gate == null) return "ikd 门控无结果（未执行）；无门控证据。";
+        StringBuilder sb = new StringBuilder();
+        if (gate.optBoolean("skipped", false)) {
+            sb.append("ikd 目标间隙门控未执行：").append(gate.optString("reason", "skipped")).append("（仍保存目标；无门控证据，不等于通过）。");
+            sb.append("\n边界：未执行门控时不能把该目标当作已验证；不是路径规划、A*/ESDF 或安全导航。");
+            return sb.toString();
+        }
+        boolean pass = gate.optBoolean("pass", true);
+        sb.append(String.format(java.util.Locale.US,
+                "ikd 目标间隙门控（%s）：nearest=%.4f / radius=%.4f（相对单位，非米制）· inside=%d · points=%d · query=%.2fms",
+                gate.optString("method", "ikd_knn_goal_gap_gate"), gate.optDouble("nearest_dist", -1), gate.optDouble("radius", 0),
+                gate.optInt("inside_count", 0), gate.optInt("n_points", 0), gate.optDouble("query_ms", 0)));
+        if (!pass) sb.append("\n判定：nearest < radius → 目标过近，不保存目标。");
+        sb.append(String.format(java.util.Locale.US, "\n半径规则：稀疏 map_points 3D 包围盒对角线的 %.1f%%（相对单位，非米制）。",
+                gate.optDouble("radius_fraction", DEFAULT_RADIUS_FRACTION) * 100.0));
+        JSONObject r = gate.optJSONObject("route");
+        if (r != null) {
+            if (r.optBoolean("checked", false)) {
+                sb.append(String.format(java.util.Locale.US,
+                        "\n直线通道（ikd %d 点采样，非A*）：blocked=%d/%d · minNearest=%.4f · 起点→目标 %.2f（相对单位）",
+                        r.optInt("samples", 0), r.optInt("blocked", 0), r.optInt("samples", 0),
+                        r.optDouble("min_nearest_dist", -1), r.optDouble("start_goal_dist", -1)));
+                if (!r.optBoolean("pass", true)) sb.append("；直线通道被阻挡仅提示需绕行（不重规划、不自动拒绝已通过的目标间隙）");
+            } else {
+                sb.append("\n直线通道：未检查（").append(r.optString("reason", "no_samples")).append("）");
+            }
+        } else {
+            sb.append("\n直线通道：未记录（旧数据/未检查）");
+        }
+        sb.append("\n边界：稀疏点不是认证障碍物；pass 不代表可通行/安全；这是目标间隙 + 直线通道门控，不是路径规划、A*/ESDF 或安全导航。");
+        return sb.toString();
     }
 
     /**

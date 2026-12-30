@@ -1,6 +1,7 @@
 package com.xunjing.slam;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -97,11 +98,28 @@ public final class Dense3DViewActivity extends Activity {
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f); tlp.leftMargin = MonoUi.dp(this, 6); tr.addView(titleText, tlp);
         fpsText = MonoUi.mono(this, "GLES -- FPS", 10, getColor(R.color.studio_teal)); fpsText.setVisibility(View.GONE); tr.addView(fpsText);
         top.addView(tr);
+        // v26: 3-step context + "next" actions (view full map / semantic map) on the 3D result page.
+        MonoUi.addTop(this, top, UiFlow.stepLabel(this, 2), 4);
+        LinearLayout flow = UiFlow.steps(this, 2);
+        flow.setContentDescription("dense3d_steps");
+        MonoUi.addTop(this, top, flow, 4);
         String truthStr = entry.onDevice
                 ? "本机自动重建（on-device，非电脑）· 有颜色关键帧为彩色，重放EuRoC为灰度 · 相对尺度（非米制）· 有噪声/孔洞。\n不是实时建图，也不是高精度地图；实体模式更易辨认，线框模式会透视全部三角边。"
                 : "电脑离线重建的真实场景 · 相对尺度（非米制）· 有噪声/孔洞。\n不是手机实时生成，也不是高精度地图。";
         TextView truth = MonoUi.text(this, truthStr, 9.5f, getColor(R.color.studio_muted), Typeface.DEFAULT);
         truth.setLineSpacing(MonoUi.dp(this, 1), 1.1f); MonoUi.addTop(this, top, truth, 3);
+        LinearLayout nextRow = new LinearLayout(this); nextRow.setOrientation(LinearLayout.HORIZONTAL);
+        Button btnWorld = MonoUi.small(this, "查看地图结果");
+        btnWorld.setContentDescription("dense3d_open_world");
+        btnWorld.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { openMapResult(); } });
+        Button btnSem = MonoUi.small(this, "语义地图");
+        btnSem.setContentDescription("dense3d_open_semantic");
+        btnSem.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { openSemantic(); } });
+        LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        nextRow.addView(btnWorld, wlp);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        slp.leftMargin = MonoUi.dp(this, 6); nextRow.addView(btnSem, slp);
+        MonoUi.addTop(this, top, nextRow, 5);
         root.addView(top, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP));
 
         LinearLayout bottom = new LinearLayout(this); bottom.setOrientation(LinearLayout.VERTICAL);
@@ -136,6 +154,32 @@ public final class Dense3DViewActivity extends Activity {
             }
         });
         return root;
+    }
+
+    /** v26: on-device dense entry id is ondevice_<mapId>; other entries have no associated World. */
+    private String worldIdFromEntry() {
+        if (entry == null || !entry.onDevice) return "";
+        String id = entry.id == null ? "" : entry.id;
+        if (id.startsWith(OnDeviceDenseJob.PREFIX)) return id.substring(OnDeviceDenseJob.PREFIX.length());
+        return id;
+    }
+
+    private void openMapResult() {
+        String wid = worldIdFromEntry();
+        try {
+            // v26 flow: 查看地图结果 → 地图结果页（最新结果/历史）→「打开地图」→ WorldDetail.
+            AppLog.event("DENSE", "viewer open world map library entry=" + (entry == null ? "" : entry.id) + " world=" + wid);
+            startActivity(new Intent(this, WorldMapActivity.class));
+        } catch (Throwable t) { Toast.makeText(this, "无法打开地图结果：" + t, Toast.LENGTH_SHORT).show(); }
+    }
+
+    private void openSemantic() {
+        String wid = worldIdFromEntry();
+        if (wid.isEmpty()) { Toast.makeText(this, "仅本机重建的 3D 结果可关联到地图语义入口", Toast.LENGTH_SHORT).show(); return; }
+        try {
+            AppLog.event("DENSE", "viewer open semantic map=" + wid);
+            SemanticMapActivity.launch(this, wid, wid);
+        } catch (Throwable t) { Toast.makeText(this, "无法打开语义地图：" + t, Toast.LENGTH_SHORT).show(); }
     }
 
     private void setMode(int m) {

@@ -26,20 +26,23 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.File;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
 /**
- * v25 standalone 3D semantic map page.
+ * v26 standalone 3D semantic map page (step 3 · 查看结果).
  *
  * Extras: {@link #EXTRA_MAP_ID} ("map_id", empty = newest map with keyframes),
  *         {@link #EXTRA_WORLD_ID} ("world_id", optional).
  *
- * Shows: model/domain/mIoU warning, candidate/known/unknown coverage, 2D top-down semantic
- * points + object boxes (new SemanticMapView), class legend, object list with tap info,
- * generate/re-generate/delete. Input is a SAVED map; this is NOT a 2D segmentation demo:
- * each 3D point was projected into keyframes with z-buffer visibility and multi-view votes.
+ * v26 UI: one short flow — 1 选择地图 → 2 选择模型 → 生成语义地图 → big summary
+ * ("43 个物体" + known/candidates/percentage/seconds) + compact legend/chips + map +
+ * objects. All honest model/domain/mIoU/unknown/parameter boundaries are kept, but moved
+ * into the collapsible "说明与限制" / "技术详情" sections instead of filling the first screen.
+ * The algorithm/storage/Intent extras/WorldStore layer logic are unchanged from v25.
  */
 public final class SemanticMapActivity extends Activity implements SemanticMapView.OnPick {
     private static final String TAG = "SemanticMap";
@@ -54,11 +57,14 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
     private SemanticMapEngine.VertexData vertices;
     private JSONArray classesArr = new JSONArray(), objectsArr = new JSONArray();
     private volatile boolean busy = false, destroyed = false;
+    private volatile int genPct = -1;        // -1 unknown, else 0..100
+    private String lastError = "";
 
-    private TextView bannerTitle, bannerText, statusText, coverageText, infoText, legendTitle, objTitle, emptyText;
-    private Button btnMap, btnModel, btnGen, btnDelete, btnRefresh, btnModePts, btnModeObj, btnModeGeo;
+    // v26: compact flow + result hierarchy. All v25 data fields still rendered (some in 技术详情).
+    private TextView limitsText, statusText, errorText, step3Label, summaryObjects, summaryCoverage, legendTitle, objTitle, infoText, emptyText, coverageText;
+    private Button btnMap, btnMapSwitch, btnModelHome, btnModelWarehouse, btnGen, btnRegen, btnDelete, btnRefresh, btnModePts, btnModeObj, btnModeGeo;
     private SemanticMapView mapView;
-    private LinearLayout legendBox, objBox;
+    private LinearLayout legendBox, objBox, resultCard, emptyCard;
 
     public static void launch(Context c, String mapId, String worldId) {
         Intent i = new Intent(c, SemanticMapActivity.class);
@@ -115,6 +121,8 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
     }
 
     private void selectMap(int idx, boolean reload) {
+        lastError = ""; genPct = -1;
+        if (statusText != null) statusText.setText("就绪");
         if (maps.isEmpty()) { mapIdx = 0; worldId = ""; refreshUi(); loadExisting(); return; }
         mapIdx = Math.max(0, Math.min(maps.size() - 1, idx));
         String id = currentMapId(); String name = maps.get(mapIdx).name == null ? id : maps.get(mapIdx).name;
@@ -124,7 +132,34 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
         try { worldId = SemanticMapEngine.findWorldForMap(getApplicationContext(), id); } catch (Throwable ignored) {}
         if (worldId.isEmpty()) worldId = id;
         refreshUi();
-        if (reload) loadExisting(); else loadExisting();
+        loadExisting();
+    }
+
+    /** v26: readable map summary for the picker row: `地图：12-30 03:59 回放 · 235帧（切换 1/21）`. */
+    private String readableMapLine() {
+        if (maps.isEmpty()) return "地图：无已保存地图";
+        MonoMapStore.Summary s = maps.get(mapIdx);
+        String sid = s.id == null ? "" : s.id;
+        String sname = s.name == null ? "" : s.name;
+        String low = (sid + " " + sname).toLowerCase(Locale.US);
+        String kind;
+        if (low.contains("回放")) kind = "回放";
+        else if (low.contains("相机") || low.contains("live")) kind = "相机";
+        else if (low.contains("isaac") || low.contains("warehouse") || low.contains("semfb") || low.contains("仓库")) kind = "仓库（合成）";
+        else kind = (sname.length() > 9 ? sname.substring(0, 9) + "…" : (sname.isEmpty() ? "地图" : sname));
+        String time = "";
+        if (s.createdAtMs > 0) {
+            try { time = new SimpleDateFormat("MM-dd HH:mm", Locale.US).format(new Date(s.createdAtMs)); } catch (Throwable ignored) {}
+        }
+        int frames = s.trajectoryCount > 0 ? s.trajectoryCount : s.frames;
+        StringBuilder b = new StringBuilder("地图：");
+        if (!time.isEmpty()) b.append(time).append(" ").append(kind); else b.append(kind);
+        if (frames > 0) b.append(" · ").append(frames).append("帧");
+        return b.toString();
+    }
+
+    private TextView stepTitle(String s) {
+        return MonoUi.bold(this, s, 10.5f, getColor(R.color.studio_teal));
     }
 
     private View buildUi() {
@@ -142,88 +177,159 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
         c.setPadding(dp(16), dp(10), dp(16), dp(22));
         sv.addView(c, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
+        // ---- top: back / refresh, step label, title, one-line intro, 3-step strip ----
         LinearLayout top = new LinearLayout(this); top.setOrientation(LinearLayout.HORIZONTAL); top.setGravity(Gravity.CENTER_VERTICAL);
         Button back = MonoUi.small(this, "‹ 返回"); back.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { finish(); } });
         top.addView(back);
-        TextView title = MonoUi.title(this, "语义地图 · 3D 多视提升", 18, getColor(R.color.studio_text));
-        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f); tlp.leftMargin = dp(8);
-        top.addView(title, tlp);
+        View spacer = new View(this); top.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1f));
         btnRefresh = MonoUi.small(this, "刷新");
+        btnRefresh.setContentDescription("semantic_refresh");
         btnRefresh.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { if (!busy) { rebuildMapList(currentMapId()); selectMap(mapIdx, true); toast("已刷新"); } } });
         top.addView(btnRefresh);
         c.addView(top);
 
-        TextView tag = MonoUi.text(this, "几何 World + 每 3D 点的语义状态/证据/对象 · 先 2D 分割→投影→z-buffer 可见性→多视概率投票", 9.5f, getColor(R.color.studio_muted), Typeface.DEFAULT);
-        tag.setLineSpacing(dp(1), 1.12f); MonoUi.addTop(this, c, tag, 7);
+        MonoUi.addTop(this, c, UiFlow.stepLabel(this, 2), 10);
+        TextView title = MonoUi.title(this, "语义地图", 22, getColor(R.color.studio_text));
+        title.setContentDescription("semantic_title");
+        MonoUi.addTop(this, c, title, 3);
+        TextView intro = MonoUi.text(this, "给 3D 地图上的点标上物体类别，可按物体查看", 10.5f, getColor(R.color.studio_muted), Typeface.DEFAULT);
+        intro.setLineSpacing(dp(1), 1.12f);
+        MonoUi.addTop(this, c, intro, 4);
+        MonoUi.addTop(this, c, UiFlow.steps(this, 2), 8);
 
-        // ---- prominent model/domain warning ----
-        LinearLayout banner = new LinearLayout(this); banner.setOrientation(LinearLayout.VERTICAL);
-        banner.setPadding(dp(12), dp(10), dp(12), dp(10));
-        banner.setBackground(MonoUi.rounded(getColor(R.color.studio_amber_soft), dp(16), dp(1), getColor(R.color.studio_amber)));
-        bannerTitle = MonoUi.bold(this, "", 11.5f, getColor(R.color.studio_amber)); banner.addView(bannerTitle);
-        bannerText = MonoUi.text(this, "", 9.5f, getColor(R.color.studio_text), Typeface.DEFAULT); bannerText.setLineSpacing(dp(1), 1.15f);
-        MonoUi.addTop(this, banner, bannerText, 3);
-        MonoUi.addTop(this, c, banner, 9);
+        // ---- one-line amber warning; all full honesty notes stay in "说明与限制" ----
+        TextView warn = MonoUi.text(this, "⚠ 实验模型 · 家居 mIoU 0.16（中低）｜仓库仅合成域｜3D 无 GT", 9.6f, getColor(R.color.studio_amber), Typeface.DEFAULT_BOLD);
+        warn.setPadding(dp(10), dp(8), dp(10), dp(8));
+        warn.setLineSpacing(dp(1), 1.12f);
+        warn.setBackground(MonoUi.rounded(getColor(R.color.studio_amber_soft), dp(14), dp(1), getColor(R.color.studio_amber)));
+        warn.setContentDescription("semantic_warning_short");
+        MonoUi.addTop(this, c, warn, 10);
 
-        // ---- controls ----
-        LinearLayout ctl = MonoUi.card(this);
-        btnMap = MonoUi.small(this, "地图"); btnMap.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
-            if (busy || maps.isEmpty()) return; selectMap((mapIdx + 1) % maps.size(), true);
-        } });
-        btnModel = MonoUi.small(this, "模型"); btnModel.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
-            if (busy) return; modelKey = SemanticMapEngine.MODEL_HOME.equals(modelKey) ? SemanticMapEngine.MODEL_WAREHOUSE : SemanticMapEngine.MODEL_HOME; refreshUi();
-        } });
-        MonoUi.addTop(this, ctl, btnMap, 2);
-        MonoUi.addTop(this, ctl, btnModel, 4);
-        LinearLayout grow = new LinearLayout(this); grow.setOrientation(LinearLayout.HORIZONTAL);
-        btnGen = MonoUi.pill(this, "生成语义地图", true); btnGen.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { startGenerate(); } });
-        btnDelete = MonoUi.danger(this, "删除语义层"); btnDelete.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { confirmDelete(); } });
-        LinearLayout.LayoutParams g1 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.7f); grow.addView(btnGen, g1);
-        LinearLayout.LayoutParams g2 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f); g2.leftMargin = dp(6); grow.addView(btnDelete, g2);
-        MonoUi.addTop(this, ctl, grow, 8);
-        statusText = MonoUi.text(this, "就绪", 9.5f, getColor(R.color.studio_muted), Typeface.DEFAULT); statusText.setLineSpacing(dp(1), 1.14f);
-        MonoUi.addTop(this, ctl, statusText, 5);
-        MonoUi.addTop(this, c, ctl, 8);
+        limitsText = MonoUi.text(this, "", 9f, getColor(R.color.studio_muted), Typeface.DEFAULT);
+        limitsText.setLineSpacing(dp(2), 1.16f);
+        limitsText.setPadding(dp(2), dp(2), dp(2), dp(2));
+        LinearLayout limitsBox = UiFlow.collapsible(this, "说明与限制", limitsText, false);
+        LinearLayout.LayoutParams lbp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lbp.topMargin = dp(2); c.addView(limitsBox, lbp);
 
-        // ---- coverage + view ----
-        LinearLayout vc = MonoUi.card(this);
-        coverageText = MonoUi.text(this, "尚未生成语义地图", 9.5f, getColor(R.color.studio_dim), Typeface.DEFAULT);
-        coverageText.setLineSpacing(dp(1), 1.15f); vc.addView(coverageText);
+        // ---- the 3-step flow card: 1 选择地图 → 2 选择模型 → 3 生成 ----
+        LinearLayout flow = MonoUi.card(this);
+        MonoUi.addTop(this, flow, stepTitle("1 选择地图"), 2);
+        LinearLayout mapRow = new LinearLayout(this); mapRow.setOrientation(LinearLayout.HORIZONTAL); mapRow.setGravity(Gravity.CENTER_VERTICAL);
+        btnMap = MonoUi.small(this, "地图");
+        btnMap.setAllCaps(false);
+        btnMap.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+        btnMap.setSingleLine(true);
+        btnMap.setEllipsize(TextUtils.TruncateAt.END);
+        btnMap.setPadding(dp(10), dp(6), dp(10), dp(6));
+        btnMap.setContentDescription("semantic_pick_map");
+        btnMap.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { if (busy || maps.isEmpty()) return; selectMap((mapIdx + 1) % maps.size(), true); } });
+        mapRow.addView(btnMap, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        btnMapSwitch = MonoUi.small(this, "切换 ›");
+        btnMapSwitch.setContentDescription("semantic_switch_map");
+        btnMapSwitch.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { if (busy || maps.isEmpty()) return; selectMap((mapIdx + 1) % maps.size(), true); } });
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        slp.leftMargin = dp(5);
+        mapRow.addView(btnMapSwitch, slp);
+        MonoUi.addTop(this, flow, mapRow, 4);
+
+        MonoUi.addTop(this, flow, stepTitle("2 选择模型"), 10);
+        LinearLayout mr = new LinearLayout(this); mr.setOrientation(LinearLayout.HORIZONTAL);
+        btnModelHome = MonoUi.small(this, "家居（实验）");
+        btnModelWarehouse = MonoUi.small(this, "仓库（合成）");
+        btnModelHome.setContentDescription("semantic_model_home");
+        btnModelWarehouse.setContentDescription("semantic_model_warehouse");
+        btnModelHome.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { if (busy) return; if (!SemanticMapEngine.MODEL_HOME.equals(modelKey)) { modelKey = SemanticMapEngine.MODEL_HOME; refreshUi(); } } });
+        btnModelWarehouse.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { if (busy) return; if (!SemanticMapEngine.MODEL_WAREHOUSE.equals(modelKey)) { modelKey = SemanticMapEngine.MODEL_WAREHOUSE; refreshUi(); } } });
+        addFlex(mr, btnModelHome, 1f); addFlex(mr, btnModelWarehouse, 1f);
+        MonoUi.addTop(this, flow, mr, 4);
+
+        step3Label = stepTitle("3 生成");
+        MonoUi.addTop(this, flow, step3Label, 10);
+        btnGen = MonoUi.pill(this, "生成语义地图", true);
+        btnGen.setContentDescription("semantic_generate");
+        btnGen.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { startGenerate(); } });
+        MonoUi.addTop(this, flow, btnGen, 4);
+
+        statusText = MonoUi.text(this, "就绪", 9f, getColor(R.color.studio_muted), Typeface.DEFAULT);
+        statusText.setLineSpacing(dp(1), 1.14f);
+        MonoUi.addTop(this, flow, statusText, 6);
+        errorText = MonoUi.text(this, "", 9f, getColor(R.color.studio_red), Typeface.DEFAULT);
+        errorText.setLineSpacing(dp(1), 1.14f);
+        errorText.setVisibility(View.GONE);
+        MonoUi.addTop(this, flow, errorText, 3);
+        MonoUi.addTop(this, c, flow, 10);
+
+        // ---- empty state (short): 还没有语义地图 / 选地图 → 选模型 → 生成 ----
+        emptyCard = MonoUi.card(this);
+        TextView eh = MonoUi.bold(this, "还没有语义地图", 14, getColor(R.color.studio_text));
+        emptyCard.addView(eh);
+        TextView ef = MonoUi.title(this, "选地图 → 选模型 → 生成", 12, getColor(R.color.studio_teal));
+        MonoUi.addTop(this, emptyCard, ef, 5);
+        TextView es = MonoUi.text(this, "生成后先看物体数量和类别，再点地图/列表看物体。", 9.2f, getColor(R.color.studio_muted), Typeface.DEFAULT);
+        es.setLineSpacing(dp(1), 1.12f);
+        MonoUi.addTop(this, emptyCard, es, 3);
+        MonoUi.addTop(this, c, emptyCard, 10);
+
+        // ---- result: big numbers → legend → map/modes → info → object list → 技术详情 ----
+        resultCard = MonoUi.card(this);
+        resultCard.setVisibility(View.GONE);
+        summaryObjects = MonoUi.title(this, "—", 27, getColor(R.color.studio_text));
+        summaryObjects.setContentDescription("semantic_summary_objects");
+        resultCard.addView(summaryObjects);
+        summaryCoverage = MonoUi.text(this, "", 10.5f, getColor(R.color.studio_text), Typeface.DEFAULT);
+        summaryCoverage.setLineSpacing(dp(2), 1.14f);
+        summaryCoverage.setContentDescription("semantic_summary_coverage");
+        MonoUi.addTop(this, resultCard, summaryCoverage, 3);
+
+        LinearLayout actions = new LinearLayout(this); actions.setOrientation(LinearLayout.HORIZONTAL);
+        btnRegen = MonoUi.small(this, "重新生成");
+        btnRegen.setContentDescription("semantic_regenerate");
+        btnRegen.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { startGenerate(); } });
+        btnDelete = MonoUi.danger(this, "删除语义层");
+        btnDelete.setContentDescription("semantic_delete");
+        btnDelete.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { confirmDelete(); } });
+        addFlex(actions, btnRegen, 0.85f); addFlex(actions, btnDelete, 1.15f);
+        MonoUi.addTop(this, resultCard, actions, 8);
+
+        legendTitle = MonoUi.bold(this, "类别", 10.5f, getColor(R.color.studio_teal));
+        MonoUi.addTop(this, resultCard, legendTitle, 12);
+        legendBox = new LinearLayout(this); legendBox.setOrientation(LinearLayout.VERTICAL);
+        MonoUi.addTop(this, resultCard, legendBox, 4);
+
         LinearLayout modes = new LinearLayout(this); modes.setOrientation(LinearLayout.HORIZONTAL);
-        btnModePts = MonoUi.small(this, "● 语义点"); btnModeObj = MonoUi.small(this, "对象框"); btnModeGeo = MonoUi.small(this, "原几何");
+        btnModePts = MonoUi.small(this, "● 语义点"); btnModeObj = MonoUi.small(this, "对象框"); btnModeGeo = MonoUi.small(this, "原图");
         btnModePts.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { mapView.setMode(SemanticMapView.MODE_POINTS); highlightMode(); } });
         btnModeObj.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { mapView.setMode(SemanticMapView.MODE_OBJECTS); highlightMode(); } });
         btnModeGeo.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { mapView.setMode(SemanticMapView.MODE_GEOMETRY); highlightMode(); } });
         addFlex(modes, btnModePts, 1f); addFlex(modes, btnModeObj, 1f); addFlex(modes, btnModeGeo, 1f);
-        MonoUi.addTop(this, vc, modes, 8);
+        MonoUi.addTop(this, resultCard, modes, 10);
+
         mapView = new SemanticMapView(this); mapView.setOnPick(this);
-        LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(370)); vlp.topMargin = dp(8);
-        vc.addView(mapView, vlp);
-        infoText = MonoUi.text(this, "点选语义对象或语义点查看类别/置信度/支持帧/坐标。对象=同类 3D 体素连通聚类，不是人工标注实例。", 9.5f, getColor(R.color.studio_text), Typeface.DEFAULT);
-        infoText.setLineSpacing(dp(1), 1.15f); MonoUi.addTop(this, vc, infoText, 6);
-        emptyText = MonoUi.text(this, "", 9.5f, getColor(R.color.studio_dim), Typeface.DEFAULT); emptyText.setLineSpacing(dp(1), 1.15f);
-        MonoUi.addTop(this, vc, emptyText, 4);
-        MonoUi.addTop(this, c, vc, 8);
+        LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(360));
+        vlp.topMargin = dp(6);
+        resultCard.addView(mapView, vlp);
+        infoText = MonoUi.text(this, "点物体或语义点查看类别/置信度/支持帧。", 9.5f, getColor(R.color.studio_text), Typeface.DEFAULT);
+        infoText.setLineSpacing(dp(1), 1.15f);
+        MonoUi.addTop(this, resultCard, infoText, 6);
+        emptyText = MonoUi.text(this, "技术参数、unknown 原因与模型全名见「技术详情」；对象是聚类，无 3D GT，非导航依据。", 8.8f, getColor(R.color.studio_dim), Typeface.DEFAULT);
+        emptyText.setLineSpacing(dp(1), 1.13f);
+        MonoUi.addTop(this, resultCard, emptyText, 3);
 
-        // ---- legend ----
-        LinearLayout lg = MonoUi.card(this);
-        legendTitle = MonoUi.bold(this, "类别 / 3D 点数占比（unknown 明确列出）", 11, getColor(R.color.studio_teal)); lg.addView(legendTitle);
-        legendBox = new LinearLayout(this); legendBox.setOrientation(LinearLayout.VERTICAL); MonoUi.addTop(this, lg, legendBox, 5);
-        MonoUi.addTop(this, c, lg, 8);
+        objTitle = MonoUi.bold(this, "物体列表", 10.5f, getColor(R.color.studio_teal));
+        MonoUi.addTop(this, resultCard, objTitle, 12);
+        objBox = new LinearLayout(this); objBox.setOrientation(LinearLayout.VERTICAL);
+        MonoUi.addTop(this, resultCard, objBox, 4);
 
-        // ---- objects ----
-        LinearLayout oc = MonoUi.card(this);
-        objTitle = MonoUi.bold(this, "语义对象（同类 3D 连通体，按点数排序）", 11, getColor(R.color.studio_teal)); oc.addView(objTitle);
-        objBox = new LinearLayout(this); objBox.setOrientation(LinearLayout.VERTICAL); MonoUi.addTop(this, oc, objBox, 4);
-        MonoUi.addTop(this, c, oc, 8);
+        coverageText = MonoUi.text(this, "", 9f, getColor(R.color.studio_dim), Typeface.DEFAULT);
+        coverageText.setLineSpacing(dp(2), 1.16f);
+        coverageText.setPadding(dp(2), dp(2), dp(2), dp(2));
+        LinearLayout techBox = UiFlow.collapsible(this, "技术详情", coverageText, false);
+        LinearLayout.LayoutParams tbp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        tbp.topMargin = dp(10);
+        resultCard.addView(techBox, tbp);
 
-        TextView notes = MonoUi.text(this,
-                "读法 / 边界：\n• 本页是 3D 语义层（semantic_map.json + semantic_vertices.bin），不是 2D 分割截图；旧 semantics(2D对象) 保留且不混用。\n"
-                + "• 2D 模型只在关键帧推理；3D 点依赖投影+z-buffer+多视票；遮挡/无视角/票不足→unknown；background/unknown 不是空，不可当可通行。\n"
-                + "• home24 是实验/中低（2D mIoU 0.1623，仅 COCO 家庭图）；warehouse7 仅 Isaac 合成域；3D 语义层没有 GT 精度评估。\n"
-                + "• 不是导航/安全/障碍判定依据；不是实时语义 SLAM；不是完整实例标注。",
-                9f, getColor(R.color.studio_dim), Typeface.DEFAULT);
-        notes.setLineSpacing(dp(1), 1.15f); MonoUi.addTop(this, c, notes, 10);
+        MonoUi.addTop(this, c, resultCard, 10);
         return sv;
     }
 
@@ -234,35 +340,85 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
     }
 
     private void highlightMode() {
+        if (mapView == null) return;
         int m = mapView.getMode();
         btnModePts.setText((m == SemanticMapView.MODE_POINTS ? "● " : "") + "语义点");
         btnModeObj.setText((m == SemanticMapView.MODE_OBJECTS ? "● " : "") + "对象框");
-        btnModeGeo.setText((m == SemanticMapView.MODE_GEOMETRY ? "● " : "") + "原几何");
+        btnModeGeo.setText((m == SemanticMapView.MODE_GEOMETRY ? "● " : "") + "原图");
     }
 
     // =====================================================================================
     // State / rendering
     // =====================================================================================
+    private void styleModelChip(Button b, boolean selected, boolean enabled) {
+        if (b == null) return;
+        b.setEnabled(enabled);
+        b.setTextColor(selected ? getColor(R.color.studio_teal) : getColor(R.color.studio_muted));
+        b.setBackground(MonoUi.rounded(selected ? getColor(R.color.studio_teal_soft) : getColor(R.color.studio_chip),
+                dp(16), dp(1), selected ? getColor(R.color.studio_teal) : getColor(R.color.studio_border)));
+    }
+
+    private String buildLimitsText() {
+        String homeName = "home24 DeepLab", whName = "warehouse7 UNet";
+        try {
+            SemanticMapEngine.ModelSpec h = SemanticMapEngine.modelSpec(getApplicationContext(), SemanticMapEngine.MODEL_HOME);
+            SemanticMapEngine.ModelSpec w = SemanticMapEngine.modelSpec(getApplicationContext(), SemanticMapEngine.MODEL_WAREHOUSE);
+            if (h != null && !TextUtils.isEmpty(h.name)) homeName = h.name;
+            if (w != null && !TextUtils.isEmpty(w.name)) whName = w.name;
+        } catch (Throwable ignored) {}
+        boolean home = !SemanticMapEngine.MODEL_WAREHOUSE.equals(modelKey);
+        return "当前选择：" + (home ? "家居（实验）" : "仓库（合成）") + "\n\n"
+                + "⚠ 实验 · 中低 mIoU 0.1623 · 仅 2D COCO 家庭图\n"
+                + "home24：host 2D test mIoU_target24 0.1623 / all25 0.1835 / pixel acc 0.6871（真实 COCO val2017 家庭 24 类子集，实验/中低精度）。不是高精度，3D 语义层无 GT 评估；仓库/户外/其他域不适用。\n"
+                + "模型：" + homeName + " · 24 类 + background(24)\n\n"
+                + "⚠ 仅 Isaac 合成域 · 真实仓库/家庭未验证\n"
+                + "warehouse7：host held-out Isaac 合成仓库 mIoU 0.9372 / pixel acc 97.86% —— 仅合成域；不是真实域精度，3D 语义层无 GT 评估。\n"
+                + "模型：" + whName + " · 7 类（floor/wall/ceiling/shelf/pallet/carton/other）\n\n"
+                + "读法 / 边界：\n"
+                + "• 本页是 3D 语义层（semantic_map.json + semantic_vertices.bin），不是 2D 分割截图；旧 semantics(2D对象) 保留且不混用。\n"
+                + "• 2D 模型只在关键帧推理；3D 点依赖投影+z-buffer+多视票；遮挡/无视角/票不足→unknown；background/unknown 不是空，不可当可通行。\n"
+                + "• home24 是实验/中低（2D mIoU 0.1623，仅 COCO 家庭图）；warehouse7 仅 Isaac 合成域；3D 语义层没有 GT 精度评估。\n"
+                + "• 不是导航/安全/障碍判定依据；不是实时语义 SLAM；不是完整实例标注。";
+    }
+
     private void refreshUi() {
-        if (btnMap == null) return;
-        String mid = currentMapId();
-        String mname = maps.isEmpty() ? "（无已保存地图）" : (TextUtils.isEmpty(maps.get(mapIdx).name) ? mid : maps.get(mapIdx).name);
-        btnMap.setText("地图：" + (mname.length() > 20 ? mname.substring(0, 20) + "…" : mname) + " · " + mid + "（点击切换 " + (mapIdx + 1) + "/" + maps.size() + "）");
-        SemanticMapEngine.ModelSpec ms = SemanticMapEngine.modelSpec(getApplicationContext(), modelKey);
-        String mlabel = SemanticMapEngine.MODEL_WAREHOUSE.equals(modelKey) ? "warehouse7 合成域（UNet 7类）" : "home24 实验（DeepLab 25类含bg）";
-        btnModel.setText("模型：" + mlabel + "（点击切换）");
-        if (SemanticMapEngine.MODEL_WAREHOUSE.equals(modelKey)) {
-            bannerTitle.setText("⚠ 仅 Isaac 合成域 · 真实仓库/家庭未验证");
-            bannerText.setText("warehouse7：host held-out Isaac 合成仓库 mIoU 0.9372 / pixel acc 97.86% —— 仅合成域；不是真实域精度，3D 语义层无 GT 评估。\n模型：" + ms.name + " · 7 类（floor/wall/ceiling/shelf/pallet/carton/other）");
+        if (btnGen == null) return;
+        btnMap.setText(readableMapLine());
+        btnMap.setEnabled(!busy && !maps.isEmpty());
+        btnMapSwitch.setText("切换 " + (maps.isEmpty() ? 0 : (mapIdx + 1)) + "/" + maps.size() + " ›");
+        btnMapSwitch.setEnabled(!busy && !maps.isEmpty());
+        boolean home = !SemanticMapEngine.MODEL_WAREHOUSE.equals(modelKey);
+        styleModelChip(btnModelHome, home, !busy);
+        styleModelChip(btnModelWarehouse, !home, !busy);
+        limitsText.setText(buildLimitsText());
+
+        if (busy) {
+            step3Label.setVisibility(View.VISIBLE);
+            btnGen.setVisibility(View.VISIBLE);
+            btnGen.setEnabled(false);
+            btnGen.setText(genPct >= 0 ? "生成中… " + genPct + "%" : "生成中…");
+            resultCard.setVisibility(View.GONE);
+            emptyCard.setVisibility(View.GONE);
         } else {
-            bannerTitle.setText("⚠ 实验 · 中低 mIoU 0.1623 · 仅 2D COCO 家庭图");
-            bannerText.setText("home24：host 2D test mIoU_target24 0.1623 / all25 0.1835 / pixel acc 0.6871（真实 COCO val2017 家庭 24 类子集，实验/中低精度）。不是高精度，3D 语义层无 GT 评估；仓库/户外/其他域不适用。\n模型：" + ms.name + " · 24 类 + background(24)");
+            boolean has = semanticMap != null;
+            btnGen.setEnabled(!maps.isEmpty());
+            if (has) {
+                step3Label.setVisibility(View.GONE);
+                btnGen.setVisibility(View.GONE);
+                resultCard.setVisibility(View.VISIBLE);
+                emptyCard.setVisibility(View.GONE);
+            } else {
+                step3Label.setVisibility(View.VISIBLE);
+                btnGen.setVisibility(View.VISIBLE);
+                btnGen.setText("生成语义地图");
+                resultCard.setVisibility(View.GONE);
+                emptyCard.setVisibility(View.VISIBLE);
+            }
+            btnRegen.setEnabled(true);
+            btnDelete.setEnabled(has);
         }
-        btnGen.setText(busy ? "生成中…" : (semanticMap != null ? "重新生成语义地图" : "生成语义地图"));
-        btnGen.setEnabled(!busy && !maps.isEmpty());
-        btnDelete.setEnabled(!busy && semanticMap != null);
-        btnModel.setEnabled(!busy);
-        btnMap.setEnabled(!busy && maps.size() > 0);
+        errorText.setText(lastError.isEmpty() ? "" : "上次生成失败：" + lastError);
+        errorText.setVisibility(lastError.isEmpty() ? View.GONE : View.VISIBLE);
         highlightMode();
     }
 
@@ -271,81 +427,153 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
         if (mapView != null) mapView.setData(null, new JSONArray(), new JSONArray());
         if (legendBox != null) legendBox.removeAllViews();
         if (objBox != null) objBox.removeAllViews();
-        if (coverageText != null) coverageText.setText("尚未生成 3D 语义地图。\n选择地图/模型 → 生成；输出写入 worlds/" + worldId + "/semantic_map.json + semantic_vertices.bin");
-        if (objTitle != null) objTitle.setText("语义对象（同类 3D 连通体，按点数排序）");
-        if (legendTitle != null) legendTitle.setText("类别 / 3D 点数占比（unknown 明确列出）");
-        if (infoText != null) infoText.setText("点选语义对象或语义点查看类别/置信度/支持帧/坐标。对象=同类 3D 体素连通聚类，不是人工标注实例。");
-        if (emptyText != null) emptyText.setText("还没有语义层。点「生成语义地图」开始：2D 分割逐关键帧 → 3D 投影+z-buffer → 多视投票 → 连通对象。");
+        if (summaryObjects != null) summaryObjects.setText("—");
+        if (summaryCoverage != null) summaryCoverage.setText("");
+        if (coverageText != null) coverageText.setText("");
+        if (objTitle != null) objTitle.setText("物体列表");
+        if (legendTitle != null) legendTitle.setText("类别");
+        if (infoText != null) infoText.setText("点物体或语义点查看类别/置信度/支持帧。");
+        if (emptyText != null) emptyText.setText("技术参数、unknown 原因与模型全名见「技术详情」；对象是聚类，无 3D GT，非导航依据。");
     }
 
     private void loadExisting() {
         if (semanticMap != null || vertices != null) clearView();
         try {
             JSONObject sm = WorldStore.loadSemanticMap(getApplicationContext(), worldId);
-            if (sm == null) { clearView(); refreshUi(); return; }
-            if (!sm.optString("schema", "").startsWith("xunjing.world.semantic_map")) { clearView(); refreshUi(); return; }
+            if (sm == null) { clearView(); if (statusText != null) statusText.setText("就绪"); refreshUi(); return; }
+            if (!sm.optString("schema", "").startsWith("xunjing.world.semantic_map")) { clearView(); if (statusText != null) statusText.setText("就绪"); refreshUi(); return; }
             semanticMap = sm;
             classesArr = sm.optJSONArray("classes"); if (classesArr == null) classesArr = new JSONArray();
             objectsArr = sm.optJSONArray("objects"); if (objectsArr == null) objectsArr = new JSONArray();
             vertices = SemanticMapEngine.loadVertices(getApplicationContext(), worldId);
             mapView.setData(vertices, classesArr, objectsArr);
+            if (statusText != null) statusText.setText("已加载语义层 · 可查看物体");
             renderSemantic();
-        } catch (Throwable t) { Log.w(TAG, "loadExisting: " + t); clearView(); }
+        } catch (Throwable t) { Log.w(TAG, "loadExisting: " + t); clearView(); if (statusText != null) statusText.setText("就绪"); }
         refreshUi();
     }
 
+    private static String fmtCount(long n) { return String.format(Locale.US, "%,d", n); }
+
     private void renderSemantic() {
         if (semanticMap == null) { clearView(); refreshUi(); return; }
-        JSONObject model = semanticMap.optJSONObject("model"); JSONObject cov = semanticMap.optJSONObject("coverage"); JSONObject ev = semanticMap.optJSONObject("evidence"); JSONObject par = semanticMap.optJSONObject("params");
-        StringBuilder sb = new StringBuilder();
-        sb.append("3D 语义地图 · ").append(ev == null ? 0 : ev.optInt("keyframes_used", 0)).append(" 关键帧 / ").append(ev == null ? 0 : ev.optInt("views", 0)).append(" 视角");
-        if (ev != null) sb.append(" · 几何源 ").append(ev.optString("points_source", "?"));
-        sb.append("\n候选 3D 点 ").append(cov == null ? 0 : cov.optInt("candidates", 0))
-          .append(" · known ").append(cov == null ? 0 : cov.optInt("known", 0)).append("（").append(cov == null ? "0" : String.format(Locale.US, "%.1f%%", cov.optDouble("known_pct", 0))).append("）")
-          .append(" · unknown ").append(cov == null ? 0 : cov.optInt("unknown", 0)).append("（").append(cov == null ? "0" : String.format(Locale.US, "%.1f%%", cov.optDouble("unknown_pct", 0))).append("）")
-          .append(" · 对象 ").append(objectsArr.length()).append(" · 对象点 ").append(cov == null ? 0 : cov.optInt("object_points", 0));
-        if (cov != null && cov.optJSONObject("unknown_reasons") != null) {
-            JSONObject rr = cov.optJSONObject("unknown_reasons");
-            sb.append("\nunknown 原因：无投影 ").append(rr.optInt("no_projection", 0)).append(" · 遮挡/z-buffer ").append(rr.optInt("occluded_or_zbuffer", 0))
-              .append(" · 背景/低conf ").append(rr.optInt("background_or_low_conf", 0)).append(" · 票不足 ").append(rr.optInt("insufficient_votes", 0))
-              .append(" · 票一致低 ").append(rr.optInt("low_consistency", 0));
-        }
-        if (par != null) sb.append("\n参数：minVotes ").append(par.optInt("min_votes", 0)).append(" · minConf ").append(par.optDouble("min_conf_per_view", 0)).append(" · minShare ").append(par.optDouble("min_vote_share", 0)).append(" · voxel ").append(par.optDouble("cluster_voxel", 0)).append("（模型单位）· z-buffer ").append(par.optInt("z_visibility_rel_tol", 0) == 0 ? "" : "320x240/3x3").append(" · zrel ").append(par.optDouble("z_visibility_rel_tol", 0));
-        if (semanticMap.optLong("duration_ms", 0) > 0) sb.append("\n生成耗时 ").append(semanticMap.optLong("duration_ms", 0)).append(" ms");
-        sb.append("\n").append(semanticMap.optString("generated_iso", ""));
-        coverageText.setText(sb.toString());
+        JSONObject model = semanticMap.optJSONObject("model");
+        JSONObject cov = semanticMap.optJSONObject("coverage");
+        JSONObject ev = semanticMap.optJSONObject("evidence");
+        JSONObject par = semanticMap.optJSONObject("params");
 
-        // legend
+        int candidates = cov == null ? 0 : cov.optInt("candidates", 0);
+        int known = cov == null ? 0 : cov.optInt("known", 0);
+        int unknown = cov == null ? 0 : cov.optInt("unknown", 0);
+        double knownPct = cov == null ? 0 : cov.optDouble("known_pct", 0);
+        if (knownPct == 0 && candidates > 0 && known > 0) knownPct = 100.0 * known / candidates;
+        long durationMs = semanticMap.optLong("duration_ms", 0);
+
+        // ---- big-number summary: "43 个物体" + "43,258 / 44,631 个 3D 点已标注（96.9%） · 4.99 秒" ----
+        summaryObjects.setText(fmtCount(objectsArr.length()) + " 个物体");
+        StringBuilder sum = new StringBuilder();
+        sum.append(fmtCount(known)).append(" / ").append(fmtCount(candidates)).append(" 个 3D 点已标注（")
+                .append(String.format(Locale.US, "%.1f%%", knownPct)).append("）");
+        if (durationMs > 0) sum.append(" · ").append(String.format(Locale.US, "%.2f", Math.round(durationMs / 10.0) / 100.0)).append(" 秒");
+        summaryCoverage.setText(sum.toString());
+
+        // ---- compact class legend chips (2 per row; all counts/pct/obj preserved in chip + 技术详情) ----
         legendBox.removeAllViews();
+        LinearLayout row = null;
         int shown = 0, zero = 0;
         for (int i = 0; i < classesArr.length(); i++) {
             JSONObject o = classesArr.optJSONObject(i); if (o == null) continue;
             int cnt = o.optInt("count", 0);
-            String kind = o.optString("kind", "thing");
-            boolean bg = "background".equals(kind);
-            if (cnt <= 0 && !bg && SemanticMapEngine.MODEL_HOME.equals(modelKey)) { zero++; continue; }
-            if (cnt <= 0 && !bg && shown > 0) { zero++; continue; }
-            TextView row = MonoUi.text(this, "● " + o.optString("zh", "") + "  " + o.optString("en", "") + "  ·  " + cnt + " 点  " + String.format(Locale.US, "%.2f%%", o.optDouble("pct", 0)) + (o.optInt("obj_count", 0) > 0 ? "  · 对象 " + o.optInt("obj_count", 0) : "") + (bg ? "  （未标注/墙地/未知，不是空）" : ""), 9.5f, parseColor(o.optString("color", ""), getColor(R.color.studio_text)), Typeface.DEFAULT);
-            MonoUi.addTop(this, legendBox, row, 3); shown++;
+            if (cnt <= 0) { zero++; continue; }
+            int objCount = o.optInt("obj_count", 0);
+            String colorHex = o.optString("color", "#8AA0B2");
+            int color = parseColor(colorHex, getColor(R.color.studio_teal));
+            String zh = o.optString("zh", o.optString("en", "类别" + i));
+            String label = "● " + zh + " " + fmtCount(cnt) + (objCount > 0 ? " · " + objCount + "物" : "");
+            TextView chip = MonoUi.text(this, label, 8.8f, color, Typeface.DEFAULT_BOLD);
+            chip.setSingleLine(true);
+            chip.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+            chip.setPadding(dp(7), dp(4), dp(7), dp(4));
+            chip.setBackground(MonoUi.rounded(getColor(R.color.studio_chip), dp(12), dp(1), getColor(R.color.studio_border)));
+            chip.setContentDescription("semantic_legend_" + o.optString("en", String.valueOf(i)) + "_" + cnt + "_pct" + o.optDouble("pct", 0) + "_obj" + objCount);
+            if (row == null || row.getChildCount() >= 2) {
+                row = new LinearLayout(this); row.setOrientation(LinearLayout.HORIZONTAL);
+                MonoUi.addTop(this, legendBox, row, 4);
+            }
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            if (row.getChildCount() > 0) lp.leftMargin = dp(5);
+            row.addView(chip, lp);
+            shown++;
         }
-        if (zero > 0) { TextView z = MonoUi.text(this, "其余 " + zero + " 个类别为 0 点（完整标签见模型 labels）", 8.8f, getColor(R.color.studio_dim), Typeface.DEFAULT); MonoUi.addTop(this, legendBox, z, 3); }
+        if (shown == 0) {
+            TextView none = MonoUi.text(this, "没有达到阈值的已知类别（见技术详情/unknown 原因）。", 9f, getColor(R.color.studio_dim), Typeface.DEFAULT);
+            MonoUi.addTop(this, legendBox, none, 2);
+        }
 
-        // objects list
+        // ---- object list (kept; wording simplified, data unchanged) ----
         objBox.removeAllViews();
-        objTitle.setText("语义对象（同类 3D 连通体，按点数排序） · " + objectsArr.length() + " 个" + (semanticMap.optBoolean("objects_truncated", false) ? "（已截断）" : ""));
+        objTitle.setText("物体列表 · " + objectsArr.length() + " 个" + (semanticMap.optBoolean("objects_truncated", false) ? "（已截断）" : "") + "（按点数排序）");
         int lim = Math.min(objectsArr.length(), 40);
         for (int j = 0; j < lim; j++) {
             JSONObject o = objectsArr.optJSONObject(j); if (o == null) continue;
             final int objIdx = j;
-            TextView row = MonoUi.text(this, "#" + (j + 1) + "  " + o.optString("class_zh", "") + " / " + o.optString("class_en", "") + "  ·  " + o.optInt("n_points", 0) + " 点  ·  conf " + String.format(Locale.US, "%.2f", o.optDouble("confidence", 0)) + "  ·  " + String.format(Locale.US, "%.0f", o.optDouble("support_views", 0)) + " 视角", 9.5f, parseColor(o.optString("color", ""), getColor(R.color.studio_text)), Typeface.DEFAULT);
-            row.setPadding(dp(2), dp(6), dp(2), dp(6)); row.setClickable(true); row.setBackground(MonoUi.rounded(getColor(R.color.studio_chip), dp(10), 0, 0));
-            row.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { selectObject(objIdx); } });
-            MonoUi.addTop(this, objBox, row, 4);
+            TextView orow = MonoUi.text(this, "#" + (j + 1) + "  " + o.optString("class_zh", "") + " / " + o.optString("class_en", "") + "  ·  " + fmtCount(o.optInt("n_points", 0)) + " 点  ·  conf " + String.format(Locale.US, "%.2f", o.optDouble("confidence", 0)) + "  ·  支持 " + String.format(Locale.US, "%.1f", o.optDouble("support_views", 0)), 9.2f, getColor(R.color.studio_text), Typeface.DEFAULT);
+            orow.setPadding(dp(8), dp(7), dp(8), dp(7)); orow.setClickable(true); orow.setBackground(MonoUi.rounded(getColor(R.color.studio_chip), dp(10), 0, 0));
+            orow.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { selectObject(objIdx); } });
+            MonoUi.addTop(this, objBox, orow, 4);
         }
-        if (objectsArr.length() > lim) { TextView more = MonoUi.text(this, "仅列出前 " + lim + " 个（其余 " + (objectsArr.length() - lim) + " 个在同文件 semantic_map.json）", 8.8f, getColor(R.color.studio_dim), Typeface.DEFAULT); MonoUi.addTop(this, objBox, more, 4); }
-        if (objectsArr.length() == 0) { TextView none = MonoUi.text(this, "本次没有达到 min_object_points 的 thing 对象；可看语义点/unknown，或调低阈值（host 脚本参数）。", 9.2f, getColor(R.color.studio_dim), Typeface.DEFAULT); MonoUi.addTop(this, objBox, none, 4); }
-        emptyText.setText("模型域/指标/参数/unknown 均写入 semantic_map.json；" + (vertices == null ? "（未找到 semantic_vertices.bin）" : ("3D 点 " + vertices.n + " 个（bin）")) + "。对象非人工标注；无 3D GT。");
-        infoText.setText("点选语义对象或语义点查看信息；点对象列表可高亮 bbox。");
+        if (objectsArr.length() > lim) {
+            TextView more = MonoUi.text(this, "仅列出前 " + lim + " 个（其余 " + (objectsArr.length() - lim) + " 个在同文件 semantic_map.json）", 8.8f, getColor(R.color.studio_dim), Typeface.DEFAULT);
+            MonoUi.addTop(this, objBox, more, 4);
+        }
+        if (objectsArr.length() == 0) {
+            TextView no = MonoUi.text(this, "本次没有达到 min_object_points 的 thing 对象；可看语义点/unknown，或调低阈值（host 脚本参数）。", 9.2f, getColor(R.color.studio_dim), Typeface.DEFAULT);
+            MonoUi.addTop(this, objBox, no, 4);
+        }
+
+        infoText.setText("点物体或语义点查看类别/置信度/支持帧。");
+        emptyText.setText("技术参数、unknown 原因与模型全名见「技术详情」；对象是聚类，无 3D GT，非导航依据。");
+
+        // ---- technical details folded by default (all v25 numbers/reasons/params/model kept) ----
+        StringBuilder sb = new StringBuilder();
+        sb.append("3D 语义地图 · ").append(ev == null ? 0 : ev.optInt("keyframes_used", 0)).append(" 关键帧 / ").append(ev == null ? 0 : ev.optInt("views", 0)).append(" 视角");
+        if (ev != null) sb.append(" · 几何源 ").append(ev.optString("points_source", "?"));
+        sb.append("\n候选 3D 点 ").append(fmtCount(candidates))
+                .append(" · known ").append(fmtCount(known)).append("（").append(String.format(Locale.US, "%.1f%%", knownPct)).append("）")
+                .append(" · unknown ").append(fmtCount(unknown)).append("（").append(cov == null ? "0" : String.format(Locale.US, "%.1f%%", cov.optDouble("unknown_pct", 0))).append("）")
+                .append(" · 对象 ").append(objectsArr.length()).append(" · 对象点 ").append(cov == null ? 0 : cov.optInt("object_points", 0));
+        if (cov != null && cov.optJSONObject("unknown_reasons") != null) {
+            JSONObject rr = cov.optJSONObject("unknown_reasons");
+            sb.append("\nunknown 原因：无投影 ").append(rr.optInt("no_projection", 0)).append(" · 遮挡/z-buffer ").append(rr.optInt("occluded_or_zbuffer", 0))
+                    .append(" · 背景/低conf ").append(rr.optInt("background_or_low_conf", 0)).append(" · 票不足 ").append(rr.optInt("insufficient_votes", 0))
+                    .append(" · 票一致低 ").append(rr.optInt("low_consistency", 0));
+        }
+        if (par != null) sb.append("\n参数：minVotes ").append(par.optInt("min_votes", 0)).append(" · minConf ").append(par.optDouble("min_conf_per_view", 0)).append(" · minShare ").append(par.optDouble("min_vote_share", 0)).append(" · voxel ").append(par.optDouble("cluster_voxel", 0)).append("（模型单位）· z-buffer ").append(par.optInt("z_visibility_rel_tol", 0) == 0 ? "" : "320x240/3x3").append(" · zrel ").append(par.optDouble("z_visibility_rel_tol", 0));
+        if (durationMs > 0) sb.append("\n生成耗时 ").append(durationMs).append(" ms");
+        sb.append("\n").append(semanticMap.optString("generated_iso", ""));
+        if (model != null) {
+            sb.append("\n模型全名：").append(model.optString("name", "")).append(" · id=").append(model.optString("id", "")).append(" · key=").append(model.optString("key", "")).append(" · 域=").append(model.optString("domain", ""));
+            if (model.has("miou_target")) sb.append(" · mIoU ").append(model.optDouble("miou_target", 0)).append(" / acc ").append(model.optDouble("pixel_accuracy", 0));
+        }
+        if (ev != null && ev.optJSONObject("two_d") != null) {
+            JSONObject td = ev.optJSONObject("two_d");
+            sb.append("\n2D 分割（AVD）：").append(td.optInt("frames", 0)).append(" 帧 · 平均 ").append(td.optDouble("mean_total_ms", 0)).append(" ms · mean_conf ").append(td.optDouble("mean_conf", 0));
+        }
+        sb.append("\n3D 点：").append(vertices == null ? "（未找到 semantic_vertices.bin）" : (fmtCount(vertices.n) + " 个（semantic_vertices.bin）"));
+        sb.append("\n类别明细（点数 · 占比 · 对象数）：");
+        int zeroCls = 0;
+        for (int i = 0; i < classesArr.length(); i++) {
+            JSONObject o = classesArr.optJSONObject(i); if (o == null) continue;
+            int cnt = o.optInt("count", 0);
+            if (cnt <= 0) { zeroCls++; continue; }
+            sb.append("\n  · ").append(o.optString("zh", "")).append(" / ").append(o.optString("en", "")).append(" · ").append(fmtCount(cnt)).append(" 点 · ").append(String.format(Locale.US, "%.2f%%", o.optDouble("pct", 0))).append(" · 对象 ").append(o.optInt("obj_count", 0)).append(" · ").append(o.optString("kind", "thing"));
+        }
+        if (zeroCls > 0) sb.append("\n  · 其余 ").append(zeroCls).append(" 个类别为 0 点（完整标签见模型 labels）");
+        sb.append("\n对象 = 同类 3D 体素连通聚类（thing），不是人工标注实例；无 3D GT 精度评估；background/unknown 不是空/可通行，非导航/安全依据。");
+        if (semanticMap.optJSONArray("not_claimed") != null && semanticMap.optJSONArray("not_claimed").length() > 0) {
+            sb.append("\nnot_claimed: ").append(semanticMap.optJSONArray("not_claimed").toString());
+        }
+        coverageText.setText(sb.toString());
     }
 
     private int parseColor(String s, int fallback) { try { return Color.parseColor(s); } catch (Throwable t) { return fallback; } }
@@ -410,34 +638,49 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
         if (busy) return;
         if (maps.isEmpty()) { toast("没有已保存地图；请先采集建图/保存"); return; }
         final String mapId = currentMapId(); final String model = modelKey; final String wid = worldId;
-        busy = true; refreshUi(); infoText.setText("生成中…"); AppLog.event("SEMANTIC", "start map=" + mapId + " world=" + wid + " model=" + model);
+        busy = true; genPct = 0; lastError = "";
+        refreshUi();
+        infoText.setText("生成中…"); AppLog.event("SEMANTIC", "start map=" + mapId + " world=" + wid + " model=" + model);
         statusText.setText("准备…");
         new Thread(new Runnable() { @Override public void run() {
             final SemanticMapEngine.Result r = SemanticMapEngine.generate(getApplicationContext(), mapId, wid, model, new SemanticMapEngine.Progress() {
                 @Override public void onProgress(final String stage, final int done, final int total) {
                     if (destroyed) return;
-                    runOnUiThread(new Runnable() { @Override public void run() { if (!destroyed) statusText.setText(stage + (total > 0 ? "  (" + done + "/" + total + ")" : "")); } });
+                    runOnUiThread(new Runnable() { @Override public void run() {
+                        if (destroyed) return;
+                        int pct = total > 0 ? Math.max(0, Math.min(100, Math.round(done * 100f / total))) : -1;
+                        genPct = pct;
+                        if (btnGen != null) btnGen.setText(pct >= 0 ? "生成中… " + pct + "%" : "生成中…");
+                        statusText.setText(stage + (total > 0 ? "  (" + done + "/" + total + ")" : ""));
+                    } });
                 }
             });
             if (destroyed) return;
             runOnUiThread(new Runnable() { @Override public void run() {
-                busy = false;
+                busy = false; genPct = -1;
                 if (r.ok) {
                     worldId = r.worldId; semanticMap = r.semanticMap;
-                    if (semanticMap == null || r.semanticMap == null) semanticMap = WorldStore.loadSemanticMap(getApplicationContext(), worldId);
-                    classesArr = semanticMap == null ? new JSONArray() : semanticMap.optJSONArray("classes");
-                    objectsArr = semanticMap == null ? new JSONArray() : semanticMap.optJSONArray("objects");
-                    if (classesArr == null) classesArr = new JSONArray(); if (objectsArr == null) objectsArr = new JSONArray();
-                    vertices = SemanticMapEngine.loadVertices(getApplicationContext(), worldId);
-                    mapView.setData(vertices, classesArr, objectsArr);
-                    statusText.setText("完成：" + r.candidates + " 候选 → known " + r.known + " / unknown " + r.unknown + " · 对象 " + r.objects + " · " + r.durationMs + " ms；已写 worlds/" + worldId + "/semantic_map.json + semantic_vertices.bin");
-                    renderSemantic(); refreshUi();
-                    AppLog.event("SEMANTIC", "ui done world=" + worldId + " known=" + r.known + " unknown=" + r.unknown + " objects=" + r.objects);
+                    if (semanticMap == null) semanticMap = WorldStore.loadSemanticMap(getApplicationContext(), worldId);
+                    if (semanticMap != null) {
+                        classesArr = semanticMap.optJSONArray("classes");
+                        objectsArr = semanticMap.optJSONArray("objects");
+                        if (classesArr == null) classesArr = new JSONArray(); if (objectsArr == null) objectsArr = new JSONArray();
+                        vertices = SemanticMapEngine.loadVertices(getApplicationContext(), worldId);
+                        mapView.setData(vertices, classesArr, objectsArr);
+                        lastError = "";
+                        statusText.setText("完成 · 已写入 semantic_map.json + semantic_vertices.bin");
+                        renderSemantic(); refreshUi();
+                        AppLog.event("SEMANTIC", "ui done world=" + worldId + " known=" + r.known + " unknown=" + r.unknown + " objects=" + r.objects);
+                    } else {
+                        lastError = "语义结果读取失败（semantic_map.json 为空）";
+                        statusText.setText("失败：" + lastError); refreshUi();
+                    }
                 } else {
-                    statusText.setText("失败：" + r.error);
+                    lastError = r.error == null ? "未知错误" : r.error;
+                    statusText.setText("失败：" + lastError);
                     refreshUi();
-                    try { new AlertDialog.Builder(SemanticMapActivity.this, android.R.style.Theme_Material_Dialog_Alert).setTitle("生成语义地图失败").setMessage(r.error + "\n\n没有修改旧语义层/地图。").setPositiveButton("关闭", null).show(); } catch (Throwable ignored) { toast(r.error); }
-                    AppLog.event("SEMANTIC", "ui fail " + r.error);
+                    try { new AlertDialog.Builder(SemanticMapActivity.this, android.R.style.Theme_Material_Dialog_Alert).setTitle("生成语义地图失败").setMessage(lastError + "\n\n没有修改旧语义层/地图。").setPositiveButton("关闭", null).show(); } catch (Throwable ignored) {}
+                    AppLog.event("SEMANTIC", "ui fail " + lastError);
                 }
             } });
         } }, "semantic-map").start();
@@ -452,6 +695,7 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
                 .setPositiveButton("删除", new DialogInterface.OnClickListener() { @Override public void onClick(DialogInterface d, int w) {
                     boolean ok = WorldStore.deleteSemanticMap(getApplicationContext(), worldId);
                     AppLog.event("SEMANTIC", "delete world=" + worldId + " ok=" + ok);
+                    if (ok) lastError = "";
                     clearView(); refreshUi();
                     statusText.setText(ok ? "已删除语义层（几何/关键帧/旧 semantics 未动）" : "删除失败/无世界");
                     if (ok) toast("语义层已删除");

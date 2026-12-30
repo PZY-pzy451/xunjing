@@ -1,0 +1,93 @@
+{
+  "schema": "xunjing.v26.semantic.ui.verification.v1",
+  "task": "task-88 (v26-C SemanticMapActivity UI/UX)",
+  "date": "2026-12-30",
+  "status": "JAVAC_PASS_AVD_PENDING_LEAD",
+  "files_changed": [
+    "xunjing/android/app/src/main/java/com/xunjing/slam/SemanticMapActivity.java"
+  ],
+  "files_not_changed": [
+    "xunjing/android/app/src/main/java/com/xunjing/slam/SemanticMapView.java",
+    "SemanticMapEngine.java",
+    "WorldStore.java",
+    "CoreActivity.java / WorldDetailActivity.java / StreamActivity.java / AndroidManifest.xml / build.gradle"
+  ],
+  "compile_check": {
+    "tool": "javac (JDK, android-35 android.jar + R.jar + existing app classes)",
+    "command": "javac -encoding UTF-8 -proc:none -nowarn -cp '<android.jar>;<R.jar>;<compileReleaseJavaWithJavac/classes>' -d build-logs/v26/semantic-javac SemanticMapActivity.java UiFlow.java",
+    "exit": 0,
+    "notes": "only deprecation note (WindowInsets APIs used by existing code); no errors"
+  },
+  "no_gradle_or_avd": "Per task-88: no gradle assemble / install / AVD; lead builds and verifies on API35",
+  "exact_texts": {
+    "title": "语义地图",
+    "step_label": "第 3 步 · 查看结果",
+    "steps": "UiFlow.steps(this, 2) => ✓ 1 标定 / ✓ 2 采集建图 / 3 查看结果",
+    "intro": "给 3D 地图上的点标上物体类别，可按物体查看",
+    "warning_short": "⚠ 实验模型 · 家居 mIoU 0.16（中低）｜仓库仅合成域｜3D 无 GT",
+    "collapsible_limits": "说明与限制",
+    "collapsible_tech": "技术详情",
+    "section_1": "1 选择地图",
+    "section_2": "2 选择模型",
+    "section_3": "3 生成",
+    "map_button_example": "地图：12-30 03:59 回放 · 235帧",
+    "map_switch": "切换 i/N ›",
+    "model_home": "家居（实验）",
+    "model_warehouse": "仓库（合成）",
+    "primary": "生成语义地图",
+    "busy": "生成中… N%",
+    "regenerate": "重新生成",
+    "delete": "删除语义层",
+    "empty_title": "还没有语义地图",
+    "empty_flow": "选地图 → 选模型 → 生成",
+    "summary_objects_example": "43 个物体",
+    "summary_coverage_example": "43,258 / 44,631 个 3D 点已标注（96.9%） · 4.99 秒",
+    "legend_title": "类别",
+    "mode_labels": ["● 语义点", "对象框", "原图"],
+    "objects_title_example": "物体列表 · 43 个（按点数排序）",
+    "info_default": "点物体或语义点查看类别/置信度/支持帧。",
+    "status_done": "完成 · 已写入 semantic_map.json + semantic_vertices.bin"
+  },
+  "passes": [
+    "Top rewritten: back+refresh, UiFlow.stepLabel(this,2), title '语义地图', one-line intro, UiFlow.steps(this,2) (current=2).",
+    "Amber one-line warning exact text + UiFlow.collapsible('说明与限制', full limits text, collapsed); original full home24/warehouse7 metrics, domain, mIoU 0.1623/0.1835/acc0.6871/0.9372/97.86%, COCO subset, synthetic-only, no 3D GT, unknown/background not empty, not navigation/safety/real-time/instance labels all preserved.",
+    "Flow card: '1 选择地图' readable summary (time/kind/frames) + '切换 i/N ›' both cycle maps; '2 选择模型' two chips '家居（实验）' / '仓库（合成）' with selected styling; auto recommendation on map switch preserved; '3 生成' + primary '生成语义地图'.",
+    "Busy state: primary text '生成中… N%' from Progress done/total; status line stage+(done/total); result/empty cards hidden; controls disabled.",
+    "Result card: big '43 个物体' + '43,258 / 44,631 个 3D 点已标注（96.9%） · 4.99 秒' (computed from objectsArr.length, coverage.known/candidates/known_pct, duration_ms rounded to 0.01s).",
+    "Compact legend chips (2 per row, class color, count + objects), all class counts/pct/obj_count still rendered in 技术详情; zero-class note preserved there.",
+    "Mode labels exact '语义点 / 对象框 / 原图'; selected bullet; original view/mode callbacks unchanged; map 360dp; object list and selection info preserved.",
+    "Technical details folded: unknown reasons (5 fields), params (minVotes/minConf/minShare/voxel/z-buffer/zrel), duration_ms/generated_iso, model full name/id/key/domain/mIoU/pixel accuracy, 2D AVD stats, geometry source, vertices count, class breakdown, objects definition, not_claimed.",
+    "Empty state short '还没有语义地图' + '选地图 → 选模型 → 生成' + one hint; error state red one-line '上次生成失败：…' + original AlertDialog; delete success resets error.",
+    "Regenerate/delete secondary (重新生成 small / 删除语义层 danger small) inside result card; primary hidden after result; delete confirmation text & WorldStore.deleteSemanticMap path unchanged.",
+    "All callbacks/logic preserved: selectMap/rebuildMapList/recommendation/findWorldForMap/loadExisting/onResume/refresh/startGenerate background thread+Progress/worldId=r.worldId/render/loadVertices/WorldStore layer refresh via engine/selectObject/onPick/AppLog events/toast/onDestroy.",
+    "Static text/field check passed: required exact labels and v25 data fields present; javac EXIT=0.",
+    "SemanticMapView.java untouched; algorithm/storage/Intent extras/WorldStore/other agent files untouched."
+  ],
+  "pass_count": 13,
+  "fail_count": 0,
+  "not_tested": [
+    "gradle assemble (lead builds)",
+    "AVD rendering/screenshots/interaction (lead runs API35 test)",
+    "visual fit at 1080x2340: summary first-screen position, chip wrapping, amber line single-line",
+    "regression of v25 generation/WorldStore layer refresh in v26 build (lead AVD)",
+    "arm64/Mi8SE, API29 (as before)"
+  ],
+  "risks": [
+    "Layout never visually rendered; summary may need slight scroll on smaller screens; flow card remains above result card (primary hidden after result).",
+    "Map line singleLine+ellipsize: extremely long fallback names may truncate; 切换 button remains available.",
+    "Main screen no longer shows unknown total/reasons/params directly (moved to 技术详情 per design); if acceptance demands unknown on first screen, add a small 'unknown N (x%)' line.",
+    "If model chip changed while existing semantic layer loaded, old result remains visible until 重新生成 (v25 behavior kept); tech details show actual model in file.",
+    "SemanticMapView empty text still says old '选择模型后点「生成语义地图」' but view is hidden in empty state; no impact.",
+    "SemanticMapView.java was not modified."
+  ],
+  "avd_steps": [
+    "Install v26 x86 bench; Core → 第3步 → 语义地图 (or WorldDetail → 语义地图（实验）).",
+    "Empty state: verify '第 3 步 · 查看结果', title 语义地图, intro, steps, amber line, '▸ 说明与限制', 1/2/3 flow, chips 家居（实验）/仓库（合成）, primary 生成语义地图, empty '选地图 → 选模型 → 生成'.",
+    "Tap 切换 › until map_semfb1 (仓库（合成） auto-selected); tap 家居（实验） then back 仓库（合成） to verify chip state.",
+    "Tap 生成语义地图; expect '生成中… N%' then result card '43 个物体' + '43,258 / 44,631 个 3D 点已标注（96.9%） · 4.99 秒'; chips; modes ● 语义点/对象框/原图; object list.",
+    "Expand ▸ 说明与限制 and ▸ 技术详情; verify full mIoU/domain/no-3D-GT/not-navigation text and candidates/unknown reasons/params/model full name/time/class breakdown.",
+    "Tap 重新生成 (secondary); tap 删除语义层 → confirm → empty state with primary visible again.",
+    "Switch to map_fb1 (home24); expect summary '10 个物体' + '20,348 / 23,140 个 3D 点已标注（87.9%） · 6.65 秒' (from actual semantic_map fields), record/screenshot.",
+    "Check logcat for SEMANTIC start/done + SEMANTIC_MAP_OK, no FATAL/OOM; verify map/model switching/refresh/back/onResume."
+  ]
+}

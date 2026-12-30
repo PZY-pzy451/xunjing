@@ -40,7 +40,12 @@ public final class StreamActivity extends Activity {
     final ExecutorService io=Executors.newSingleThreadExecutor();
     TextView label,stats,plan;
     ImageView preview;
-    Button saveBtn;
+    Button saveBtn,startReplayBtn,startLiveBtn,stopBtn,retryBtn,autoLoopBtn,logBtn;
+    LinearLayout startBox,runBox,doneBox;
+    TextView doneBanner;
+    // v26 UI state: 0=开始前, 1=采集中/回放中, 2=结束可保存, 3=保存中(含启动稠密)
+    volatile int uiState=0;
+    static final int ST_START=0,ST_RUNNING=1,ST_DONE=2,ST_SAVING=3;
     Run active,lastRun;
     float density;
     int dp(int v){return Math.round(v*density);}
@@ -60,26 +65,158 @@ public final class StreamActivity extends Activity {
         ScrollView sv=new ScrollView(this);sv.setBackgroundColor(0xff07141d);
         LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(14),dp(30),dp(14),dp(26));sv.addView(root);setContentView(sv);
-        text(root,"实时 VIO",20,0xffeff8f9);
-        label=text(root,"选择输入源：实时相机或双传感回放",12,0xff58e5c7); label.setSingleLine(true);
-        LinearLayout row=new LinearLayout(this);root.addView(row);
-        button(row,"实时相机",v->start(true));button(row,"双传感回放",v->start(false));button(row,"停止",v->stop());
-        preview=new ImageView(this);preview.setBackgroundColor(0xff102735);preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        root.addView(preview,new LinearLayout.LayoutParams(-1,dp(210)));
-        stats=text(root,"等待图像、加速度计和陀螺仪",12,0xffdfeaf2);
-        stats.setSingleLine(true);stats.setEllipsize(TextUtils.TruncateAt.END);
-        plan=text(root,"路径判定：无有效路径",13,0xffffc778);
-        plan.setSingleLine(true);plan.setEllipsize(TextUtils.TruncateAt.END);
-        LinearLayout last=new LinearLayout(this);root.addView(last);
-        saveBtn=MonoUi.small(this,"保存 + 稠密");saveBtn.setOnClickListener(v->saveDense());
-        LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(0,dp(46),1);sp.setMargins(3,3,3,3);last.addView(saveBtn,sp);
-        button(last,"日志",v->{AppLog.event("STREAM","open logs");try{startActivity(new Intent(this,LogDiagActivity.class));}catch(Throwable t){toast("日志页不可用："+t);}});
-        button(last,"返回",v->finish());
-        // v25-B: save-time automatic loop closure + apply (default ON; can be turned off here).
-        Button autoLoopBtn=MonoUi.small(this,"保存时自动回环："+(AutoLoop.isEnabled(this)?"开":"关"));
-        autoLoopBtn.setOnClickListener(v->{boolean on=!AutoLoop.isEnabled(StreamActivity.this);AutoLoop.setEnabled(StreamActivity.this,on);autoLoopBtn.setText("保存时自动回环："+(on?"开":"关"));toast(on?"保存后自动检测回环并应用（非实时在线）":"已关闭保存时自动回环；手动回环按钮仍可用");});
-        LinearLayout.LayoutParams alp=new LinearLayout.LayoutParams(-1,dp(40));alp.setMargins(3,dp(3),3,dp(2));root.addView(autoLoopBtn,alp);
-        TextView foot=text(root,"仅离线 DEMO/研究模式，不驱动设备；静态场景不保证跟踪。",10,0xff8fa9b6);foot.setSingleLine(true);
+
+        // ---- v26 header: 返回 + 第 2 步 · 采集建图 + 三步流程条 ----
+        LinearLayout topRow=new LinearLayout(this);topRow.setOrientation(LinearLayout.HORIZONTAL);topRow.setGravity(Gravity.CENTER_VERTICAL);
+        Button back=MonoUi.small(this,"‹ 返回");back.setContentDescription("stream_back");back.setOnClickListener(v->finish());
+        topRow.addView(back);
+        TextView step=UiFlow.stepLabel(this,1);step.setContentDescription("stream_step_label");
+        LinearLayout.LayoutParams stp=new LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1f);stp.leftMargin=dp(8);topRow.addView(step,stp);
+        MonoUi.addTop(this,root,topRow,0);
+        MonoUi.addTop(this,root,UiFlow.steps(this,1),8);
+        TextView title=MonoUi.bold(this,"采集建图",20,getColor(R.color.studio_text));title.setContentDescription("stream_title");
+        MonoUi.addTop(this,root,title,12);
+
+        // user-level state line (one line; technical stats/path verdict live in folded 技术详情 only)
+        label=MonoUi.text(this,"选择输入源开始采集",12,getColor(R.color.studio_teal),Typeface.DEFAULT);label.setLineSpacing(dp(2),1.12f);
+        label.setContentDescription("stream_state_line");
+        MonoUi.addTop(this,root,label,6);
+
+        // preview: hidden before start (no empty black box); visible while capturing and on completed replay
+        preview=new ImageView(this);preview.setBackgroundColor(0xff102735);preview.setScaleType(ImageView.ScaleType.FIT_CENTER);preview.setVisibility(View.GONE);
+        LinearLayout.LayoutParams pvp=new LinearLayout.LayoutParams(-1,dp(210));pvp.topMargin=dp(8);root.addView(preview,pvp);
+
+        // ---- state 1: 开始前 -> 两个输入按钮（主：双传感回放；次：实时相机采集）----
+        startBox=new LinearLayout(this);startBox.setOrientation(LinearLayout.VERTICAL);
+        startReplayBtn=MonoUi.pill(this,"开始双传感回放（演示）",true);startReplayBtn.setContentDescription("stream_start_replay");
+        startReplayBtn.setOnClickListener(v->start(false));
+        LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,dp(52));rp.topMargin=dp(4);startBox.addView(startReplayBtn,rp);
+        startLiveBtn=MonoUi.pill(this,"开始实时相机采集",false);startLiveBtn.setContentDescription("stream_start_live");
+        startLiveBtn.setOnClickListener(v->start(true));
+        LinearLayout.LayoutParams lvp=new LinearLayout.LayoutParams(-1,dp(48));lvp.topMargin=dp(8);startBox.addView(startLiveBtn,lvp);
+        TextView eb=MonoUi.text(this,"双传感 = 相机 + IMU；演示回放不需要相机权限，真机请用实时相机采集。",9.3f,getColor(R.color.studio_muted),Typeface.DEFAULT);
+        eb.setLineSpacing(dp(2),1.12f);MonoUi.addTop(this,startBox,eb,6);
+        MonoUi.addTop(this,root,startBox,10);
+
+        // ---- state 2: 采集中/回放中 -> 主按钮「停止」（预览/状态行已在上方）----
+        runBox=new LinearLayout(this);runBox.setOrientation(LinearLayout.VERTICAL);runBox.setVisibility(View.GONE);
+        stopBtn=MonoUi.pill(this,"停止",true);stopBtn.setContentDescription("stream_stop");stopBtn.setOnClickListener(v->stop());
+        LinearLayout.LayoutParams stbp=new LinearLayout.LayoutParams(-1,dp(52));stbp.topMargin=dp(2);runBox.addView(stopBtn,stbp);
+        TextView rh=MonoUi.text(this,"停止后可保存已采集的帧；回放结束会自动优化轨迹并进入保存步骤。",9.3f,getColor(R.color.studio_muted),Typeface.DEFAULT);
+        rh.setLineSpacing(dp(2),1.12f);MonoUi.addTop(this,runBox,rh,6);
+        MonoUi.addTop(this,root,runBox,10);
+
+        // ---- state 3: 结束可保存 -> 横幅 + 主「保存并生成 3D」 + 次「重新采集」----
+        doneBox=new LinearLayout(this);doneBox.setOrientation(LinearLayout.VERTICAL);doneBox.setVisibility(View.GONE);
+        doneBanner=MonoUi.bold(this,"采集完成！点下面保存并生成 3D",14,getColor(R.color.studio_teal));
+        doneBanner.setGravity(Gravity.CENTER);doneBanner.setPadding(dp(12),dp(12),dp(12),dp(12));
+        doneBanner.setBackground(MonoUi.rounded(getColor(R.color.studio_teal_soft),dp(16),dp(1),getColor(R.color.studio_teal)));
+        doneBanner.setContentDescription("stream_done_banner");doneBox.addView(doneBanner,new LinearLayout.LayoutParams(-1,ViewGroup.LayoutParams.WRAP_CONTENT));
+        saveBtn=MonoUi.pill(this,"保存并生成 3D",true);saveBtn.setContentDescription("stream_save_generate_3d");saveBtn.setOnClickListener(v->saveDense());
+        LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,dp(54));sp.topMargin=dp(10);doneBox.addView(saveBtn,sp);
+        retryBtn=MonoUi.small(this,"重新采集");retryBtn.setContentDescription("stream_retry");retryBtn.setOnClickListener(v->resetToIdle());
+        LinearLayout.LayoutParams rtp=new LinearLayout.LayoutParams(-1,dp(44));rtp.topMargin=dp(8);doneBox.addView(retryBtn,rtp);
+        MonoUi.addTop(this,root,doneBox,10);
+        // v26: done banner + primary "保存并生成 3D" belong at the TOP of the save-ready state
+        // (design: 顶部下一步横幅), before the last preview; re-order while keeping the same view.
+        root.removeView(doneBox);
+        int pvIndex=root.indexOfChild(preview);
+        root.addView(doneBox,pvIndex>=0?pvIndex:root.getChildCount(),doneBox.getLayoutParams());
+
+        // ---- advanced fold: auto-loop preference (same AutoLoop pref; default ON) ----
+        LinearLayout advContent=new LinearLayout(this);advContent.setOrientation(LinearLayout.VERTICAL);
+        autoLoopBtn=MonoUi.small(this,"自动回环优化（推荐）："+(AutoLoop.isEnabled(this)?"已开启":"已关闭"));
+        autoLoopBtn.setContentDescription("stream_auto_loop_toggle");
+        autoLoopBtn.setOnClickListener(v->{
+            boolean on=!AutoLoop.isEnabled(StreamActivity.this);AutoLoop.setEnabled(StreamActivity.this,on);
+            autoLoopBtn.setText("自动回环优化（推荐）："+(on?"已开启":"已关闭"));
+            toast(on?"已开启自动回环优化：回放结束会自动优化轨迹（推荐）":"已关闭自动回环优化；仍可在 WorldDetail 手动做回环优化");
+            AppLog.event("STREAM","auto_loop_toggle on="+on);
+        });
+        LinearLayout.LayoutParams alp=new LinearLayout.LayoutParams(-1,dp(42));alp.topMargin=dp(2);advContent.addView(autoLoopBtn,alp);
+        TextView an=MonoUi.text(this,"回放结束时会自动检测回环并优化轨迹（保存前）；若未运行，保存时仍会尝试自动优化。关闭后仍可在 WorldDetail 手动回环优化。",9.2f,getColor(R.color.studio_muted),Typeface.DEFAULT);
+        an.setLineSpacing(dp(2),1.12f);MonoUi.addTop(this,advContent,an,4);
+        MonoUi.addTop(this,root,UiFlow.collapsible(this,"高级选项",advContent,false),8);
+
+        // ---- tech fold: all internal stats + path verdict stay available, hidden by default ----
+        LinearLayout techContent=new LinearLayout(this);techContent.setOrientation(LinearLayout.VERTICAL);
+        stats=MonoUi.text(this,"技术统计将在采集中显示",9.5f,getColor(R.color.studio_muted),Typeface.DEFAULT);
+        stats.setLineSpacing(dp(2),1.12f);stats.setContentDescription("stream_tech_stats");
+        techContent.addView(stats,new LinearLayout.LayoutParams(-1,ViewGroup.LayoutParams.WRAP_CONTENT));
+        plan=MonoUi.text(this,"路径判定：无有效路径",9.5f,getColor(R.color.studio_amber),Typeface.DEFAULT);
+        plan.setLineSpacing(dp(2),1.12f);plan.setContentDescription("stream_plan_verdict");
+        LinearLayout.LayoutParams plp=new LinearLayout.LayoutParams(-1,ViewGroup.LayoutParams.WRAP_CONTENT);plp.topMargin=dp(4);techContent.addView(plan,plp);
+        TextView tn=MonoUi.text(this,"内部诊断：跟踪/fused/深度/回环/丢帧/IMU/关键帧/耗时；路径判定仅预览，不驱动设备。",9.0f,getColor(R.color.studio_dim),Typeface.DEFAULT);
+        tn.setLineSpacing(dp(2),1.12f);MonoUi.addTop(this,techContent,tn,4);
+        MonoUi.addTop(this,root,UiFlow.collapsible(this,"技术详情",techContent,false),4);
+
+        // ---- honest notes fold (original disclaimer kept; only collapsed, not deleted) ----
+        LinearLayout infoContent=new LinearLayout(this);infoContent.setOrientation(LinearLayout.VERTICAL);
+        TextView foot=MonoUi.text(this,"仅离线 DEMO/研究模式，不驱动设备；静态场景不保证跟踪。\n相对尺度（非米制）；不是实时高精度建图；回放结束/保存时的自动回环优化不是实时引擎内闭环；数据只保存在本机 App 私有目录。",9.2f,getColor(R.color.studio_muted),Typeface.DEFAULT);
+        foot.setLineSpacing(dp(2),1.12f);MonoUi.addTop(this,infoContent,foot,4);
+        MonoUi.addTop(this,root,UiFlow.collapsible(this,"说明与限制",infoContent,false),4);
+
+        // ---- small tools (日志 kept as small button; 返回 is at top) ----
+        LinearLayout tools=new LinearLayout(this);tools.setOrientation(LinearLayout.HORIZONTAL);tools.setGravity(Gravity.CENTER_VERTICAL);
+        logBtn=MonoUi.small(this,"日志");logBtn.setContentDescription("stream_log");
+        logBtn.setOnClickListener(v->{AppLog.event("STREAM","open logs");try{startActivity(new Intent(this,LogDiagActivity.class));}catch(Throwable t){toast("日志页不可用："+t);}});
+        tools.addView(logBtn);
+        TextView toolsHint=MonoUi.text(this,"导出/查看运行日志",9.0f,getColor(R.color.studio_dim),Typeface.DEFAULT);
+        LinearLayout.LayoutParams thp=new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,ViewGroup.LayoutParams.WRAP_CONTENT);thp.leftMargin=dp(8);tools.addView(toolsHint,thp);
+        MonoUi.addTop(this,root,tools,10);
+
+        showIdle("选择输入源开始采集");
+    }
+
+    // ---------- v26 three-state UI helpers (UI thread only) ----------
+    void showIdle(String line){
+        uiState=ST_START;
+        startBox.setVisibility(View.VISIBLE);runBox.setVisibility(View.GONE);doneBox.setVisibility(View.GONE);
+        preview.setVisibility(View.GONE);preview.setImageDrawable(null);
+        saveBtn.setEnabled(false);
+        label.setText(line==null||line.trim().isEmpty()?"选择输入源开始采集":line);
+        label.setTextColor(getColor(R.color.studio_teal));
+    }
+    void showRunning(String line){
+        uiState=ST_RUNNING;
+        startBox.setVisibility(View.GONE);runBox.setVisibility(View.VISIBLE);doneBox.setVisibility(View.GONE);
+        preview.setVisibility(View.VISIBLE);
+        saveBtn.setEnabled(false);
+        label.setText(line==null?"正在准备…":line);label.setTextColor(getColor(R.color.studio_teal));
+    }
+    void showDoneResult(boolean onlineApplied,int loops,String bannerText,String line,boolean enableSave){
+        uiState=ST_DONE;
+        startBox.setVisibility(View.GONE);runBox.setVisibility(View.GONE);doneBox.setVisibility(View.VISIBLE);
+        if(preview.getDrawable()!=null)preview.setVisibility(View.VISIBLE);
+        saveBtn.setEnabled(enableSave);
+        doneBanner.setText(bannerText==null||bannerText.isEmpty()?"采集完成！点下面保存并生成 3D":bannerText);
+        label.setText(line!=null?line:(onlineApplied?"已自动优化轨迹（"+loops+" 回环）":"回放完成，可保存并生成 3D"));
+        label.setTextColor(getColor(R.color.studio_teal));
+    }
+    void showDone(boolean onlineApplied,int loops,String line){
+        showDoneResult(onlineApplied,loops,"采集完成！点下面保存并生成 3D",line,true);
+    }
+    void showDonePreparing(String line){
+        uiState=ST_DONE;
+        startBox.setVisibility(View.GONE);runBox.setVisibility(View.GONE);doneBox.setVisibility(View.VISIBLE);
+        if(preview.getDrawable()!=null)preview.setVisibility(View.VISIBLE);
+        saveBtn.setEnabled(false);
+        doneBanner.setText("采集完成！点下面保存并生成 3D");
+        label.setText(line==null?"正在自动优化轨迹…（保存前）":line);label.setTextColor(getColor(R.color.studio_teal));
+    }
+    void showSaving(String line){
+        uiState=ST_SAVING;
+        startBox.setVisibility(View.GONE);runBox.setVisibility(View.GONE);doneBox.setVisibility(View.VISIBLE);
+        saveBtn.setEnabled(false);
+        label.setText(line==null?"正在保存并生成 3D…":line);label.setTextColor(getColor(R.color.studio_teal));
+    }
+    void resetToIdle(){
+        stop();
+        active=null;lastRun=null;
+        stats.setText("技术统计将在采集中显示");plan.setText("路径判定：无有效路径");
+        preview.setImageDrawable(null);
+        showIdle("选择输入源开始采集");
+        AppLog.event("STREAM","reset_to_idle");
     }
     void start(boolean live){
         if(live && checkSelfPermission(android.Manifest.permission.CAMERA)!=PackageManager.PERMISSION_GRANTED){
@@ -89,20 +226,41 @@ public final class StreamActivity extends Activity {
         DenseKeyframeCapture.begin(getApplicationContext(), live?"live":"replay");
         AppLog.event("STREAM", "start "+(live?"live":"replay")+" semantic=off kfBegin=true");
         stats.setText("正在准备数据…");plan.setText("路径判定：等待…");
-        label.setText(live?"实时相机 · 准备中":"双传感回放 EuRoC · 准备中");
+        preview.setImageDrawable(null);
+        showRunning(live?"正在准备实时相机采集…":"正在准备双传感回放…");
         worker.execute(()->{try{if(live)run.open();else run.replay();}catch(Exception e){run.fail(e);}});
     }
     @Override public void onRequestPermissionsResult(int c,String[] p,int[] grant){
         super.onRequestPermissionsResult(c,p,grant);
-        if(c==20 && grant.length>0 && grant[0]==0)start(true);else label.setText("未获相机权限，可使用回放");
+        if(c==20 && grant.length>0 && grant[0]==0)start(true);else showIdle("未获相机权限，可使用双传感回放");
     }
     void stop(){
         Run a=active;active=null;
         if(a!=null){a.cancel=true;try{worker.execute(a::close);}catch(Throwable ignored){}}
-        label.setText("已停止");plan.setText("路径判定：无有效路径");preview.setImageDrawable(null);
         AppLog.event("STREAM","stop requested active="+(a!=null));
+        // v26: only an actively running capture transitions the UI. A completed replay already in
+        // ST_DONE must not flip back to "已停止" when onPause fires while launching the 3D page;
+        // ST_SAVING likewise is left untouched so the save→dense hand-off stays stable.
+        if(uiState==ST_RUNNING){
+            Run r=lastRun;
+            boolean has=a!=null&&r!=null&&r.tracked>0&&!r.traj.isEmpty();
+            stats.setText("已停止");plan.setText("路径判定：无有效路径");preview.setImageDrawable(null);
+            preview.setVisibility(View.GONE);
+            if(has)showDoneResult(false,0,"采集已停止，可保存已采集的帧","已停止采集，可保存已采集的 "+r.tracked+" 帧",true);
+            else showIdle("已停止 · 选择输入源开始采集");
+        }
     }
     @Override protected void onPause(){stop();super.onPause();}
+    @Override protected void onResume(){
+        super.onResume();
+        // Returning from the 3D page after save: keep a clear, non-clickable saved state.
+        if(uiState==ST_SAVING&&doneBanner!=null){
+            uiState=ST_DONE;
+            doneBanner.setText("已保存 · 3D 生成已启动");
+            label.setText("已保存地图并启动 3D 生成；可返回地图结果查看");
+            saveBtn.setEnabled(false);
+        }
+    }
     @Override protected void onDestroy(){AppLog.event("STREAM","destroy");worker.shutdown();io.shutdown();super.onDestroy();}
     String asset(String f)throws Exception{
         try(BufferedReader r=new BufferedReader(new InputStreamReader(getAssets().open(f)))){
@@ -116,8 +274,10 @@ public final class StreamActivity extends Activity {
         if(r==null || r.tracked==0 || r.traj.isEmpty()){
             toast("无跟踪帧，未保存"); AppLog.event("STREAM","save_dense aborted: no tracked frames tracked="+(r==null?0:r.tracked)+" traj="+(r==null?0:r.traj.size())); return;
         }
+        if(uiState==ST_START||uiState==ST_RUNNING){toast("请先完成一次采集，再保存并生成 3D");AppLog.event("STREAM","save_dense blocked state="+uiState+" tracked="+r.tracked);return;}
         if(r.onlineLoopBusy){toast("在线回环检测中，请稍候…");return;}
-        saveBtn.setEnabled(false); stats.setText("正在保存地图并收尾关键帧…（随后保存时自动回环）");
+        showSaving("正在保存地图并收尾关键帧…");
+        stats.setText("正在保存地图并收尾关键帧…（随后自动回环并生成 3D）");
         AppLog.event("STREAM","save_dense requested tracked="+r.tracked+" kfRequested="+r.kfRequested+" traj="+r.traj.size());
         io.execute(()->{
             try{
@@ -132,7 +292,9 @@ public final class StreamActivity extends Activity {
                 Log.i(TAG,"STREAM_SAVE_DENSE map="+id+" poses="+r.traj.size()+" kfSaved="+kfSaved+" skipped="+skipped+" bytes="+bytes);
                 if(kfSaved<2){
                     AppLog.event("STREAM","save_dense keyframes_insufficient kfSaved="+kfSaved+" skipped="+skipped);
-                    runOnUiThread(()->{saveBtn.setEnabled(true);stats.setText("已保存 · 关键帧不足（"+kfSaved+"）");toast("已保存地图，但关键帧不足（"+kfSaved+" < 2），无法生成稠密；请重新回放并保持跟踪");});
+                    runOnUiThread(()->{stats.setText("已保存 · 关键帧不足（"+kfSaved+"）");
+                        showDoneResult(false,0,"保存完成，但关键帧不足","已保存地图 · 关键帧不足（"+kfSaved+"），请重新采集",false);
+                        toast("已保存地图，但关键帧不足（"+kfSaved+" < 2），无法生成稠密；请重新回放并保持跟踪");});
                     return;
                 }
                 // v25-B: save-time automatic loop closure + apply, BEFORE auto dense.
@@ -157,21 +319,28 @@ public final class StreamActivity extends Activity {
                     catch(Throwable t){ Log.e(TAG,"AUTOLOOP wrapper exception",t); AppLog.event("AUTOLOOP","wrapper_exception map="+id+" err="+t); }
                 }
                 final AutoLoopCore.Outcome lo=loopOut;
-                final String loopTag=lo==null?"":(lo.applied?" · 自动回环已应用("+lo.loops+")":(lo.rollback?" · 回环失败已回滚":(lo.skipped?"":(("no_accepted_loops".equals(lo.reason)||"not_optimized".equals(lo.reason))?" · 无可用回环(原图不变)":""))));
+                final boolean onlineSaved=r.onlineLoopApplied&&r.onlineLoopResult!=null;
+                final String loopTag=onlineSaved?(lo!=null&&lo.loops>0?" · 已自动优化轨迹（"+lo.loops+" 回环）":""):(lo==null?"":(lo.applied?" · 自动回环已应用("+lo.loops+")":(lo.rollback?" · 回环失败已回滚":(lo.skipped?"":(("no_accepted_loops".equals(lo.reason)||"not_optimized".equals(lo.reason))?" · 无可用回环(原图不变)":"")))));
                 if(!OnDeviceDense.isAvailable()){
                     AppLog.event("STREAM","save_dense native_unavailable "+OnDeviceDense.loadErrorText());
-                    runOnUiThread(()->{saveBtn.setEnabled(true);stats.setText("已保存"+loopTag+" · 本机稠密库不可用");toast("已保存地图"+loopTag+"；本机稠密库不可用，无法生成");});
+                    runOnUiThread(()->{stats.setText("已保存"+loopTag+" · 本机稠密库不可用");
+                        showDoneResult(false,0,"已保存，但本机稠密库不可用","已保存地图"+loopTag+" · 本机稠密库不可用，无法生成 3D",true);
+                        toast("已保存地图"+loopTag+"；本机稠密库不可用，无法生成");});
                     return;
                 }
                 AppLog.event("ONDEVICE","auto trigger after Stream save map="+id+" keyframes="+kfSaved+" skipped="+skipped);
                 runOnUiThread(()->{
-                    stats.setText("已保存"+loopTag+" · 关键帧 "+kfSaved+" · 启动本机稠密…");toast("已保存地图"+loopTag+"并启动本机稠密（关键帧 "+kfSaved+"）");
+                    stats.setText("已保存"+loopTag+" · 关键帧 "+kfSaved+" · 启动本机稠密…");
+                    showSaving("已保存，正在打开 3D 结果…");toast("已保存地图"+loopTag+"，正在生成 3D…");
                     try{startActivity(new Intent(StreamActivity.this,OnDeviceDenseActivity.class).putExtra(OnDeviceDenseActivity.EXTRA_MAP_ID,id).putExtra(OnDeviceDenseActivity.EXTRA_AUTO,true));}
-                    catch(Throwable t){saveBtn.setEnabled(true);toast("稠密启动失败："+t);AppLog.event("ONDEVICE","auto start failed after Stream save map="+id+" err="+t);}
+                    catch(Throwable t){
+                        toast("稠密启动失败："+t);AppLog.event("ONDEVICE","auto start failed after Stream save map="+id+" err="+t);
+                        showDoneResult(false,0,"已保存！点下面重试生成 3D","3D 页面启动失败："+t,true);
+                    }
                 });
             }catch(Throwable t){
                 Log.e(TAG,"STREAM_SAVE_DENSE_FAIL",t);AppLog.event("STREAM","save_dense failed "+t);
-                runOnUiThread(()->{saveBtn.setEnabled(true);stats.setText("保存失败："+t.getMessage());toast("保存失败："+t.getMessage());});
+                runOnUiThread(()->{showDoneResult(false,0,"保存失败，请重试","保存失败："+t.getMessage(),true);toast("保存失败："+t.getMessage());});
             }
         });
     }
@@ -276,7 +445,11 @@ public final class StreamActivity extends Activity {
         void post(Runnable r){ui.post(()->{if(active==this && !cancel)r.run();});}
         void fail(Exception e){
             Log.e(TAG,"FAIL",e);AppLog.event("STREAM","FAIL "+(live?"live":"replay")+" "+e);
-            post(()->{stop();label.setText("已停止 · "+e.getMessage());});
+            post(()->{
+                stop();
+                if(uiState==ST_START)showIdle("采集失败 · "+e.getMessage());
+                else label.setText("采集中断 · "+e.getMessage()+"（可保存已采集部分）");
+            });
         }
         synchronized void close(){
             if(sensors!=null)sensors.unregisterListener(this);
@@ -345,7 +518,8 @@ public final class StreamActivity extends Activity {
             if(!cancel){
                 summary("RETURN");
                 onlineLoopBeforeSave();
-                if(!onlineLoopApplied)post(()->label.setText("回放完成 · 末段为人工折返"));
+                // if online loop did not start (pref off / too few keyframes), enter the save-ready state
+                post(()->{if(uiState==ST_RUNNING)showDone(false,0,null);});
             }
         }
 
@@ -360,7 +534,9 @@ public final class StreamActivity extends Activity {
             if(!AutoLoop.isEnabled(StreamActivity.this)){Log.i(TAG,"ONLINE_LOOP skip reason=pref_disabled");return;}
             if(traj.isEmpty()||DenseKeyframeCapture.writtenCount()<2){Log.i(TAG,"ONLINE_LOOP skip reason=too_few_frames traj="+traj.size()+" written="+DenseKeyframeCapture.writtenCount());return;}
             onlineLoopBusy=true; onlineLoopApplied=false; onlineLoopResult=null;
-            post(()->{label.setText("回放完成 · 在线回环检测中…（保存前）");saveBtn.setEnabled(false);});
+            // use runOnUiThread (not Run.post) so a completed optimization still updates the
+            // save-ready state if the activity was briefly paused during the snapshot (~1-2s).
+            runOnUiThread(()->showDonePreparing("正在自动优化轨迹…（保存前）"));
             try{
                 JSONArray frames=DenseKeyframeCapture.snapshotFramesForLoop(12000);
                 if(frames.length()<2){Log.i(TAG,"ONLINE_LOOP skip reason=no_staged_keyframes");return;}
@@ -393,11 +569,12 @@ public final class StreamActivity extends Activity {
                 Log.e(TAG,"ONLINE_LOOP exception",t); AppLog.event("ONLINE_LOOP","exception "+t);
             }finally{
                 onlineLoopBusy=false;
-                post(()->{
-                    saveBtn.setEnabled(true);
+                runOnUiThread(()->{
                     if(onlineLoopApplied&&onlineLoopResult!=null&&onlineLoopResult.outcome!=null){
-                        label.setText("回放完成 · 在线回环已应用("+onlineLoopResult.outcome.loops+" loops)；可保存+稠密");
-                    }else if(onlineLoopResult==null||!onlineLoopApplied){label.setText("回放完成 · 末段为人工折返");}
+                        showDone(true,onlineLoopResult.outcome.loops,null);
+                    }else{
+                        showDone(false,0,null);
+                    }
                 });
             }
         }
@@ -615,11 +792,19 @@ public final class StreamActivity extends Activity {
             }
             Bitmap pv=previewBitmap;
             if(live && pv==null)pv=grayBitmap(gray,w,h); // live preview built only on due frames (<=4Hz)
-            String report=String.format(Locale.US,"跟踪 %d · 融合 %d · 深度 %d · 回环 %d · 丢帧 %d",tracked,updates,depth,loops,drops);
+            long elapsedMs=SystemClock.elapsedRealtime()-begin;
+            String stage=live?"实时相机":(frames>120?"人工折返重访":"EuRoC 回放");
+            String report=String.format(Locale.US,"阶段：%s\n跟踪 %d · 融合 %d · 深度 %d · 回环 %d · 丢帧 %d\nIMU %d · 关键帧 %d · 用时 %.1fs · 质量：%s",
+                    stage,tracked,updates,depth,loops,drops,gyroEvents,kfRequested,elapsedMs/1000.0,quality);
             String verdict="路径判定："+reason;
-            String top=live?"实时相机 · 跳过 "+drops:(frames>120?"人工折返 · 仅检验重访":"EuRoC 回放");
+            // v26: main screen only shows a user-level line; stats/plan verdict live in 技术详情.
+            final String line=live?("正在实时采集… 已采集 "+frames+" 帧"):("正在回放… 已采集 "+frames+" 帧"+(frames>120?"（重访校验）":""));
             final Bitmap fpv=pv;
-            post(()->{label.setText(top);stats.setText(report);plan.setText(verdict);if(fpv!=null)preview.setImageBitmap(fpv);});
+            post(()->{
+                if(uiState==ST_RUNNING)label.setText(line);
+                stats.setText(report);plan.setText(verdict);
+                if(fpv!=null){preview.setImageBitmap(fpv);preview.setVisibility(View.VISIBLE);}
+            });
         }
     }
 }

@@ -40,7 +40,7 @@ public final class OnDeviceDenseActivity extends Activity implements OnDeviceDen
     private final Handler ui = new Handler(Looper.getMainLooper());
     private TextView big, stageTv, detailTv, elapsedTv, errTv, noteTv;
     private ProgressBar bar;
-    private Button cancelBtn, retryBtn, openBtn, backBtn;
+    private Button cancelBtn, retryBtn, openBtn, backBtn, mapBtn, semBtn;
     private String mapId = "";
     private boolean autoOpen = true, autoOpened = false;
     private int lastState = -2;
@@ -77,6 +77,11 @@ public final class OnDeviceDenseActivity extends Activity implements OnDeviceDen
         top.addView(backBtn);
         top.addView(MonoUi.title(this, "本机生成稠密地图", 19, getColor(R.color.studio_text)), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         c.addView(top);
+        // v26: step 2 context + next-step buttons to the result pages on success.
+        MonoUi.addTop(this, c, UiFlow.stepLabel(this, 1), 8);
+        LinearLayout flow = UiFlow.steps(this, 1);
+        flow.setContentDescription("ondevice_steps");
+        MonoUi.addTop(this, c, flow, 4);
         TextView intro = MonoUi.text(this, "不用电脑：手机在本机完成 深度估计 → 对齐 → TSDF 融合 → 三维网格，然后自动打开 3D。首次会准备约 66.8 MB 的深度模型（只需一次）。生成期间请保持 App 在前台，不要锁屏。", 10, getColor(R.color.studio_muted), Typeface.DEFAULT);
         intro.setLineSpacing(dp(2), 1.15f); MonoUi.addTop(this, c, intro, 4);
 
@@ -98,6 +103,12 @@ public final class OnDeviceDenseActivity extends Activity implements OnDeviceDen
         retryBtn = MonoUi.pill(this, "重试", true); retryBtn.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { retry(); } });
         openBtn = MonoUi.pill(this, "打开三维地图", true); openBtn.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { openViewer(); } });
         MonoUi.addRow(this, c, 6, cancelBtn, retryBtn, openBtn);
+        mapBtn = MonoUi.small(this, "查看地图结果"); mapBtn.setContentDescription("ondevice_open_world");
+        mapBtn.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { openMapResult(); } });
+        semBtn = MonoUi.small(this, "语义地图"); semBtn.setContentDescription("ondevice_open_semantic");
+        semBtn.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { openSemantic(); } });
+        MonoUi.addRow(this, c, 5, mapBtn, semBtn);
+        mapBtn.setVisibility(View.GONE); semBtn.setVisibility(View.GONE);
         TextView steps = MonoUi.text(this, "流程：① 准备模型与关键帧 → ② 本机深度/对齐/TSDF/网格 → ③ 保存到稠密地图库 → ④ 打开 3D（实体/点云/线框）\n返回：本机重建会在后台继续；完成后在「稠密重建」列表出现。", 9, getColor(R.color.studio_dim), Typeface.DEFAULT); steps.setLineSpacing(dp(2), 1.12f); MonoUi.addTop(this, c, steps, 8);
 
         sv.addView(c);
@@ -138,6 +149,8 @@ public final class OnDeviceDenseActivity extends Activity implements OnDeviceDen
         bar.setVisibility(active ? View.VISIBLE : View.GONE);
         errTv.setVisibility(View.GONE); errTv.setText("");
         retryBtn.setVisibility(View.GONE); openBtn.setVisibility(View.GONE);
+        if (mapBtn != null) mapBtn.setVisibility(View.GONE);
+        if (semBtn != null) semBtn.setVisibility(View.GONE);
         cancelBtn.setVisibility(active ? View.VISIBLE : View.GONE);
         cancelBtn.setEnabled(active && !s.cancelRequested);
         cancelBtn.setText(s.cancelRequested ? "正在停止…" : "停止本机生成");
@@ -175,6 +188,8 @@ public final class OnDeviceDenseActivity extends Activity implements OnDeviceDen
                 detailTv.setText(d.toString());
                 retryBtn.setVisibility(View.VISIBLE); retryBtn.setText("重新生成");
                 openBtn.setVisibility(View.VISIBLE);
+                if (mapBtn != null) mapBtn.setVisibility(View.VISIBLE);
+                if (semBtn != null) semBtn.setVisibility(View.VISIBLE);
                 if (autoOpen && !s.cancelRequested && !autoOpened && s.entryId != null && !s.entryId.isEmpty()) {
                     autoOpened = true;
                     AppLog.event("ONDEVICE", "auto open 3D viewer entry=" + s.entryId);
@@ -211,6 +226,25 @@ public final class OnDeviceDenseActivity extends Activity implements OnDeviceDen
     private void openViewerFor(String entry) {
         try { startActivity(new Intent(this, Dense3DViewActivity.class).putExtra(Dense3DViewActivity.EXTRA_ENTRY_ID, entry)); }
         catch (Throwable t) { toast("打开 3D 失败：" + t); }
+    }
+    private String worldIdForResult() {
+        OnDeviceDenseJob.Snapshot s = OnDeviceDenseJob.snapshot();
+        if (s != null && s.mapId != null && !s.mapId.isEmpty()) return s.mapId;
+        return mapId == null ? "" : mapId;
+    }
+    private void openMapResult() {
+        String wid = worldIdForResult();
+        try {
+            // v26 flow: 查看地图结果 → 地图结果页（最新结果/历史）→「打开地图」→ WorldDetail.
+            AppLog.event("ONDEVICE", "ui open map result page map=" + wid);
+            startActivity(new Intent(this, WorldMapActivity.class));
+        } catch (Throwable t) { toast("无法打开地图结果：" + t); }
+    }
+    private void openSemantic() {
+        String wid = worldIdForResult();
+        if (wid.isEmpty()) { toast("尚无可关联的地图；生成成功后再试"); return; }
+        try { SemanticMapActivity.launch(this, wid, wid); }
+        catch (Throwable t) { toast("无法打开语义地图：" + t); }
     }
 
     private void cancelJob() {

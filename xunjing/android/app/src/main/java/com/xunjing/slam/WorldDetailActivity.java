@@ -43,13 +43,17 @@ public final class WorldDetailActivity extends Activity implements World2DView.O
     private String worldId = "";
     private JSONObject world;
     private World2DView mapView;
-    private TextView titleText, statusText, noteText, infoTitle, infoLines, recentEmpty, denseInfoText;
+    private TextView titleText, statusText, noteText, infoTitle, infoLines, infoDetail, recentEmpty, denseInfoText, staleText, stepLabelView;
     private LinearLayout infoPanel, recentList, demoRow;
     private Button goalBtn, noteBtn, editNoteBtn, btn3D, btnDense, btnDemoPeople, btnNav, btnLoop;
     private Button btnLoopPost;
     private Button btnSemanticMap;
     private final Button[] layerBtns = new Button[7];
-    private static final String[] LAYER_LABELS = {"轨迹", "稀疏点", "稠密点", "语义对象", "人员轨迹", "标注目标", "导航DEMO"};
+    // v26: short layer labels (same seven layers, same defaults; technical names stay in logs/contentDescription)
+    private static final String[] LAYER_LABELS = {"轨迹", "稀疏", "稠密", "语义", "人员", "标注", "导航"};
+    private static final String DEFAULT_INFO_TITLE = "点地图上的点查看详情";
+    private static final String DEFAULT_INFO_LINE = "点空白处可设为目标；仅保存标注，不驱动设备。";
+    private static final String DEFAULT_INFO_DETAIL = "相对尺度、非米制；未做 GT/精度评估。\n目标/备注只保存在本 World 的 annotations.json，不绕过安全门控、不驱动设备。\n目标门控使用 ikd 稀疏点间隙 + 直线通道采样；不是路径规划、A*/ESDF 或安全导航；pass 不代表可通行/安全。";
     private boolean showTraj = true, showSparse = true, showDense = true, showObjects = true, showPeople = true, showAnn = true, showNav = true;
 
     private float[] traj3 = new float[0];
@@ -102,34 +106,62 @@ public final class WorldDetailActivity extends Activity implements World2DView.O
         LinearLayout c = new LinearLayout(this); c.setOrientation(LinearLayout.VERTICAL);
         c.setPadding(dp(14), dp(8), dp(14), dp(28));
 
+        // v26 top: back + "第 3 步 · 查看结果" + refresh; then 3-step strip; then map name.
         LinearLayout hrow = new LinearLayout(this); hrow.setOrientation(LinearLayout.HORIZONTAL); hrow.setGravity(Gravity.CENTER_VERTICAL);
         Button back = MonoUi.small(this, "‹ 返回");
+        back.setContentDescription("worlddetail_back");
         back.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { finish(); } });
         hrow.addView(back);
-        titleText = MonoUi.title(this, "世界", 18, getColor(R.color.studio_text));
-        titleText.setSingleLine(true); titleText.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f); tlp.leftMargin = dp(6); hrow.addView(titleText, tlp);
+        stepLabelView = UiFlow.stepLabel(this, 2);
+        stepLabelView.setContentDescription("worlddetail_step_label");
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        slp.leftMargin = dp(8); slp.rightMargin = dp(6);
+        hrow.addView(stepLabelView, slp);
         Button refresh = MonoUi.small(this, "刷新");
+        refresh.setContentDescription("worlddetail_refresh");
         refresh.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { reloadWorldState(true); WorldStore.sync(WorldDetailActivity.this); toast("已刷新"); } });
         hrow.addView(refresh);
         c.addView(hrow);
+        MonoUi.addTop(this, c, UiFlow.steps(this, 2), 6);
 
-        statusText = MonoUi.text(this, "", 10, getColor(R.color.studio_teal), Typeface.DEFAULT_BOLD);
-        statusText.setLineSpacing(dp(1), 1.1f); MonoUi.addTop(this, c, statusText, 6);
-        noteText = MonoUi.text(this, "", 9, getColor(R.color.studio_dim), Typeface.DEFAULT);
-        noteText.setLineSpacing(dp(1), 1.12f); MonoUi.addTop(this, c, noteText, 3);
+        titleText = MonoUi.title(this, "地图详情", 20, getColor(R.color.studio_text));
+        titleText.setSingleLine(true); titleText.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        titleText.setContentDescription("worlddetail_title");
+        MonoUi.addTop(this, c, titleText, 8);
+        // v26: one-line summary replaces the old "稀疏 就绪 · 稠密 就绪" + "统一 World …" header noise.
+        statusText = MonoUi.text(this, "", 11, getColor(R.color.studio_teal), Typeface.DEFAULT_BOLD);
+        statusText.setSingleLine(true); statusText.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        statusText.setContentDescription("worlddetail_summary");
+        MonoUi.addTop(this, c, statusText, 5);
+        // stale warning stays VISIBLE outside the collapsible (never hidden by v26 declutter).
+        staleText = MonoUi.text(this, "", 9.5f, Color.parseColor("#FDBA74"), Typeface.DEFAULT_BOLD);
+        staleText.setLineSpacing(dp(1), 1.12f);
+        staleText.setSingleLine(true); staleText.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        staleText.setVisibility(View.GONE);
+        staleText.setContentDescription("worlddetail_stale");
+        MonoUi.addTop(this, c, staleText, 4);
 
-        // layer toggles (two compact rows so all 7 toggles are visible without horizontal scrolling)
+        // honest boundaries + technical details, collapsed by default
+        LinearLayout tech = new LinearLayout(this); tech.setOrientation(LinearLayout.VERTICAL);
+        noteText = MonoUi.text(this, "", 8.8f, getColor(R.color.studio_dim), Typeface.DEFAULT);
+        noteText.setLineSpacing(dp(2), 1.12f); tech.addView(noteText);
+        denseInfoText = MonoUi.text(this, "", 8.8f, getColor(R.color.studio_dim), Typeface.DEFAULT);
+        denseInfoText.setLineSpacing(dp(2), 1.12f); MonoUi.addTop(this, tech, denseInfoText, 4);
+        TextView foot = MonoUi.text(this, "相对尺度（非米制）· 未做 GT/精度评估；人员仅观察，不参与导航/障碍；目标/备注只存于本 World 的 annotations.json，不绕过安全门控、不驱动设备。", 8.5f, getColor(R.color.studio_dim), Typeface.DEFAULT);
+        foot.setLineSpacing(dp(2), 1.12f); MonoUi.addTop(this, tech, foot, 4);
+        MonoUi.addTop(this, c, UiFlow.collapsible(this, "说明与技术详情", tech, false), 4);
+
+        // layer toggles: seven same layers/defaults, short labels in two compact rows (4 + 3, all visible)
         LinearLayout lwrap = new LinearLayout(this); lwrap.setOrientation(LinearLayout.VERTICAL);
+        lwrap.setContentDescription("worlddetail_layers");
         LinearLayout lrow = new LinearLayout(this); lrow.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout lrow2 = new LinearLayout(this); lrow2.setOrientation(LinearLayout.HORIZONTAL);
         for (int i = 0; i < layerBtns.length; i++) {
             final int idx = i;
             layerBtns[i] = MonoUi.small(this, "● " + LAYER_LABELS[i]);
-            LinearLayout target = i < 4 ? lrow : lrow2;
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            if (target.getChildCount() > 0) lp.leftMargin = dp(5);
-            target.addView(layerBtns[i], lp);
+            layerBtns[i].setSingleLine(true);
+            layerBtns[i].setContentDescription("worlddetail_layer_" + i + "_" + LAYER_LABELS[i]);
+            addFlex(i < 4 ? lrow : lrow2, layerBtns[i], 1f);
             layerBtns[i].setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { toggleLayer(idx); } });
         }
         lwrap.addView(lrow);
@@ -144,32 +176,75 @@ public final class WorldDetailActivity extends Activity implements World2DView.O
         mlp.topMargin = dp(8);
         c.addView(mapView, mlp);
 
-        // map action row
-        LinearLayout arow = new LinearLayout(this); arow.setOrientation(LinearLayout.HORIZONTAL);
-        Button reset = MonoUi.small(this, "重置视图");
-        reset.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { mapView.resetFit(); } });
-        btn3D = MonoUi.small(this, "3D 视图");
+        // v26 primary actions: 3D 查看 (primary) + 语义地图 (secondary but prominent)
+        LinearLayout primaryRow = new LinearLayout(this); primaryRow.setOrientation(LinearLayout.HORIZONTAL);
+        btn3D = MonoUi.pill(this, "3D 查看", true);
+        btn3D.setContentDescription("worlddetail_btn_3d");
         btn3D.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { open3D(); } });
-        btnDense = MonoUi.small(this, "生成稠密");
-        btnDense.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { generateDense(); } });
-        addFlex(arow, reset, 0.8f); addFlex(arow, btn3D, 1f); addFlex(arow, btnDense, 1f);
-        MonoUi.addTop(this, c, arow, 6);
-        denseInfoText = MonoUi.text(this, "", 9, getColor(R.color.studio_dim), Typeface.DEFAULT);
-        denseInfoText.setLineSpacing(dp(1), 1.12f); MonoUi.addTop(this, c, denseInfoText, 3);
-        // v24: saved-map loop closure + Sim3 + pose graph post-processing (offline only; never writes
-        // the live map or current real-time trajectory). Results go to files/loop_out/<mapid>/.
-        btnLoopPost = MonoUi.small(this, "回环后处理（保存地图·离线实验）");
-        btnLoopPost.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { runMapLoopPost(); } });
-        MonoUi.addTop(this, c, btnLoopPost, 4);
-        // v25: semantic-map entry (sem-v25 SemanticMapActivity; experimental, domain/score published there).
-        btnSemanticMap = MonoUi.small(this, "语义地图（实验）");
+        btnSemanticMap = MonoUi.pill(this, "语义地图", false);
+        btnSemanticMap.setContentDescription("worlddetail_btn_semantic");
         btnSemanticMap.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
             try { startActivity(new Intent(WorldDetailActivity.this, SemanticMapActivity.class).putExtra("world_id", worldId)); }
             catch (Throwable t) { toast("无法打开语义地图页：" + t); }
         } });
-        MonoUi.addTop(this, c, btnSemanticMap, 4);
+        addFlex(primaryRow, btn3D, 1.25f); addFlex(primaryRow, btnSemanticMap, 1f);
+        MonoUi.addTop(this, c, primaryRow, 7);
 
-        // DEMO bridge buttons
+        // contextual map tools: reset view + generate dense (only when sparse exists and no dense yet)
+        LinearLayout toolRow = new LinearLayout(this); toolRow.setOrientation(LinearLayout.HORIZONTAL);
+        Button reset = MonoUi.small(this, "重置视图");
+        reset.setContentDescription("worlddetail_reset_view");
+        reset.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { mapView.resetFit(); } });
+        btnDense = MonoUi.small(this, "生成稠密");
+        btnDense.setContentDescription("worlddetail_btn_dense");
+        btnDense.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { generateDense(); } });
+        addFlex(toolRow, reset, 1f); addFlex(toolRow, btnDense, 1f);
+        MonoUi.addTop(this, c, toolRow, 5);
+
+        // info card: default one sentence; selected -> 3-4 core lines + concise plan_gate; long text folded
+        infoPanel = MonoUi.card(this);
+        infoTitle = MonoUi.title(this, DEFAULT_INFO_TITLE, 13.5f, getColor(R.color.studio_text));
+        infoPanel.addView(infoTitle);
+        infoLines = MonoUi.text(this, DEFAULT_INFO_LINE, 10, getColor(R.color.studio_muted), Typeface.DEFAULT);
+        infoLines.setLineSpacing(dp(2), 1.14f); MonoUi.addTop(this, infoPanel, infoLines, 4);
+        LinearLayout detailContent = new LinearLayout(this); detailContent.setOrientation(LinearLayout.VERTICAL);
+        infoDetail = MonoUi.text(this, DEFAULT_INFO_DETAIL, 8.8f, getColor(R.color.studio_dim), Typeface.DEFAULT);
+        infoDetail.setLineSpacing(dp(2), 1.14f); detailContent.addView(infoDetail);
+        MonoUi.addTop(this, infoPanel, UiFlow.collapsible(this, "详情与边界", detailContent, false), 4);
+        LinearLayout brow = new LinearLayout(this); brow.setOrientation(LinearLayout.HORIZONTAL);
+        goalBtn = MonoUi.pill(this, "设为目标", true);
+        goalBtn.setContentDescription("worlddetail_btn_goal");
+        goalBtn.setEnabled(false); goalBtn.setAlpha(0.45f);
+        goalBtn.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { setTargetFromSelection(); } });
+        noteBtn = MonoUi.pill(this, "加备注", false);
+        noteBtn.setContentDescription("worlddetail_btn_note");
+        noteBtn.setEnabled(false); noteBtn.setAlpha(0.45f);
+        noteBtn.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { addNoteForSelection(); } });
+        editNoteBtn = MonoUi.small(this, "编辑备注");
+        editNoteBtn.setVisibility(View.GONE);
+        editNoteBtn.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { editSelectedNote(); } });
+        addFlex(brow, goalBtn, 1.1f); addFlex(brow, noteBtn, 1f); addFlex(brow, editNoteBtn, 0.9f);
+        MonoUi.addTop(this, infoPanel, brow, 8);
+        MonoUi.addTop(this, c, infoPanel, 8);
+
+        // recent seen card (viewing; demo people action moved into "实验与兼容")
+        LinearLayout rcard = MonoUi.card(this);
+        LinearLayout rhead = new LinearLayout(this); rhead.setOrientation(LinearLayout.HORIZONTAL); rhead.setGravity(Gravity.CENTER_VERTICAL);
+        TextView rt = MonoUi.title(this, "最近看到", 14, getColor(R.color.studio_text));
+        rhead.addView(rt, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        rcard.addView(rhead);
+        recentEmpty = MonoUi.text(this, "无人员观察。DEMO 人员轨迹在「实验与兼容」里加入；YOLO 默认关闭。", 9, getColor(R.color.studio_dim), Typeface.DEFAULT);
+        recentEmpty.setLineSpacing(dp(2), 1.14f); MonoUi.addTop(this, rcard, recentEmpty, 4);
+        recentList = new LinearLayout(this); recentList.setOrientation(LinearLayout.VERTICAL);
+        MonoUi.addTop(this, rcard, recentList, 4);
+        MonoUi.addTop(this, c, rcard, 8);
+
+        // v26 experimental / compatibility tools: collapsed by default (manual loop post, offline DEMOs, fixture people)
+        LinearLayout ex = new LinearLayout(this); ex.setOrientation(LinearLayout.VERTICAL);
+        btnLoopPost = MonoUi.small(this, "回环后处理（保存地图 · 离线实验）");
+        btnLoopPost.setContentDescription("worlddetail_btn_loop_post");
+        btnLoopPost.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { runMapLoopPost(); } });
+        ex.addView(btnLoopPost);
         demoRow = new LinearLayout(this); demoRow.setOrientation(LinearLayout.HORIZONTAL);
         btnNav = MonoUi.pill(this, "● 打开导航 DEMO（离线近场 ESDF）", true);
         btnNav.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
@@ -185,45 +260,14 @@ public final class WorldDetailActivity extends Activity implements World2DView.O
             catch (Throwable t) { toast("无法打开回环 DEMO 页：" + t); }
         } });
         addFlex(demoRow, btnNav, 1f); addFlex(demoRow, btnLoop, 1f);
-        MonoUi.addTop(this, c, demoRow, 6);
-
-        // info card
-        infoPanel = MonoUi.card(this);
-        infoTitle = MonoUi.title(this, "点选地图上的对象、人员、标注或位置", 14, getColor(R.color.studio_text));
-        infoPanel.addView(infoTitle);
-        infoLines = MonoUi.text(this, "点选后显示类别 / 置信度 / 命中 / 坐标 / 时间；可设为目标或加备注（只保存标注，不驱动设备）。", 10, getColor(R.color.studio_muted), Typeface.DEFAULT);
-        infoLines.setLineSpacing(dp(2), 1.14f); MonoUi.addTop(this, infoPanel, infoLines, 4);
-        LinearLayout brow = new LinearLayout(this); brow.setOrientation(LinearLayout.HORIZONTAL);
-        goalBtn = MonoUi.pill(this, "设为目标", true);
-        goalBtn.setEnabled(false); goalBtn.setAlpha(0.45f);
-        goalBtn.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { setTargetFromSelection(); } });
-        noteBtn = MonoUi.pill(this, "加备注", false);
-        noteBtn.setEnabled(false); noteBtn.setAlpha(0.45f);
-        noteBtn.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { addNoteForSelection(); } });
-        editNoteBtn = MonoUi.small(this, "编辑备注");
-        editNoteBtn.setVisibility(View.GONE);
-        editNoteBtn.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { editSelectedNote(); } });
-        addFlex(brow, goalBtn, 1.1f); addFlex(brow, noteBtn, 1f); addFlex(brow, editNoteBtn, 0.9f);
-        MonoUi.addTop(this, infoPanel, brow, 8);
-        MonoUi.addTop(this, c, infoPanel, 8);
-
-        // recent seen card
-        LinearLayout rcard = MonoUi.card(this);
-        LinearLayout rhead = new LinearLayout(this); rhead.setOrientation(LinearLayout.HORIZONTAL); rhead.setGravity(Gravity.CENTER_VERTICAL);
-        TextView rt = MonoUi.title(this, "最近看到", 14, getColor(R.color.studio_text));
-        rhead.addView(rt, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        MonoUi.addTop(this, ex, demoRow, 5);
         btnDemoPeople = MonoUi.small(this, "演示人员（fixture）");
+        btnDemoPeople.setContentDescription("worlddetail_btn_demo_people");
         btnDemoPeople.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { addDemoPeople(); } });
-        rhead.addView(btnDemoPeople);
-        rcard.addView(rhead);
-        recentEmpty = MonoUi.text(this, "无人员观察。DEMO 轨迹会把 source 标为 demo_fixture（合成 UI 验收，不是真实检测）。\nYOLO 默认关闭；真实人员观察需手动开启 YOLO 后扫描并保存地图。", 9, getColor(R.color.studio_dim), Typeface.DEFAULT);
-        recentEmpty.setLineSpacing(dp(2), 1.14f); MonoUi.addTop(this, rcard, recentEmpty, 4);
-        recentList = new LinearLayout(this); recentList.setOrientation(LinearLayout.VERTICAL);
-        MonoUi.addTop(this, rcard, recentList, 4);
-        MonoUi.addTop(this, c, rcard, 8);
-
-        TextView foot = MonoUi.text(this, "人员仅观察，不参与导航/障碍；目标/备注只存于本 World 的 annotations.json，不绕过安全门控、不驱动设备。坐标与距离为单目相对单位（非米制）。", 8.5f, getColor(R.color.studio_dim), Typeface.DEFAULT);
-        foot.setLineSpacing(dp(2), 1.12f); MonoUi.addTop(this, c, foot, 8);
+        MonoUi.addTop(this, ex, btnDemoPeople, 5);
+        TextView exHint = MonoUi.text(this, "离线实验/DEMO 工具：回环后处理只写 loop_out，不改当前地图；DEMO 页不参与主流程。自动回环结果见上方摘要/说明与技术详情。", 8.5f, getColor(R.color.studio_dim), Typeface.DEFAULT);
+        exHint.setLineSpacing(dp(2), 1.12f); MonoUi.addTop(this, ex, exHint, 4);
+        MonoUi.addTop(this, c, UiFlow.collapsible(this, "实验与兼容（回环后处理 / DEMO）", ex, false), 6);
 
         sv.addView(c);
         root.addView(sv, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -329,28 +373,54 @@ public final class WorldDetailActivity extends Activity implements World2DView.O
 
     private void renderHeader() {
         titleText.setText(world.optString("name", worldId));
-        String demo = world.optBoolean("demo", false) ? " · DEMO" : "";
-        statusText.setText(WorldStore.layerStatusText(world) + demo);
-        JSONObject dp = layer("dense");
+        JSONObject dp = layer("dense"), sp = layer("sparse"), lp = layer("loop"), sm = layer("semantic_map");
         String denseStatus = dp == null ? "unavailable" : dp.optString("status", "unavailable");
+        boolean denseOk = dp != null && !"unavailable".equals(denseStatus) && !dp.optString("entryId", "").isEmpty();
+        boolean stale = "stale".equals(denseStatus);
+        boolean sparseOk = sp != null && "ready".equals(sp.optString("status")) && !sp.optString("mapid", "").isEmpty();
+        boolean loopAvailable = lp != null && lp.optBoolean("available", false);
+        boolean loopApplied = loopAvailable && lp.optBoolean("applied", false);
+        int trajCount = sp == null ? 0 : sp.optInt("trajectory", 0);
+        // v26: one concise summary line (replaces "稀疏 就绪 · 稠密 就绪" + "统一 World..." header).
+        StringBuilder s = new StringBuilder();
+        if (world.optBoolean("demo", false)) s.append("DEMO · ");
+        if (denseOk) s.append(stale ? "稠密 ⚠" : "稠密 ✓");
+        else if (sparseOk) s.append("稀疏 ✓ · 稠密未生成");
+        else s.append("稠密 —");
+        if (trajCount > 0) s.append(" · 轨迹 ").append(trajCount);
+        if (loopAvailable) s.append(loopApplied ? " · 回环已应用" : " · 回环未应用");
+        if (sm != null && "ready".equals(sm.optString("status", ""))) {
+            int objs = sm.optInt("objects", 0);
+            s.append(objs > 0 ? " · 语义 " + objs + " 对象" : " · 语义已生成");
+        }
+        statusText.setText(s.toString());
+        // stale warning: always outside the collapsible and visible when relevant
+        if (stale) {
+            staleText.setText("⚠ 稠密层已过期：" + WorldStore.denseStaleReason(world) + "（请重新生成；不会静默复用）");
+            staleText.setVisibility(View.VISIBLE);
+        } else {
+            staleText.setVisibility(View.GONE); staleText.setText("");
+        }
+        // long "统一 World" description + technical/boundary details live in the collapsed "说明与技术详情"
         StringBuilder n = new StringBuilder();
         if (world.optBoolean("demo", false)) {
             n.append("DEMO 世界：").append(world.optString("note", "离线演示；非当前扫描地图"));
         } else {
             n.append("统一 World · 稀疏/稠密/语义/人员/标注/导航/回环 · 旧数据零拷贝");
         }
-        if ("stale".equals(denseStatus)) n.append("\n稠密层已过期：").append(WorldStore.denseStaleReason(world)).append("。请重新生成稠密；不会静默复用。");
-        JSONObject nv = layer("nav"), lp = layer("loop");
+        n.append("\n").append(WorldStore.layerStatusText(world));
+        if (stale) n.append("\n稠密层已过期：").append(WorldStore.denseStaleReason(world)).append("。请重新生成稠密；不会静默复用。");
+        JSONObject nv = layer("nav");
         if (nv != null && nv.optBoolean("available", false)) n.append("\n导航层：").append(nv.optString("label", nv.optString("summary", "导航"))).append("（离线 DEMO，非当前地图）");
-        if (lp != null && lp.optBoolean("available", false)) {
+        if (loopAvailable) {
             n.append("\n回环层：").append(lp.optString("summary", "回环摘要"));
             if (world.optBoolean("demo", false)) n.append("（离线 DEMO，非当前地图）");
-            else if (lp.optBoolean("applied", false)) {
-                // v25.1: the summary itself carries timing for both save-time AutoLoop
-                // ("保存时自动回环已应用 … 非实时在线") and replay-end online loop
-                // ("回放结束在线回环已应用 … 非实时引擎内闭环").
-            }
-            else n.append("（已生成；未应用）");
+            else if (!loopApplied) n.append("（已生成；未应用）");
+        }
+        if (sm != null && "ready".equals(sm.optString("status", ""))) {
+            n.append("\n语义层：").append(sm.optInt("objects", 0)).append(" 对象 · ").append(sm.optInt("points", 0)).append(" 点");
+            String mdl = sm.optString("model_id", sm.optString("model", ""));
+            if (!mdl.isEmpty()) n.append(" · ").append(mdl);
         }
         noteText.setText(n.toString());
     }
@@ -368,7 +438,8 @@ public final class WorldDetailActivity extends Activity implements World2DView.O
         if (denseLoading) di.append(" · 正在加载 2D 稠密点…");
         else if (!denseOk && dense3.length == 0 && denseAttemptedEntry.isEmpty() && denseInfoText != null && denseAttemptedEntry.isEmpty()) { /* keep */ }
         denseInfoText.setText(di.toString());
-        btn3D.setText("3D 视图");
+        btn3D.setText("3D 查看");
+        btnSemanticMap.setText("语义地图");
         btnDense.setVisibility(sparseOk && !denseOk && !sparseLoading ? View.VISIBLE : View.GONE);
         JSONObject nv = layer("nav"), lp = layer("loop");
         boolean navOk = nv != null && nv.optBoolean("available", false);
@@ -491,7 +562,8 @@ public final class WorldDetailActivity extends Activity implements World2DView.O
     private void showInfo(World2DView.Hit h) {
         selected = h;
         infoTitle.setText(infoTitleFor(h));
-        infoLines.setText(infoBodyFor(h));
+        infoLines.setText(infoCoreFor(h));
+        infoDetail.setText(infoDetailFor(h));
         boolean canAct = !"annotation".equals(h.kind) || (h.ref != null && "note".equals(h.ref.optString("type")));
         goalBtn.setEnabled(true); goalBtn.setAlpha(1f);
         noteBtn.setEnabled(true); noteBtn.setAlpha(1f);
@@ -539,14 +611,80 @@ public final class WorldDetailActivity extends Activity implements World2DView.O
         return h.name == null || h.name.isEmpty() ? "位置" : h.name;
     }
 
-    private String infoBodyFor(World2DView.Hit h) {
+    private static String clip(String s, int n) {
+        if (s == null) return "";
+        s = s.replace('\n', ' ').trim();
+        return s.length() <= n ? s : s.substring(0, n) + "…";
+    }
+
+    private static String xyzShort(double x, double y, double z) {
+        return String.format(Locale.US, "X %.2f / Y %.2f / Z %.2f", x, y, z);
+    }
+
+    /** v26: compact core lines for the info card (3-4 lines; goal adds the 1-2 line ikd gate summary). */
+    private String infoCoreFor(World2DView.Hit h) {
         JSONObject r = h.ref;
         StringBuilder sb = new StringBuilder();
         if ("object".equals(h.kind) && r != null) {
-            sb.append("语义物体 #").append(r.opt("id")).append(" · 来源：YOLO 3D 关联");
+            String zh = r.optString("class_zh", r.optString("class_en", "对象"));
+            String en = r.optString("class_en", "");
+            sb.append("语义物体 #").append(r.opt("id")).append(" · 置信度 ")
+                    .append(String.format(Locale.US, "%.2f", r.optDouble("confidence", 0)));
+            sb.append("\n类别：").append(zh).append(en.isEmpty() ? "" : " / " + en);
+            sb.append("\n坐标：").append(xyzShort(h.x, h.y, h.z));
+            sb.append("\n命中 ").append(r.optInt("hits", 0)).append(" · 点 ").append(r.optInt("num_points", 0))
+                    .append(" · 帧 ").append(r.optInt("first_frame", -1)).append("–").append(r.optInt("last_frame", -1));
+        } else if ("person".equals(h.kind) && r != null) {
+            boolean fixture = "demo_fixture".equals(r.optString("source", ""));
+            sb.append("人员 ").append(r.optString("id", "")).append(fixture ? " · DEMO 合成" : " · 动态观察");
+            sb.append("\n坐标：").append(xyzShort(h.x, h.y, h.z));
+            sb.append("\n命中 ").append(r.optInt("hits", 0)).append(" 次 · 帧 ")
+                    .append(r.optInt("first_frame", -1)).append("–").append(r.optInt("last_frame", -1));
+            sb.append("\n仅观察：不参与导航/障碍/安全决策");
+        } else if ("annotation".equals(h.kind) && r != null) {
+            boolean goal = "goal".equals(r.optString("type", ""));
+            if (goal) {
+                sb.append("目标 #").append(r.optString("id", "")).append(" · 用户标注");
+                String tk = r.optString("target_kind", "position"), tid = r.optString("target_id", "");
+                String note = r.optString("text", "");
+                sb.append("\n对象：").append("position".equals(tk) ? "位置" : tk);
+                if (!tid.isEmpty()) sb.append(" #").append(tid);
+                if (!note.isEmpty()) sb.append(" · 备注：").append(clip(note, 28));
+                sb.append("\n坐标：").append(xyzShort(h.x, h.y, h.z));
+                sb.append("\n时间：").append(fmtMs(r.optLong("ts", 0)));
+                JSONObject pg = r.optJSONObject("plan_gate");
+                if (pg != null) sb.append("\n").append(IkdPlanGate.describe(pg));
+            } else {
+                sb.append("备注 #").append(r.optString("id", "")).append(" · 用户标注");
+                sb.append("\n内容：").append(r.optString("text", ""));
+                sb.append("\n坐标：").append(xyzShort(h.x, h.y, h.z));
+                sb.append("\n时间：").append(fmtMs(r.optLong("ts", 0)));
+            }
+        } else if ("sparse".equals(h.kind)) {
+            sb.append("稀疏地图点 #").append(h.id);
+            sb.append("\n坐标：").append(xyzShort(h.x, h.y, h.z));
+        } else if ("trajectory".equals(h.kind)) {
+            sb.append("轨迹位姿 #").append(h.id);
+            sb.append("\n坐标：").append(xyzShort(h.x, h.y, h.z));
+        } else {
+            sb.append("位置");
+            sb.append("\n坐标：").append(xyzShort(h.x, h.y, h.z));
+            sb.append("\n点空白处可设为目标或加备注；仅保存标注，不驱动设备。");
+        }
+        return sb.toString();
+    }
+
+    /** v26: long explanation / provenance / boundaries — shown only when "详情与边界" is expanded. */
+    private String infoDetailFor(World2DView.Hit h) {
+        JSONObject r = h.ref;
+        StringBuilder sb = new StringBuilder();
+        if ("object".equals(h.kind) && r != null) {
+            sb.append("语义物体 #").append(r.opt("id")).append(" · 来源：YOLO 3D 关联（2D 检测 → 3D；旧 semantics 层）");
             sb.append(String.format(Locale.US, "\n置信度 %.2f（score %.2f） · 命中 %d · 点 %d", r.optDouble("confidence", 0), r.optDouble("score", 0), r.optInt("hits", 0), r.optInt("num_points", 0)));
+            sb.append("\n首次 ").append(fmtNs(r.optLong("first_ts_ns", 0))).append(" → 最近 ").append(fmtNs(r.optLong("last_ts_ns", 0)))
+                    .append("（帧 ").append(r.optInt("first_frame", -1)).append("–").append(r.optInt("last_frame", -1)).append("）");
             sb.append("\n").append(xyzText(h.x, h.y, h.z));
-            sb.append("\n首次 ").append(fmtNs(r.optLong("first_ts_ns", 0))).append(" → 最近 ").append(fmtNs(r.optLong("last_ts_ns", 0))).append("（帧 ").append(r.optInt("first_frame", -1)).append("–").append(r.optInt("last_frame", -1)).append("）");
+            sb.append("\n边界：对象为 2D 检测/3D 关联结果，不是实例分割；置信度不是安全保证；v25 3D 语义层见「语义地图」。");
         } else if ("person".equals(h.kind) && r != null) {
             boolean fixture = "demo_fixture".equals(r.optString("source", ""));
             sb.append("动态观察 · 命中 ").append(r.optInt("hits", 0)).append(" 次 · 帧 ").append(r.optInt("first_frame", -1)).append("–").append(r.optInt("last_frame", -1));
@@ -564,23 +702,29 @@ public final class WorldDetailActivity extends Activity implements World2DView.O
             if (!r.optString("target_id", "").isEmpty()) sb.append(" #").append(r.optString("target_id", ""));
             sb.append("\n").append(xyzText(h.x, h.y, h.z));
             sb.append("\n时间：").append(fmtMs(r.optLong("ts", 0)));
-            JSONObject pg = r.optJSONObject("plan_gate");
-            if (goal && pg != null) {
-                sb.append("\n").append(IkdPlanGate.describe(pg));
-                sb.append("\n（ikd 目标间隙门控；仅相对单位，不是路径规划/A*/ESDF/安全导航）");
+            if (goal) {
+                JSONObject pg = r.optJSONObject("plan_gate");
+                if (pg != null) {
+                    sb.append("\n").append(IkdPlanGate.describeDetail(pg));
+                } else {
+                    sb.append("\n未记录 ikd plan_gate（旧数据/门控未执行）；不表示已通过门控。");
+                }
             }
             sb.append("\n只保存标注，不驱动设备、不绕过安全门控。");
         } else if ("sparse".equals(h.kind)) {
-            sb.append("地图点 #").append(h.id).append(" · mono map.json（零拷贝引用）");
+            sb.append("稀疏地图点 #").append(h.id).append(" · mono map.json（零拷贝引用）");
             sb.append("\n").append(xyzText(h.x, h.y, h.z));
+            sb.append("\n相对尺度、非米制；未做 GT/精度评估。");
         } else if ("trajectory".equals(h.kind)) {
             sb.append("轨迹位姿 #").append(h.id).append(" · T_wc（单目相对尺度）");
             sb.append("\n").append(xyzText(h.x, h.y, h.z));
+            sb.append("\n相对尺度、非米制；未做 GT/精度评估。");
         } else {
             sb.append(xyzText(h.x, h.y, h.z));
             sb.append("\n空地/空白点击：可设为目标或加备注；只保存标注，不驱动设备、不绕过安全门控。");
+            sb.append("\n相对尺度、非米制；未做 GT/精度评估。");
+            sb.append("\n目标门控只做 ikd 稀疏点间隙 + 直线通道采样：不是路径规划、A*/ESDF 或安全导航；pass 不代表可通行/安全。");
         }
-        sb.append("\n相对尺度、非米制；未做 GT/精度评估。");
         return sb.toString();
     }
 
@@ -600,8 +744,9 @@ public final class WorldDetailActivity extends Activity implements World2DView.O
 
     private void clearSelection() {
         selected = null;
-        infoTitle.setText("点选地图上的对象、人员、标注或位置");
-        infoLines.setText("点选后显示类别 / 置信度 / 命中 / 坐标 / 时间；可设为目标或加备注（只保存标注，不驱动设备）。");
+        infoTitle.setText(DEFAULT_INFO_TITLE);
+        infoLines.setText(DEFAULT_INFO_LINE);
+        infoDetail.setText(DEFAULT_INFO_DETAIL);
         goalBtn.setEnabled(false); goalBtn.setAlpha(0.45f); goalBtn.setText("设为目标");
         noteBtn.setEnabled(false); noteBtn.setAlpha(0.45f);
         editNoteBtn.setVisibility(View.GONE);

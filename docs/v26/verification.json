@@ -1,0 +1,57 @@
+{
+  "schema": "xunjing.verification.v26",
+  "version": "26.0.0",
+  "version_code": 38,
+  "date": "2026-12-30",
+  "status": "PASS_WITH_CAVEATS",
+  "pass_count": 14,
+  "fail_count": 0,
+  "builds": {
+    "arm64_apk_bytes": 204886788,
+    "arm64_apk_sha256": "6e492c67340dc66ae8ddb013098c348ba5f5a1ba9c95e9aaef415fbcfc71bcf6",
+    "x86_bench_bytes": 239275327,
+    "x86_bench_sha256": "eb388e0cfade02e3331f7f95a7ac5c70ad58846166833bef0cacb2d0935c6eca"
+  },
+  "passes": [
+    "v26 build v26.0.0/code38 arm64 204,886,788B sha 6e492c67…bcf6; x86 bench 239,275,327B sha eb388e0c…6eca; only UI/UX + latest-map ordering changed; algorithms/storage/Intent/prefs keys unchanged",
+    "UiFlow shared 3-step strip + collapsible component added; all main pages show 1 标定 → 2 采集建图 → 3 查看结果",
+    "CoreActivity redesigned: 3 step cards (标定 status/打开标定; 开始采集; latest map summary + 打开最新地图/语义地图), compact tools (日志诊断/转发日志包/转发最新地图包/兼容单目扫描), collapsed 技术详情; AVD verified 01-core.png",
+    "Latest-map bug fixed: map_fb1 future created_utc_ms no longer wins; selection by saved/updated/mtime fallback; Core & WorldMap latest now 实时VIO 回放 04:28/map_20261230_042854, map_fb1 in history; exportLatestMap uses same latest",
+    "StreamActivity 3-state flow: start (开始双传感回放（演示）/开始实时相机采集) → running/preview+停止 → replay-end auto-optimize → done banner 采集完成！点下面保存并生成 3D + 保存并生成 3D + 重新采集; advanced auto-loop toggle and tech stats collapsed; AVD screenshots 02-stream-start/04-stream-done",
+    "Stream regression: replay→online loop 4 loops (traj235/kf38)→save map_20261230_042854→ONLINE_LOOP save_publish→AUTOLOOP skip already_applied_online_before_save→ONDEVICE done 38/38 V16980 T29115 27623ms; no regression from UI state machine",
+    "OnDeviceDense/Dense3D show step strips and 查看地图结果/语义地图 buttons; autoOpen 3D retained (05-stream-after-dense.png is Dense3D)",
+    "WorldMapActivity redesigned: 最新结果 card (names/time/稠密✓回环✓语义—/235轨迹·25关键帧·16,980稠密点/打开地图+语义地图), compact history cards, 兼容与旧库 folded; AVD 06-worldmap.png",
+    "WorldDetailActivity redesigned: title+summary 稠密✓·轨迹235·回环已应用; compact 7-layer two rows; primary 3D 查看 + 语义地图; manual loop/DEMO/fixture under 实验与兼容; info card core lines + short gate summary + folded details; AVD 07-worlddetail.png",
+    "WorldDetail goal gate regression pass: position(1.61,359.64) on map_20261230_042854 nearest=218.8567 r=4.8457 inside=0 2.43ms pass; route 14 samples min17.5523 pass; plan_gate persisted; WORLD_GOAL_SET plan_gate_attached=true route_blocked=false",
+    "SemanticMapActivity redesigned: 3-step select-map/select-model/generate flow; short amber warning + folded full 说明与限制; big result 12 个物体 + 15,628/16,980 (92.0%) 6.18s; legend chips; 语义点/对象框/原图; folded 技术详情; AVD 09-semantic-open.png/11-semantic-result.png",
+    "Semantic regression: home24 generation on map_20261230_032013 succeeded: SEMANTIC_MAP_OK candidates=16980 known=15628 unknown=1352 objects=12 views=38 ms=6189 (EuRoC out-of-domain; UI/chain evidence only, not accuracy)",
+    "CharucoCalibActivity: 第1步 step strip + 怎么拍（3步）+ folded 说明与边界; page smoke AVD 19-charuco.png; no actual recalibration run",
+    "No FATAL EXCEPTION/OutOfMemoryError/Fatal signal in current v26 AVD logcat buffer; docs/v26 core/stream/semantic/world + before/after screenshots archived"
+  ],
+  "api35_avd": {
+    "version": "26.0.0-x86_64-bench/code38",
+    "latest_map": "实时VIO 回放 12-30 04:28 / map_20261230_042854 (Core & WorldMap latest; map_fb1 moved to history)",
+    "stream": "replay→online loop4→save→dense 38/38 V16980 T29115 27623ms",
+    "goal_gate": "pass nearest218.86/r4.85 inside0 route min17.55 plan_gate persisted",
+    "semantic": "home24 on 032013: 16980→known15628/unknown1352/objects12/6189ms (domain mismatch, UI only)"
+  },
+  "not_tested": [
+    "arm64 / physical MI 8 SE runtime; API29 v26",
+    "live camera Stream UI flow",
+    "Charuco actual recalibration (page smoke only)",
+    "warehouse7 semantic re-run under v26 (v25 tested; algorithm unchanged)",
+    "near-sparse goal rejection dialog in v26 (v25 tested; logic unchanged, shortened describe only)",
+    "stale/dense-old confirm, forwarding chooser, DEMO/old-library buttons after folding",
+    "route.blocked=true case; real-time engine-internal loop closure; real home 3D semantic GT; DA V2 device",
+    "small screen / large font; full logcat long-run"
+  ],
+  "known_limitations": [
+    "UI/UX + latest-map ordering changes only; semantic/loop/ikd/dense algorithms and file formats unchanged",
+    "v26 semantic AVD home24 on EuRoC: 12 objects/92.0% is out-of-domain, NOT home accuracy; 3D semantic has no GT; home24 mIoU 0.1623 experimental/low-mid; warehouse7 synthetic-only",
+    "AutoLoop remains replay-end before-save in-session online apply, not real-time engine-internal; live path falls back to save-time AutoLoop (untested)",
+    "goal gate is sparse-point gap + straight corridor, not A*/ESDF/path planning/safety; blocked branch untested",
+    "APK grew to 204.9MB arm64 / 239.3MB x86 (44MB home model); old v24/v25 limits (arm64 untested, DA device, tbc, etc.) remain",
+    "map_fb1 future created timestamp left in data; ordering now uses saved/updated/mtime fallback",
+    "old pages/source and Core legacy addAction remain; some folded pages still tall on small screens"
+  ]
+}

@@ -146,18 +146,28 @@ public final class CharucoCalibActivity extends Activity {
         top.addView(title, tlp);
         root.addView(top);
 
+        TextView stepLbl = UiFlow.stepLabel(this, 0);
+        MonoUi.addTop(this, root, stepLbl, 10);
+        MonoUi.addTop(this, root, UiFlow.steps(this, 0), 6);
+
         headStatus = MonoUi.text(this, "准备", 11, getColor(R.color.studio_teal), android.graphics.Typeface.DEFAULT);
         MonoUi.addTop(this, root, headStatus, 8);
 
         LinearLayout intro = MonoUi.card(this); intro.setOrientation(LinearLayout.VERTICAL);
-        intro.addView(MonoUi.bold(this, "它做什么 / 不做什么", 13, getColor(R.color.studio_teal)));
+        intro.addView(MonoUi.bold(this, "怎么拍（3 步）", 13, getColor(R.color.studio_teal)));
         intro.addView(MonoUi.text(this,
+                "1. 电脑全屏显示 ChArUco 板（手机距屏 40–80cm，整板入画）\n" +
+                "2. 缓慢做左右偏航、俯仰、滚转，至少 30 帧（约 6–10 秒）\n" +
+                "3. 点「开始标定」等待结果保存；之后采集会自动读取标定",
+                10.5f, getColor(R.color.studio_muted), android.graphics.Typeface.DEFAULT));
+        TextView introFull = MonoUi.text(this,
                 "● 标定内容：单目内参 K/D + 重投影 RMS；由 ChArUco 板逐帧 PnP 相机姿态 + 手机陀螺仪估 R_cam_imu 与时间偏移 td（手眼旋转 QC）。\n" +
                 "● 不估：相机-IMU 平移 t（单目不可观，t=[0,0,0] 占位并标 translation_estimated=false）；不恢复米制尺度；不是 SLAM/VIO 精度标定。\n" +
                 "● 拍摄：电脑全屏显示 screen_patterns/charuco_screen_14x8_2560x1440.png（14×8，25/18.75mm，DICT_4X4_100，旧版布局）；手机距屏 40–80cm，整板在画面内；缓慢做左右偏航、俯仰、滚转，覆盖≥2轴，不要只平移。\n" +
                 "● 采集≥30帧（自动约7fps，6–10s）；手眼需要至少30对旋转对；画面糊/反光/整板出框的帧会被丢弃。\n" +
                 "● verified=true 仅当 RMS≤1.0px 且≥10帧、手眼 QC 全过、相机时基 REALTIME。失败会写 _unverified 档案（只保留 K/D，不写 R，避免被档案库当完整标定）。",
-                10.5f, getColor(R.color.studio_muted), android.graphics.Typeface.DEFAULT));
+                10.5f, getColor(R.color.studio_muted), android.graphics.Typeface.DEFAULT);
+        intro.addView(UiFlow.collapsible(this, "说明与边界（标定内容 / 不估项 / 通过条件）", introFull, false));
         MonoUi.addTop(this, root, intro, 10);
 
         LinearLayout boardCard = MonoUi.card(this); boardCard.setOrientation(LinearLayout.VERTICAL);

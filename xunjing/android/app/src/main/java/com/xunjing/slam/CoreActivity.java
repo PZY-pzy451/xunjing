@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -21,11 +22,16 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.File;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -50,10 +56,12 @@ public final class CoreActivity extends Activity {
     private volatile int refreshSeq = 0;
     private boolean exportBusy = false;
 
-    private Button refreshBtn, btnShareMap, btnShareLog;
+    private Button refreshBtn, btnShareMap, btnShareLog, btnCalib, btnStart, btnOpenLatest, btnSemantic, btnLogs, btnCompat;
     private TextView calibChip, calibTitle, calibDetail;
     private TextView latestBadge, latestName, latestDetail;
     private TextView versionText, exportStatus;
+    private boolean latestAvailable = false;
+    private String latestId = "";
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -120,7 +128,7 @@ public final class CoreActivity extends Activity {
         sv.addView(c, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(sv, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
 
-        // ---- header: brand mark + name + Core chip + refresh ----
+        // ---- header: brand + "3 steps" + refresh ----
         LinearLayout head = new LinearLayout(this);
         head.setOrientation(LinearLayout.HORIZONTAL);
         head.setGravity(Gravity.CENTER_VERTICAL);
@@ -143,8 +151,9 @@ public final class CoreActivity extends Activity {
         clp.leftMargin = dp(8);
         nameRow.addView(coreChip, clp);
         titles.addView(nameRow);
-        titles.addView(MonoUi.text(this, "精简核心 · 只留主线", 9.5f, getColor(R.color.studio_muted), Typeface.DEFAULT));
+        titles.addView(MonoUi.text(this, "3 步完成一次采集", 9.8f, getColor(R.color.studio_muted), Typeface.DEFAULT));
         refreshBtn = MonoUi.small(this, "刷新");
+        refreshBtn.setContentDescription("core_refresh");
         refreshBtn.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 AppLog.event("CORE", "refresh_status");
@@ -154,135 +163,198 @@ public final class CoreActivity extends Activity {
         head.addView(refreshBtn);
         c.addView(head);
 
-        TextView tagline = MonoUi.text(this, "标定 → 采集建图 → 地图/结果 → 日志/转发", 10.5f,
-                getColor(R.color.studio_muted), Typeface.DEFAULT);
-        MonoUi.addTop(this, c, tagline, 9);
+        LinearLayout flow = UiFlow.steps(this, -1);
+        flow.setContentDescription("core_steps");
+        MonoUi.addTop(this, c, flow, 11);
 
-        // ---- status card: calibration + latest map + version/device ----
-        LinearLayout sc = MonoUi.card(this);
-        sc.addView(MonoUi.bold(this, "当前状态", 11, getColor(R.color.studio_teal)));
-
-        LinearLayout cRow = new LinearLayout(this);
-        cRow.setOrientation(LinearLayout.HORIZONTAL);
-        cRow.setGravity(Gravity.CENTER_VERTICAL);
-        cRow.addView(MonoUi.text(this, "标定档案", 10, getColor(R.color.studio_muted), Typeface.DEFAULT),
-                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        // ---- step 1: calibration (optional) ----
+        LinearLayout s1 = MonoUi.card(this);
         calibChip = MonoUi.chip(this, "读取中…", getColor(R.color.studio_muted),
                 getColor(R.color.studio_chip), getColor(R.color.studio_border));
         calibChip.setContentDescription("core_calib_chip");
-        cRow.addView(calibChip);
-        MonoUi.addTop(this, sc, cRow, 8);
-
-        calibTitle = MonoUi.bold(this, "正在读取标定档案…", 13, getColor(R.color.studio_text));
+        s1.addView(stepHeader("1", "标定", "可选，建议先做", calibChip));
+        calibTitle = MonoUi.bold(this, "正在读取标定档案…", 12.5f, getColor(R.color.studio_text));
+        calibTitle.setLineSpacing(dp(2), 1.12f);
         calibTitle.setContentDescription("core_calib_state");
-        MonoUi.addTop(this, sc, calibTitle, 5);
-        calibDetail = MonoUi.text(this, "读取 calibration/ 档案中…", 9.5f, getColor(R.color.studio_dim), Typeface.DEFAULT);
-        calibDetail.setMaxLines(3);
-        calibDetail.setEllipsize(TextUtils.TruncateAt.END);
-        calibDetail.setLineSpacing(dp(2), 1.13f);
-        calibDetail.setContentDescription("core_calib_detail");
-        MonoUi.addTop(this, sc, calibDetail, 2);
+        MonoUi.addTop(this, s1, calibTitle, 9);
+        btnCalib = MonoUi.pill(this, "打开标定", false);
+        btnCalib.setContentDescription("core_btn_calib");
+        btnCalib.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { openCalibration(); }
+        });
+        MonoUi.addTop(this, s1, btnCalib, 10);
+        MonoUi.addTop(this, c, s1, 10);
 
-        sc.addView(divider(), topParams(11, 0));
+        // ---- step 2: capture & mapping ----
+        LinearLayout s2 = MonoUi.card(this);
+        s2.addView(stepHeader("2", "采集建图", "VIO + IMU", null));
+        TextView d2 = MonoUi.text(this, "采集或回放室内视频，自动保存并生成稠密 3D", 10.2f, getColor(R.color.studio_muted), Typeface.DEFAULT);
+        d2.setLineSpacing(dp(2), 1.13f);
+        MonoUi.addTop(this, s2, d2, 8);
+        btnStart = MonoUi.pill(this, "开始采集", true);
+        btnStart.setContentDescription("core_btn_start");
+        btnStart.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { openActivity(StreamActivity.class, "open_stream"); }
+        });
+        MonoUi.addTop(this, s2, btnStart, 10);
+        MonoUi.addTop(this, c, s2, 10);
 
-        LinearLayout lRow = new LinearLayout(this);
-        lRow.setOrientation(LinearLayout.HORIZONTAL);
-        lRow.setGravity(Gravity.CENTER_VERTICAL);
-        lRow.addView(MonoUi.text(this, "最新地图（含关键帧）", 10, getColor(R.color.studio_muted), Typeface.DEFAULT),
-                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        // ---- step 3: results ----
+        LinearLayout s3 = MonoUi.card(this);
         latestBadge = MonoUi.chip(this, "读取中…", getColor(R.color.studio_muted),
                 getColor(R.color.studio_chip), getColor(R.color.studio_border));
         latestBadge.setContentDescription("core_latest_badge");
-        lRow.addView(latestBadge);
-        MonoUi.addTop(this, sc, lRow, 8);
-
-        latestName = MonoUi.bold(this, "正在查找最新地图…", 13, getColor(R.color.studio_text));
+        s3.addView(stepHeader("3", "查看结果", "最新地图", latestBadge));
+        latestName = MonoUi.bold(this, "正在查找最新地图…", 13.5f, getColor(R.color.studio_text));
         latestName.setMaxLines(1);
         latestName.setEllipsize(TextUtils.TruncateAt.END);
         latestName.setContentDescription("core_latest_name");
-        MonoUi.addTop(this, sc, latestName, 5);
-        latestDetail = MonoUi.text(this, "", 9.5f, getColor(R.color.studio_dim), Typeface.DEFAULT);
-        latestDetail.setLineSpacing(dp(2), 1.13f);
+        MonoUi.addTop(this, s3, latestName, 9);
+        latestDetail = MonoUi.text(this, "", 9.8f, getColor(R.color.studio_muted), Typeface.DEFAULT);
+        latestDetail.setLineSpacing(dp(2), 1.14f);
         latestDetail.setContentDescription("core_latest_detail");
-        MonoUi.addTop(this, sc, latestDetail, 2);
-
-        sc.addView(divider(), topParams(10, 0));
-        versionText = MonoUi.mono(this, versionLine(), 8.2f, getColor(R.color.studio_dim));
-        versionText.setLineSpacing(dp(1), 1.12f);
-        versionText.setContentDescription("core_version_device");
-        MonoUi.addTop(this, sc, versionText, 7);
-
-        MonoUi.addTop(this, c, sc, 10);
-
-        // ---- core actions ----
-        TextView secCore = MonoUi.bold(this, "核心入口", 10, getColor(R.color.studio_muted));
-        MonoUi.addTop(this, c, secCore, 14);
-
-        addAction(c, "01", "标定 · ChArUco 单目 + IMU",
-                "K/D + 相机-IMU 旋转/时偏；保存档案后采集自动读取",
-                new Runnable() { @Override public void run() { openCalibration(); } });
-        addAction(c, "02", "采集建图 · VIO / IMU",
-                "实时相机 + IMU 的 VIO 采集；自动读取标定档案，保存后生成稠密",
-                new Runnable() { @Override public void run() { openActivity(StreamActivity.class, "open_stream"); } });
-        addAction(c, "03", "地图 / 结果",
-                "统一 World：稀疏 / 稠密 / 语义 / 人员 / 标注 / 导航 / 回环",
-                new Runnable() { @Override public void run() { openActivity(WorldMapActivity.class, "open_world_map"); } });
-        addAction(c, "04", "语义地图 · 分割 / 对象",
-                "2D 分割多视提升为 3D 语义层：类别 / 置信 / 支持帧 / 对象；实验模型，mIoU/域明示",
-                new Runnable() { @Override public void run() { openActivity(SemanticMapActivity.class, "open_semantic_map"); } });
-        addAction(c, "05", "日志诊断",
-                "运行事件、设备与诊断；导出或转发日志包，供问题排查",
-                new Runnable() { @Override public void run() { openActivity(LogDiagActivity.class, "open_log_diag"); } });
-
-        // ---- forwarding / export card ----
-        LinearLayout ec = MonoUi.card(this);
-        ec.addView(MonoUi.bold(this, "转发与备份", 11, getColor(R.color.studio_teal)));
-        TextView enote = MonoUi.text(this,
-                "经系统分享面板发给 QQ / 微信 / 文件 / 邮箱；只读 FileProvider + 临时 URI 授权，不新增权限、不联网。",
-                9.3f, getColor(R.color.studio_muted), Typeface.DEFAULT);
-        enote.setLineSpacing(dp(2), 1.12f);
-        MonoUi.addTop(this, ec, enote, 4);
-        btnShareMap = MonoUi.pill(this, "转发最新地图包", true);
-        btnShareMap.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { exportLatestMap(); }
+        MonoUi.addTop(this, s3, latestDetail, 3);
+        btnOpenLatest = MonoUi.pill(this, "打开最新地图", true);
+        btnOpenLatest.setContentDescription("core_btn_open_latest");
+        btnOpenLatest.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { openLatestMap(); }
         });
-        btnShareLog = MonoUi.pill(this, "转发日志包", false);
+        btnSemantic = MonoUi.pill(this, "语义地图", false);
+        btnSemantic.setContentDescription("core_btn_semantic");
+        btnSemantic.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { openSemanticLatest(); }
+        });
+        MonoUi.addRow(this, s3, 10, btnOpenLatest, btnSemantic);
+        MonoUi.addTop(this, c, s3, 10);
+
+        // ---- tools / forwarding: compact, always reachable, secondary ----
+        LinearLayout tools = MonoUi.card(this);
+        tools.addView(MonoUi.bold(this, "工具", 11, getColor(R.color.studio_teal)));
+        btnLogs = MonoUi.small(this, "日志诊断");
+        btnLogs.setContentDescription("core_btn_logs");
+        btnLogs.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { openActivity(LogDiagActivity.class, "open_log_diag"); }
+        });
+        btnShareLog = MonoUi.small(this, "转发日志包");
+        btnShareLog.setContentDescription("core_btn_share_log");
         btnShareLog.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { exportLogPackage(); }
         });
-        MonoUi.addRow(this, ec, 9, btnShareMap, btnShareLog);
-        exportStatus = MonoUi.text(this,
-                "最新地图包 = dense_recon_bundle.zip（关键帧 + 位姿 + K/D + map.json + calibration + README）；\n日志包 = 事件 / 诊断 / 设备 / 崩溃。",
-                8.7f, getColor(R.color.studio_dim), Typeface.DEFAULT);
-        exportStatus.setLineSpacing(dp(2), 1.13f);
-        exportStatus.setContentDescription("core_export_status");
-        MonoUi.addTop(this, ec, exportStatus, 6);
-        MonoUi.addTop(this, c, ec, 10);
-
-        // ---- small compatibility link + footer ----
-        LinearLayout compatRow = new LinearLayout(this);
-        compatRow.setOrientation(LinearLayout.HORIZONTAL);
-        compatRow.setGravity(Gravity.CENTER_VERTICAL);
-        Button compat = MonoUi.small(this, "兼容：单目扫描");
-        compat.setContentDescription("core_compat_mono_scan");
-        compat.setOnClickListener(new View.OnClickListener() {
+        MonoUi.addRow(this, tools, 8, btnLogs, btnShareLog);
+        btnShareMap = MonoUi.small(this, "转发最新地图包");
+        btnShareMap.setContentDescription("core_btn_share_map");
+        btnShareMap.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { exportLatestMap(); }
+        });
+        btnCompat = MonoUi.small(this, "兼容单目扫描");
+        btnCompat.setContentDescription("core_compat_mono_scan");
+        btnCompat.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { openActivity(MonoSlamActivity.class, "open_compat_mono_scan"); }
         });
-        compatRow.addView(compat);
-        TextView compatNote = MonoUi.text(this, "旧入口；其余旧实验页已收起", 8.5f,
-                getColor(R.color.studio_dim), Typeface.DEFAULT);
-        LinearLayout.LayoutParams cnlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        cnlp.leftMargin = dp(8);
-        compatRow.addView(compatNote, cnlp);
-        MonoUi.addTop(this, c, compatRow, 14);
+        MonoUi.addRow(this, tools, 6, btnShareMap, btnCompat);
+        exportStatus = MonoUi.text(this, "转发：日志包（事件/诊断/设备/崩溃）或最新地图包（关键帧+位姿+K/D+map.json+calibration）。",
+                9.0f, getColor(R.color.studio_dim), Typeface.DEFAULT);
+        exportStatus.setLineSpacing(dp(2), 1.13f);
+        exportStatus.setContentDescription("core_export_status");
+        MonoUi.addTop(this, tools, exportStatus, 7);
+        MonoUi.addTop(this, c, tools, 12);
 
-        TextView foot = MonoUi.text(this,
-                "数据只保存在本机 App 私有目录；标定档案与采集自动联动。语义分割在「语义地图」统一入口；旧实验/旧检测/旧语义 DEMO 等页面不在本主页提供入口。",
-                8.4f, getColor(R.color.studio_dim), Typeface.DEFAULT);
-        foot.setLineSpacing(dp(2), 1.12f);
-        MonoUi.addTop(this, c, foot, 8);
+        // ---- technical details (collapsed by default; all honest notes retained) ----
+        LinearLayout tech = new LinearLayout(this);
+        tech.setOrientation(LinearLayout.VERTICAL);
+        tech.addView(MonoUi.text(this, "标定档案详情", 9.5f, getColor(R.color.studio_muted), Typeface.DEFAULT));
+        calibDetail = MonoUi.text(this, "读取 calibration/ 档案中…", 9.2f, getColor(R.color.studio_dim), Typeface.DEFAULT);
+        calibDetail.setLineSpacing(dp(2), 1.14f);
+        calibDetail.setContentDescription("core_calib_detail");
+        MonoUi.addTop(this, tech, calibDetail, 2);
+        versionText = MonoUi.mono(this, versionLine(), 8.2f, getColor(R.color.studio_dim));
+        versionText.setLineSpacing(dp(1), 1.12f);
+        versionText.setContentDescription("core_version_device");
+        MonoUi.addTop(this, tech, versionText, 9);
+        TextView techNote = MonoUi.text(this,
+                "转发说明：日志包 = 事件/诊断/设备/崩溃；最新地图包 = dense_recon_bundle.zip（关键帧+位姿+K/D+map.json+calibration+README），只读 FileProvider + 临时 URI，不新增权限、不联网。\n"
+                + "数据只保存在本机 App 私有目录；标定档案与采集自动联动；语义分割在「查看结果 → 地图」或「语义地图」统一入口；旧实验/旧检测/旧语义 DEMO 等页面不在本主页提供入口。\n"
+                + "相对尺度/相对单位、非米制；研究与演示用途，不是导航/安全系统；标定 tbc 未估时只作 R/td 紧耦合基础，不宣称米制。",
+                8.8f, getColor(R.color.studio_dim), Typeface.DEFAULT);
+        techNote.setLineSpacing(dp(2), 1.14f);
+        MonoUi.addTop(this, tech, techNote, 8);
+        MonoUi.addTop(this, c, UiFlow.collapsible(this, "技术详情", tech, false), 8);
 
+        TextView boundary = MonoUi.text(this, "相对单位 · 非米制 · 研究/演示用途，非导航或安全系统；结果需人工复核。",
+                8.8f, getColor(R.color.studio_dim), Typeface.DEFAULT);
+        boundary.setLineSpacing(dp(2), 1.12f);
+        MonoUi.addTop(this, c, boundary, 6);
+
+        // initial state (refreshStatus in onResume fills real values)
+        applyPrimaryActions();
         return root;
+    }
+
+    private LinearLayout stepHeader(String num, String title, String tag, View right) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        row.addView(MonoUi.chip(this, num, getColor(R.color.studio_teal), getColor(R.color.studio_teal_soft), 0));
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        lp.leftMargin = dp(10);
+        row.addView(col, lp);
+        col.addView(MonoUi.bold(this, title, 15.5f, getColor(R.color.studio_text)));
+        if (tag != null && !tag.isEmpty()) col.addView(MonoUi.text(this, tag, 9.3f, getColor(R.color.studio_muted), Typeface.DEFAULT));
+        if (right != null) row.addView(right);
+        return row;
+    }
+
+    private void setPillPrimary(Button b, boolean primary) {
+        if (b == null) return;
+        if (primary) {
+            GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                    new int[]{Color.parseColor("#2DD4BF"), Color.parseColor("#63E6D2")});
+            g.setCornerRadius(dp(16));
+            b.setBackground(g);
+            b.setTextColor(Color.parseColor("#04221F"));
+        } else {
+            b.setBackground(MonoUi.rounded(getColor(R.color.studio_surface2), dp(16), dp(1), getColor(R.color.studio_border)));
+            b.setTextColor(getColor(R.color.studio_teal));
+        }
+        b.setStateListAnimator(null);
+    }
+
+    /** One primary action: "开始采集" when there is no result yet, otherwise "打开最新地图". */
+    private void applyPrimaryActions() {
+        if (btnStart == null || btnOpenLatest == null || btnSemantic == null) return;
+        boolean has = latestAvailable;
+        setPillPrimary(btnStart, !has);
+        setPillPrimary(btnOpenLatest, has);
+        btnOpenLatest.setEnabled(has);
+        btnOpenLatest.setAlpha(has ? 1f : 0.45f);
+        btnSemantic.setEnabled(has);
+        btnSemantic.setAlpha(has ? 1f : 0.45f);
+    }
+
+    private void openLatestMap() {
+        if (TextUtils.isEmpty(latestId)) { toast("还没有地图结果，请先开始采集并保存"); return; }
+        // v26 flow: 打开最新地图 → 地图结果（WorldMap，最新结果大卡 + 历史）→「打开地图」→ WorldDetail.
+        AppLog.event("CORE", "open_latest_map id=" + latestId);
+        try {
+            startActivity(new Intent(this, WorldMapActivity.class));
+        } catch (Throwable t) {
+            Log.w(TAG, "open latest map failed: " + t);
+            toast("无法打开最新地图：" + t.getClass().getSimpleName());
+        }
+    }
+
+    private void openSemanticLatest() {
+        if (TextUtils.isEmpty(latestId)) { toast("还没有地图结果；请先采集并保存，再生成语义地图"); return; }
+        AppLog.event("CORE", "open_semantic_map map=" + latestId);
+        try {
+            SemanticMapActivity.launch(this, latestId, latestId);
+        } catch (Throwable t) {
+            Log.w(TAG, "open semantic map failed: " + t);
+            toast("无法打开语义地图：" + t.getClass().getSimpleName());
+        }
     }
 
     private View divider() {
@@ -364,17 +436,17 @@ public final class CoreActivity extends Activity {
                         calibErr = String.valueOf(t);
                         Log.w(TAG, "calibration status: " + t);
                     }
-                    CoreExporter.LatestMap lm = null;
+                    LatestInfo lm = null;
                     int totalMaps = 0;
                     try {
-                        lm = CoreExporter.findLatestMapWithKeyframes(app);
+                        lm = loadLatestInfo(app);
                         totalMaps = CoreExporter.countMaps(app);
                     } catch (Throwable t) {
                         Log.w(TAG, "latest map: " + t);
                     }
                     final CalibrationProfileStore.Evaluation fe = eval;
                     final String fce = calibErr;
-                    final CoreExporter.LatestMap fl = lm;
+                    final LatestInfo fl = lm;
                     final int ft = totalMaps;
                     runOnUiThread(new Runnable() {
                         @Override public void run() {
@@ -393,7 +465,7 @@ public final class CoreActivity extends Activity {
     private void applyCalibration(CalibrationProfileStore.Evaluation ev, String err) {
         if (ev == null) {
             styleChip(calibChip, "读取失败", getColor(R.color.studio_amber), getColor(R.color.studio_amber_soft), getColor(R.color.studio_amber));
-            calibTitle.setText("标定状态读取失败");
+            calibTitle.setText("标定状态读取失败，可重试或先用默认参数");
             calibTitle.setTextColor(getColor(R.color.studio_amber));
             calibDetail.setText(err == null ? "请稍后重试" : err);
             return;
@@ -420,8 +492,9 @@ public final class CoreActivity extends Activity {
             fg = getColor(R.color.studio_amber); bg = getColor(R.color.studio_amber_soft); stroke = getColor(R.color.studio_amber);
         }
         styleChip(calibChip, chip, fg, bg, stroke);
-        calibTitle.setText(tbcMissing ? "标定基础就绪：K/D + 旋转/时偏（平移 tbc 未标定）"
-                : (CalibrationProfileStore.STATE_NONE.equals(state) ? "尚无可用标定档案" : ev.stateLabel()));
+        calibTitle.setText(tbcMissing ? "已就绪：K/D+R/td（tbc 未标定）"
+                : (CalibrationProfileStore.STATE_NONE.equals(state) ? "未标定 · 使用默认参数"
+                : (CalibrationProfileStore.STATE_FULL.equals(state) ? "已就绪：完整标定" : ev.stateLabel())));
         int titleColor = getColor(R.color.studio_text);
         if (tbcMissing) titleColor = getColor(R.color.studio_teal);
         else if (CalibrationProfileStore.STATE_FULL.equals(state)) titleColor = getColor(R.color.studio_green);
@@ -438,31 +511,153 @@ public final class CoreActivity extends Activity {
         calibDetail.setText(detail);
     }
 
-    private void applyLatestMap(CoreExporter.LatestMap lm, int totalMaps) {
+    private void applyLatestMap(LatestInfo lm, int totalMaps) {
         if (lm == null) {
+            latestAvailable = false;
+            latestId = "";
             styleChip(latestBadge, "暂无", getColor(R.color.studio_muted), getColor(R.color.studio_chip), getColor(R.color.studio_border));
-            latestName.setText("还没有可转发的地图");
+            latestName.setText("还没有地图结果");
             latestDetail.setText(totalMaps > 0
-                    ? "共 " + totalMaps + " 张地图，但没有带关键帧的地图；请先采集建图并保存（Stream 自动采集关键帧）。"
-                    : "请先「采集建图」并保存；保存带关键帧的地图后即可在此一键转发。");
+                    ? "没有带关键帧的地图；请先完成一次采集建图并保存（保存后会自动生成稠密 3D）。"
+                    : "点「开始采集」完成第一次采集；保存后在这里查看地图与 3D 结果。");
+            applyPrimaryActions();
             return;
         }
-        styleChip(latestBadge, "可转发", getColor(R.color.studio_teal), getColor(R.color.studio_teal_soft), getColor(R.color.studio_teal));
-        latestName.setText(lm.name == null || lm.name.isEmpty() ? lm.dirId : lm.name);
+        latestAvailable = true;
+        latestId = lm.id;
+        styleChip(latestBadge, "最新", getColor(R.color.studio_teal), getColor(R.color.studio_teal_soft), getColor(R.color.studio_teal));
+        latestName.setText(lm.name == null || lm.name.isEmpty() ? lm.id : lm.name);
         StringBuilder sb = new StringBuilder();
-        sb.append(lm.dirId);
-        if (lm.id != null && !lm.id.isEmpty() && !lm.id.equals(lm.dirId)) sb.append("（id ").append(lm.id).append("）");
-        if (lm.createdAtMs > 0) {
+        if (lm.savedMs > 0) {
             try {
-                sb.append(" · ").append(new SimpleDateFormat("MM-dd HH:mm", Locale.getDefault()).format(new Date(lm.createdAtMs)));
+                sb.append("保存 ").append(new SimpleDateFormat("MM-dd HH:mm", Locale.getDefault()).format(new Date(lm.savedMs))).append(" · ");
             } catch (Throwable ignored) {}
         }
-        sb.append(" · ").append(lm.keyframes).append(" 关键帧");
-        if (lm.denseKeyframeRecords > 0) sb.append("（记录 ").append(lm.denseKeyframeRecords).append("）");
-        if (lm.mapPoints > 0) sb.append(" · ").append(lm.mapPoints).append(" 稀疏点");
-        if (lm.denseKeyframeRecords == 0) sb.append("\n注意：未找到 dense_keyframes.json；地图包可能缺位姿记录，转发前请确认地图来自 v21+ 采集。");
-        if (totalMaps > 0) sb.append(" · 共 ").append(totalMaps).append(" 张地图");
+        sb.append(lm.trajectory).append(" 轨迹 · ").append(lm.keyframes).append(" 关键帧 · ");
+        if (lm.denseReady) sb.append(fmtInt(lm.denseVertices)).append(" 稠密点");
+        else if (lm.denseStale) sb.append("稠密已过期（可重新生成）");
+        else sb.append("稠密未生成");
+        sb.append(" · ").append(lm.loopApplied ? "回环已应用" : "回环未应用");
+        if (lm.semanticReady) sb.append(" · 语义已生成");
         latestDetail.setText(sb.toString());
+        applyPrimaryActions();
+    }
+
+    private static String fmtInt(int n) { return String.format(Locale.US, "%,d", n); }
+
+    /**
+     * v26: "latest" must be the truly latest SAVED map. CoreExporter.findLatestMapWithKeyframes
+     * orders by created_utc_ms, which is wrong for imported/test maps whose created_utc_ms is a
+     * synthetic future timestamp (e.g. map_fb1 has created_utc_ms=22:00 but was saved 12-29 and
+     * pushed 12-30 03:21). Prefer saved_utc_ms (real save), then updated_utc_ms / map.json mtime,
+     * and only then created_utc_ms. Also attaches UI summary fields from the World layers.
+     */
+    private static final class LatestInfo {
+        String id = "", name = "";
+        long savedMs = 0L;
+        int keyframes = 0, trajectory = 0, denseVertices = 0, mapPoints = 0;
+        boolean denseReady = false, denseStale = false, loopApplied = false, semanticReady = false;
+        CoreExporter.LatestMap exportMap;
+    }
+
+    private static int countJpgs(File dir) {
+        File[] fs = dir == null ? null : dir.listFiles();
+        if (fs == null) return 0;
+        int n = 0;
+        for (File f : fs) if (f != null && f.isFile() && f.getName().toLowerCase(Locale.US).endsWith(".jpg")) n++;
+        return n;
+    }
+
+    private static JSONObject readJsonFile(File f) {
+        try { if (f != null && f.isFile()) return new JSONObject(MonoMapStore.readText(f)); } catch (Throwable ignored) {}
+        return null;
+    }
+
+    private LatestInfo loadLatestInfo(Context app) {
+        if (app == null) return null;
+        File[] dirs = MonoMapStore.mapsDir(app).listFiles();
+        if (dirs == null) return null;
+        LatestInfo best = null;
+        long bestStamp = Long.MIN_VALUE;
+        long now = System.currentTimeMillis();
+        for (File d : dirs) {
+            if (d == null || !d.isDirectory()) continue;
+            File mf = new File(d, "map.json");
+            File kfd = new File(d, "keyframes");
+            if (!mf.isFile() || !kfd.isDirectory()) continue;
+            int jpg = countJpgs(kfd);
+            if (jpg <= 0) continue;
+            JSONObject m;
+            try { m = new JSONObject(MonoMapStore.readText(mf)); } catch (Throwable t) { continue; }
+            long stamp = m.optLong("saved_utc_ms", 0L);
+            if (stamp <= 0L) stamp = m.optLong("updated_utc_ms", 0L);
+            if (stamp <= 0L) stamp = mf.lastModified();
+            if (stamp <= 0L) stamp = m.optLong("created_utc_ms", 0L);
+            // reject wildly future synthetic saved stamps; created_utc_ms is NOT used for ordering
+            // when a real saved time exists (fixes map_fb1 created_utc_ms=22:00 winning over 03:59).
+            if (stamp > now + 86400000L) stamp = mf.lastModified();
+            if (best != null && (stamp < bestStamp || (stamp == bestStamp && d.getName().compareTo(best.id) <= 0))) continue;
+            LatestInfo li = new LatestInfo();
+            li.id = d.getName();
+            li.name = m.optString("name", li.id);
+            li.savedMs = stamp;
+            li.keyframes = jpg;
+            JSONObject st = m.optJSONObject("stats");
+            li.trajectory = st == null ? 0 : st.optInt("trajectory_poses", 0);
+            if (li.trajectory <= 0) { JSONArray tr = m.optJSONArray("trajectory"); if (tr != null) li.trajectory = tr.length(); }
+            JSONArray mp = m.optJSONArray("map_points");
+            li.mapPoints = st == null ? 0 : st.optInt("map_points", 0);
+            if (li.mapPoints <= 0 && mp != null) li.mapPoints = mp.length();
+            // World layer summary (read-only; WorldStore.sync already ran in WorldMap/previous flows)
+            JSONObject w = readJsonFile(new File(WorldStore.worldDir(app, li.id), "world.json"));
+            JSONObject layers = w == null ? null : w.optJSONObject("layers");
+            if (layers != null) {
+                JSONObject sp = layers.optJSONObject("sparse");
+                JSONObject dp = layers.optJSONObject("dense");
+                JSONObject lp = layers.optJSONObject("loop");
+                JSONObject sm = layers.optJSONObject("semantic_map");
+                if (sp != null) {
+                    if (sp.optInt("trajectory", 0) > 0) li.trajectory = sp.optInt("trajectory", 0);
+                    if (sp.optInt("keyframes", 0) > 0) li.keyframes = sp.optInt("keyframes", 0);
+                    if (sp.optInt("points", 0) > 0) li.mapPoints = sp.optInt("points", 0);
+                    if (sp.optLong("saved_ms", 0L) > 0L && sp.optLong("saved_ms", 0L) < now + 86400000L) {
+                        // prefer the actual map save time for display/selection; world updated_ms may
+                        // reflect annotation edits/sync rather than save time.
+                        li.savedMs = sp.optLong("saved_ms", li.savedMs);
+                    }
+                }
+                if (dp != null) {
+                    li.denseReady = "ready".equals(dp.optString("status", ""));
+                    li.denseStale = "stale".equals(dp.optString("status", ""));
+                    li.denseVertices = dp.optInt("vertices", 0);
+                }
+                if (lp != null) li.loopApplied = lp.optBoolean("available", false) && lp.optBoolean("applied", false);
+                if (sm != null) li.semanticReady = sm.optBoolean("available", false) && "ready".equals(sm.optString("status", "ready"));
+            }
+            if (!li.loopApplied) {
+                JSONObject al = m.optJSONObject("auto_loop");
+                if (al != null && al.optBoolean("applied", false)) li.loopApplied = true;
+            }
+            File lf = new File(WorldStore.worldDir(app, li.id), "loop.json");
+            if (!li.loopApplied) {
+                JSONObject lj = readJsonFile(lf);
+                if (lj != null && lj.optBoolean("available", false) && lj.optBoolean("applied", false)) li.loopApplied = true;
+            }
+            File smf = new File(WorldStore.worldDir(app, li.id), "semantic_map.json");
+            if (!li.semanticReady && smf.isFile()) li.semanticReady = true;
+            // export object (used by "转发最新地图包" so export also follows the same corrected latest)
+            CoreExporter.LatestMap em = new CoreExporter.LatestMap();
+            em.dir = d; em.mapFile = mf; em.dirId = li.id;
+            em.id = m.optString("id", li.id); em.name = li.name; em.createdAtMs = li.savedMs;
+            em.createdAtIso = m.optString("saved_utc_iso", m.optString("created_utc_iso", ""));
+            em.keyframes = jpg; em.mapPoints = li.mapPoints;
+            em.denseKeyframeRecords = 0;
+            JSONObject dk = readJsonFile(new File(d, "dense_keyframes.json"));
+            if (dk != null) em.denseKeyframeRecords = dk.optInt("keyframe_count", dk.optJSONArray("frames") == null ? 0 : dk.optJSONArray("frames").length());
+            li.exportMap = em;
+            best = li; bestStamp = stamp;
+        }
+        return best;
     }
 
     private void styleChip(TextView chip, String text, int fg, int bg, int stroke) {
@@ -535,7 +730,8 @@ public final class CoreActivity extends Activity {
                 @Override public void run() {
                     final CoreExporter.LatestMap lm;
                     try {
-                        lm = CoreExporter.findLatestMapWithKeyframes(app);
+                        LatestInfo li = loadLatestInfo(app);
+                        lm = li == null ? null : li.exportMap;
                     } catch (Throwable t) {
                         Log.w(TAG, "find latest map: " + t);
                         finishMapExport(false, null, "查找最新地图失败：" + t.getClass().getSimpleName(), null);

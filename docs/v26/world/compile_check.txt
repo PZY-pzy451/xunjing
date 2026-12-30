@@ -1,0 +1,5 @@
+﻿v26-D WorldDetail/IkdPlanGate javac check
+command: javac -Xlint:-options -encoding UTF-8 -source 17 -target 17 -cp <v25.2 compileReleaseJavaWithJavac classes>;<R.jar>;<android-35 android.jar> -d build_classes UiFlow.java WorldDetailActivity.java IkdPlanGate.java
+result: EXIT 0 (only pre-existing deprecation notes; no errors)
+date: 2026-12-30 12:26 CST
+note: not a gradle assemble / install / AVD run; lead builds and tests.
