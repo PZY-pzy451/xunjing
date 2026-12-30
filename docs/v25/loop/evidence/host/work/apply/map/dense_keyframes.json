@@ -1,0 +1,2674 @@
+{
+  "schema": "xunjing.dense_keyframes.v1",
+  "note": "Real frames captured from Camera2/EuRoC replay through the VO pipeline. Images under keyframes/, poses Rwc/twc in VO relative_unit world. Host dense reconstruction (task25 depth + task26 TSDF/Marching Cubes) consumes dense_keyframes.json; App v4 does NOT generate dense meshes on-device.",
+  "calib_id": "euroc_mh01_cam0",
+  "frames": [
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0000.jpg",
+      "twc": [
+        -0.018616,
+        0.005852,
+        0.01438
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636579763555584,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0000.jpg",
+      "width": 752,
+      "utc_ms": 1798542407771,
+      "ts_ns": 1403636579763555584,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 0,
+      "frame": 0,
+      "height": 480,
+      "Rwc": [
+        0.999988,
+        0.004223,
+        0.002593,
+        -0.004225,
+        0.999991,
+        0.000685,
+        -0.00259,
+        -0.000696,
+        0.999996
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0003.jpg",
+      "twc": [
+        0.03631258495,
+        0.3311406925,
+        0.0433508513
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636579913555456,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0003.jpg",
+      "width": 752,
+      "utc_ms": 1798542407860,
+      "ts_ns": 1403636579913555456,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 1,
+      "frame": 3,
+      "height": 480,
+      "Rwc": [
+        0.9999154149,
+        0.007970277491,
+        0.01029312822,
+        -0.00805228887,
+        0.9999360631,
+        0.007901188009,
+        -0.01023017756,
+        -0.007982715434,
+        0.999915389
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0006.jpg",
+      "twc": [
+        0.01313077107,
+        0.775530058,
+        0.1433643453
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636580063555584,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0006.jpg",
+      "width": 752,
+      "utc_ms": 1798542407973,
+      "ts_ns": 1403636580063555584,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 2,
+      "frame": 6,
+      "height": 480,
+      "Rwc": [
+        0.9999398328,
+        0.001139587531,
+        0.01093191626,
+        -0.001512125993,
+        0.9994155522,
+        0.03414140156,
+        -0.01088641897,
+        -0.03415569373,
+        0.9993568961
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0009.jpg",
+      "twc": [
+        0.001836394624,
+        1.261047093,
+        0.3153741211
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636580213555456,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0009.jpg",
+      "width": 752,
+      "utc_ms": 1798542408056,
+      "ts_ns": 1403636580213555456,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 3,
+      "frame": 9,
+      "height": 480,
+      "Rwc": [
+        0.9999349336,
+        -0.008396198035,
+        0.007781278603,
+        0.008087711203,
+        0.9992134636,
+        0.03883266035,
+        -0.008102037961,
+        -0.03876727592,
+        0.9992157627
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0012.jpg",
+      "twc": [
+        0.007033246669,
+        1.639730121,
+        0.4120899114
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636580363555584,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0012.jpg",
+      "width": 752,
+      "utc_ms": 1798542408143,
+      "ts_ns": 1403636580363555584,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 4,
+      "frame": 12,
+      "height": 480,
+      "Rwc": [
+        0.9999859924,
+        -0.002726272192,
+        0.004637896352,
+        0.002447395591,
+        0.9982445077,
+        0.05918428227,
+        -0.004791377088,
+        -0.0591720078,
+        0.998235872
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0015.jpg",
+      "twc": [
+        0.005958420024,
+        1.854971063,
+        0.4004729486
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636580513555456,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0015.jpg",
+      "width": 752,
+      "utc_ms": 1798542408231,
+      "ts_ns": 1403636580513555456,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 5,
+      "frame": 15,
+      "height": 480,
+      "Rwc": [
+        0.9999817286,
+        0.004750518509,
+        0.003620186493,
+        -0.005117537553,
+        0.9940163008,
+        0.1091162293,
+        -0.003079784357,
+        -0.1091331108,
+        0.9940223567
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0018.jpg",
+      "twc": [
+        -0.02287082852,
+        1.668687655,
+        0.3599517302
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636580663555584,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0018.jpg",
+      "width": 752,
+      "utc_ms": 1798542408351,
+      "ts_ns": 1403636580663555584,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 6,
+      "frame": 18,
+      "height": 480,
+      "Rwc": [
+        0.9999881251,
+        0.004933291821,
+        0.0002164811418,
+        -0.004920871152,
+        0.9918696294,
+        0.1271641422,
+        0.0004124260406,
+        -0.1271630802,
+        0.9918817806
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0021.jpg",
+      "twc": [
+        0.001249194037,
+        1.081699789,
+        0.1487437087
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636580813555456,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0021.jpg",
+      "width": 752,
+      "utc_ms": 1798542408469,
+      "ts_ns": 1403636580813555456,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 7,
+      "frame": 21,
+      "height": 480,
+      "Rwc": [
+        0.999571833,
+        0.02504209995,
+        0.01510757263,
+        -0.0265094838,
+        0.993977649,
+        0.1063322922,
+        -0.01235391439,
+        -0.1066869845,
+        0.994215542
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0024.jpg",
+      "twc": [
+        0.02845085884,
+        0.3450409119,
+        -0.01134614982
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636580963555584,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0024.jpg",
+      "width": 752,
+      "utc_ms": 1798542408572,
+      "ts_ns": 1403636580963555584,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 8,
+      "frame": 24,
+      "height": 480,
+      "Rwc": [
+        0.9980478937,
+        0.04817136944,
+        0.03974020107,
+        -0.05093739667,
+        0.9961170974,
+        0.07180282043,
+        -0.03612671325,
+        -0.07368777937,
+        0.9966269715
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0027.jpg",
+      "twc": [
+        0.05236008771,
+        -0.3220524725,
+        -0.171202857
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636581113555456,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0027.jpg",
+      "width": 752,
+      "utc_ms": 1798542408686,
+      "ts_ns": 1403636581113555456,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 9,
+      "frame": 27,
+      "height": 480,
+      "Rwc": [
+        0.9980125478,
+        0.05120071148,
+        0.0367418649,
+        -0.05271029395,
+        0.9977530942,
+        0.04136743362,
+        -0.03454096201,
+        -0.0432220944,
+        0.9984680486
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0030.jpg",
+      "twc": [
+        0.02917490123,
+        -0.7718362489,
+        -0.2723563996
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636581263555584,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0030.jpg",
+      "width": 752,
+      "utc_ms": 1798542408781,
+      "ts_ns": 1403636581263555584,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 10,
+      "frame": 30,
+      "height": 480,
+      "Rwc": [
+        0.9985622101,
+        0.0375637817,
+        0.03824839328,
+        -0.03745698482,
+        0.9992925149,
+        -0.003518559935,
+        -0.03835437574,
+        0.002080604654,
+        0.9992615857
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0033.jpg",
+      "twc": [
+        0.03387225678,
+        -0.9335780809,
+        -0.3382069759
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636581413555456,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0033.jpg",
+      "width": 752,
+      "utc_ms": 1798542408858,
+      "ts_ns": 1403636581413555456,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 11,
+      "frame": 33,
+      "height": 480,
+      "Rwc": [
+        0.9981127393,
+        0.0443513034,
+        0.04247227004,
+        -0.04307268962,
+        0.9986041044,
+        -0.03056617142,
+        -0.04376884753,
+        0.02867994125,
+        0.9986296693
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0036.jpg",
+      "twc": [
+        0.06985321116,
+        -0.6422869882,
+        -0.268834229
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636581563555584,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0036.jpg",
+      "width": 752,
+      "utc_ms": 1798542408939,
+      "ts_ns": 1403636581563555584,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 12,
+      "frame": 36,
+      "height": 480,
+      "Rwc": [
+        0.9975351932,
+        0.05060245811,
+        0.04861913196,
+        -0.0502535748,
+        0.9987014311,
+        -0.008371060178,
+        -0.04897991472,
+        0.00590741461,
+        0.9987827625
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0039.jpg",
+      "twc": [
+        0.07242123223,
+        -0.08335651164,
+        -0.1233491817
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636581713555456,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0039.jpg",
+      "width": 752,
+      "utc_ms": 1798542409025,
+      "ts_ns": 1403636581713555456,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 13,
+      "frame": 39,
+      "height": 480,
+      "Rwc": [
+        0.9979869398,
+        0.04390324062,
+        0.04576388766,
+        -0.04454222476,
+        0.9989219118,
+        0.01305678779,
+        -0.04514135216,
+        -0.01506962112,
+        0.9988671956
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0042.jpg",
+      "twc": [
+        0.1118784351,
+        0.5609914137,
+        0.03702267839
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636581863555584,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0042.jpg",
+      "width": 752,
+      "utc_ms": 1798542409130,
+      "ts_ns": 1403636581863555584,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 14,
+      "frame": 42,
+      "height": 480,
+      "Rwc": [
+        0.9987851351,
+        0.036047191,
+        0.03359514607,
+        -0.03653272633,
+        0.9992346301,
+        0.01395162423,
+        -0.03306656739,
+        -0.01516163004,
+        0.9993381512
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0045.jpg",
+      "twc": [
+        0.06679571585,
+        1.192994924,
+        0.2132227072
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636582013555456,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0045.jpg",
+      "width": 752,
+      "utc_ms": 1798542409217,
+      "ts_ns": 1403636582013555456,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 15,
+      "frame": 45,
+      "height": 480,
+      "Rwc": [
+        0.9989516698,
+        0.02201737963,
+        0.04012869215,
+        -0.02374309045,
+        0.9987905779,
+        0.04304356565,
+        -0.03913263794,
+        -0.04395162656,
+        0.9982673608
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0048.jpg",
+      "twc": [
+        0.08803073612,
+        1.575039369,
+        0.256379195
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636582163555584,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0048.jpg",
+      "width": 752,
+      "utc_ms": 1798542409326,
+      "ts_ns": 1403636582163555584,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 16,
+      "frame": 48,
+      "height": 480,
+      "Rwc": [
+        0.9989395683,
+        0.02430003992,
+        0.03911518239,
+        -0.02772755414,
+        0.9955918544,
+        0.08959461032,
+        -0.03676545229,
+        -0.09058449939,
+        0.9952104418
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0051.jpg",
+      "twc": [
+        0.009611693976,
+        1.536293412,
+        0.2605133262
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636582313555456,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0051.jpg",
+      "width": 752,
+      "utc_ms": 1798542409425,
+      "ts_ns": 1403636582313555456,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 17,
+      "frame": 51,
+      "height": 480,
+      "Rwc": [
+        0.9991139499,
+        0.02489278881,
+        0.03393893377,
+        -0.02858866124,
+        0.993165033,
+        0.1131645487,
+        -0.03089055128,
+        -0.1140345765,
+        0.9929963154
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0054.jpg",
+      "twc": [
+        -0.03463128367,
+        1.148185763,
+        0.2313730458
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636582463555584,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0054.jpg",
+      "width": 752,
+      "utc_ms": 1798542409538,
+      "ts_ns": 1403636582463555584,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 18,
+      "frame": 54,
+      "height": 480,
+      "Rwc": [
+        0.9992201471,
+        0.02335031015,
+        0.03184123115,
+        -0.02593824586,
+        0.9961758012,
+        0.08343386025,
+        -0.02977207583,
+        -0.084194719,
+        0.9960041536
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0057.jpg",
+      "twc": [
+        -0.02743747666,
+        0.4696425404,
+        -0.01863346675
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636582613555456,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0057.jpg",
+      "width": 752,
+      "utc_ms": 1798542409626,
+      "ts_ns": 1403636582613555456,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 19,
+      "frame": 57,
+      "height": 480,
+      "Rwc": [
+        0.9981402523,
+        0.04107963897,
+        0.04504038645,
+        -0.0441051822,
+        0.9966842354,
+        0.06838309844,
+        -0.04208219666,
+        -0.07024213827,
+        0.9966418817
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0060.jpg",
+      "twc": [
+        -0.02885788089,
+        -0.2179579052,
+        -0.1546613311
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636582763555584,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0060.jpg",
+      "width": 752,
+      "utc_ms": 1798542409736,
+      "ts_ns": 1403636582763555584,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 20,
+      "frame": 60,
+      "height": 480,
+      "Rwc": [
+        0.9973928078,
+        0.04229558581,
+        0.05847593553,
+        -0.04601017045,
+        0.9969069246,
+        0.06370794573,
+        -0.05560056036,
+        -0.06623263741,
+        0.9962535835
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0063.jpg",
+      "twc": [
+        0.006051298744,
+        -0.8290603047,
+        -0.2844895893
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636582913555456,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0063.jpg",
+      "width": 752,
+      "utc_ms": 1798542409838,
+      "ts_ns": 1403636582913555456,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 21,
+      "frame": 63,
+      "height": 480,
+      "Rwc": [
+        0.9964126982,
+        0.03042967822,
+        0.07897115815,
+        -0.03309443134,
+        0.9989180476,
+        0.03266309239,
+        -0.07789170441,
+        -0.03515954634,
+        0.9963419056
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0066.jpg",
+      "twc": [
+        0.01559869985,
+        -1.207477183,
+        -0.3456346788
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636583063555584,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0066.jpg",
+      "width": 752,
+      "utc_ms": 1798542409927,
+      "ts_ns": 1403636583063555584,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 22,
+      "frame": 66,
+      "height": 480,
+      "Rwc": [
+        0.9958215965,
+        0.03441487271,
+        0.08458637873,
+        -0.03383707523,
+        0.9993937636,
+        -0.008249120757,
+        -0.08481900476,
+        0.005352278396,
+        0.9963818308
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0069.jpg",
+      "twc": [
+        0.0578628647,
+        -1.163516232,
+        -0.3349375857
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636583213555456,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0069.jpg",
+      "width": 752,
+      "utc_ms": 1798542409992,
+      "ts_ns": 1403636583213555456,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 23,
+      "frame": 69,
+      "height": 480,
+      "Rwc": [
+        0.9950266884,
+        0.04404851702,
+        0.08934329743,
+        -0.04303929654,
+        0.9989858943,
+        -0.01319929957,
+        -0.08983442298,
+        0.009287612897,
+        0.9959132891
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0072.jpg",
+      "twc": [
+        0.06131754907,
+        -0.7347572035,
+        -0.2354207367
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636583363555584,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0072.jpg",
+      "width": 752,
+      "utc_ms": 1798542410085,
+      "ts_ns": 1403636583363555584,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 24,
+      "frame": 72,
+      "height": 480,
+      "Rwc": [
+        0.9954763643,
+        0.04246440682,
+        0.08498682295,
+        -0.04184746608,
+        0.9990831671,
+        -0.009034053309,
+        -0.08529314502,
+        0.005436676097,
+        0.9963415079
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0075.jpg",
+      "twc": [
+        0.0652779242,
+        -0.07578032752,
+        -0.06130805115
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636583513555456,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0075.jpg",
+      "width": 752,
+      "utc_ms": 1798542410193,
+      "ts_ns": 1403636583513555456,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 25,
+      "frame": 75,
+      "height": 480,
+      "Rwc": [
+        0.9965238953,
+        0.03942690958,
+        0.07338690587,
+        -0.03925017552,
+        0.9992222349,
+        -0.003848297646,
+        -0.07348180634,
+        0.0009547299235,
+        0.997296278
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0078.jpg",
+      "twc": [
+        0.1016881521,
+        0.6086579833,
+        0.1202774775
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636583663555584,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0078.jpg",
+      "width": 752,
+      "utc_ms": 1798542410325,
+      "ts_ns": 1403636583663555584,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 26,
+      "frame": 78,
+      "height": 480,
+      "Rwc": [
+        0.9967820309,
+        0.03724723192,
+        0.0709798491,
+        -0.03885158629,
+        0.9990170096,
+        0.02135293148,
+        -0.07011490513,
+        -0.0240425341,
+        0.9972490301
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0081.jpg",
+      "twc": [
+        0.1212641973,
+        1.162404985,
+        0.258073215
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636583813555456,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0081.jpg",
+      "width": 752,
+      "utc_ms": 1798542410430,
+      "ts_ns": 1403636583813555456,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 27,
+      "frame": 81,
+      "height": 480,
+      "Rwc": [
+        0.998202785,
+        0.005981300367,
+        0.05962429838,
+        -0.01056094582,
+        0.9969910933,
+        0.07678956906,
+        -0.05898591395,
+        -0.07728040395,
+        0.9952629147
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0084.jpg",
+      "twc": [
+        0.1377627449,
+        1.532311274,
+        0.3153690782
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636583963555584,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0084.jpg",
+      "width": 752,
+      "utc_ms": 1798542410574,
+      "ts_ns": 1403636583963555584,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 28,
+      "frame": 84,
+      "height": 480,
+      "Rwc": [
+        0.9982395631,
+        0.01569376896,
+        0.05720500031,
+        -0.02176242859,
+        0.9940140453,
+        0.1070591872,
+        -0.05518207588,
+        -0.1081150526,
+        0.9926052649
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0087.jpg",
+      "twc": [
+        0.1380130238,
+        1.628761911,
+        0.311740349
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636584113555456,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0087.jpg",
+      "width": 752,
+      "utc_ms": 1798542410683,
+      "ts_ns": 1403636584113555456,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 29,
+      "frame": 87,
+      "height": 480,
+      "Rwc": [
+        0.9991163704,
+        0.02018286671,
+        0.03687997679,
+        -0.02404128162,
+        0.9939267594,
+        0.1073801279,
+        -0.0344884214,
+        -0.1081721129,
+        0.9935336534
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0090.jpg",
+      "twc": [
+        0.08438768288,
+        1.29724643,
+        0.278833006
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636584263555584,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0090.jpg",
+      "width": 752,
+      "utc_ms": 1798542410787,
+      "ts_ns": 1403636584263555584,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 30,
+      "frame": 90,
+      "height": 480,
+      "Rwc": [
+        0.9987405255,
+        0.03367406687,
+        0.03719642153,
+        -0.03773430759,
+        0.9927103632,
+        0.1144649895,
+        -0.03307079509,
+        -0.1157240191,
+        0.9927307685
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0093.jpg",
+      "twc": [
+        0.04474369525,
+        0.8235938272,
+        0.2190611144
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636584413555456,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0093.jpg",
+      "width": 752,
+      "utc_ms": 1798542410910,
+      "ts_ns": 1403636584413555456,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 31,
+      "frame": 93,
+      "height": 480,
+      "Rwc": [
+        0.9974707542,
+        0.04857193055,
+        0.05189959962,
+        -0.05409824129,
+        0.9923464649,
+        0.1110068461,
+        -0.0461100877,
+        -0.113533753,
+        0.992463453
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0096.jpg",
+      "twc": [
+        0.06853322386,
+        0.1934767441,
+        0.01939099999
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636584563555584,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0096.jpg",
+      "width": 752,
+      "utc_ms": 1798542411013,
+      "ts_ns": 1403636584563555584,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 32,
+      "frame": 96,
+      "height": 480,
+      "Rwc": [
+        0.997148967,
+        0.04527243132,
+        0.06037269651,
+        -0.04986714274,
+        0.9957908796,
+        0.07689639869,
+        -0.05663738404,
+        -0.07968773228,
+        0.9952094264
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0099.jpg",
+      "twc": [
+        0.08068246052,
+        -0.4256081025,
+        -0.05162351224
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636584713555456,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0099.jpg",
+      "width": 752,
+      "utc_ms": 1798542411093,
+      "ts_ns": 1403636584713555456,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 33,
+      "frame": 99,
+      "height": 480,
+      "Rwc": [
+        0.9963191204,
+        0.03920316261,
+        0.07623709405,
+        -0.0407256374,
+        0.9989983316,
+        0.01851494593,
+        -0.0754347545,
+        -0.02155097173,
+        0.996918296
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0102.jpg",
+      "twc": [
+        0.08411651366,
+        -0.9670465232,
+        -0.2134607279
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636584863555584,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0102.jpg",
+      "width": 752,
+      "utc_ms": 1798542411243,
+      "ts_ns": 1403636584863555584,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 34,
+      "frame": 102,
+      "height": 480,
+      "Rwc": [
+        0.9953994432,
+        0.03713252798,
+        0.08832920976,
+        -0.03551914149,
+        0.9991730361,
+        -0.01977398474,
+        -0.08899013723,
+        0.01654549356,
+        0.9958952737
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0105.jpg",
+      "twc": [
+        0.1151188318,
+        -1.19720153,
+        -0.2822873427
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636585013555456,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0105.jpg",
+      "width": 752,
+      "utc_ms": 1798542411379,
+      "ts_ns": 1403636585013555456,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 35,
+      "frame": 105,
+      "height": 480,
+      "Rwc": [
+        0.9952740749,
+        0.03170175,
+        0.09177985009,
+        -0.02976739092,
+        0.9993065197,
+        -0.02236779179,
+        -0.09242583241,
+        0.01953044818,
+        0.9955276665
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0108.jpg",
+      "twc": [
+        0.1399621673,
+        -1.044794714,
+        -0.2703910155
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636585163555584,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0108.jpg",
+      "width": 752,
+      "utc_ms": 1798542411475,
+      "ts_ns": 1403636585163555584,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 36,
+      "frame": 108,
+      "height": 480,
+      "Rwc": [
+        0.9945445678,
+        0.02894903997,
+        0.1002150045,
+        -0.02848712764,
+        0.999576413,
+        -0.006033657638,
+        -0.100346817,
+        0.003146590205,
+        0.994947333
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0111.jpg",
+      "twc": [
+        0.1472801684,
+        -0.6401764386,
+        -0.1707921746
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636585313555456,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0111.jpg",
+      "width": 752,
+      "utc_ms": 1798542411593,
+      "ts_ns": 1403636585313555456,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 37,
+      "frame": 111,
+      "height": 480,
+      "Rwc": [
+        0.9924250712,
+        0.038102041,
+        0.1167917272,
+        -0.03893608052,
+        0.9992300875,
+        0.004863046818,
+        -0.1165163154,
+        -0.009373938617,
+        0.9931444446
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0114.jpg",
+      "twc": [
+        0.1703623777,
+        -0.1119928803,
+        -0.04525943839
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636585463555584,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0114.jpg",
+      "width": 752,
+      "utc_ms": 1798542411800,
+      "ts_ns": 1403636585463555584,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 38,
+      "frame": 114,
+      "height": 480,
+      "Rwc": [
+        0.9924762454,
+        0.04649836839,
+        0.1132641871,
+        -0.04836367502,
+        0.9987347871,
+        0.01377849883,
+        -0.1124800196,
+        -0.01915239777,
+        0.9934690432
+      ]
+    },
+    {
+      "convention": "p_world = Rwc * p_cam + twc (row-major 3x3 / 3)",
+      "image": "keyframes/frame_0117.jpg",
+      "twc": [
+        0.1198944169,
+        0.3080279998,
+        0.06715106892
+      ],
+      "calib_id": "euroc_mh01_cam0",
+      "D": [
+        -0.283408,
+        0.073959,
+        0.000194,
+        0.000018
+      ],
+      "timestamp_ns": 1403636585613555456,
+      "source": "euroc_replay",
+      "K": [
+        [
+          458.654,
+          0,
+          367.215
+        ],
+        [
+          0,
+          457.296,
+          248.375
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "K_row_major": [
+        458.654,
+        0,
+        367.215,
+        0,
+        457.296,
+        248.375,
+        0,
+        0,
+        1
+      ],
+      "depth_status": "dense depth/reconstruction produced on host (task25/26); App v4 captures keyframes+poses+K/D only",
+      "image_rel": "keyframes/frame_0117.jpg",
+      "width": 752,
+      "utc_ms": 1798542411906,
+      "ts_ns": 1403636585613555456,
+      "camera_model": "pinhole + EuRoC/Mi8SE D; world = VO initial frame; scale=relative_unit",
+      "seq": 39,
+      "frame": 117,
+      "height": 480,
+      "Rwc": [
+        0.9949470289,
+        0.04949689372,
+        0.08735817114,
+        -0.05355373952,
+        0.9975625241,
+        0.04472928809,
+        -0.08493132591,
+        -0.0491818823,
+        0.9951726442
+      ]
+    }
+  ],
+  "images_failed": 0,
+  "keyframe_count": 40,
+  "source": "replay",
+  "capture_skipped_backpressure": 0,
+  "map_id": "map_20261229_110651",
+  "auto_loop": {
+    "schema": "xunjing.autoloop.v25",
+    "note": "保存时自动回环并应用（AutoLoop v25）；非实时在线/不回灌实时跟踪；单目相对尺度无GT/非米制。",
+    "auto": true,
+    "corrected_rows": 120,
+    "applied": true,
+    "optimized": true,
+    "runtime_ms": 1457.957725,
+    "verified_pairs": 22,
+    "backup_map": "map.json.pre_loop",
+    "cost_before": 0.149034624,
+    "loops": 10,
+    "corrected_keyframes": 40,
+    "source": "maplocal_auto_v25",
+    "backup_dense_keyframes": "dense_keyframes.json.pre_loop",
+    "applied_utc": "2026-12-30T03:07:25Z",
+    "candidate_pairs": 95,
+    "cost_after": 0.03185522169
+  },
+  "images_written": 40,
+  "capture_stride": 3,
+  "pending_left_at_finalize": 0
+}

@@ -23,6 +23,11 @@ package com.xunjing.slam;
  * The mapDir is usually the app external files mono_maps/<map_id>/ directory
  * after adding a keyframes/ folder (or a host-prepared map directory). Do not
  * point outDir at the live map directory.
+ *
+ * <p>v25-B: StreamActivity.saveDense() calls this via {@link AutoLoop} after saving
+ * the map and before auto dense; AutoLoopCore then applies corrected poses back
+ * (backup/rollback). That is <b>save-time automatic loop closure + apply</b>, not
+ * live/in-engine loop closure. The manual WorldDetail button remains post-hoc.</p>
  */
 public final class MapLoopPost {
     public static final String SCHEMA = "xunjing.maploop.v1";

@@ -154,6 +154,8 @@ add_library(mono_slam SHARED
     yolo_jni.cpp
     klt_relrot_jni.cpp
     loop_closure_jni.cpp
+    semantic_seg_core.cpp
+    semantic_seg_jni.cpp
     ${XUNJING_MONO_ROOT}/src/mono_vo_loop_closure.cpp
     ${XUNJING_MONO_ROOT}/src/mono_vo_engine.cpp
     ${XUNJING_SEMANTIC_ROOT}/src/yolo_detector.cpp)

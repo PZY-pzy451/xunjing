@@ -50,6 +50,9 @@ public final class WorldStore {
     public static final String PEOPLE_JSON = "people_tracks.json";
     public static final String LOOP_JSON = "loop.json";
     public static final String NAV_JSON = "nav.json";
+    // v25: true 3D semantic map layer (multi-view lifted; separate from legacy 2D `semantics`)
+    public static final String SEMANTIC_MAP_JSON = "semantic_map.json";
+    public static final String SEMANTIC_VERTICES_BIN = "semantic_vertices.bin";
 
     public static final String DEMO_BUILTIN = "demo_builtin_dense";
     public static final String DEMO_NEARFIELD = "demo_nearfield";
@@ -87,6 +90,105 @@ public final class WorldStore {
         File d = worldDir(ctx, id);
         if (d == null) return null;
         return readJson(new File(d, WORLD_JSON));
+    }
+
+    // =====================================================================================
+    // v25: 3D semantic map sidecar (worlds/<world_id>/semantic_map.json + semantic_vertices.bin)
+    // =====================================================================================
+    public static File semanticMapFile(Context ctx, String worldId) {
+        File d = worldDir(ctx, worldId);
+        return d == null ? null : new File(d, SEMANTIC_MAP_JSON);
+    }
+
+    public static File semanticVerticesFile(Context ctx, String worldId) {
+        File d = worldDir(ctx, worldId);
+        return d == null ? null : new File(d, SEMANTIC_VERTICES_BIN);
+    }
+
+    /** Full semantic_map.json (points/objects/params). Call from background thread. */
+    public static JSONObject loadSemanticMap(Context ctx, String worldId) {
+        File f = semanticMapFile(ctx, worldId);
+        if (f == null || !f.isFile()) return null;
+        return readJson(f);
+    }
+
+    /** Compact layer summary stored in world.json under layers.semantic_map. */
+    private static JSONObject semanticLayerFromJson(JSONObject sm) {
+        if (sm == null) return null;
+        try {
+            String schema = sm.optString("schema", "");
+            if (!schema.startsWith("xunjing.world.semantic_map")) return null;
+            JSONObject model = sm.optJSONObject("model");
+            JSONObject cov = sm.optJSONObject("coverage");
+            JSONArray objs = sm.optJSONArray("objects");
+            JSONArray classes = sm.optJSONArray("classes");
+            JSONObject l = new JSONObject();
+            l.put("status", "ready"); l.put("available", true);
+            l.put("model_id", model == null ? "" : model.optString("id", ""));
+            l.put("model_name", model == null ? "" : model.optString("name", ""));
+            l.put("domain", model == null ? "" : model.optString("domain", ""));
+            l.put("quality", model == null ? "" : model.optString("quality", ""));
+            if (model != null && model.has("miou_target24")) l.put("miou_target24", model.optDouble("miou_target24", 0));
+            if (model != null && model.has("miou_target")) l.put("miou_target", model.optDouble("miou_target", 0));
+            l.put("classes", classes == null ? 0 : classes.length());
+            l.put("objects", objs == null ? 0 : objs.length());
+            int cand = cov == null ? sm.optInt("candidates", 0) : cov.optInt("candidates", 0);
+            int known = cov == null ? 0 : cov.optInt("known", 0);
+            l.put("points", cand); l.put("known", known);
+            l.put("unknown", cov == null ? 0 : cov.optInt("unknown", 0));
+            l.put("known_pct", cov == null ? 0.0 : cov.optDouble("known_pct", 0.0));
+            l.put("unknown_pct", cov == null ? 0.0 : cov.optDouble("unknown_pct", 0.0));
+            l.put("generated_ms", sm.optLong("generated_ms", 0));
+            l.put("generated_iso", sm.optString("generated_iso", ""));
+            l.put("map_id", sm.optString("map_id", ""));
+            l.put("semantic_map_file", "worlds/" + sm.optString("world_id", "") + "/" + SEMANTIC_MAP_JSON);
+            l.put("vertices_file", SEMANTIC_VERTICES_BIN);
+            l.put("note", "3D语义层（多视投影+z-buffer可见性+投票/对象）；与旧 semantics(2D对象计数) 分离；非导航/安全依据");
+            return l;
+        } catch (Throwable t) {
+            Log.w(TAG, "semanticLayerFromJson: " + t);
+            return null;
+        }
+    }
+
+    /** Re-read semantic_map.json and update layers.semantic_map in world.json. Returns the layer. */
+    public static JSONObject refreshSemanticLayer(Context ctx, String worldId) {
+        try {
+            File wd = worldDir(ctx, worldId);
+            if (wd == null) return null;
+            JSONObject w = readJson(new File(wd, WORLD_JSON));
+            if (w == null) return null;
+            JSONObject layer = semanticLayerFromJson(readJson(new File(wd, SEMANTIC_MAP_JSON)));
+            if (layer == null) layer = new JSONObject().put("available", false).put("status", "unavailable").put("reason", "no_semantic_map");
+            layers(w).put("semantic_map", layer);
+            long now = System.currentTimeMillis();
+            w.put("updated_ms", now); w.put("updated_iso", iso(now));
+            writeJson(new File(wd, WORLD_JSON), w);
+            return layer;
+        } catch (Throwable t) {
+            Log.w(TAG, "refreshSemanticLayer " + worldId + ": " + t);
+            return null;
+        }
+    }
+
+    /** Delete the semantic map sidecars and mark the layer unavailable (legacy semantics untouched). */
+    public static boolean deleteSemanticMap(Context ctx, String worldId) {
+        try {
+            File wd = worldDir(ctx, worldId);
+            if (wd == null) return false;
+            File sm = new File(wd, SEMANTIC_MAP_JSON); if (sm.isFile()) sm.delete();
+            File vb = new File(wd, SEMANTIC_VERTICES_BIN); if (vb.isFile()) vb.delete();
+            JSONObject w = readJson(new File(wd, WORLD_JSON));
+            if (w != null) {
+                layers(w).put("semantic_map", new JSONObject().put("available", false).put("status", "unavailable").put("reason", "deleted"));
+                writeJson(new File(wd, WORLD_JSON), w);
+            }
+            Log.i(TAG, "SEMANTIC_MAP deleted world=" + worldId);
+            return true;
+        } catch (Throwable t) {
+            Log.w(TAG, "deleteSemanticMap " + worldId + ": " + t);
+            return false;
+        }
     }
 
     public static JSONObject reloadWorld(Context ctx, String id) {
@@ -590,6 +692,11 @@ public final class WorldStore {
                     if (lj != null && lj.optBoolean("available", false)) {
                         JSONObject lp = new JSONObject(); lp.put("available", true); lp.put("status", "ready");
                         lp.put("source", lj.optString("source", "local")); lp.put("summary", lj.optString("summary", ""));
+                        // v25 AutoLoop: real-world loop layer must expose applied/cost/rows/online flag, not only
+                        // available/source/summary; keep old loop.json values (no fabrication if absent).
+                        for (String k : new String[]{"applied", "cost_before", "cost_after", "corrected_rows", "online_loop_closure"}) {
+                            if (lj.has(k)) lp.put(k, lj.get(k));
+                        }
                         layers(w).put("loop", lp);
                     } else if (!demo) {
                         JSONObject lp = new JSONObject(); lp.put("available", false); lp.put("status", "unavailable"); lp.put("source", "none");
@@ -608,6 +715,16 @@ public final class WorldStore {
                         layers(w).put("nav", np);
                     }
                 }
+                // v25: true 3D semantic map sidecar is independent from legacy 2D `semantics`.
+                // Always refresh from file so delete/generate is reflected on the next sync.
+                {
+                    JSONObject smj = readJson(new File(wd, SEMANTIC_MAP_JSON));
+                    JSONObject sml = semanticLayerFromJson(smj);
+                    if (sml == null) {
+                        sml = new JSONObject(); sml.put("available", false); sml.put("status", "unavailable"); sml.put("reason", "no_semantic_map");
+                    }
+                    layers(w).put("semantic_map", sml);
+                }
                 if (w.optJSONObject("layers") != null) {
                     // ensure all expected layers exist
                     if (layers(w).optJSONObject("nav") == null) layers(w).put("nav", new JSONObject().put("available", false).put("status", "unavailable").put("source", "none"));
@@ -617,6 +734,7 @@ public final class WorldStore {
                     if (layers(w).optJSONObject("dense") == null) layers(w).put("dense", new JSONObject().put("status", "unavailable"));
                     if (layers(w).optJSONObject("sparse") == null) layers(w).put("sparse", new JSONObject().put("status", "unavailable"));
                     if (layers(w).optJSONObject("semantics") == null) layers(w).put("semantics", new JSONObject().put("objects", 0).put("status", "unavailable"));
+                    if (layers(w).optJSONObject("semantic_map") == null) layers(w).put("semantic_map", new JSONObject().put("available", false).put("status", "unavailable"));
                 }
             } catch (Throwable t) { Log.w(TAG, "sidecars " + wid + ": " + t); }
         }

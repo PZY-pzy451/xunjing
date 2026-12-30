@@ -1,0 +1,23 @@
+[mono_vo f0000] state=INITIALIZING tracked=400 mapped=0 inl=0 map=0 resets=0 init_attempt=1 (5.8 ms)
+[mono_vo f0004] state=TRACKING     tracked=400 mapped=288 inl=0 map=288 resets=0 init_attempt=0 (25.5 ms)
+[mono_vo f0050] state=TRACKING     tracked=400 mapped=263 inl=263 map=1093 resets=0 init_attempt=0 (11.6 ms)
+[mono_vo f0100] state=TRACKING     tracked=400 mapped=287 inl=271 map=1925 resets=0 init_attempt=0 (12.0 ms)
+[mono_vo f0150] state=TRACKING     tracked=400 mapped=326 inl=295 map=2368 resets=0 init_attempt=0 (18.1 ms)
+[ikdreloc] kfs=27 lms=2368 pts=2368 nbrs=120 kq=120 q=(0.400,1.562,0.073) firstid=1774
+[ikdreloc] kfs=27 lms=2368 pts=2368 nbrs=120 kq=120 q=(1.695,1.486,0.446) firstid=2240
+[mono_vo] forced-loss test: skipping frames 151..160 (not fed to engine)
+[mono_vo f0162] state=LOST         tracked=154 mapped=12 inl=0 map=2368 resets=0 init_attempt=0 (101.2 ms)
+[ikdreloc] kfs=27 lms=2368 pts=2368 nbrs=120 kq=120 q=(1.695,1.486,0.446) firstid=2240
+[ikdreloc] kfs=27 lms=2368 pts=2368 nbrs=120 kq=120 q=(1.695,1.486,0.446) firstid=2240
+[ikdreloc] kfs=27 lms=2368 pts=2368 nbrs=120 kq=120 q=(1.695,1.486,0.446) firstid=2240
+[ikdreloc] kfs=27 lms=2368 pts=2368 nbrs=120 kq=120 q=(1.695,1.486,0.446) firstid=2240
+[mono_vo f0166] state=RESET        tracked=384 mapped=0 inl=0 map=0 resets=1 init_attempt=1 (120.0 ms)
+[ikdreloc] kfs=27 lms=2368 pts=2368 nbrs=120 kq=120 q=(1.695,1.486,0.446) firstid=2240
+[mono_vo f0167] state=INITIALIZING tracked=377 mapped=0 inl=0 map=0 resets=1 init_attempt=2 (106.9 ms)
+[ikdreloc] kfs=27 lms=2368 pts=2368 nbrs=120 kq=120 q=(1.695,1.486,0.446) firstid=2240
+[ikdreloc] kfs=27 lms=2368 pts=2368 nbrs=120 kq=120 q=(1.695,1.486,0.446) firstid=2240
+[mono_vo f0169] state=TRACKING     tracked=400 mapped=251 inl=0 map=251 resets=1 init_attempt=0 (133.1 ms)
+[mono_vo f0179] state=TRACKING     tracked=400 mapped=288 inl=270 map=293 resets=1 init_attempt=0 (11.8 ms)
+
+summary: frames=170 pose_frames=159 (93.5%) | first_tracking_frame=4 total_init_frames=6 init_restarts=0 resets=1 | map=293 | mean_proc=17.9 ms mean_pnp=0.5 ms mean_track=6.6 ms mean_tri=3.6 ms | wall=7.46 s
+wrote /mnt/d/视觉仓储/docs/v25/ikd/evidence/debug_reloc/trajectory_tum.txt, frames.csv, mono_vo_run.json, calib_used.json, reset_anchors.json

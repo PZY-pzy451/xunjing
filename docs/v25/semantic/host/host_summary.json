@@ -1,0 +1,110 @@
+{
+ "home24_samples": {
+  "n_ok": 5,
+  "n_total": 5,
+  "mean_total_ms": 259.4,
+  "median_total_ms": 86.1,
+  "mean_fwd_ms": 90.1,
+  "mean_conf": 0.649,
+  "min_total_ms": 78.7,
+  "max_total_ms": 950.8
+ },
+ "warehouse7_isaac5": {
+  "n_ok": 5,
+  "n_total": 5,
+  "mean_total_ms": 65.4,
+  "median_total_ms": 37.3,
+  "mean_fwd_ms": 44.8,
+  "mean_conf": 0.907,
+  "min_total_ms": 35.9,
+  "max_total_ms": 179.1
+ },
+ "warehouse7_semfb1_40kf": {
+  "n_ok": 40,
+  "n_total": 40,
+  "mean_total_ms": 23.8,
+  "median_total_ms": 20.7,
+  "mean_fwd_ms": 20.3,
+  "mean_conf": 0.906,
+  "min_total_ms": 18.8,
+  "max_total_ms": 145.1
+ },
+ "reference_lift": {
+  "coverage": {
+   "candidates": 44631,
+   "known": 43258,
+   "known_pct": 96.92,
+   "unknown": 1373,
+   "unknown_pct": 3.08,
+   "unknown_reasons": {
+    "no_view": 546,
+    "insufficient_votes": 190,
+    "low_consistency": 637
+   },
+   "obj_points": 25467
+  },
+  "n_objects": 46,
+  "classes": [
+   [
+    "floor",
+    9465,
+    21.21
+   ],
+   [
+    "wall",
+    647,
+    1.45
+   ],
+   [
+    "ceiling",
+    7642,
+    17.12
+   ],
+   [
+    "shelf",
+    14209,
+    31.84
+   ],
+   [
+    "pallet",
+    531,
+    1.19
+   ],
+   [
+    "carton",
+    9419,
+    21.1
+   ],
+   [
+    "other",
+    1345,
+    3.01
+   ]
+  ],
+  "params": {
+   "min_conf": 0.35,
+   "min_votes": 2,
+   "min_share": 0.55,
+   "z_buffer": [
+    320,
+    240
+   ],
+   "z_tolerance_rel": 0.12,
+   "z_tolerance_abs": 0.1346,
+   "z_buffer_3x3": true,
+   "cluster_voxel": 0.1,
+   "min_object_points": 8,
+   "classes": 7,
+   "stuff_ids": [
+    0,
+    1,
+    2
+   ],
+   "semantic_grid": [
+    320,
+    240
+   ],
+   "bbox_diag": 6.732
+  }
+ }
+}

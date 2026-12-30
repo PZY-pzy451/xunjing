@@ -1,0 +1,5 @@
+[
+  {"from_segment": 0, "to_segment": 1, "reset_frame": 156, "origin_frame": 156, "last_good_frame": 151, "gap_frames": 5,
+   "R_old_new": [0.9958768625, -0.0780866513, 0.04617087333, 0.05842452833, 0.941450406, 0.3320507605, -0.0693963194, -0.3279841581, 0.9421308523],
+   "t_old_new": [1.695183951, 1.486338609, 0.4463332919], "approximate": true, "note": "diagnostic only: new-segment camera coords -> previous segment world; equals last good old T_wc (assumes camera static during gap; does NOT reconcile arbitrary scales; NOT loop closure)"}
+]

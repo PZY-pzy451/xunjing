@@ -1,0 +1,2752 @@
+{
+ "schema": "xunjing.v25.reference_map.v1",
+ "world_id": "map_semfb1",
+ "map_id": "map_semfb1",
+ "source": "Python host reference mirror of SemanticMapEngine algorithm; NOT the Android output",
+ "model": {
+  "id": "warehouse7_unet",
+  "domain": "Isaac synthetic warehouse only",
+  "classes": 7,
+  "miou_target": 0.9385,
+  "quality": "synthetic_domain_only"
+ },
+ "evidence": {
+  "keyframes_used": 40,
+  "keyframes_total": 40,
+  "points_source": "dense_points.ply",
+  "candidates": 44631,
+  "points_after_visibility_vote": 44085,
+  "views": 40
+ },
+ "params": {
+  "min_conf": 0.35,
+  "min_votes": 2,
+  "min_share": 0.55,
+  "z_buffer": [
+   320,
+   240
+  ],
+  "z_tolerance_rel": 0.12,
+  "z_tolerance_abs": 0.1346,
+  "z_buffer_3x3": true,
+  "cluster_voxel": 0.1,
+  "min_object_points": 8,
+  "classes": 7,
+  "stuff_ids": [
+   0,
+   1,
+   2
+  ],
+  "semantic_grid": [
+   320,
+   240
+  ],
+  "bbox_diag": 6.732
+ },
+ "coverage": {
+  "candidates": 44631,
+  "known": 43258,
+  "known_pct": 96.92,
+  "unknown": 1373,
+  "unknown_pct": 3.08,
+  "unknown_reasons": {
+   "no_view": 546,
+   "insufficient_votes": 190,
+   "low_consistency": 637
+  },
+  "obj_points": 25467
+ },
+ "classes": [
+  {
+   "id": 0,
+   "en": "floor",
+   "zh": "地面",
+   "color": "#8C7B6B",
+   "kind": "stuff",
+   "count": 9465,
+   "pct": 21.21,
+   "support_mean": 30.54
+  },
+  {
+   "id": 1,
+   "en": "wall",
+   "zh": "墙",
+   "color": "#5B7DB1",
+   "kind": "stuff",
+   "count": 647,
+   "pct": 1.45,
+   "support_mean": 19.18
+  },
+  {
+   "id": 2,
+   "en": "ceiling",
+   "zh": "天花板",
+   "color": "#B8C4D0",
+   "kind": "stuff",
+   "count": 7642,
+   "pct": 17.12,
+   "support_mean": 21.37
+  },
+  {
+   "id": 3,
+   "en": "shelf",
+   "zh": "货架",
+   "color": "#E08A2E",
+   "kind": "thing",
+   "count": 14209,
+   "pct": 31.84,
+   "support_mean": 28.51
+  },
+  {
+   "id": 4,
+   "en": "pallet",
+   "zh": "托盘",
+   "color": "#9C6B3C",
+   "kind": "thing",
+   "count": 531,
+   "pct": 1.19,
+   "support_mean": 34.64
+  },
+  {
+   "id": 5,
+   "en": "carton",
+   "zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "count": 9419,
+   "pct": 21.1,
+   "support_mean": 24.55
+  },
+  {
+   "id": 6,
+   "en": "other",
+   "zh": "其他",
+   "color": "#A78BFA",
+   "kind": "thing",
+   "count": 1345,
+   "pct": 3.01,
+   "support_mean": 32.68
+  }
+ ],
+ "objects": [
+  {
+   "instance_id": "sem_shelf_006",
+   "class_id": 3,
+   "class_en": "shelf",
+   "class_zh": "货架",
+   "color": "#E08A2E",
+   "kind": "thing",
+   "centroid": [
+    3.9409,
+    1.6042,
+    1.2833
+   ],
+   "bbox_min": [
+    2.1497,
+    1.2975,
+    0.0018
+   ],
+   "bbox_max": [
+    5.2,
+    2.4304,
+    2.2369
+   ],
+   "n_points": 6452,
+   "confidence": 0.8622,
+   "support_views": 30.38,
+   "votes": 196032,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 1
+  },
+  {
+   "instance_id": "sem_shelf_001",
+   "class_id": 3,
+   "class_en": "shelf",
+   "class_zh": "货架",
+   "color": "#E08A2E",
+   "kind": "thing",
+   "centroid": [
+    3.8708,
+    -1.5532,
+    1.0587
+   ],
+   "bbox_min": [
+    2.5274,
+    -2.0723,
+    0.0012
+   ],
+   "bbox_max": [
+    5.2,
+    -1.4468,
+    2.239
+   ],
+   "n_points": 5823,
+   "confidence": 0.8679,
+   "support_views": 28.76,
+   "votes": 167454,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 2
+  },
+  {
+   "instance_id": "sem_carton_009",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    4.1044,
+    -1.837,
+    0.5101
+   ],
+   "bbox_min": [
+    3.2246,
+    -2.3338,
+    0.276
+   ],
+   "bbox_max": [
+    5.2,
+    -1.7109,
+    0.6739
+   ],
+   "n_points": 1220,
+   "confidence": 0.9083,
+   "support_views": 21.16,
+   "votes": 25820,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 3
+  },
+  {
+   "instance_id": "sem_carton_004",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    2.0297,
+    0.8621,
+    0.5718
+   ],
+   "bbox_min": [
+    1.5617,
+    0.7614,
+    0.0064
+   ],
+   "bbox_max": [
+    2.6436,
+    1.3542,
+    0.8121
+   ],
+   "n_points": 1085,
+   "confidence": 0.9079,
+   "support_views": 18.24,
+   "votes": 19787,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 4
+  },
+  {
+   "instance_id": "sem_shelf_021",
+   "class_id": 3,
+   "class_en": "shelf",
+   "class_zh": "货架",
+   "color": "#E08A2E",
+   "kind": "thing",
+   "centroid": [
+    4.3259,
+    2.1108,
+    1.4414
+   ],
+   "bbox_min": [
+    3.1665,
+    1.8785,
+    1.3944
+   ],
+   "bbox_max": [
+    5.2,
+    2.4304,
+    1.4525
+   ],
+   "n_points": 987,
+   "confidence": 0.8786,
+   "support_views": 24.61,
+   "votes": 24295,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 5
+  },
+  {
+   "instance_id": "sem_shelf_022",
+   "class_id": 3,
+   "class_en": "shelf",
+   "class_zh": "货架",
+   "color": "#E08A2E",
+   "kind": "thing",
+   "centroid": [
+    4.364,
+    -2.1294,
+    1.4418
+   ],
+   "bbox_min": [
+    3.2536,
+    -2.4209,
+    1.4268
+   ],
+   "bbox_max": [
+    5.2,
+    -1.898,
+    1.4525
+   ],
+   "n_points": 914,
+   "confidence": 0.8729,
+   "support_views": 18.32,
+   "votes": 16745,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 6
+  },
+  {
+   "instance_id": "sem_other_038",
+   "class_id": 6,
+   "class_en": "other",
+   "class_zh": "其他",
+   "color": "#A78BFA",
+   "kind": "thing",
+   "centroid": [
+    4.3162,
+    -0.0161,
+    2.3359
+   ],
+   "bbox_min": [
+    4.2699,
+    -0.4976,
+    2.1494
+   ],
+   "bbox_max": [
+    4.4253,
+    0.4982,
+    2.8469
+   ],
+   "n_points": 910,
+   "confidence": 0.8027,
+   "support_views": 38.04,
+   "votes": 34620,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 7
+  },
+  {
+   "instance_id": "sem_carton_007",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    4.3655,
+    -1.005,
+    0.3545
+   ],
+   "bbox_min": [
+    4.067,
+    -1.5068,
+    0.0872
+   ],
+   "bbox_max": [
+    4.7642,
+    -0.7554,
+    0.7553
+   ],
+   "n_points": 846,
+   "confidence": 0.8773,
+   "support_views": 39.85,
+   "votes": 33716,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 8
+  },
+  {
+   "instance_id": "sem_carton_019",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    4.6723,
+    1.8511,
+    1.0739
+   ],
+   "bbox_min": [
+    4.3959,
+    1.6885,
+    0.9006
+   ],
+   "bbox_max": [
+    5.2,
+    2.2657,
+    1.2341
+   ],
+   "n_points": 611,
+   "confidence": 0.8507,
+   "support_views": 32.11,
+   "votes": 19622,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 9
+  },
+  {
+   "instance_id": "sem_carton_028",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    3.7868,
+    -1.9181,
+    1.7813
+   ],
+   "bbox_min": [
+    3.0984,
+    -2.1885,
+    1.5687
+   ],
+   "bbox_max": [
+    4.2943,
+    -1.7237,
+    1.9534
+   ],
+   "n_points": 607,
+   "confidence": 0.8918,
+   "support_views": 17.36,
+   "votes": 10539,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 10
+  },
+  {
+   "instance_id": "sem_carton_020",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    3.4114,
+    1.846,
+    1.0862
+   ],
+   "bbox_min": [
+    2.9341,
+    1.78,
+    0.9006
+   ],
+   "bbox_max": [
+    3.8702,
+    1.9366,
+    1.2923
+   ],
+   "n_points": 505,
+   "confidence": 0.8848,
+   "support_views": 19.85,
+   "votes": 10022,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 11
+  },
+  {
+   "instance_id": "sem_carton_005",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    4.0255,
+    1.8174,
+    0.3875
+   ],
+   "bbox_min": [
+    3.0212,
+    1.1813,
+    0.0007
+   ],
+   "bbox_max": [
+    4.3575,
+    2.182,
+    0.6307
+   ],
+   "n_points": 463,
+   "confidence": 0.8333,
+   "support_views": 17.88,
+   "votes": 8279,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 12
+  },
+  {
+   "instance_id": "sem_carton_023",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    3.6008,
+    -1.5704,
+    1.9978
+   ],
+   "bbox_min": [
+    2.5274,
+    -1.7237,
+    1.4657
+   ],
+   "bbox_max": [
+    5.2,
+    -1.4538,
+    2.4232
+   ],
+   "n_points": 442,
+   "confidence": 0.6582,
+   "support_views": 23.89,
+   "votes": 10559,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 13
+  },
+  {
+   "instance_id": "sem_pallet_002",
+   "class_id": 4,
+   "class_en": "pallet",
+   "class_zh": "托盘",
+   "color": "#9C6B3C",
+   "kind": "thing",
+   "centroid": [
+    4.4726,
+    -0.9148,
+    0.0673
+   ],
+   "bbox_min": [
+    4.1542,
+    -1.5204,
+    0.0025
+   ],
+   "bbox_max": [
+    5.1709,
+    -0.6489,
+    0.1453
+   ],
+   "n_points": 431,
+   "confidence": 0.8726,
+   "support_views": 39.72,
+   "votes": 17120,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 14
+  },
+  {
+   "instance_id": "sem_other_045",
+   "class_id": 6,
+   "class_en": "other",
+   "class_zh": "其他",
+   "color": "#A78BFA",
+   "kind": "thing",
+   "centroid": [
+    4.5223,
+    0.0047,
+    2.8398
+   ],
+   "bbox_min": [
+    4.0,
+    -0.155,
+    2.8356
+   ],
+   "bbox_max": [
+    5.0547,
+    0.1448,
+    2.8753
+   ],
+   "n_points": 418,
+   "confidence": 0.7362,
+   "support_views": 21.54,
+   "votes": 9002,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 15
+  },
+  {
+   "instance_id": "sem_carton_014",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    3.4875,
+    -1.889,
+    1.0634
+   ],
+   "bbox_min": [
+    3.0503,
+    -1.9852,
+    0.9006
+   ],
+   "bbox_max": [
+    3.9067,
+    -1.8106,
+    1.2495
+   ],
+   "n_points": 415,
+   "confidence": 0.8882,
+   "support_views": 13.48,
+   "votes": 5593,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 16
+  },
+  {
+   "instance_id": "sem_carton_033",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    4.4094,
+    2.0091,
+    1.7513
+   ],
+   "bbox_min": [
+    4.2575,
+    1.8905,
+    1.6268
+   ],
+   "bbox_max": [
+    4.7494,
+    2.4208,
+    1.8302
+   ],
+   "n_points": 306,
+   "confidence": 0.833,
+   "support_views": 29.91,
+   "votes": 9151,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 17
+  },
+  {
+   "instance_id": "sem_carton_013",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    4.2317,
+    -1.8571,
+    1.0977
+   ],
+   "bbox_min": [
+    4.067,
+    -2.1595,
+    0.888
+   ],
+   "bbox_max": [
+    4.3575,
+    -1.4805,
+    1.2635
+   ],
+   "n_points": 304,
+   "confidence": 0.8485,
+   "support_views": 28.32,
+   "votes": 8608,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 18
+  },
+  {
+   "instance_id": "sem_carton_010",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    4.8204,
+    1.7575,
+    0.4791
+   ],
+   "bbox_min": [
+    4.5028,
+    1.6933,
+    0.2824
+   ],
+   "bbox_max": [
+    5.2,
+    2.1109,
+    0.6682
+   ],
+   "n_points": 275,
+   "confidence": 0.8974,
+   "support_views": 27.53,
+   "votes": 7571,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 19
+  },
+  {
+   "instance_id": "sem_carton_030",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    5.0347,
+    1.8222,
+    1.7662
+   ],
+   "bbox_min": [
+    4.9581,
+    1.729,
+    1.5687
+   ],
+   "bbox_max": [
+    5.2,
+    2.0818,
+    1.9474
+   ],
+   "n_points": 255,
+   "confidence": 0.8563,
+   "support_views": 28.64,
+   "votes": 7304,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 20
+  },
+  {
+   "instance_id": "sem_carton_044",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    4.4311,
+    1.924,
+    2.3845
+   ],
+   "bbox_min": [
+    4.1598,
+    1.8948,
+    2.2659
+   ],
+   "bbox_max": [
+    4.7719,
+    2.1109,
+    2.4983
+   ],
+   "n_points": 249,
+   "confidence": 0.821,
+   "support_views": 31.0,
+   "votes": 7720,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 21
+  },
+  {
+   "instance_id": "sem_carton_032",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    3.3221,
+    1.8641,
+    1.7707
+   ],
+   "bbox_min": [
+    3.0503,
+    1.8349,
+    1.5978
+   ],
+   "bbox_max": [
+    3.8056,
+    2.1399,
+    1.9439
+   ],
+   "n_points": 221,
+   "confidence": 0.8507,
+   "support_views": 18.68,
+   "votes": 4129,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 22
+  },
+  {
+   "instance_id": "sem_carton_015",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    5.0603,
+    -1.8817,
+    1.1865
+   ],
+   "bbox_min": [
+    4.9536,
+    -2.2466,
+    0.9006
+   ],
+   "bbox_max": [
+    5.2,
+    -1.8272,
+    1.3498
+   ],
+   "n_points": 210,
+   "confidence": 0.8265,
+   "support_views": 33.03,
+   "votes": 6936,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 23
+  },
+  {
+   "instance_id": "sem_carton_016",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    4.6668,
+    -1.708,
+    1.0949
+   ],
+   "bbox_min": [
+    4.5318,
+    -1.7528,
+    0.9006
+   ],
+   "bbox_max": [
+    4.7786,
+    -1.6874,
+    1.2636
+   ],
+   "n_points": 176,
+   "confidence": 0.8749,
+   "support_views": 31.46,
+   "votes": 5537,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 24
+  },
+  {
+   "instance_id": "sem_carton_039",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    4.3667,
+    -1.8081,
+    2.2737
+   ],
+   "bbox_min": [
+    4.1693,
+    -2.0433,
+    2.1497
+   ],
+   "bbox_max": [
+    4.7624,
+    -1.7575,
+    2.3677
+   ],
+   "n_points": 166,
+   "confidence": 0.8039,
+   "support_views": 24.23,
+   "votes": 4023,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 25
+  },
+  {
+   "instance_id": "sem_carton_042",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    5.0415,
+    1.8629,
+    2.3185
+   ],
+   "bbox_min": [
+    4.9096,
+    1.815,
+    2.2078
+   ],
+   "bbox_max": [
+    5.2,
+    2.0528,
+    2.4176
+   ],
+   "n_points": 131,
+   "confidence": 0.8412,
+   "support_views": 24.61,
+   "votes": 3224,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 26
+  },
+  {
+   "instance_id": "sem_carton_037",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    5.0208,
+    -1.792,
+    2.2797
+   ],
+   "bbox_min": [
+    4.9146,
+    -1.9271,
+    2.1497
+   ],
+   "bbox_max": [
+    5.2,
+    -1.7484,
+    2.3964
+   ],
+   "n_points": 125,
+   "confidence": 0.8393,
+   "support_views": 31.26,
+   "votes": 3908,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 27
+  },
+  {
+   "instance_id": "sem_carton_029",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    4.6399,
+    -1.7166,
+    1.7069
+   ],
+   "bbox_min": [
+    4.5028,
+    -1.7528,
+    1.5397
+   ],
+   "bbox_max": [
+    4.7483,
+    -1.7005,
+    1.9173
+   ],
+   "n_points": 119,
+   "confidence": 0.8147,
+   "support_views": 25.08,
+   "votes": 2984,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 28
+  },
+  {
+   "instance_id": "sem_carton_041",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    3.5669,
+    1.8365,
+    2.2689
+   ],
+   "bbox_min": [
+    3.3598,
+    1.8041,
+    2.2078
+   ],
+   "bbox_max": [
+    3.8487,
+    1.9947,
+    2.344
+   ],
+   "n_points": 115,
+   "confidence": 0.7739,
+   "support_views": 23.16,
+   "votes": 2663,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 29
+  },
+  {
+   "instance_id": "sem_carton_012",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    3.5881,
+    1.8645,
+    0.6143
+   ],
+   "bbox_min": [
+    3.0793,
+    1.7275,
+    0.4939
+   ],
+   "bbox_max": [
+    3.8198,
+    1.9366,
+    0.6972
+   ],
+   "n_points": 107,
+   "confidence": 0.8598,
+   "support_views": 9.38,
+   "votes": 1004,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 30
+  },
+  {
+   "instance_id": "sem_carton_024",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    3.169,
+    1.5437,
+    1.5313
+   ],
+   "bbox_min": [
+    2.4693,
+    1.489,
+    1.4638
+   ],
+   "bbox_max": [
+    4.1085,
+    1.588,
+    1.743
+   ],
+   "n_points": 95,
+   "confidence": 0.5562,
+   "support_views": 23.31,
+   "votes": 2214,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 31
+  },
+  {
+   "instance_id": "sem_pallet_003",
+   "class_id": 4,
+   "class_en": "pallet",
+   "class_zh": "托盘",
+   "color": "#9C6B3C",
+   "kind": "thing",
+   "centroid": [
+    2.3204,
+    0.7322,
+    0.0762
+   ],
+   "bbox_min": [
+    2.1497,
+    0.6584,
+    0.0068
+   ],
+   "bbox_max": [
+    2.5564,
+    0.8617,
+    0.0925
+   ],
+   "n_points": 93,
+   "confidence": 0.8496,
+   "support_views": 10.74,
+   "votes": 999,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 32
+  },
+  {
+   "instance_id": "sem_carton_031",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    5.128,
+    -1.9173,
+    1.771
+   ],
+   "bbox_min": [
+    4.9966,
+    -1.9561,
+    1.6268
+   ],
+   "bbox_max": [
+    5.2,
+    -1.898,
+    1.9439
+   ],
+   "n_points": 67,
+   "confidence": 0.8546,
+   "support_views": 24.15,
+   "votes": 1618,
+   "source_views": [
+    9,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
+   ],
+   "source_frame_ids": [
+    23,
+    28,
+    30,
+    33,
+    36,
+    38,
+    41,
+    43,
+    46,
+    48,
+    51,
+    53
+   ],
+   "object_index": 33
+  },
+  {
+   "instance_id": "sem_carton_008",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    4.9758,
+    -0.8336,
+    0.2771
+   ],
+   "bbox_min": [
+    4.8223,
+    -0.8522,
+    0.0872
+   ],
+   "bbox_max": [
+    5.1251,
+    -0.8232,
+    0.4346
+   ],
+   "n_points": 63,
+   "confidence": 0.6368,
+   "support_views": 39.57,
+   "votes": 2493,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 34
+  },
+  {
+   "instance_id": "sem_carton_043",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    3.6339,
+    -1.8966,
+    2.2863
+   ],
+   "bbox_min": [
+    3.486,
+    -1.9561,
+    2.2369
+   ],
+   "bbox_max": [
+    3.878,
+    -1.8828,
+    2.3673
+   ],
+   "n_points": 45,
+   "confidence": 0.8139,
+   "support_views": 15.0,
+   "votes": 675,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 35
+  },
+  {
+   "instance_id": "sem_carton_011",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    4.0626,
+    1.5549,
+    0.5252
+   ],
+   "bbox_min": [
+    4.0079,
+    1.489,
+    0.3486
+   ],
+   "bbox_max": [
+    4.0961,
+    1.5951,
+    0.7263
+   ],
+   "n_points": 34,
+   "confidence": 0.5115,
+   "support_views": 29.09,
+   "votes": 989,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 36
+  },
+  {
+   "instance_id": "sem_carton_025",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    2.9561,
+    -1.5569,
+    1.4888
+   ],
+   "bbox_min": [
+    2.6436,
+    -1.5785,
+    1.4816
+   ],
+   "bbox_max": [
+    3.1665,
+    -1.5365,
+    1.4942
+   ],
+   "n_points": 33,
+   "confidence": 0.5643,
+   "support_views": 13.61,
+   "votes": 449,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 37
+  },
+  {
+   "instance_id": "sem_carton_026",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    5.0337,
+    -1.5526,
+    1.4903
+   ],
+   "bbox_min": [
+    4.8223,
+    -1.5785,
+    1.4816
+   ],
+   "bbox_max": [
+    5.2,
+    -1.5306,
+    1.496
+   ],
+   "n_points": 29,
+   "confidence": 0.5467,
+   "support_views": 39.86,
+   "votes": 1156,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 38
+  },
+  {
+   "instance_id": "sem_shelf_040",
+   "class_id": 3,
+   "class_en": "shelf",
+   "class_zh": "货架",
+   "color": "#E08A2E",
+   "kind": "thing",
+   "centroid": [
+    4.4667,
+    -1.7555,
+    2.2236
+   ],
+   "bbox_min": [
+    4.3285,
+    -1.7818,
+    2.1497
+   ],
+   "bbox_max": [
+    4.5322,
+    -1.7527,
+    2.3603
+   ],
+   "n_points": 24,
+   "confidence": 0.713,
+   "support_views": 17.67,
+   "votes": 424,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 39
+  },
+  {
+   "instance_id": "sem_carton_027",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    4.8342,
+    1.5581,
+    1.492
+   ],
+   "bbox_min": [
+    4.4737,
+    1.5403,
+    1.4816
+   ],
+   "bbox_max": [
+    5.2,
+    1.5589,
+    1.4931
+   ],
+   "n_points": 22,
+   "confidence": 0.4617,
+   "support_views": 40.0,
+   "votes": 880,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 40
+  },
+  {
+   "instance_id": "sem_carton_017",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    4.0946,
+    1.5019,
+    1.0657
+   ],
+   "bbox_min": [
+    4.038,
+    1.489,
+    0.9296
+   ],
+   "bbox_max": [
+    4.1085,
+    1.5702,
+    1.1911
+   ],
+   "n_points": 19,
+   "confidence": 0.492,
+   "support_views": 40.0,
+   "votes": 760,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 41
+  },
+  {
+   "instance_id": "sem_carton_018",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    2.5299,
+    1.5198,
+    1.0981
+   ],
+   "bbox_min": [
+    2.5274,
+    1.5173,
+    0.9296
+   ],
+   "bbox_max": [
+    2.54,
+    1.5299,
+    1.2492
+   ],
+   "n_points": 15,
+   "confidence": 0.7385,
+   "support_views": 10.0,
+   "votes": 150,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23
+   ],
+   "object_index": 42
+  },
+  {
+   "instance_id": "sem_other_046",
+   "class_id": 6,
+   "class_en": "other",
+   "class_zh": "其他",
+   "color": "#A78BFA",
+   "kind": "thing",
+   "centroid": [
+    4.6964,
+    -0.402,
+    2.8749
+   ],
+   "bbox_min": [
+    4.5315,
+    -0.4165,
+    2.8724
+   ],
+   "bbox_max": [
+    4.9095,
+    -0.3867,
+    2.876
+   ],
+   "n_points": 12,
+   "confidence": 0.596,
+   "support_views": 19.83,
+   "votes": 238,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 43
+  },
+  {
+   "instance_id": "sem_carton_036",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    3.3012,
+    1.5015,
+    1.9741
+   ],
+   "bbox_min": [
+    3.1374,
+    1.4718,
+    1.9527
+   ],
+   "bbox_max": [
+    3.4279,
+    1.5299,
+    1.9897
+   ],
+   "n_points": 11,
+   "confidence": 0.4644,
+   "support_views": 26.18,
+   "votes": 288,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 44
+  },
+  {
+   "instance_id": "sem_carton_034",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    2.5758,
+    1.4883,
+    1.9618
+   ],
+   "bbox_min": [
+    2.4693,
+    1.4662,
+    1.9464
+   ],
+   "bbox_max": [
+    2.7017,
+    1.5299,
+    1.9899
+   ],
+   "n_points": 9,
+   "confidence": 0.4373,
+   "support_views": 12.11,
+   "votes": 109,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 45
+  },
+  {
+   "instance_id": "sem_carton_035",
+   "class_id": 5,
+   "class_en": "carton",
+   "class_zh": "纸箱",
+   "color": "#F2D16B",
+   "kind": "thing",
+   "centroid": [
+    4.1085,
+    1.4809,
+    1.9927
+   ],
+   "bbox_min": [
+    4.0961,
+    1.4642,
+    1.9464
+   ],
+   "bbox_max": [
+    4.1542,
+    1.5008,
+    2.0626
+   ],
+   "n_points": 8,
+   "confidence": 0.511,
+   "support_views": 40.0,
+   "votes": 320,
+   "source_views": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "source_frame_ids": [
+    0,
+    3,
+    5,
+    8,
+    10,
+    13,
+    15,
+    18,
+    20,
+    23,
+    25,
+    28
+   ],
+   "object_index": 46
+  }
+ ],
+ "frame_stats": [
+  {
+   "frame": 0,
+   "seg": "frame_0000",
+   "visible_pts": 40235,
+   "scored_pts": 40220,
+   "fg_votes": 40220,
+   "mean_conf": 0.8931871056556702
+  },
+  {
+   "frame": 3,
+   "seg": "frame_0003",
+   "visible_pts": 40235,
+   "scored_pts": 40217,
+   "fg_votes": 40217,
+   "mean_conf": 0.8931960463523865
+  },
+  {
+   "frame": 5,
+   "seg": "frame_0005",
+   "visible_pts": 40235,
+   "scored_pts": 40226,
+   "fg_votes": 40226,
+   "mean_conf": 0.8936640620231628
+  },
+  {
+   "frame": 96,
+   "seg": "frame_0096",
+   "visible_pts": 18477,
+   "scored_pts": 18466,
+   "fg_votes": 18466,
+   "mean_conf": 0.89705890417099
+  },
+  {
+   "frame": 99,
+   "seg": "frame_0099",
+   "visible_pts": 18477,
+   "scored_pts": 18465,
+   "fg_votes": 18465,
+   "mean_conf": 0.8968194723129272
+  }
+ ],
+ "not_claimed": [
+  "host reference only; synthetic Isaac warehouse; no 3D GT mIoU",
+  "not Android/A VD run",
+  "not navigation/safety"
+ ]
+}

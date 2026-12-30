@@ -396,6 +396,7 @@ int main(int argc, char** argv) {
     int reloc_kf_every = -1, reloc_kf_max = -1;
     int reloc_min_inliers = -1, reloc_min_matches = -1, reloc_try = -1, reloc_orb = -1;
     double reloc_ratio = -1.0;
+    int ikd_reloc = -1;  // v25.0: --ikd-reloc 1|0 (default config true)
   } ro;
   for (int i = 1; i < argc; ++i) {
     const std::string a = argv[i];
@@ -445,6 +446,7 @@ int main(int argc, char** argv) {
     else if (a == "--reloc-try") ro.reloc_try = std::atoi(need("--reloc-try"));
     else if (a == "--reloc-orb") ro.reloc_orb = std::atoi(need("--reloc-orb"));
     else if (a == "--reloc-ratio") ro.reloc_ratio = std::atof(need("--reloc-ratio"));
+    else if (a == "--ikd-reloc") ro.ikd_reloc = std::atoi(need("--ikd-reloc"));
     else if (a == "--skip-after") skip_after_frame = std::atoi(need("--skip-after"));
     else if (a == "--skip-count") skip_count = std::atoi(need("--skip-count"));
     else if (a == "--load-map") load_map = need("--load-map");
@@ -540,6 +542,7 @@ int main(int argc, char** argv) {
     if (ro.reloc_try > 0) cfg.reloc_max_keyframes_try = ro.reloc_try;
     if (ro.reloc_orb >= 50) cfg.reloc_orb_features = ro.reloc_orb;
     if (ro.reloc_ratio > 0) cfg.reloc_ratio = ro.reloc_ratio;
+    if (ro.ikd_reloc >= 0) cfg.enable_ikd_reloc_candidates = (ro.ikd_reloc != 0);
     if (loop_closure) cfg.enable_loop_closure = true;
     if (!load_map.empty() && ro.reloc < 0) cfg.enable_relocalization = true;
     if (!load_map.empty() && !cfg.enable_relocalization) {
@@ -604,7 +607,8 @@ int main(int argc, char** argv) {
             "reloc_ms,reloc_attempts_total,reloc_successes_total,keyframes_stored,"
             "prior_reloc_attempted,prior_relocalized,prior_reloc_matches,prior_reloc_inliers,prior_reloc_kfs,"
             "prior_reloc_ms,prior_reloc_attempts_total,prior_reloc_successes_total,map_recoveries_total,"
-            "prior_map_landmarks,prior_map_keyframes,loop_db_keyframes\n";
+            "reloc_ikd_used,reloc_ikd_prior_kfs,reloc_ikd_landmarks,reloc_ikd_ms,"
+            "map_loaded_landmarks,map_loaded_keyframes,loop_db_keyframes\n";
     fcsv << std::fixed << std::setprecision(5);
 
     int pose_frames = 0, err_frames = 0, last_state = -1;
@@ -614,6 +618,8 @@ int main(int argc, char** argv) {
     long long dyn_px_sum = 0;
     double dyn_ms_sum = 0.0;
     int max_segment_id = 0;
+    int ikd_reloc_used_attempts = 0, ikd_reloc_prior_kfs_sum = 0, ikd_reloc_landmarks_sum = 0;
+    double ikd_reloc_ms_sum = 0.0;
     MonoVoOutput last_out;
     for (size_t i = 0; i < frames.size(); ++i) {
       const FrameMeta& fm = frames[i];
@@ -677,8 +683,12 @@ int main(int argc, char** argv) {
            << (s.prior_reloc_attempted ? 1 : 0) << ',' << (s.prior_relocalized ? 1 : 0) << ','
            << s.prior_reloc_matches << ',' << s.prior_reloc_inliers << ',' << s.prior_reloc_kfs << ','
            << s.prior_reloc_ms << ',' << s.prior_reloc_attempts_total << ',' << s.prior_reloc_successes_total << ','
-           << s.map_recoveries_total << ',' << s.map_loaded_landmarks << ',' << s.map_loaded_keyframes << ','
+           << s.map_recoveries_total << ',' << (s.reloc_ikd_used ? 1 : 0) << ',' << s.reloc_ikd_prior_kfs << ','
+           << s.reloc_ikd_landmarks << ',' << s.reloc_ikd_ms << ','
+           << s.map_loaded_landmarks << ',' << s.map_loaded_keyframes << ','
            << s.loop_db_keyframes << '\n';
+      if (s.reloc_attempted && s.reloc_ikd_used) { ++ikd_reloc_used_attempts; ikd_reloc_prior_kfs_sum += s.reloc_ikd_prior_kfs; ikd_reloc_landmarks_sum += s.reloc_ikd_landmarks; }
+      ikd_reloc_ms_sum += s.reloc_ikd_ms;
       sum_proc += s.process_ms;
       sum_pnp += s.pnp_ms;
       sum_track += s.track_ms;
@@ -767,6 +777,11 @@ int main(int argc, char** argv) {
        << ", \"reloc_total_ms\": " << ls.reloc_ms_total
        << ", \"keyframes_stored\": " << ls.keyframes_stored << "},\n";
     rj << "  \"forced_skip\": {\"skip_after_frame\": " << skip_after_frame << ", \"skip_count\": " << skip_count << "},\n";
+    rj << "  \"ikd_reloc_decisions\": {\"enabled\": " << (cfg.enable_ikd_reloc_candidates ? "true" : "false")
+       << ", \"used_attempts\": " << ikd_reloc_used_attempts
+       << ", \"prior_kfs_sum\": " << ikd_reloc_prior_kfs_sum
+       << ", \"near_landmarks_sum\": " << ikd_reloc_landmarks_sum
+       << ", \"ikd_ms_total\": " << ikd_reloc_ms_sum << "},\n";
     rj << "  \"map_persistence\": {\"load_path\": \"" << load_map << "\", \"save_path\": \"" << save_map
        << "\", \"map_loaded\": " << (map_loaded_ok ? "true" : "false")
        << ", \"map_loaded_landmarks\": " << ls.map_loaded_landmarks

@@ -1,0 +1,61 @@
+{
+  "schema": "xunjing.autoloop.hosttest.v25",
+  "loop_evidence": "D:\\视觉仓储\\docs\\v24\\slam\\evidence\\real40",
+  "apply": {
+    "dense_keyframes_updated": 40,
+    "applied": true,
+    "trajectory_updated": 120,
+    "runtime_ms": 1457.957725,
+    "cost_before": 0.149034624,
+    "loops": 10,
+    "map_keyframes_updated": 13,
+    "cost_after": 0.03185522169
+  },
+  "pass_count": 27,
+  "no_loop": {
+    "unchanged": true,
+    "map_identical": true,
+    "backups_created": false
+  },
+  "dense_keyframes_sha256_after": "694c4530b63b83640b98f5c76cb683b83e65f08a4e8a8e0d06fec9835132ed98",
+  "rollback_after_map_write": {
+    "rollback": true,
+    "restored": true
+  },
+  "fixture": "D:\\视觉仓储\\xunjing\\android\\build-logs\\v24-slam\\fixtures\\real40",
+  "checks": [
+    "PASS A1 apply outcome | ok=true applied=true loops=10 optimized=true reason=",
+    "PASS A2 apply counts | traj=120 map_kf=13 dense_kf=40",
+    "PASS A3 backups exist+original | map_bak_sha=b9c6094a5b1be079bbc824873a3b5b83665dd6bde73d8b413db737a8e96d2808 dense_bak_sha=e127a30067fc0883e6eb8ab85e46cbc326683c0d6a264995a4b6a40ffa0aa558",
+    "PASS A4 map trajectory frames/ts preserved | traj=120 kf=13",
+    "PASS A5 non-pose fields preserved | name/id/map_points/calibration/dense note+frames",
+    "PASS A6 trajectory order/ts preserved (120) & 119/120 poses changed (frame0 gauge fixed) | changed=119/120 order_ok=1",
+    "PASS A7 dense KF metadata preserved (40) & 39/40 poses changed (frame0 gauge fixed) | changed=39/40 meta_ok=1",
+    "PASS A8 dense poses == corrected_keyframes (all 40) | match=1",
+    "PASS A9 map keyframes follow corrected TUM (13; frame0 gauge fixed -> 12 changed) | match=true changed=12/13",
+    "PASS A10 trajectory row30 == corrected KF frame30 (TUM quat rounding <=1e-5) | twc=[0.029174901,-0.771836249,-0.2723564]",
+    "PASS A11 trajectory row117 == corrected KF frame117 | orig twc=[0.191559,0.38874,0.034831] new=[0.119894417,0.308028,0.067151069]",
+    "PASS A12 map auto_loop marker | {\"schema\":\"xunjing.autoloop.v25\",\"note\":\"保存时自动回环并应用（AutoLoop v25）；非实时在线/不回灌实时跟踪；单目相对尺度无GT/非米制。\",\"auto\":true,\"corrected_rows\":120,\"applied\":true,\"optimized\":true,\"runtime_ms\":1457.957725,\"verified_pairs\":22,\"backup_map\":\"map.json.pre_loop\",\"cost_before\":0.149034624,\"loops\":10,\"corrected_keyframes\":40,\"source\":\"maplocal_auto_v25\",\"backup_dense_keyframes\":\"dense_keyframes.json.pre_loop\",\"applied_utc\":\"2026-12-30T03:07:25Z\",\"candidate_pairs\":95,\"cost_after\":0.03185522169}",
+    "PASS A13 world loop.json applied | 保存时自动回环已应用：10 loops · cost 0.1490→0.0319 · 120 行（非实时在线） | 保存地图后 AutoLoop v25 自动检测并写回轨迹/关键帧；非实时在线、不回灌实时跟踪；单目相对尺度、无GT、非米制。备份 map.json.pre_loop / dense_keyframes.json.pre_loop；原地图可由备份恢复。",
+    "PASS A14 applied_map.json applied | {\"schema\":\"xunjing.autoloop.v25.applied\",\"dense_keyframes_updated\":40,\"reason\":\"\",\"note\":\"AutoLoop v25 saved-map apply audit; applied=false => original map files were not changed (or were rolled back).\",\"online_loop_closure\":false,\"applied\":true,\"optimized\":true,\"verified_pairs\":22,\"runtime_ms\":1457.957725,\"cost_before\":0.149034624,\"map_keyframes_updated\":13,\"gt_used\":false,\"source\":\"maplocal_auto_v25\",\"error\":\"\",\"applied_utc\":\"2026-12-30T03:07:25Z\",\"skipped\":false,\"candidate_pairs\":95,\"map_id\":\"map_20261229_110651\",\"trajectory_updated\":120,\"cost_after\":0.03185522169,\"ok\":true,\"auto_applied_to_live\":false,\"rollback\":false,\"corrected_rows\":120,\"unchanged\":false,\"loops\":10,\"corrected_keyframes\":40}",
+    "PASS A15 backup shas match originals | b9c6094a5b1be079 / e127a30067fc0883",
+    "PASS B1 second call already_applied skip | reason=already_applied skipped=true",
+    "PASS B2 second call changes nothing | map/dense/world/applied bytes unchanged",
+    "PASS C1 rollback outcome | ok=false rollback=true reason=apply_exception_rolled_back err=java.io.IOException: injected failure after map.json write (host rollback test)",
+    "PASS C2 rollback restores original bytes | map/dense == pre-call",
+    "PASS C3 rollback backups hold original | backups ok",
+    "PASS C4 rollback records | world status=rollback applied_map rollback=true",
+    "PASS C5 retry after rollback applies cleanly | applied=true loops=10 reason=",
+    "PASS C6 retry backup still original | backup unchanged",
+    "PASS D1 no-loop unchanged outcome | ok=true unchanged=true reason=no_accepted_loops",
+    "PASS D2 no-loop map/dense byte-identical | bytes unchanged",
+    "PASS D3 no backups created | no .pre_loop files",
+    "PASS D4 no-loop records | world status=no_loops summary=保存时自动回环：无可用回环，原地图未修改"
+  ],
+  "map_id": "map_20261229_110651",
+  "map_json_sha256_before": "b9c6094a5b1be079bbc824873a3b5b83665dd6bde73d8b413db737a8e96d2808",
+  "dense_keyframes_sha256_before": "e127a30067fc0883e6eb8ab85e46cbc326683c0d6a264995a4b6a40ffa0aa558",
+  "map_json_sha256_after": "264f09fc3a5bd3252f1338b56f74520186516075d1f5427ea64e08f3dd8569cd",
+  "fails": [],
+  "fail_count": 0
+}

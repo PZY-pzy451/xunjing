@@ -1,0 +1,274 @@
+{
+ "schema": "xunjing.v25.semantic.avd_result",
+ "date": "2026-12-30",
+ "device": "emulator-5554 API35 x86_64 AVD (xj_api35_x)",
+ "apk": "v25.0.0-x86_64-bench (versionCode35)",
+ "activity": "com.xunjing.slam/.SemanticMapActivity",
+ "map": "map_semfb1",
+ "model": "warehouse7",
+ "status": "AVD_PASS",
+ "map_json_bytes": 43226,
+ "vertices_bin_bytes": 1160422,
+ "vertices_bin_expected_bytes": 1160422,
+ "result": {
+  "candidates": 44631,
+  "known": 43258,
+  "known_pct": 96.92,
+  "unknown": 1373,
+  "unknown_pct": 3.08,
+  "unknown_reasons": {
+   "no_projection": 0,
+   "occluded_or_zbuffer": 546,
+   "background_or_low_conf": 0,
+   "insufficient_votes": 190,
+   "low_consistency": 637
+  },
+  "objects": 43,
+  "object_points": 25454,
+  "classes": [
+   [
+    "floor",
+    9465,
+    21.21,
+    0
+   ],
+   [
+    "wall",
+    647,
+    1.45,
+    0
+   ],
+   [
+    "ceiling",
+    7642,
+    17.12,
+    0
+   ],
+   [
+    "shelf",
+    14209,
+    31.84,
+    5
+   ],
+   [
+    "pallet",
+    531,
+    1.19,
+    2
+   ],
+   [
+    "carton",
+    9419,
+    21.1,
+    34
+   ],
+   [
+    "other",
+    1345,
+    3.01,
+    2
+   ]
+  ],
+  "views": 40,
+  "duration_ms": 4979,
+  "two_d_mean_total_ms": 99.9,
+  "two_d_mean_conf": 0.9064,
+  "params": {
+   "min_votes": 2,
+   "min_conf_per_view": 0.35,
+   "min_vote_share": 0.55,
+   "z_visibility_rel_tol": 0.12,
+   "z_visibility_abs_tol": 0.13464,
+   "cluster_voxel": 0.10098,
+   "bbox_diag": 6.7322,
+   "min_object_points": 8
+  }
+ },
+ "objects_top12": [
+  {
+   "id": "sem_shelf_001",
+   "class": "shelf",
+   "n": 6448,
+   "conf": 0.9667,
+   "support": 30.4,
+   "centroid": [
+    3.942,
+    1.6043,
+    1.2836
+   ]
+  },
+  {
+   "id": "sem_shelf_002",
+   "class": "shelf",
+   "n": 5823,
+   "conf": 0.9678,
+   "support": 28.76,
+   "centroid": [
+    3.8708,
+    -1.5532,
+    1.0587
+   ]
+  },
+  {
+   "id": "sem_carton_003",
+   "class": "carton",
+   "n": 1220,
+   "conf": 0.9871,
+   "support": 21.16,
+   "centroid": [
+    4.1044,
+    -1.837,
+    0.5101
+   ]
+  },
+  {
+   "id": "sem_carton_004",
+   "class": "carton",
+   "n": 1083,
+   "conf": 0.9876,
+   "support": 18.25,
+   "centroid": [
+    2.0286,
+    0.862,
+    0.5728
+   ]
+  },
+  {
+   "id": "sem_shelf_005",
+   "class": "shelf",
+   "n": 987,
+   "conf": 0.9732,
+   "support": 24.61,
+   "centroid": [
+    4.3259,
+    2.1108,
+    1.4414
+   ]
+  },
+  {
+   "id": "sem_other_006",
+   "class": "other",
+   "n": 916,
+   "conf": 0.9379,
+   "support": 37.93,
+   "centroid": [
+    4.3178,
+    -0.0186,
+    2.3395
+   ]
+  },
+  {
+   "id": "sem_shelf_007",
+   "class": "shelf",
+   "n": 914,
+   "conf": 0.9717,
+   "support": 18.32,
+   "centroid": [
+    4.364,
+    -2.1294,
+    1.4418
+   ]
+  },
+  {
+   "id": "sem_carton_008",
+   "class": "carton",
+   "n": 875,
+   "conf": 0.9724,
+   "support": 39.95,
+   "centroid": [
+    4.4137,
+    -0.9742,
+    0.3437
+   ]
+  },
+  {
+   "id": "sem_carton_009",
+   "class": "carton",
+   "n": 771,
+   "conf": 0.9333,
+   "support": 21.84,
+   "centroid": [
+    4.3119,
+    1.7853,
+    0.4267
+   ]
+  },
+  {
+   "id": "sem_carton_010",
+   "class": "carton",
+   "n": 611,
+   "conf": 0.9649,
+   "support": 32.11,
+   "centroid": [
+    4.6723,
+    1.8511,
+    1.0739
+   ]
+  },
+  {
+   "id": "sem_carton_011",
+   "class": "carton",
+   "n": 522,
+   "conf": 0.9756,
+   "support": 18.88,
+   "centroid": [
+    3.8909,
+    -1.9267,
+    1.7879
+   ]
+  },
+  {
+   "id": "sem_carton_012",
+   "class": "carton",
+   "n": 505,
+   "conf": 0.9829,
+   "support": 19.85,
+   "centroid": [
+    3.4114,
+    1.846,
+    1.0862
+   ]
+  }
+ ],
+ "world_layer": {
+  "status": "ready",
+  "available": true,
+  "model_id": "warehouse7_unet_small",
+  "model_name": "UNet small · warehouse7 (Isaac Isaac Sim 合成域)",
+  "domain": "Isaac Sim warehouse_smoke_01 合成域（仅合成 7 类：floor/wall/ceiling/shelf/pallet/carton/other）",
+  "quality": "synthetic_domain_only",
+  "miou_target": 0.9372,
+  "classes": 7,
+  "objects": 43,
+  "points": 44631,
+  "known": 43258,
+  "unknown": 1373,
+  "known_pct": 96.92,
+  "unknown_pct": 3.08,
+  "generated_ms": 1798600681760,
+  "generated_iso": "2026-12-30T03:18:01Z",
+  "map_id": "map_semfb1",
+  "semantic_map_file": "worlds/map_semfb1/semantic_map.json",
+  "vertices_file": "semantic_vertices.bin",
+  "note": "3D语义层（多视投影+z-buffer可见性+投票/对象）；与旧 semantics(2D对象计数) 分离；非导航/安全依据"
+ },
+ "legacy_semantics_kept": true,
+ "dense_layer_status": "ready",
+ "sparse_layer_status": "ready",
+ "reference_diff": {
+  "reference_objects": 46,
+  "avd_objects": 43,
+  "reference_object_points": 25467,
+  "avd_object_points": 25454,
+  "known_same": true,
+  "class_counts_same": true,
+  "note": "known/class counts identical; object count differs 46 vs 43 and object points 25467 vs 25454 only because reference used voxel 0.10000 while Android used max(0.06,0.015*diag)=0.10098 (boundary split); Android is canonical. Reference unknown no_view=546 vs AVD occluded_or_zbuffer=546 (Java tracks projected-but-occluded precisely)."
+ },
+ "log_key_lines": [],
+ "not_claimed": [
+  "warehouse7 only Isaac synthetic; GT-depth/GT-pose bundle; no 3D GT mIoU/mAP",
+  "AVD test only x86_64 API35; no arm64/Mi8SE/API29",
+  "no real home multi-view 3D validation of home24",
+  "not navigation/safety input"
+ ]
+}

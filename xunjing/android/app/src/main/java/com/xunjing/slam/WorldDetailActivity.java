@@ -47,6 +47,7 @@ public final class WorldDetailActivity extends Activity implements World2DView.O
     private LinearLayout infoPanel, recentList, demoRow;
     private Button goalBtn, noteBtn, editNoteBtn, btn3D, btnDense, btnDemoPeople, btnNav, btnLoop;
     private Button btnLoopPost;
+    private Button btnSemanticMap;
     private final Button[] layerBtns = new Button[7];
     private static final String[] LAYER_LABELS = {"轨迹", "稀疏点", "稠密点", "语义对象", "人员轨迹", "标注目标", "导航DEMO"};
     private boolean showTraj = true, showSparse = true, showDense = true, showObjects = true, showPeople = true, showAnn = true, showNav = true;
@@ -160,6 +161,13 @@ public final class WorldDetailActivity extends Activity implements World2DView.O
         btnLoopPost = MonoUi.small(this, "回环后处理（保存地图·离线实验）");
         btnLoopPost.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { runMapLoopPost(); } });
         MonoUi.addTop(this, c, btnLoopPost, 4);
+        // v25: semantic-map entry (sem-v25 SemanticMapActivity; experimental, domain/score published there).
+        btnSemanticMap = MonoUi.small(this, "语义地图（实验）");
+        btnSemanticMap.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
+            try { startActivity(new Intent(WorldDetailActivity.this, SemanticMapActivity.class).putExtra("world_id", worldId)); }
+            catch (Throwable t) { toast("无法打开语义地图页：" + t); }
+        } });
+        MonoUi.addTop(this, c, btnSemanticMap, 4);
 
         // DEMO bridge buttons
         demoRow = new LinearLayout(this); demoRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -334,7 +342,12 @@ public final class WorldDetailActivity extends Activity implements World2DView.O
         if ("stale".equals(denseStatus)) n.append("\n稠密层已过期：").append(WorldStore.denseStaleReason(world)).append("。请重新生成稠密；不会静默复用。");
         JSONObject nv = layer("nav"), lp = layer("loop");
         if (nv != null && nv.optBoolean("available", false)) n.append("\n导航层：").append(nv.optString("label", nv.optString("summary", "导航"))).append("（离线 DEMO，非当前地图）");
-        if (lp != null && lp.optBoolean("available", false)) n.append("\n回环层：").append(lp.optString("summary", "回环摘要")).append("（离线 DEMO，非当前地图）");
+        if (lp != null && lp.optBoolean("available", false)) {
+            n.append("\n回环层：").append(lp.optString("summary", "回环摘要"));
+            if (world.optBoolean("demo", false)) n.append("（离线 DEMO，非当前地图）");
+            else if (lp.optBoolean("applied", false)) n.append("（保存时自动回环已应用；非实时在线）");
+            else n.append("（已生成；未应用）");
+        }
         noteText.setText(n.toString());
     }
 
@@ -547,6 +560,11 @@ public final class WorldDetailActivity extends Activity implements World2DView.O
             if (!r.optString("target_id", "").isEmpty()) sb.append(" #").append(r.optString("target_id", ""));
             sb.append("\n").append(xyzText(h.x, h.y, h.z));
             sb.append("\n时间：").append(fmtMs(r.optLong("ts", 0)));
+            JSONObject pg = r.optJSONObject("plan_gate");
+            if (goal && pg != null) {
+                sb.append("\n").append(IkdPlanGate.describe(pg));
+                sb.append("\n（ikd 目标间隙门控；仅相对单位，不是路径规划/A*/ESDF/安全导航）");
+            }
             sb.append("\n只保存标注，不驱动设备、不绕过安全门控。");
         } else if ("sparse".equals(h.kind)) {
             sb.append("地图点 #").append(h.id).append(" · mono map.json（零拷贝引用）");
@@ -591,7 +609,7 @@ public final class WorldDetailActivity extends Activity implements World2DView.O
     // =====================================================================================
 
     private void setTargetFromSelection() {
-        World2DView.Hit h = selected;
+        final World2DView.Hit h = selected;
         if (h == null) { toast("请先点选地图上的对象、人或位置"); return; }
         String tk = "position", tid = "", label = "位置";
         if ("object".equals(h.kind) && h.ref != null) {
@@ -606,18 +624,71 @@ public final class WorldDetailActivity extends Activity implements World2DView.O
             label = from.isEmpty() ? tid : from;
             if (label.length() > 34) label = label.substring(0, 34) + "…";
         }
+        final String ftk = tk, ftid = tid, flabel = label;
+        final double gx = h.x, gy = h.y, gz = h.z;
+        goalBtn.setEnabled(false); goalBtn.setAlpha(0.45f);
+        AppLog.event("WORLD", "goal_gate_start world=" + worldId + " target=" + ftk + (ftid.isEmpty() ? "" : ":" + ftid));
+        new Thread(new Runnable() { @Override public void run() {
+            final JSONObject gate = IkdPlanGate.evaluateForWorld(getApplicationContext(), worldId, (float) gx, (float) gy, (float) gz);
+            runOnUiThread(new Runnable() { @Override public void run() {
+                onGoalGateResult(h, ftk, ftid, flabel, gx, gy, gz, gate);
+            } });
+        } }, "world-goal-gate").start();
+    }
+
+    /** v25.0: apply the ikd goal-gap gate result, then save the goal annotation + plan_gate evidence. */
+    private void onGoalGateResult(final World2DView.Hit h, final String tk, final String tid, final String label,
+                                  final double x, final double y, final double z, final JSONObject gate) {
+        goalBtn.setEnabled(selected != null); goalBtn.setAlpha(selected != null ? 1f : 0.45f);
+        final boolean blocked = IkdPlanGate.isBlocked(gate);
+        final String gateSummary = IkdPlanGate.describe(gate);
+        if (blocked) {
+            final String reason = gate.optString("reason", "goal_too_close_to_ikd_obstacle");
+            String msg = "目标离 ikd 稀疏障碍点太近，未保存。\n\n" + gateSummary
+                    + "\n\n请重新点选更开阔的位置再设目标。\n（这是 ikd 目标间隙门控：相对单位/非米制；不是路径规划、A*/ESDF 或安全导航。）";
+            AppLog.event("WORLD", "IKD_PLAN_GATE ok=false reason=" + reason + " world=" + worldId
+                    + " nearest_dist=" + gate.optDouble("nearest_dist", -1) + " radius=" + gate.optDouble("radius", 0)
+                    + " n_points=" + gate.optInt("n_points", 0) + " query_ms=" + gate.optDouble("query_ms", 0));
+            Log.i(TAG, "IKD_PLAN_GATE ok=false reason=" + reason + " world=" + worldId
+                    + " nearest_dist=" + gate.optDouble("nearest_dist", -1) + " radius=" + gate.optDouble("radius", 0)
+                    + " inside=" + gate.optInt("inside_count", 0) + " n_points=" + gate.optInt("n_points", 0)
+                    + " query_ms=" + gate.optDouble("query_ms", 0));
+            toast("目标太近 ikd 障碍点：未保存；请换更开阔的位置重试");
+            try {
+                new AlertDialog.Builder(WorldDetailActivity.this, android.R.style.Theme_Material_Dialog_Alert)
+                        .setTitle("目标间隙不足（ikd 门控）").setMessage(msg).setPositiveButton("知道了", null).show();
+            } catch (Throwable ignored) {}
+            return;
+        }
         try {
             JSONObject a = WorldStore.addGoal(this, worldId, tk, tid, label, "", h.x, h.y, h.z);
+            boolean attached = IkdPlanGate.attachPlanGate(this, worldId, a.optString("id", ""), gate);
             annotations = WorldStore.listAnnotations(this, worldId);
             world = WorldStore.loadWorld(this, worldId);
             renderHeader(); rebuildRecent(); updateActionButtons();
+            JSONObject fresh = a;
+            for (int i = 0; i < annotations.length(); i++) {
+                JSONObject cand = annotations.optJSONObject(i);
+                if (cand != null && a.optString("id", "").equals(cand.optString("id", ""))) { fresh = cand; break; }
+            }
             World2DView.Hit nh = new World2DView.Hit();
-            nh.kind = "annotation"; nh.id = a.optString("id", ""); nh.ref = a; nh.x = h.x; nh.y = h.y; nh.z = h.z;
+            nh.kind = "annotation"; nh.id = a.optString("id", ""); nh.ref = fresh; nh.x = h.x; nh.y = h.y; nh.z = h.z;
             showInfo(nh);
             mapView.setData(traj3, sparse3, objects, people, annotations);
-            toast("已设为目标（仅保存标注，不驱动设备）");
-            AppLog.event("WORLD", "goal_set world=" + worldId + " target=" + tk + ":" + tid + " ann=" + a.optString("id"));
-            Log.i(TAG, "WORLD_GOAL_SET world=" + worldId + " target=" + tk + ":" + tid + " ann=" + a.optString("id"));
+            boolean skipped = gate == null || gate.optBoolean("skipped", true);
+            toast(skipped ? "已设为目标（ikd门控未执行：" + (gate == null ? "no_result" : gate.optString("reason", "skipped")) + "）"
+                    : "已设为目标（ikd间隙通过；仅保存标注，不驱动设备）");
+            AppLog.event("WORLD", "goal_set world=" + worldId + " target=" + tk + ":" + tid + " ann=" + a.optString("id")
+                    + " plan_gate_ok=" + (gate != null && gate.optBoolean("ok", false)) + " skipped=" + skipped + " plan_gate_attached=" + attached);
+            Log.i(TAG, "WORLD_GOAL_SET world=" + worldId + " target=" + tk + ":" + tid + " ann=" + a.optString("id")
+                    + " plan_gate_ok=" + (gate != null && gate.optBoolean("ok", false)) + " skipped=" + skipped + " attached=" + attached);
+            Log.i(TAG, "IKD_PLAN_GATE ok=" + (gate != null && gate.optBoolean("ok", false)) + " skipped=" + skipped
+                    + " pass=" + (gate == null || gate.optBoolean("pass", true)) + " world=" + worldId + " ann=" + a.optString("id")
+                    + " nearest_dist=" + (gate == null ? -1 : gate.optDouble("nearest_dist", -1))
+                    + " radius=" + (gate == null ? 0 : gate.optDouble("radius", 0))
+                    + " inside=" + (gate == null ? 0 : gate.optInt("inside_count", 0))
+                    + " n_points=" + (gate == null ? 0 : gate.optInt("n_points", 0))
+                    + " query_ms=" + (gate == null ? 0 : gate.optDouble("query_ms", 0)));
         } catch (Throwable t) { Log.w(TAG, "setTarget: " + t); toast("设为目标失败：" + t.getMessage()); }
     }
 

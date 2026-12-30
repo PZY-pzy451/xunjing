@@ -1,0 +1,258 @@
+--------- beginning of main
+D/android.hardware.audio@7.1-impl.ranchu(  400): threadLoop: entering standby, frames: 1178304
+I/AppLog  ( 4425): SEMANTIC start map=map_semfb1 world=map_semfb1 model=warehouse7
+D/audioserver(  450): logFgsApiBegin: FGS Logger Transaction failed, -129
+W/AS.PlaybackActivityMon(  594): No piid assigned for invalid/internal port id 15
+D/EGL_emulation( 4425): app_time_stats: avg=3162.73ms min=3162.73ms max=3162.73ms count=1
+I/SemanticMapEngine( 4425): MODEL_READY warehouse7 /data/user/0/com.xunjing.slam/files/semantic_models/warehouse_unet_small.onnx bytes=4832612
+D/nativeloader( 4425): Load /data/app/~~coMtX8S3wwArfIe0kDGEKQ==/com.xunjing.slam-VGtgEWfXbNe6WU7yuoxdaQ==/base.apk!/lib/x86_64/libmono_slam.so using ns clns-7 from class loader (caller=/data/app/~~coMtX8S3wwArfIe0kDGEKQ==/com.xunjing.slam-VGtgEWfXbNe6WU7yuoxdaQ==/base.apk): ok
+D/audioserver(  450): logFgsApiEnd: FGS Logger Transaction failed, -129
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.905 total=168.3 fwd=138.5 cached=0
+I/om.xunjing.slam( 4425): Compiler allocated 12MB to compile com.xunjing.slam.SemanticMapEngine$Result com.xunjing.slam.SemanticMapEngine.generate(android.content.Context, java.lang.String, java.lang.String, java.lang.String, com.xunjing.slam.SemanticMapEngine$Progress)
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.905 total=103.6 fwd=100.4 cached=1
+I/om.xunjing.slam( 4425): JIT allocated 63KB for compiled code of com.xunjing.slam.SemanticMapEngine$Result com.xunjing.slam.SemanticMapEngine.generate(android.content.Context, java.lang.String, java.lang.String, java.lang.String, com.xunjing.slam.SemanticMapEngine$Progress)
+I/om.xunjing.slam( 4425): Compiler allocated 14MB to compile com.xunjing.slam.SemanticMapEngine$Result com.xunjing.slam.SemanticMapEngine.generate(android.content.Context, java.lang.String, java.lang.String, java.lang.String, com.xunjing.slam.SemanticMapEngine$Progress)
+--------- beginning of kernel
+I/logd    (    0): logdr: UID=2000 GID=2000 PID=4609 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.905 total=129.0 fwd=126.1 cached=1
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.905 total=97.8 fwd=94.2 cached=1
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.906 total=99.4 fwd=96.5 cached=1
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.906 total=96.6 fwd=93.7 cached=1
+D/EGL_emulation( 4425): app_time_stats: avg=70.80ms min=6.26ms max=226.25ms count=14
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.907 total=90.4 fwd=87.2 cached=1
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.907 total=94.4 fwd=91.4 cached=1
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.907 total=101.8 fwd=98.7 cached=1
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.907 total=92.2 fwd=89.3 cached=1
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.908 total=94.7 fwd=91.9 cached=1
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.907 total=94.6 fwd=91.8 cached=1
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.908 total=93.3 fwd=90.5 cached=1
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.908 total=95.0 fwd=92.1 cached=1
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.907 total=87.0 fwd=84.1 cached=1
+D/EGL_emulation( 4425): app_time_stats: avg=54.52ms min=5.26ms max=109.13ms count=18
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.908 total=103.4 fwd=100.7 cached=1
+D/AndroidRuntime( 4613): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 4613): Using default boot image
+I/AndroidRuntime( 4613): Leaving lock profiling enabled
+I/app_process( 4613): Core platform API reporting enabled, enforcing=false
+I/app_process( 4613): Using CollectorTypeCMC GC.
+D/nativeloader( 4613): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+D/nativeloader( 4613): Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+D/app_process( 4613): u_setTimeZoneFilesDirectory("/apex/com.android.tzdata/etc/tz/versioned/8/icu") succeeded. 
+D/app_process( 4613): I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt75l.dat
+D/nativeloader( 4613): Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+D/nativeloader( 4613): Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+W/app_process( 4613): Unexpected CPU variant for x86: x86_64.
+W/app_process( 4613): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+W/app_process( 4613): ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]} | PCL[])
+W/app_process( 4613): ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*2496447986]#PCL[/system/framework/android.test.base.jar*724373495]} | PCL[/system/framework/android.test.runner.jar*2496447986])
+I/om.xunjing.slam( 4425): Background concurrent mark compact GC freed 160KB AllocSpace bytes, 72(26MB) LOS objects, 49% free, 24MB/48MB, paused 1.018ms,1.985ms total 119.452ms
+D/nativeloader( 4613): Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+D/AndroidRuntime( 4613): Calling main entry com.android.commands.uiautomator.Launcher
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.906 total=118.3 fwd=115.3 cached=1
+D/UiAutomationConnection( 4613): Created on user UserHandle{0}
+I/UiAutomation( 4613): Initialized for user 0 on display 0
+W/UiAutomation( 4613): Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+--------- beginning of system
+D/AccessibilityManagerService(  594): changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+I/UiAutomationManager(  594): Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation, flags=0x0) when called by user 0
+W/MagnificationConnectionManager(  594): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+I/AiAiEcho( 1409): Settings changed for uri: content://settings/secure/accessibility_enabled
+I/AiAiEcho( 1409): Predicting[0]:  [CONTEXT sampling_count=5 ]
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+I/AiAiEcho( 1409): EchoTargets: 
+I/AiAiEcho( 1409): Filtered by AiAi flag check: 
+I/AiAiEcho( 1409): [CONTEXT ratelimit_period="10 SECONDS" ]
+V/UiAutomation( 4613): Init UiAutomation@d98f05[id=14, displayId=0, flags=0]
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+I/AiAiEcho( 1409): Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+I/AiAiEcho( 1409): #remoteViewsTwiddler: feature disabled.
+I/AiAiEcho( 1409): Predicting[0]:  [CONTEXT sampling_count=5 ]
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+I/AiAiEcho( 1409): EchoTargets: 
+I/AiAiEcho( 1409): Filtered by AiAi flag check: 
+I/AiAiEcho( 1409): [CONTEXT ratelimit_period="10 SECONDS" ]
+W/MagnificationConnectionManager(  594): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+I/AiAiEcho( 1409): Settings changed for uri: content://settings/secure/accessibility_enabled
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+I/AiAiEcho( 1409): Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+D/BatterySaverPolicy(  594): accessibility changed to true, updating policy.
+I/AiAiEcho( 1409): #remoteViewsTwiddler: feature disabled.
+I/AiAiEcho( 1409): Predicting[0]:  [CONTEXT sampling_count=5 ]
+I/AiAiEcho( 1409): EchoTargets: 
+I/AiAiEcho( 1409): Filtered by AiAi flag check: 
+I/AiAiEcho( 1409): [CONTEXT ratelimit_period="10 SECONDS" ]
+I/AiAiEcho( 1409): Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+I/AiAiEcho( 1409): #remoteViewsTwiddler: feature disabled.
+I/AiAiEcho( 1409): #postPredictionTargets: Sending updates to UISurface media_data_manager with targets# 0 (types=[])
+I/AiAiEcho( 1409): Predicting[0]:  [CONTEXT sampling_count=5 ]
+I/AiAiEcho( 1409): EchoTargets: 
+I/AiAiEcho( 1409): Filtered by AiAi flag check: 
+I/AiAiEcho( 1409): [CONTEXT ratelimit_period="10 SECONDS" ]
+I/AiAiEcho( 1409): Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+I/AiAiEcho( 1409): #remoteViewsTwiddler: feature disabled.
+I/AiAiEcho( 1409): Predicting[0]:  [CONTEXT sampling_count=5 ]
+I/AiAiEcho( 1409): EchoTargets: 
+I/AiAiEcho( 1409): Filtered by AiAi flag check: 
+I/AiAiEcho( 1409): [CONTEXT ratelimit_period="10 SECONDS" ]
+I/AiAiEcho( 1409): Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+I/AiAiEcho( 1409): #remoteViewsTwiddler: feature disabled.
+I/AiAiEcho( 1409): Predicting[0]:  [CONTEXT sampling_count=5 ]
+I/AiAiEcho( 1409): EchoTargets: 
+I/AiAiEcho( 1409): Filtered by AiAi flag check: 
+I/AiAiEcho( 1409): [CONTEXT ratelimit_period="10 SECONDS" ]
+D/SsMediaDataProvider(  836): Forwarding Smartspace updates []
+I/AiAiEcho( 1409): Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+I/AiAiEcho( 1409): #remoteViewsTwiddler: feature disabled.
+I/AiAiEcho( 1409): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+I/AiAiEcho( 1409): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+I/AiAiEcho( 1409): #postPredictionTargets: Sending updates to UISurface media_data_manager with targets# 0 (types=[])
+W/PageIndicator(  836): Total number of pages invalid: 0. Assuming 1 page.
+D/SsMediaDataProvider(  836): Forwarding Smartspace updates []
+D/SsBaseTemplateCard( 1062): No text view can be set up
+I/AiAiEcho( 1409): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+D/SsBaseTemplateCard( 1062): Passed-in item info is null
+D/SsBaseTemplateCard( 1062): Passed-in item info is null
+W/PageIndicator(  836): Total number of pages invalid: 0. Assuming 1 page.
+D/SsBaseTemplateCard( 1062): Passed-in item info is null
+I/SsBaseTemplateCard( 1062): Secondary card pane is null
+I/AiAiEcho( 1409): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+D/SsBaseTemplateCard( 1062): No text view can be set up
+D/SsBaseTemplateCard( 1062): Passed-in item info is null
+D/SsBaseTemplateCard( 1062): Passed-in item info is null
+D/SsBaseTemplateCard( 1062): Passed-in item info is null
+I/SsBaseTemplateCard( 1062): Secondary card pane is null
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.907 total=116.4 fwd=109.4 cached=1
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.906 total=109.9 fwd=106.9 cached=1
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.907 total=98.3 fwd=95.4 cached=1
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.907 total=95.9 fwd=92.9 cached=1
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.906 total=96.7 fwd=93.9 cached=1
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.907 total=95.1 fwd=92.2 cached=1
+D/android.hardware.audio@7.1-impl.ranchu(  400): threadLoop: entering standby, frames: 1326272
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.906 total=99.4 fwd=96.6 cached=1
+D/EGL_emulation( 4425): app_time_stats: avg=58.72ms min=8.82ms max=114.46ms count=18
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.906 total=110.7 fwd=107.7 cached=1
+I/AiAiEcho( 1409): Predicting[0]:  [CONTEXT sampling_count=5 ]
+I/AiAiEcho( 1409): EchoTargets: 
+I/AiAiEcho( 1409): Filtered by AiAi flag check: 
+I/AiAiEcho( 1409): [CONTEXT ratelimit_period="10 SECONDS" ]
+I/AiAiEcho( 1409): Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+I/AiAiEcho( 1409): #remoteViewsTwiddler: feature disabled.
+I/AiAiEcho( 1409): Predicting[0]:  [CONTEXT sampling_count=5 ]
+I/AiAiEcho( 1409): EchoTargets: 
+I/AiAiEcho( 1409): Filtered by AiAi flag check: 
+I/AiAiEcho( 1409): [CONTEXT ratelimit_period="10 SECONDS" ]
+I/AiAiEcho( 1409): Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+I/AiAiEcho( 1409): #remoteViewsTwiddler: feature disabled.
+I/AiAiEcho( 1409): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+I/AiAiEcho( 1409): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+D/SsBaseTemplateCard( 1062): No text view can be set up
+D/SsBaseTemplateCard( 1062): Passed-in item info is null
+D/SsBaseTemplateCard( 1062): Passed-in item info is null
+D/SsBaseTemplateCard( 1062): Passed-in item info is null
+I/SsBaseTemplateCard( 1062): Secondary card pane is null
+W/PageIndicator(  836): Total number of pages invalid: 0. Assuming 1 page.
+D/EGL_emulation(  836): app_time_stats: avg=59986.54ms min=59986.54ms max=59986.54ms count=1
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.906 total=108.2 fwd=105.3 cached=1
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.907 total=98.3 fwd=95.4 cached=1
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.907 total=92.9 fwd=89.8 cached=1
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.907 total=95.0 fwd=92.1 cached=1
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.907 total=92.0 fwd=88.6 cached=1
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.907 total=94.6 fwd=91.8 cached=1
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.906 total=90.2 fwd=87.4 cached=1
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.907 total=95.3 fwd=92.1 cached=1
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.905 total=94.7 fwd=91.8 cached=1
+D/EGL_emulation( 4425): app_time_stats: avg=51.49ms min=5.83ms max=105.54ms count=20
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.905 total=88.2 fwd=85.4 cached=1
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.906 total=91.1 fwd=88.3 cached=1
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.906 total=96.0 fwd=93.2 cached=1
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.906 total=92.6 fwd=89.6 cached=1
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.906 total=91.0 fwd=87.7 cached=1
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+I/SemanticSeg( 4425): SEG_OK classes=7 src=640x480 mean_conf=0.906 total=91.9 fwd=88.9 cached=1
+I/SemanticMapEngine( 4425): SEMANTIC_MAP_OK world=map_semfb1 map=map_semfb1 model=warehouse7 candidates=44631 known=43258 unknown=1373 objects=43 views=40 ms=4985
+I/AppLog  ( 4425): SEMANTIC done world=map_semfb1 map=map_semfb1 model=warehouse7 candidates=44631 known=43258 objects=43 ms=4985
+I/AppLog  ( 4425): SEMANTIC ui done world=map_semfb1 known=43258 unknown=1373 objects=43
+D/EGL_emulation( 4425): app_time_stats: avg=106.22ms min=12.88ms max=725.23ms count=13
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+W/MediaProvider( 1394): isAppCloneUserPair for user 0: false
+I/AccessibilityNodeInfoDumper( 4613): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1f777; boundsInParent: Rect(0, 0 - 914, 39); boundsInScreen: Rect(83, 2838 - 997, 2340); boundsInWindow: Rect(83, 2838 - 997, 2340); packageName: com.xunjing.slam; className: android.widget.TextView; text: 点选语义对象或语义点查看信息；点对象列表可高亮 bbox。; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+I/AccessibilityNodeInfoDumper( 4613): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1fb38; boundsInParent: Rect(0, 0 - 914, 84); boundsInScreen: Rect(83, 2888 - 997, 2340); boundsInWindow: Rect(83, 2888 - 997, 2340); packageName: com.xunjing.slam; className: android.widget.TextView; text: 模型域/指标/参数/unknown 均写入 semantic_map.json；3D 点 44631 个（bin）。对象非人工标注；无 3D GT。; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+I/AccessibilityNodeInfoDumper( 4613): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1fef9; boundsInParent: Rect(0, 0 - 992, 453); boundsInScreen: Rect(44, 3027 - 1036, 2340); boundsInWindow: Rect(44, 3027 - 1036, 2340); packageName: com.xunjing.slam; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+I/AccessibilityNodeInfoDumper( 4613): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@20a3c; boundsInParent: Rect(0, 0 - 992, 3527); boundsInScreen: Rect(44, 3502 - 1036, 2340); boundsInWindow: Rect(44, 3502 - 1036, 2340); packageName: com.xunjing.slam; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+I/AccessibilityNodeInfoDumper( 4613): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@2157f; boundsInParent: Rect(0, 0 - 992, 336); boundsInScreen: Rect(44, 7057 - 1036, 2340); boundsInWindow: Rect(44, 7057 - 1036, 2340); packageName: com.xunjing.slam; className: android.widget.TextView; text: 读法 / 边界：
+I/AccessibilityNodeInfoDumper( 4613): • 本页是 3D 语义层（semantic_map.json + semantic_vertices.bin），不是 2D 分割截图；旧 semantics(2D对象) 保留且不混用。
+I/AccessibilityNodeInfoDumper( 4613): • 2D 模型只在关键帧推理；3D 点依赖投影+z-buffer+多视票；遮挡/无视角/票不足→unknown；background/unknown 不是空，不可当可通行。
+I/AccessibilityNodeInfoDumper( 4613): • home24 是实验/中低（2D mIoU 0.1623，仅 COCO 家庭图）；warehouse7 仅 Isaac 合成域；3D 语义层没有 GT 精度评估。
+I/AccessibilityNodeInfoDumper( 4613): • 不是导航/安全/障碍判定依据；不是实时语义 SLAM；不是完整实例标注。; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+W/AccessibilityNodeInfoDumper( 4613): Fetch time: 13ms
+W/MagnificationConnectionManager(  594): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+D/AccessibilityManagerService(  594): restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+I/AiAiEcho( 1409): Settings changed for uri: content://settings/secure/accessibility_enabled
+I/AiAiEcho( 1409): Predicting[0]:  [CONTEXT sampling_count=5 ]
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+I/AiAiEcho( 1409): EchoTargets: 
+I/AiAiEcho( 1409): Filtered by AiAi flag check: 
+I/AiAiEcho( 1409): [CONTEXT ratelimit_period="10 SECONDS" ]
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+I/AiAiEcho( 1409): Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+I/AiAiEcho( 1409): #remoteViewsTwiddler: feature disabled.
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+I/AiAiEcho( 1409): Predicting[0]:  [CONTEXT sampling_count=5 ]
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+I/AiAiEcho( 1409): EchoTargets: 
+I/AiAiEcho( 1409): Filtered by AiAi flag check: 
+I/AiAiEcho( 1409): [CONTEXT ratelimit_period="10 SECONDS" ]
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+D/AndroidRuntime( 4613): Shutting down VM
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+I/AiAiEcho( 1409): Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+I/AiAiEcho( 1409): #remoteViewsTwiddler: feature disabled.
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+D/BatterySaverPolicy(  594): accessibility changed to false, updating policy.
+I/AiAiEcho( 1409): Predicting[0]:  [CONTEXT sampling_count=5 ]
+I/AiAiEcho( 1409): EchoTargets: 
+I/AiAiEcho( 1409): Filtered by AiAi flag check: 
+I/AiAiEcho( 1409): [CONTEXT ratelimit_period="10 SECONDS" ]
+I/AiAiEcho( 1409): Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+I/AiAiEcho( 1409): #remoteViewsTwiddler: feature disabled.
+I/AiAiEcho( 1409): #postPredictionTargets: Sending updates to UISurface media_data_manager with targets# 0 (types=[])
+I/AiAiEcho( 1409): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+I/AiAiEcho( 1409): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+D/SsBaseTemplateCard( 1062): No text view can be set up
+W/PageIndicator(  836): Total number of pages invalid: 0. Assuming 1 page.
+D/SsBaseTemplateCard( 1062): Passed-in item info is null
+D/SsBaseTemplateCard( 1062): Passed-in item info is null
+D/SsBaseTemplateCard( 1062): Passed-in item info is null
+I/SsBaseTemplateCard( 1062): Secondary card pane is null
+D/SsMediaDataProvider(  836): Forwarding Smartspace updates []
+I/NetworkScheduler.Stats( 1103): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 2040 [CONTEXT service_id=218 ]
+I/NetworkScheduler.Stats( 1103): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 19 uptime_millis: 20 exec_start_elapsed_seconds: 2040 [CONTEXT service_id=218 ]
+W/BpBinder( 4632): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+W/ProcessState( 4632): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+I/hwservicemanager(  179): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+I/Gralloc4( 4632): mapper 4.x is not supported
+I/servicemanager(    0): Caller(pid=4632,uid=2000,sid=u:r:shell:s0) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+W/IPCThreadState(  594): Sending oneway calls to frozen process.

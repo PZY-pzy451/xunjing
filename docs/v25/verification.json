@@ -1,0 +1,65 @@
+{
+  "schema": "xunjing.verification.v25",
+  "version": "25.0.0",
+  "version_code": 35,
+  "date": "2026-12-30",
+  "status": "PASS_WITH_CAVEATS",
+  "pass_count": 16,
+  "fail_count": 0,
+  "passes": [
+    "Build v25.0.0/code35: arm64 204,870,397B sha 9c14cbdf…0478 (only arm64-v8a); x86 bench 239,258,943B sha 7b281e9d…fc01 (only x86_64); home_deeplab 44.13MB bundled; old v24 artifacts untouched",
+    "Semantic engine home_deeplab (25 classes) + warehouse7 native JNI compiled into libmono_slam; assets home_indoor_seg copied (onnx/labels/meta/samples); nativeSegmentHome/nativeSegmentWarehouse work on AVD",
+    "Semantic 3D lift implemented: dense_points.ply→mesh→sparse fallback; 40KF 2D seg; K/D projection; 3D z-buffer visibility; multi-view probability voting; unknown reasons; 26-neighbour class voxel clustering into thing objects; writes semantic_map.json + semantic_vertices.bin + WorldStore semantic_map layer",
+    "API35 AVD warehouse7 + map_semfb1 (40 Isaac RGB/GT-depth TSDF 44,631 pts): SEMANTIC_MAP_OK candidates=44631 known=43258 (96.92%) unknown=1373 (3.08%) objects=43 views=40 ms=4985; 7-class counts match host; unknown reasons 546 occlusion/190 votes/637 consistency; 40/40 SEG_OK mean 99.9ms",
+    "API35 AVD home24 + map_fb1 (out-of-domain EuRoC, chain-only): 40/40 SEG_OK classes=25 (~120-155ms cached, first 302ms); candidates23140 known20348 (87.93%) unknown2792 objects10 ms6648; severe domain mismatch (bed74.47%) explicitly NOT home accuracy",
+    "Home24 host 2D 5/5 held-out COCO home samples ~78-96ms; mIoU_target24 0.1623 (experimental/low-mid) documented; warehouse7 0.9372 synthetic-only documented; 3D semantic has no GT mIoU/mAP",
+    "SemanticMapActivity: model/domain/mIoU warning, map/model switch, progress, coverage/unknown reasons, legend, 3D semantic points/object boxes/original geometry modes, object list/selection info, regenerate/delete; Core 5 entries; screenshots captured",
+    "AutoLoop: save-time automatic loop closure+apply implemented in Stream save flow before auto dense; pref auto_loop_v25 default ON + toggle; backups/validate/rollback/idempotent/no-loop-unchanged; writes loop_out applied_map.json + worlds/<id>/loop.json applied=true; WorldStore loop layer exposes applied/cost/rows; WorldDetail shows applied",
+    "API35 AVD Stream replay save+dense: AUTOLOOP applied=true loops=4 cost=0.374429→0.039579 runtime971.0ms total1256ms corrected_rows=235 traj235 mapKF25 denseKF38; then ONDEVICE done keyframes38/38 V16980 T29115 27731ms (dense read corrected poses)",
+    "AutoLoop host tests 27/27 PASS on real40 fixture: apply, pose-only/non-pose fields preserved, backups byte-exact, idempotent, rollback, no-loop unchanged",
+    "ikd relocalization candidate decisions: mono_vo_engine Android+research synced, enable_ikd_reloc_candidates=true; host A/B EuRoC600 skip150x10: off 30 attempts/17 successes, on 30/17; ikd used30 prior_kfs_sum250 near_landmarks3600, 36.40ms total (~1.21ms/attempt); 6 trajectory rows differ; no crash/regression (success NOT improved)",
+    "ikd goal gate JNI + IkdPlanGate + WorldDetail: query built from world sparse map_points; radius=2% extent diag (relative); blocked => not saved + dialog/log; pass => goal + plan_gate persisted + info card; skip on empty points",
+    "API35 AVD goal gate on world map_20261229_110517 (3215 pts, radius4.5761): sparse-point goal nearest0 inside120 3.50ms -> IKD_PLAN_GATE ok=false reason=goal_too_close_to_ikd_obstacle, not saved; open goal (125.55,127.62) nearest46.8696 inside0 5.19ms -> pass, annotation plan_gate persisted, info card shown",
+    "Goal gate host (real map_points): 110651 1565pts r1.369 near0/inside163 false far33.416 true; 110517 3215pts r4.576 near0/inside988 false far141.138 true; query 0.12-0.29ms host",
+    "WorldStore v25: semantic_map layer load/refresh/delete + loop applied fields; legacy semantics preserved; Core/Manifest SemanticMapActivity wired; old pages still hidden",
+    "No FATAL/OOM in v25 text logcat evidence; screenshots/logs/dumps archived in artifacts and docs/v25"
+  ],
+  "api35_avd": {
+    "bench_sha256": "7b281e9d7196ac0d7bdfcf21d9df1f33e8055fcc9ca64295d8b02e0fab30fc01",
+    "version": "25.0.0-x86_64-bench/code35",
+    "semantic_warehouse7": "map_semfb1 40KF: candidates44631 known43258 unknown1373 objects43 ms4985",
+    "semantic_home24": "map_fb1 40KF out-of-domain: candidates23140 known20348 unknown2792 objects10 ms6648 (chain only)",
+    "autoloop": "new map map_20261230_032013: 4 loops cost0.374429->0.039579 runtime971ms total1256ms rows235; dense 38/38 V16980 T29115 27731ms",
+    "ikd_goal_gate": "map_20261229_110517: near blocked (nearest0 inside120), far pass (nearest46.8696 radius4.5761 inside0)"
+  },
+  "builds": {
+    "arm64_apk_bytes": 204870397,
+    "arm64_apk_sha256": "9c14cbdf8fd78d441542d1983f275e8b464274be1d190882428fffc1f9310478",
+    "x86_bench_bytes": 239258943,
+    "x86_bench_sha256": "7b281e9d7196ac0d7bdfcf21d9df1f33e8055fcc9ca64295d8b02e0fab30fc01",
+    "home_model_bytes": 44133115,
+    "home_model_sha256": "88decb7f314be93b9a8319f4c123d3dc752de9055420fc59a45688cd00a39792"
+  },
+  "not_tested": [
+    "arm64 / physical MI 8 SE runtime (APK cross-compiled only)",
+    "API29 v25",
+    "real home multi-view 3D semantic map / 3D semantic GT (mIoU/mAP)",
+    "warehouse7 real-domain; home24 real 3D quality",
+    "DA V2 on device / v24.1 leftovers",
+    "real-time/engine-internal online loop closure (v25 is save-time auto apply only)",
+    "real warehouse loop trajectories; auto-loop long runs",
+    "ikd reloc success-rate improvement (A/B equal 17/30) / warehouse data",
+    "full path planning / ESDF / safety validation with ikd goal gate",
+    "PSS/thermal/long-run; QQ/WeChat; legacy source removal"
+  ],
+  "known_limitations": [
+    "Home24 DeepLab mIoU_target24 0.1623 is experimental/low-mid, 2D COCO-home subset only; warehouse7 0.9372 synthetic-only; 3D semantic layer has NO GT mIoU/mAP",
+    "AVD home24 on EuRoC is severe out-of-domain (bed74.47%) — chain evidence only, never home accuracy",
+    "unknown/background is NOT empty/passable; semantic objects are same-class voxel clusters not human annotations; not navigation/safety evidence",
+    "AutoLoop is SAVE-TIME automatic loop closure + apply, NOT real-time online/in-engine; does not feed live VIO/pose graph; one AVD 4-loop run",
+    "ikd relocalization only changes candidate ordering; host A/B success equal (17/30 both), trajectory 6 rows differ, extra ~1.2ms/attempt; no success gain proven",
+    "ikd goal gate is a sparse-point gap check only (relative units; 2% extent radius), not A*/ESDF/path planning or safety; pass != traversable",
+    "APK grew to 204.9MB arm64 / 239.3MB x86 due to 44MB home model; home real 3D unverified; old v24 limits (tbc, arm64 untested, DA device, etc.) remain",
+    "Legacy pages/source remain; entry points consolidated only"
+  ]
+}

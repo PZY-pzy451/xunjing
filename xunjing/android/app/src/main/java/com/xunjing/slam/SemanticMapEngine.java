@@ -1,0 +1,750 @@
+package com.xunjing.slam;
+
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.util.Log;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.BufferedOutputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.DataOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.RandomAccessFile;
+import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.TimeZone;
+
+/**
+ * v25 true 3D semantic map engine (pure Java on-device; 2D segmentation is native via SemanticSeg).
+ *
+ * Pipeline:
+ *   1) Read saved map (mono_maps/&lt;mapid&gt;/map.json + dense_keyframes.json + keyframes/) and
+ *      candidate 3D geometry: dense_points.ply (preferred) → dense_mesh.ply vertices → sparse map_points.
+ *   2) Run a frozen 2D model on keyframes (<=40 views): home24 DeepLab 25c (EXPERIMENTAL, mid-low
+ *      host mIoU_target24 0.1623) or warehouse7 UNet (Isaac synthetic domain only).
+ *   3) For each candidate 3D point per view: project with K/D & Rwc/twc, z>0/in-image, per-view
+ *      z-buffer (320x240 + 3x3 tolerance) visibility test; sample class/prob at the projected pixel;
+ *      collect per-class probability-weighted votes, support views, background/occluded stats.
+ *   4) Accept a point only when support>=minVotes and top-vote share>=minShare; otherwise unknown.
+ *   5) Same-class 3D voxel connectivity (26-neighbour) → semantic objects (thing classes only;
+ *      floor/wall/ceiling are stuff for warehouse7).
+ *   6) Write worlds/&lt;world_id&gt;/semantic_map.json + compact semantic_vertices.bin; update the
+ *      WorldStore `semantic_map` layer. Legacy 2D `semantics` is kept untouched.
+ *
+ * Honest boundaries: 3D semantic accuracy has NO GT evaluation here; home24 is experimental/mid-low;
+ * warehouse7 is synthetic-only; background/unknown are NOT free space; this layer is not a navigation/
+ * safety input. The host reference lift (docs/v25/semantic/scripts/reference_lift.py) mirrors this
+ * algorithm on the Isaac test bundle for expected numbers; it is NOT the Android output.
+ */
+public final class SemanticMapEngine {
+    private static final String TAG = "SemanticMapEngine";
+    public static final String SCHEMA = "xunjing.world.semantic_map.v1";
+    public static final String VERSION = "25.0.0";
+    public static final String MODEL_HOME = "home24";
+    public static final String MODEL_WAREHOUSE = "warehouse7";
+    public static final int GRID_W = 320, GRID_H = 240, GRID_N = 320 * 240;
+    public static final double DEFAULT_MIN_CONF = 0.35;
+    public static final int DEFAULT_MIN_VOTES = 2;
+    public static final double DEFAULT_MIN_SHARE = 0.55;
+    public static final int DEFAULT_MIN_OBJECT_POINTS = 8;
+    public static final int DEFAULT_MAX_KEYFRAMES = 40;
+
+    public interface Progress { void onProgress(String stage, int done, int total); }
+
+    public static final class Result {
+        public boolean ok = false;
+        public String error = "";
+        public String worldId = "", mapId = "", modelKey = "";
+        public int candidates = 0, known = 0, unknown = 0, objects = 0, views = 0;
+        public long durationMs = 0;
+        public String jsonPath = "", binPath = "";
+        public JSONObject semanticMap;
+    }
+
+    private SemanticMapEngine() {}
+
+    // =====================================================================================
+    // Model metadata / assets
+    // =====================================================================================
+    public static final class ModelSpec {
+        public String key, id, name, domain, quality, source, assetModel, assetLabels, assetMeta;
+        public long bytes;
+        public String sha256;
+        public int classes;       // model output channels (25 or 7)
+        public int targetClasses; // 24 home objects, 7 warehouse classes
+        public int backgroundClass = -1;
+        public double miouTarget24 = Double.NaN, miouAll25 = Double.NaN, miouTarget = Double.NaN, pixelAcc = Double.NaN;
+        public JSONArray labels = new JSONArray();
+    }
+
+    public static String normalizeModelKey(String k) {
+        if (k == null) return MODEL_HOME;
+        String s = k.toLowerCase(Locale.US);
+        if (s.contains("warehouse") || s.contains("unet7") || s.contains("warehouse7") || s.contains("7")) return MODEL_WAREHOUSE;
+        return MODEL_HOME;
+    }
+
+    public static ModelSpec modelSpec(Context ctx, String modelKey) {
+        String key = normalizeModelKey(modelKey);
+        ModelSpec m = new ModelSpec();
+        m.key = key;
+        try {
+            if (MODEL_WAREHOUSE.equals(key)) {
+                m.id = "warehouse7_unet_small";
+                m.name = "UNet small · warehouse7 (Isaac Isaac Sim 合成域)";
+                m.domain = "Isaac Sim warehouse_smoke_01 合成域（仅合成 7 类：floor/wall/ceiling/shelf/pallet/carton/other）";
+                m.quality = "synthetic_domain_only";
+                m.source = "xunjing/slam-research/warehouse_semantic（task-39）；assets/warehouse_semantic/warehouse_unet_small.onnx";
+                m.assetModel = SemanticSeg.WAREHOUSE_MODEL_ASSET;
+                m.assetLabels = SemanticSeg.WAREHOUSE_LABELS_ASSET;
+                m.bytes = SemanticSeg.WAREHOUSE_MODEL_BYTES;
+                m.sha256 = SemanticSeg.WAREHOUSE_MODEL_SHA256;
+                m.classes = 7; m.targetClasses = 7; m.backgroundClass = -1;
+                m.miouTarget = 0.9372; m.pixelAcc = 0.9786;
+            } else {
+                m.id = "home24_deeplab_mobilenet_v3";
+                m.name = "DeepLabV3-MobileNetV3-Large · home24 + background";
+                m.domain = "真实 COCO val2017 家庭室内 24 类子集（699 图启发式筛选；不是新采集/不是仓库）";
+                m.quality = "experimental_mid_low";
+                m.source = "xunjing/slam-research/home_indoor_seg（task-50）；assets/home_indoor_seg/home_deeplab_mobilenet.onnx";
+                m.assetModel = SemanticSeg.HOME_MODEL_ASSET;
+                m.assetLabels = SemanticSeg.HOME_MODEL_LABELS_ASSET;
+                m.assetMeta = SemanticSeg.HOME_MODEL_META_ASSET;
+                m.bytes = SemanticSeg.HOME_MODEL_BYTES;
+                m.sha256 = SemanticSeg.HOME_MODEL_SHA256;
+                m.classes = 25; m.targetClasses = 24; m.backgroundClass = 24;
+                m.miouTarget24 = 0.1623; m.miouAll25 = 0.1835; m.pixelAcc = 0.6871;
+            }
+        } catch (Throwable t) { Log.w(TAG, "modelSpec: " + t); }
+        try {
+            JSONObject labelsRoot = new JSONObject(readAsset(ctx, m.assetLabels));
+            JSONArray arr = labelsRoot.optJSONArray("classes");
+            JSONArray out = new JSONArray();
+            for (int i = 0; arr != null && i < arr.length(); i++) {
+                JSONObject c = arr.optJSONObject(i);
+                if (c == null) continue;
+                int id = c.optInt("id", i);
+                JSONObject o = new JSONObject();
+                o.put("id", id); o.put("en", c.optString("en", "class" + id)); o.put("zh", c.optString("zh", c.optString("en", "class" + id)));
+                o.put("color", c.optString("color", "#8899AA"));
+                boolean stuff = MODEL_WAREHOUSE.equals(m.key) && id <= 2;
+                o.put("kind", stuff ? "stuff" : (id == m.backgroundClass ? "background" : "thing"));
+                if (MODEL_WAREHOUSE.equals(m.key)) o.put("is_stuff", stuff);
+                out.put(o);
+            }
+            m.labels = out;
+        } catch (Throwable t) { Log.w(TAG, "labels: " + t); }
+        return m;
+    }
+
+    private static String readAsset(Context ctx, String path) throws IOException {
+        try (InputStream in = ctx.getAssets().open(path)) {
+            ByteArrayOutputStream b = new ByteArrayOutputStream();
+            byte[] buf = new byte[65536]; int n;
+            while ((n = in.read(buf)) > 0) b.write(buf, 0, n);
+            return new String(b.toByteArray(), StandardCharsets.UTF_8);
+        }
+    }
+
+    /** Copy frozen model from assets to internal files once (size-checked; no network). */
+    public static File ensureModelFile(Context ctx, ModelSpec m) throws IOException {
+        File dir = new File(ctx.getFilesDir(), "semantic_models");
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot create " + dir);
+        String base = m.assetModel.substring(m.assetModel.lastIndexOf('/') + 1);
+        File dst = new File(dir, base);
+        if (dst.isFile() && dst.length() == m.bytes) return dst;
+        File tmp = new File(dir, base + ".tmp");
+        try (InputStream in = ctx.getAssets().open(m.assetModel); FileOutputStream out = new FileOutputStream(tmp)) {
+            byte[] buf = new byte[1 << 20]; int n; long total = 0;
+            while ((n = in.read(buf)) > 0) { out.write(buf, 0, n); total += n; }
+            out.flush();
+            if (total != m.bytes) throw new IOException("model size " + total + " != " + m.bytes);
+        }
+        if (dst.exists()) dst.delete();
+        if (!tmp.renameTo(dst)) throw new IOException("rename " + tmp + " failed");
+        Log.i(TAG, "MODEL_READY " + m.key + " " + dst.getAbsolutePath() + " bytes=" + dst.length());
+        return dst;
+    }
+
+    // =====================================================================================
+    // Public generate entry
+    // =====================================================================================
+    public static Result generate(Context ctx, String mapIdIn, String worldIdIn, String modelKey, Progress cb) {
+        Result R = new Result();
+        long tAll = System.currentTimeMillis();
+        try {
+            final Context app = ctx.getApplicationContext();
+            ModelSpec ms = modelSpec(app, modelKey);
+            R.modelKey = ms.key;
+            String mapId = mapIdIn == null ? "" : mapIdIn.trim();
+            if (mapId.isEmpty()) {
+                CoreExporter.LatestMap lm = CoreExporter.findLatestMapWithKeyframes(app);
+                if (lm == null) { R.error = "没有带真实关键帧的已保存地图，请先采集建图/保存"; return R; }
+                mapId = lm.dirId;
+            }
+            File mapDir = new File(MonoMapStore.mapsDir(app), mapId);
+            if (!mapDir.isDirectory() && new File(MonoMapStore.mapsDir(app), mapId).isDirectory() == false) {
+                // maybe mapId is map.json id != dir name: scan maps for id
+                File root = MonoMapStore.mapsDir(app);
+                File[] ds = root.listFiles();
+                if (ds != null) for (File d : ds) {
+                    try { JSONObject m = new JSONObject(MonoMapStore.readText(new File(d, "map.json"))); if (mapId.equals(m.optString("id", ""))) { mapDir = d; break; } } catch (Throwable ignored) {}
+                }
+            }
+            if (!new File(mapDir, "map.json").isFile()) { R.error = "地图不存在或缺少 map.json：" + mapId; return R; }
+            R.mapId = mapId;
+            if (cb != null) cb.onProgress("读取地图 / 关键帧…", 0, 1);
+            JSONObject mapObj = new JSONObject(MonoMapStore.readText(new File(mapDir, "map.json")));
+            JSONObject kfJson = WorldStore.readJson(new File(mapDir, "dense_keyframes.json"));
+            if (kfJson == null) { R.error = "缺少 dense_keyframes.json：3D 语义需要带位姿的真实关键帧"; return R; }
+            JSONArray kfs = kfJson.optJSONArray("frames");
+            if (kfs == null || kfs.length() == 0) { R.error = "dense_keyframes.json 没有 frames"; return R; }
+
+            // Resolve world id (prefer explicit; else existing world linked to this map; else mapId)
+            String worldId = worldIdIn == null ? "" : worldIdIn.trim();
+            if (worldId.isEmpty()) worldId = WorldStore.loadWorld(app, mapId) != null ? mapId : "";
+            if (worldId.isEmpty()) {
+                WorldStore.sync(app);
+                worldId = findWorldForMap(app, mapId);
+            }
+            if (worldId.isEmpty()) worldId = mapId;
+            R.worldId = worldId;
+            File wd = new File(WorldStore.worldsRoot(app), worldId);
+            if (!wd.exists()) wd.mkdirs();
+
+            // Candidate 3D points: dense_points.ply → dense_mesh.ply → sparse map_points
+            if (cb != null) cb.onProgress("读取稠密点云 / 稀疏点…", 0, 1);
+            Points pts = loadCandidates(app, mapId, mapObj);
+            if (pts == null || pts.n < 3) { R.error = "没有可用的 3D 候选点（dense_points.ply / dense_mesh.ply / map_points 均无有效点）"; return R; }
+            R.candidates = pts.n;
+            double[] diag = new double[1];
+            double[] bounds = boundsOf(pts, diag);
+            double absTol = 0.02 * diag[0];
+
+            // Select up to maxKeyframes evenly, only frames whose image exists.
+            List<Integer> usable = new ArrayList<>();
+            for (int i = 0; i < kfs.length(); i++) {
+                JSONObject k = kfs.optJSONObject(i); if (k == null) continue;
+                String rel = k.optString("image_rel", k.optString("image", ""));
+                File img = new File(mapDir, rel);
+                if (rel.isEmpty() || !img.isFile()) continue;
+                if (k.optJSONArray("Rwc") == null || k.optJSONArray("twc") == null) continue;
+                usable.add(i);
+            }
+            if (usable.isEmpty()) { R.error = "关键帧图片缺失（keyframes/ 为空或 image_rel 无效）；无法做 3D 语义提升"; return R; }
+            int maxKf = Math.min(64, DEFAULT_MAX_KEYFRAMES);
+            List<Integer> chosen = new ArrayList<>();
+            if (usable.size() <= maxKf) chosen.addAll(usable);
+            else for (int j = 0; j < maxKf; j++) chosen.add(usable.get(Math.round(j * (usable.size() - 1) / (float) (maxKf - 1))));
+            // dedupe (rounding can repeat)
+            List<Integer> uniq = new ArrayList<>();
+            HashSet<Integer> seenIdx = new HashSet<>();
+            for (Integer c : chosen) if (seenIdx.add(c)) uniq.add(c);
+            chosen = uniq;
+            R.views = chosen.size();
+
+            // Ensure model is ready (asset copy may take a few seconds first time)
+            if (cb != null) cb.onProgress("准备模型（首次复制 " + (ms.bytes / 1048576) + " MB）…", 0, chosen.size());
+            File modelFile = ensureModelFile(app, ms);
+            JSONObject modelAssetMeta = null;
+            try { if (ms.assetMeta != null) modelAssetMeta = new JSONObject(readAsset(app, ms.assetMeta)); } catch (Throwable ignored) {}
+
+            final int N = pts.n;
+            final int C = ms.classes;
+            final int target = ms.targetClasses;
+            final int bgClass = ms.backgroundClass;
+            final float[][] votes = new float[N][C];
+            final int[] support = new int[N];
+            final int[] projCnt = new int[N];
+            final int[] visCnt = new int[N];
+            final int[] bgCnt = new int[N];
+            final long[] frMask = new long[N];
+            final int[] segIds = new int[GRID_N];
+            final float[] segConf = new float[GRID_N];
+            final int[] frameIdsUsed = new int[chosen.size()];
+            double twoDMsSum = 0, twoDConfSum = 0; int twoDCount = 0;
+
+            for (int vi = 0; vi < chosen.size(); vi++) {
+                int ki = chosen.get(vi);
+                JSONObject k = kfs.getJSONObject(ki);
+                frameIdsUsed[vi] = k.optInt("frame", ki);
+                File imgFile = new File(mapDir, k.optString("image_rel", k.optString("image", "")));
+                if (cb != null) cb.onProgress("2D 分割 " + (vi + 1) + "/" + chosen.size() + "（" + ms.key + "）…", vi, chosen.size());
+                Bitmap bmp = BitmapFactory.decodeFile(imgFile.getAbsolutePath());
+                if (bmp == null) continue;
+                int iw = bmp.getWidth(), ih = bmp.getHeight();
+                byte[] rgb = bitmapToRgb(bmp);
+                bmp.recycle();
+                if (rgb == null || iw <= 0 || ih <= 0) continue;
+                byte[] idsOut = new byte[GRID_N];
+                float[] confOut = new float[GRID_N];
+                String sj;
+                if (MODEL_WAREHOUSE.equals(ms.key)) sj = SemanticSeg.nativeSegmentWarehouse(modelFile.getAbsolutePath(), rgb, iw, ih, idsOut, confOut);
+                else sj = SemanticSeg.nativeSegmentHome(modelFile.getAbsolutePath(), rgb, iw, ih, idsOut, confOut);
+                JSONObject sr = new JSONObject(sj);
+                if (!sr.optBoolean("ok", false)) { R.error = "2D 分割失败（frame " + frameIdsUsed[vi] + "）：" + sr.optString("error", sj); return R; }
+                for (int i = 0; i < GRID_N; i++) { segIds[i] = idsOut[i] & 255; segConf[i] = confOut[i]; }
+                twoDMsSum += sr.optDouble("total_ms", 0); twoDConfSum += sr.optDouble("mean_conf", 0); twoDCount++;
+
+                // pose / intrinsics
+                double R0, R1, R2, R3, R4, R5, R6, R7, R8;
+                JSONArray ra = k.optJSONArray("Rwc");
+                R0 = ra.optDouble(0); R1 = ra.optDouble(1); R2 = ra.optDouble(2);
+                R3 = ra.optDouble(3); R4 = ra.optDouble(4); R5 = ra.optDouble(5);
+                R6 = ra.optDouble(6); R7 = ra.optDouble(7); R8 = ra.optDouble(8);
+                JSONArray ta = k.optJSONArray("twc");
+                double tx = ta.optDouble(0), ty = ta.optDouble(1), tz = ta.optDouble(2);
+                double fx, fy, cx, cy;
+                JSONArray ka = k.optJSONArray("K");
+                if (ka != null && ka.length() >= 3) {
+                    JSONArray r0 = ka.optJSONArray(0); JSONArray r1 = ka.optJSONArray(1);
+                    fx = r0.optDouble(0); cx = r0.optDouble(2); fy = r1.optDouble(1); cy = r1.optDouble(2);
+                } else {
+                    JSONArray km = k.optJSONArray("K_row_major");
+                    fx = km == null ? 0 : km.optDouble(0); cx = km == null ? 0 : km.optDouble(2);
+                    fy = km == null ? 0 : km.optDouble(4); cy = km == null ? 0 : km.optDouble(5);
+                }
+                if (!(fx > 0) || !(fy > 0) || iw <= 0 || ih <= 0) continue;
+                double k1 = 0, k2 = 0, p1 = 0, p2 = 0, k3 = 0;
+                JSONArray da = k.optJSONArray("D");
+                if (da != null && da.length() > 0) {
+                    k1 = da.optDouble(0); k2 = da.length() > 1 ? da.optDouble(1) : 0; p1 = da.length() > 2 ? da.optDouble(2) : 0;
+                    p2 = da.length() > 3 ? da.optDouble(3) : 0; k3 = da.length() > 4 ? da.optDouble(4) : 0;
+                }
+                if (cb != null) cb.onProgress("3D 投影 / z-buffer / 投票 " + (vi + 1) + "/" + chosen.size() + "…", vi, chosen.size());
+                float[] zmin = new float[GRID_N]; Arrays.fill(zmin, Float.MAX_VALUE);
+                int[] pIx = new int[N]; int[] pIy = new int[N]; float[] pZ = new float[N]; boolean[] pProj = new boolean[N];
+                for (int i = 0; i < N; i++) {
+                    double dx = pts.x[i] - tx, dy = pts.y[i] - ty, dz = pts.z[i] - tz;
+                    double xc = R0 * dx + R3 * dy + R6 * dz;
+                    double yc = R1 * dx + R4 * dy + R7 * dz;
+                    double zc = R2 * dx + R5 * dy + R8 * dz;
+                    if (!(zc > 0.05)) continue;
+                    double x = xc / zc, y = yc / zc;
+                    double r2 = x * x + y * y, rad = 1.0 + k1 * r2 + k2 * r2 * r2 + k3 * r2 * r2 * r2;
+                    double xd = x * rad + 2.0 * p1 * x * y + p2 * (r2 + 2.0 * x * x);
+                    double yd = y * rad + p1 * (r2 + 2.0 * y * y) + 2.0 * p2 * x * y;
+                    double u = fx * xd + cx, v = fy * yd + cy;
+                    if (u < 0 || u >= iw - 1e-6 || v < 0 || v >= ih - 1e-6) continue;
+                    int ix = (int) Math.floor(u * GRID_W / iw); int iy = (int) Math.floor(v * GRID_H / ih);
+                    if (ix < 0) ix = 0; if (ix >= GRID_W) ix = GRID_W - 1; if (iy < 0) iy = 0; if (iy >= GRID_H) iy = GRID_H - 1;
+                    int cell = iy * GRID_W + ix;
+                    pIx[i] = ix; pIy[i] = iy; pZ[i] = (float) zc; pProj[i] = true; projCnt[i]++;
+                    if (zc < zmin[cell]) zmin[cell] = (float) zc;
+                }
+                // visibility: min z in 3x3 neighbourhood, tolerance rel 12% + abs 2% of bbox diag
+                for (int i = 0; i < N; i++) {
+                    if (!pProj[i]) continue;
+                    int ix = pIx[i], iy = pIy[i];
+                    float mn = zmin[iy * GRID_W + ix];
+                    int x0 = Math.max(0, ix - 1), x1 = Math.min(GRID_W - 1, ix + 1), y0 = Math.max(0, iy - 1), y1 = Math.min(GRID_H - 1, iy + 1);
+                    for (int yy = y0; yy <= y1; yy++) for (int xx = x0; xx <= x1; xx++) { float zz = zmin[yy * GRID_W + xx]; if (zz < mn) mn = zz; }
+                    if ((double) pZ[i] > (double) mn * 1.12 + absTol) continue;
+                    visCnt[i]++;
+                    int cell = iy * GRID_W + ix;
+                    int c = segIds[cell]; float cf = segConf[cell];
+                    if (c == bgClass) { bgCnt[i]++; continue; }
+                    if (c < 0 || c >= target) continue;
+                    if (cf < (float) DEFAULT_MIN_CONF) continue;
+                    votes[i][c] += cf;
+                    support[i]++;
+                    if (vi < 64) frMask[i] |= (1L << vi);
+                }
+            }
+
+            // argmax / unknown decisions
+            int[] top = new int[N]; double[] share = new double[N];
+            boolean[] known = new boolean[N];
+            int[] reason = new int[N]; // 0 known, 1 no_projection, 2 occluded, 3 bg_or_lowconf, 4 insufficient_votes, 5 low_consistency
+            int knownN = 0;
+            for (int i = 0; i < N; i++) {
+                double tot = 0; int b = 0; double bw = -1;
+                for (int c = 0; c < target; c++) { double v = votes[i][c]; tot += v; if (v > bw) { bw = v; b = c; } }
+                top[i] = b; share[i] = tot > 1e-9 ? bw / tot : 0;
+                if (support[i] >= DEFAULT_MIN_VOTES && share[i] >= DEFAULT_MIN_SHARE && b < target) { known[i] = true; knownN++; reason[i] = 0; }
+                else if (projCnt[i] == 0) reason[i] = 1;
+                else if (visCnt[i] == 0) reason[i] = 2;
+                else if (support[i] == 0) reason[i] = 3;
+                else if (support[i] < DEFAULT_MIN_VOTES) reason[i] = 4;
+                else reason[i] = 5;
+            }
+
+            // same-class 26-neighbour voxel clustering (thing classes only for objects)
+            double ot = Math.max(0.06, 0.015 * diag[0]);
+            int[] uf = new int[N]; for (int i = 0; i < N; i++) uf[i] = i;
+            HashMap<Long, ArrayList<Integer>> cells = new HashMap<>();
+            for (int i = 0; i < N; i++) {
+                if (!known[i]) continue;
+                int gx = (int) Math.floor(pts.x[i] / ot), gy = (int) Math.floor(pts.y[i] / ot), gz = (int) Math.floor(pts.z[i] / ot);
+                long key = cellKey(gx, gy, gz);
+                ArrayList<Integer> l = cells.get(key); if (l == null) { l = new ArrayList<>(); cells.put(key, l); }
+                l.add(i);
+            }
+            for (int i = 0; i < N; i++) {
+                if (!known[i]) continue;
+                int gx = (int) Math.floor(pts.x[i] / ot), gy = (int) Math.floor(pts.y[i] / ot), gz = (int) Math.floor(pts.z[i] / ot);
+                for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) {
+                    ArrayList<Integer> l = cells.get(cellKey(gx + dx, gy + dy, gz + dz)); if (l == null) continue;
+                    for (int jj = 0; jj < l.size(); jj++) { int j = l.get(jj); if (j > i && known[j] && top[j] == top[i]) union(uf, i, j); }
+                }
+            }
+            HashMap<Integer, ArrayList<Integer>> comps = new HashMap<>();
+            for (int i = 0; i < N; i++) {
+                if (!known[i]) continue;
+                int r = find(uf, i); ArrayList<Integer> l = comps.get(r); if (l == null) { l = new ArrayList<>(); comps.put(r, l); }
+                l.add(i);
+            }
+            HashSet<Integer> stuff = new HashSet<>();
+            if (MODEL_WAREHOUSE.equals(ms.key)) { stuff.add(0); stuff.add(1); stuff.add(2); }
+            class Obj {
+                int cls; ArrayList<Integer> idx; double[] centroid; double[] bmin; double[] bmax;
+                double conf; double supportMean; long mask; int n;
+            }
+            List<Obj> objs = new ArrayList<>();
+            for (ArrayList<Integer> l : comps.values()) {
+                if (l.size() < DEFAULT_MIN_OBJECT_POINTS) continue;
+                int c = top[l.get(0)]; if (stuff.contains(c)) continue;
+                Obj o = new Obj(); o.cls = c; o.idx = l; o.n = l.size();
+                double sx = 0, sy = 0, sz = 0, cs = 0, ss = 0; double mnx = 1e30, mny = 1e30, mnz = 1e30, mxx = -1e30, mxy = -1e30, mxz = -1e30; long mask = 0;
+                for (int p : l) {
+                    sx += pts.x[p]; sy += pts.y[p]; sz += pts.z[p];
+                    mnx = Math.min(mnx, pts.x[p]); mny = Math.min(mny, pts.y[p]); mnz = Math.min(mnz, pts.z[p]);
+                    mxx = Math.max(mxx, pts.x[p]); mxy = Math.max(mxy, pts.y[p]); mxz = Math.max(mxz, pts.z[p]);
+                    cs += share[p]; ss += support[p]; mask |= frMask[p];
+                }
+                o.centroid = new double[]{sx / o.n, sy / o.n, sz / o.n}; o.bmin = new double[]{mnx, mny, mnz}; o.bmax = new double[]{mxx, mxy, mxz};
+                o.conf = cs / o.n; o.supportMean = ss / o.n; o.mask = mask; objs.add(o);
+            }
+            Collections.sort(objs, new Comparator<Obj>() { @Override public int compare(Obj a, Obj b) { return Integer.compare(b.n, a.n); } });
+            int objCap = Math.min(objs.size(), 300);
+            int[] objOfPt = new int[N];
+            JSONArray objArr = new JSONArray();
+            int[] classObjCount = new int[C];
+            for (int oi = 0; oi < objCap; oi++) {
+                Obj o = objs.get(oi);
+                String en = "class" + o.cls, zh = en, color = "#8899AA";
+                JSONObject lab = ms.labels.optJSONObject(o.cls);
+                if (lab != null) { en = lab.optString("en", en); zh = lab.optString("zh", zh); color = lab.optString("color", color); }
+                String safe = en.replaceAll("[^A-Za-z0-9]+", "_");
+                JSONObject jo = new JSONObject();
+                jo.put("instance_id", "sem_" + safe + "_" + String.format(Locale.US, "%03d", oi + 1));
+                jo.put("object_index", oi + 1);
+                jo.put("class_id", o.cls); jo.put("class_en", en); jo.put("class_zh", zh); jo.put("color", color);
+                jo.put("kind", "thing"); jo.put("n_points", o.n);
+                jo.put("centroid", new JSONArray().put(round(o.centroid[0], 4)).put(round(o.centroid[1], 4)).put(round(o.centroid[2], 4)));
+                jo.put("bbox_min", new JSONArray().put(round(o.bmin[0], 4)).put(round(o.bmin[1], 4)).put(round(o.bmin[2], 4)));
+                jo.put("bbox_max", new JSONArray().put(round(o.bmax[0], 4)).put(round(o.bmax[1], 4)).put(round(o.bmax[2], 4)));
+                jo.put("confidence", round(o.conf, 4)); jo.put("support_views", round(o.supportMean, 2)); jo.put("votes", o.n);
+                JSONArray sv = new JSONArray(); JSONArray sf = new JSONArray();
+                for (int v = 0; v < chosen.size() && sv.length() < 12; v++) if ((o.mask & (1L << v)) != 0) { sv.put(v); sf.put(frameIdsUsed[v]); }
+                jo.put("source_views", sv); jo.put("source_frame_ids", sf);
+                objArr.put(jo);
+                classObjCount[o.cls]++;
+                for (int p : o.idx) objOfPt[p] = oi + 1;
+            }
+            boolean objTruncated = objs.size() > objCap;
+            int objPtsUsed = 0;
+            for (int oi = 0; oi < objCap; oi++) objPtsUsed += objs.get(oi).n;
+
+            // classes stats
+            int[] cc = new int[C]; double[] csupp = new double[C];
+            for (int i = 0; i < N; i++) if (known[i] && top[i] >= 0 && top[i] < C) { cc[top[i]]++; csupp[top[i]] += support[i]; }
+            JSONArray classesArr = new JSONArray();
+            for (int c = 0; c < C; c++) {
+                JSONObject lab = ms.labels.optJSONObject(c); if (lab == null) lab = new JSONObject();
+                JSONObject co = new JSONObject();
+                co.put("id", c); co.put("en", lab.optString("en", "class" + c)); co.put("zh", lab.optString("zh", "类别" + c));
+                co.put("color", lab.optString("color", "#8899AA"));
+                co.put("kind", c == bgClass ? "background" : (stuff.contains(c) ? "stuff" : "thing"));
+                co.put("count", cc[c]); co.put("pct", round(100.0 * cc[c] / Math.max(1, N), 2));
+                co.put("support_mean", cc[c] > 0 ? round(csupp[c] / cc[c], 2) : 0);
+                co.put("obj_count", classObjCount[c]);
+                if (c == bgClass) co.put("note", "background = 未标注/墙地/其他（不是空，不可当可通行）");
+                classesArr.put(co);
+            }
+
+            // unknown reasons
+            int[] rc = new int[6]; for (int i = 0; i < N; i++) if (!known[i]) rc[Math.max(0, Math.min(5, reason[i]))]++;
+            JSONObject reasons = new JSONObject();
+            reasons.put("no_projection", rc[1]); reasons.put("occluded_or_zbuffer", rc[2]); reasons.put("background_or_low_conf", rc[3]);
+            reasons.put("insufficient_votes", rc[4]); reasons.put("low_consistency", rc[5]);
+
+            // binary vertices (big-endian): x,y,z f32; class u8; conf u8; support u8; flags u8; object_plus1 u16; support_mask u64
+            File binFile = new File(wd, WorldStore.SEMANTIC_VERTICES_BIN);
+            File binTmp = new File(wd, WorldStore.SEMANTIC_VERTICES_BIN + ".tmp");
+            try (DataOutputStream dos = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(binTmp)))) {
+                dos.writeBytes("XSEM"); dos.writeShort(1); dos.writeShort(0); dos.writeInt(N); dos.writeShort(26); dos.writeShort(0);
+                for (int i = 0; i < N; i++) {
+                    dos.writeFloat((float) pts.x[i]); dos.writeFloat((float) pts.y[i]); dos.writeFloat((float) pts.z[i]);
+                    int flags = known[i] ? (objOfPt[i] > 0 ? 2 : 1) : 0;
+                    dos.writeByte(known[i] ? top[i] : 255);
+                    dos.writeByte(known[i] ? (int) Math.round(share[i] * 255.0) : 0);
+                    dos.writeByte(known[i] ? Math.min(255, support[i]) : 0);
+                    dos.writeByte(flags);
+                    dos.writeShort(objOfPt[i] > 0 ? objOfPt[i] : 0);
+                    dos.writeLong(frMask[i]);
+                }
+                dos.flush();
+            }
+            if (binFile.exists()) binFile.delete();
+            if (!binTmp.renameTo(binFile)) { binTmp.delete(); R.error = "写入 semantic_vertices.bin 失败"; return R; }
+
+            // semantic_map.json
+            long now = System.currentTimeMillis();
+            JSONObject sm = new JSONObject();
+            sm.put("schema", SCHEMA); sm.put("version", VERSION); sm.put("world_id", worldId); sm.put("map_id", mapId);
+            sm.put("generated_ms", now); sm.put("generated_iso", isoUtc(now)); sm.put("duration_ms", System.currentTimeMillis() - tAll);
+            sm.put("kind", "3d_semantic_map_multiview_lift");
+            JSONObject model = new JSONObject();
+            model.put("id", ms.id); model.put("key", ms.key); model.put("name", ms.name); model.put("domain", ms.domain); model.put("quality", ms.quality);
+            model.put("source", ms.source); model.put("bytes", ms.bytes); model.put("sha256", ms.sha256);
+            model.put("classes", ms.classes); model.put("target_classes", ms.targetClasses); model.put("background_class", ms.backgroundClass);
+            if (!Double.isNaN(ms.miouTarget24)) model.put("miou_target24", ms.miouTarget24);
+            if (!Double.isNaN(ms.miouAll25)) model.put("miou_all25", ms.miouAll25);
+            if (!Double.isNaN(ms.miouTarget)) model.put("miou_target", ms.miouTarget);
+            if (!Double.isNaN(ms.pixelAcc)) model.put("pixel_accuracy", ms.pixelAcc);
+            model.put("miou_note", MODEL_WAREHOUSE.equals(ms.key) ? "host held-out Isaac synthetic warehouse mIoU 0.9372 / pixel acc 97.86% — 仅合成域，不是真实仓库/3D精度" : "host 2D test mIoU_target24 0.1623（实验/中低）；仅 2D COCO val2017 家庭图；不是 3D 语义精度");
+            model.put("input_grid", new JSONArray().put(GRID_W).put(GRID_H)); model.put("input_resolution", "320x240 RGB, ImageNet norm");
+            sm.put("model", model);
+            JSONObject ev = new JSONObject();
+            ev.put("keyframes_total", kfs.length()); ev.put("keyframes_used", chosen.size()); ev.put("views", chosen.size());
+            ev.put("frame_ids", toJsonIntArray(frameIdsUsed)); ev.put("points_source", pts.source);
+            ev.put("candidates", N); ev.put("model_input_has_chroma", pts.source.startsWith("dense") || pts.source.startsWith("sparse"));
+            ev.put("two_d", new JSONObject().put("frames", twoDCount).put("mean_total_ms", twoDCount > 0 ? round(twoDMsSum / twoDCount, 1) : 0).put("mean_conf", twoDCount > 0 ? round(twoDConfSum / twoDCount, 4) : 0));
+            ev.put("model_asset_meta_miou", modelAssetMeta != null && modelAssetMeta.has("miou_target24") ? modelAssetMeta.optDouble("miou_target24") : JSONObject.NULL);
+            ev.put("host_reference", "docs/v25/semantic/host/reference_map.json (Python mirror on Isaac test bundle; NOT Android output)");
+            sm.put("evidence", ev);
+            JSONObject params = new JSONObject();
+            params.put("max_keyframes", maxKf); params.put("min_votes", DEFAULT_MIN_VOTES); params.put("min_conf_per_view", DEFAULT_MIN_CONF); params.put("min_vote_share", DEFAULT_MIN_SHARE);
+            params.put("z_buffer_grid", new JSONArray().put(GRID_W).put(GRID_H)); params.put("z_buffer_3x3", true);
+            params.put("z_visibility_rel_tol", 0.12); params.put("z_visibility_abs_tol", round(absTol, 5)); params.put("bbox_diag", round(diag[0], 4));
+            params.put("cluster_voxel", round(ot, 5)); params.put("cluster_26_neighbour", true); params.put("min_object_points", DEFAULT_MIN_OBJECT_POINTS);
+            params.put("thing_only_objects", true); params.put("stuff_class_ids", toJsonIntArray(new int[]{0, 1, 2}));
+            params.put("vote_weight", "per-view max class probability (conf>=min_conf_per_view); background ignored");
+            params.put("unknown_is_free_space", false); params.put("nav_safety_input", false);
+            sm.put("params", params);
+            JSONObject cov = new JSONObject();
+            cov.put("candidates", N); cov.put("known", knownN); cov.put("known_pct", round(100.0 * knownN / Math.max(1, N), 2));
+            cov.put("unknown", N - knownN); cov.put("unknown_pct", round(100.0 * (N - knownN) / Math.max(1, N), 2));
+            cov.put("unknown_reasons", reasons); cov.put("object_points", objPtsUsed);
+            sm.put("coverage", cov);
+            sm.put("classes", classesArr); sm.put("objects", objArr);
+            sm.put("objects_truncated", objTruncated);
+            sm.put("vertices_file", WorldStore.SEMANTIC_VERTICES_BIN);
+            JSONObject vf = new JSONObject();
+            vf.put("file", WorldStore.SEMANTIC_VERTICES_BIN); vf.put("magic", "XSEM"); vf.put("version", 1); vf.put("count", N); vf.put("record_bytes", 26);
+            vf.put("endian", "big"); vf.put("record", "f32 x,y,z; u8 class(255=unknown); u8 conf=round(share*255); u8 support; u8 flags(0 unknown,1 known non-object,2 object); u16 object_index_plus1; u64 support_view_mask(bit vi)");
+            sm.put("vertices", vf);
+            JSONArray nc = new JSONArray();
+            nc.put("不是 2D 分割图：每个 3D 点经过多视投影 + 320x240 z-buffer 可见性 + 概率加权投票/支持帧；3D 对象=同类连通体");
+            nc.put("home24 的 2D mIoU_target24=0.1623 是 COCO val2017 家庭图上的实验/中低质量；本 3D 语义层没有任何 3D GT 精度评估，不能当精度指标");
+            nc.put("warehouse7 仅 Isaac 合成域（host mIoU0.9372/acc97.86% 仅合成域）；不是真实仓库泛化");
+            nc.put("background / unknown 不是空/可通行；unknown 不参与导航；本层不是导航/安全/障碍判定依据");
+            nc.put("不是实时语义 SLAM；只在保存地图上离线多视提升；arm64真机/API29/真实家庭多视未验证");
+            nc.put("不是完整实例分割；对象是同类 3D 体素连通聚类（可能过/欠分割），无人工标注校正");
+            sm.put("not_claimed", nc);
+            sm.put("note", "v25 3D semantic map (multi-view lift). Separate from legacy `semantics` (2D object counts). Not for navigation safety.");
+            File smFile = WorldStore.semanticMapFile(app, worldId);
+            MonoMapStore.writeJsonAtomic(smFile, sm);
+            WorldStore.refreshSemanticLayer(app, worldId);
+            R.ok = true; R.known = knownN; R.unknown = N - knownN; R.objects = objArr.length(); R.durationMs = System.currentTimeMillis() - tAll;
+            R.jsonPath = smFile.getAbsolutePath(); R.binPath = binFile.getAbsolutePath(); R.semanticMap = sm;
+            Log.i(TAG, "SEMANTIC_MAP_OK world=" + worldId + " map=" + mapId + " model=" + ms.key + " candidates=" + N + " known=" + knownN +
+                    " unknown=" + (N - knownN) + " objects=" + objArr.length() + " views=" + chosen.size() + " ms=" + R.durationMs);
+            AppLog.event("SEMANTIC", "done world=" + worldId + " map=" + mapId + " model=" + ms.key + " candidates=" + N + " known=" + knownN + " objects=" + objArr.length() + " ms=" + R.durationMs);
+            if (cb != null) cb.onProgress("完成：3D 语义地图已保存", chosen.size(), chosen.size());
+            return R;
+        } catch (Throwable t) {
+            Log.e(TAG, "generate failed", t);
+            R.ok = false; R.error = "语义地图生成失败：" + t; R.durationMs = System.currentTimeMillis() - tAll;
+            return R;
+        }
+    }
+
+    private static JSONArray toJsonIntArray(int[] a) {
+        JSONArray ja = new JSONArray(); for (int v : a) ja.put(v); return ja;
+    }
+
+    private static double round(double v, int p) { double m = Math.pow(10, p); return Math.round(v * m) / m; }
+
+    private static String isoUtc(long ms) {
+        SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US);
+        f.setTimeZone(TimeZone.getTimeZone("UTC"));
+        return f.format(new Date(ms));
+    }
+
+    private static long cellKey(int gx, int gy, int gz) {
+        return ((long) (gx + 1000000) << 42) | ((long) (gy + 1000000) << 21) | (long) (gz + 1000000);
+    }
+    private static int find(int[] uf, int a) { while (uf[a] != a) { uf[a] = uf[uf[a]]; a = uf[a]; } return a; }
+    private static void union(int[] uf, int a, int b) { int ra = find(uf, a), rb = find(uf, b); if (ra != rb) uf[rb] = ra; }
+
+    public static String findWorldForMap(Context ctx, String mapId) {
+        try {
+            File root = WorldStore.worldsRoot(ctx); File[] ds = root.listFiles(); if (ds == null) return "";
+            for (File d : ds) {
+                JSONObject w = WorldStore.readJson(new File(d, "world.json")); if (w == null) continue;
+                JSONObject l = w.optJSONObject("layers"); if (l == null) continue;
+                JSONObject sp = l.optJSONObject("sparse");
+                if (sp != null && mapId.equals(sp.optString("mapid", ""))) return w.optString("id", d.getName());
+                JSONObject dn = l.optJSONObject("dense");
+                if (dn != null && (mapId.equals(dn.optString("source_map_id", "")) || ("ondevice_" + mapId).equals(dn.optString("entryId", "")))) return w.optString("id", d.getName());
+                JSONObject ids = w.optJSONObject("source_ids");
+                if (ids != null && ("ondevice_" + mapId).equals(ids.optString("dense_entry", ""))) return w.optString("id", d.getName());
+            }
+        } catch (Throwable t) { Log.w(TAG, "findWorldForMap: " + t); }
+        return "";
+    }
+
+    // =====================================================================================
+    // Candidate points
+    // =====================================================================================
+    private static final class Points { int n; double[] x, y, z; String source = ""; }
+
+    private static Points loadCandidates(Context ctx, String mapId, JSONObject mapObj) {
+        Points p = null;
+        try {
+            DenseMapStore.Entry e = DenseMapStore.find(ctx, "ondevice_" + mapId);
+            if (e == null) {
+                for (DenseMapStore.Entry x : DenseMapStore.list(ctx)) {
+                    if (x.builtin || x.meta == null) continue;
+                    String smid = x.meta.optString("source_map_id", x.meta.optString("map_id", ""));
+                    if (mapId.equals(smid) && x.pointsPath != null && new File(x.pointsPath).isFile()) { e = x; break; }
+                }
+            }
+            if (e != null) {
+                File pf = e.pointsPath == null ? null : new File(e.pointsPath);
+                if (pf != null && pf.isFile()) { p = readPly(pf, 120000); if (p != null && p.n >= 3) { p.source = "dense_points.ply"; return p; } }
+                File mf = e.meshPath == null ? null : new File(e.meshPath);
+                if (mf != null && mf.isFile()) { p = readPly(mf, 120000); if (p != null && p.n >= 3) { p.source = "dense_mesh.ply"; return p; } }
+            }
+        } catch (Throwable t) { Log.w(TAG, "dense candidates: " + t); }
+        // sparse fallback: map.json map_points[].xyz
+        JSONArray mp = mapObj.optJSONArray("map_points");
+        if (mp != null && mp.length() > 0) {
+            ArrayList<double[]> list = new ArrayList<>();
+            for (int i = 0; i < mp.length(); i++) {
+                JSONObject o = mp.optJSONObject(i); if (o == null) continue;
+                JSONArray xyz = o.optJSONArray("xyz"); if (xyz == null || xyz.length() < 3) continue;
+                double x = xyz.optDouble(0), y = xyz.optDouble(1), z = xyz.optDouble(2);
+                if (!Double.isFinite(x) || !Double.isFinite(y) || !Double.isFinite(z)) continue;
+                list.add(new double[]{x, y, z});
+            }
+            if (list.size() >= 3) {
+                p = new Points(); p.n = list.size(); p.x = new double[p.n]; p.y = new double[p.n]; p.z = new double[p.n]; p.source = "sparse_map_points";
+                for (int i = 0; i < p.n; i++) { double[] q = list.get(i); p.x[i] = q[0]; p.y[i] = q[1]; p.z[i] = q[2]; }
+                return p;
+            }
+        }
+        return null;
+    }
+
+    /** Minimal binary little-endian PLY reader (extracts x,y,z; handles dense_points 15B and mesh 27B layouts). */
+    private static Points readPly(File f, int maxPoints) {
+        try {
+            byte[] all = new byte[(int) Math.min(Integer.MAX_VALUE - 8, f.length())];
+            try (FileInputStream in = new FileInputStream(f)) {
+                int off = 0; while (off < all.length) { int n = in.read(all, off, all.length - off); if (n < 0) break; off += n; }
+                if (off < all.length) all = Arrays.copyOf(all, off);
+            }
+            String head = new String(all, 0, Math.min(all.length, 20000), StandardCharsets.ISO_8859_1);
+            if (!head.contains("end_header")) return null;
+            if (!head.contains("binary_little_endian")) return null;
+            int hi = head.indexOf("end_header"); int body = head.indexOf('\n', hi) + 1;
+            String[] lines = head.substring(0, hi).split("\\r?\\n");
+            int n = 0; ArrayList<String> props = new ArrayList<>(); boolean inVertex = false;
+            for (String l : lines) {
+                l = l.trim();
+                if (l.startsWith("element vertex ")) { n = Integer.parseInt(l.substring("element vertex ".length()).trim()); inVertex = true; }
+                else if (l.startsWith("element ")) { inVertex = false; }
+                else if (inVertex && l.startsWith("property ")) { String[] t = l.split("\\s+"); if (t.length >= 3) props.add(t[1] + " " + t[2]); }
+            }
+            if (n <= 0 || props.isEmpty()) return null;
+            int stride = 0, ox = -1, oy = -1, oz = -1;
+            HashMap<String, Integer> size = new HashMap<>(); size.put("char", 1); size.put("uchar", 1); size.put("int8", 1); size.put("uint8", 1);
+            size.put("short", 2); size.put("ushort", 2); size.put("int16", 2); size.put("uint16", 2);
+            size.put("int", 4); size.put("uint", 4); size.put("int32", 4); size.put("uint32", 4); size.put("float", 4); size.put("float32", 4);
+            size.put("double", 8); size.put("float64", 8);
+            for (String pr : props) { String[] t = pr.split(" "); int sz = size.containsKey(t[0]) ? size.get(t[0]) : 4; if (t[1].equals("x")) ox = stride; else if (t[1].equals("y")) oy = stride; else if (t[1].equals("z")) oz = stride; stride += sz; }
+            if (ox < 0 || oy < 0 || oz < 0 || stride <= 0) return null;
+            if (body + (long) n * stride > all.length) n = (all.length - body) / stride;
+            if (n <= 0) return null;
+            int step = n > maxPoints ? (int) Math.ceil(n / (double) maxPoints) : 1;
+            int cnt = (n + step - 1) / step;
+            Points p = new Points(); p.n = cnt; p.x = new double[cnt]; p.y = new double[cnt]; p.z = new double[cnt];
+            int k = 0;
+            for (int i = 0; i < n && k < cnt; i += step) {
+                int base = body + i * stride;
+                float x = Float.intBitsToFloat((all[base + ox] & 255) | ((all[base + ox + 1] & 255) << 8) | ((all[base + ox + 2] & 255) << 16) | ((all[base + ox + 3] & 255) << 24));
+                float y = Float.intBitsToFloat((all[base + oy] & 255) | ((all[base + oy + 1] & 255) << 8) | ((all[base + oy + 2] & 255) << 16) | ((all[base + oy + 3] & 255) << 24));
+                float z = Float.intBitsToFloat((all[base + oz] & 255) | ((all[base + oz + 1] & 255) << 8) | ((all[base + oz + 2] & 255) << 16) | ((all[base + oz + 3] & 255) << 24));
+                if (!Float.isFinite(x) || !Float.isFinite(y) || !Float.isFinite(z)) continue;
+                p.x[k] = x; p.y[k] = y; p.z[k] = z; k++;
+            }
+            if (k < p.n) { p.x = Arrays.copyOf(p.x, k); p.y = Arrays.copyOf(p.y, k); p.z = Arrays.copyOf(p.z, k); p.n = k; }
+            return p;
+        } catch (Throwable t) { Log.w(TAG, "readPly: " + t); return null; }
+    }
+
+    private static double[] boundsOf(Points p, double[] diagOut) {
+        double mnx = 1e30, mny = 1e30, mnz = 1e30, mxx = -1e30, mxy = -1e30, mxz = -1e30;
+        for (int i = 0; i < p.n; i++) { mnx = Math.min(mnx, p.x[i]); mny = Math.min(mny, p.y[i]); mnz = Math.min(mnz, p.z[i]); mxx = Math.max(mxx, p.x[i]); mxy = Math.max(mxy, p.y[i]); mxz = Math.max(mxz, p.z[i]); }
+        double dx = mxx - mnx, dy = mxy - mny, dz = mxz - mnz;
+        double d = Math.sqrt(dx * dx + dy * dy + dz * dz); if (!(d > 1e-9)) d = 1.0;
+        diagOut[0] = d;
+        return new double[]{mnx, mny, mnz, mxx, mxy, mxz};
+    }
+
+    /** Parsed semantic_vertices.bin for UI/host inspection. Returns null when absent/invalid. */
+    public static final class VertexData {
+        public int n = 0;
+        public float[] x, y, z, conf;
+        public byte[] cls, support, flags;
+        public short[] obj;
+        public long[] mask;
+    }
+
+    public static VertexData loadVertices(Context ctx, String worldId) {
+        File f = WorldStore.semanticVerticesFile(ctx, worldId);
+        if (f == null || !f.isFile()) return null;
+        try (java.io.DataInputStream in = new java.io.DataInputStream(new java.io.BufferedInputStream(new FileInputStream(f)))) {
+            byte[] magic = new byte[4]; in.readFully(magic);
+            if (magic[0] != 'X' || magic[1] != 'S' || magic[2] != 'E' || magic[3] != 'M') return null;
+            int ver = in.readUnsignedShort(); int res = in.readUnsignedShort(); int n = in.readInt(); int rec = in.readUnsignedShort(); int res2 = in.readUnsignedShort();
+            if (ver != 1 || rec != 26 || n < 0 || n > 1000000) return null;
+            VertexData v = new VertexData(); v.n = n; v.x = new float[n]; v.y = new float[n]; v.z = new float[n]; v.conf = new float[n];
+            v.cls = new byte[n]; v.support = new byte[n]; v.flags = new byte[n]; v.obj = new short[n]; v.mask = new long[n];
+            for (int i = 0; i < n; i++) {
+                v.x[i] = in.readFloat(); v.y[i] = in.readFloat(); v.z[i] = in.readFloat();
+                v.cls[i] = in.readByte(); v.conf[i] = (in.readUnsignedByte() & 255) / 255f; v.support[i] = in.readByte(); v.flags[i] = in.readByte();
+                v.obj[i] = in.readShort(); v.mask[i] = in.readLong();
+            }
+            return v;
+        } catch (Throwable t) { Log.w(TAG, "loadVertices: " + t); return null; }
+    }
+
+    private static byte[] bitmapToRgb(Bitmap b) {
+        int w = b.getWidth(), h = b.getHeight(); if (w <= 0 || h <= 0) return null;
+        int[] px = new int[w * h]; b.getPixels(px, 0, w, 0, 0, w, h);
+        byte[] rgb = new byte[w * h * 3];
+        for (int i = 0, j = 0; i < px.length; i++) { int p = px[i]; rgb[j++] = (byte) ((p >> 16) & 255); rgb[j++] = (byte) ((p >> 8) & 255); rgb[j++] = (byte) (p & 255); }
+        return rgb;
+    }
+}

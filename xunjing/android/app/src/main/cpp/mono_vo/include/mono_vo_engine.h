@@ -215,6 +215,10 @@ struct MonoVoConfig {
   int reloc_min_inliers = 10;
   double reloc_reproj_px = 4.0;
   int reloc_max_keyframes_try = 10;      ///< try at most N keyframes per relocalization attempt
+  /// v25.0: use an ikd-Tree over map_landmarks to rank relocalization candidate keyframes by
+  /// spatial proximity to the last valid camera pose (then fall back to most-recent order).
+  /// false reproduces the exact pre-v25 candidate order.
+  bool enable_ikd_reloc_candidates = true;
 };
 
 /// Dataset presets.  These are THE canonical configurations used by the host
@@ -315,6 +319,11 @@ struct MonoVoFrameStats {
   int reloc_successes_total = 0;
   double reloc_ms_total = 0.0;
   int keyframes_stored = 0;      ///< current keyframe DB size (relocalization)
+  // ---- v25.0 ikd-Tree relocalization candidate decision stats ----
+  bool reloc_ikd_used = false;      ///< this attempt: ikd spatial ranking produced >=1 prior keyframe
+  int reloc_ikd_prior_kfs = 0;      ///< this attempt: tried keyframes ranked by ikd landmark hits
+  int reloc_ikd_landmarks = 0;      ///< nearby landmarks used for ranking
+  double reloc_ikd_ms = 0.0;        ///< time to build/query the per-attempt ikd index
 
   // ---- v2.1 map persistence / cross-session & prior-map recovery stats ----
   bool map_loaded = false;              ///< a prior map was loaded via loadMap()

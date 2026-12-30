@@ -1,0 +1,156 @@
+{
+ "schema": "xunjing.verification.v25.semantic",
+ "task": "v25-A / task-83",
+ "date": "2026-12-30",
+ "status": "HOST_PASS_JAVA_COMPILE_PASS_AVD_WAREHOUSE7_AND_HOME24_PIPELINE_PASS",
+ "pass_count": 13,
+ "fail_count": 0,
+ "passes": [
+  "Home24 assets copied: onnx 44,133,115B sha256 88decb7f…a39792; labels/meta/5 samples; APK +~44MB expected",
+  "Native C++ core host-compiled and run with OpenCV4.10: home24 5/5 held-out COCO samples (post-load 78-96ms, mean_conf0.649); warehouse7 40/40 Isaac bundle frames (mean23.8ms, mean_conf0.906)",
+  "NDK clang -fsyntax-only for semantic_seg_core.cpp + semantic_seg_jni.cpp passes; Java gradle compileReleaseJavaWithJavac -PbenchX86 EXIT=0 (new Semantic* + WorldStore changes)",
+  "3D lift implemented in Java: dense_points.ply→dense_mesh.ply→sparse fallback; K/D projection; 320x240 z-buffer 3x3 + 12%/2%diag tolerance; per-view conf/prob vote; support/mask; unknown reasons",
+  "Semantic objects: same-class 26-neighbour 3D voxel clustering, n>=8, thing-only (warehouse stuff 0-2 excluded); centroid/bbox/confidence/support/source frames/instance ids",
+  "Output schema xunjing.world.semantic_map.v1 + compact big-endian semantic_vertices.bin (26B/vertex, XSEM); WorldStore semantic_map layer read/refresh/delete with legacy semantics retained",
+  "Host Python reference mirror on Isaac GT-depth 40KF bundle: known 43,258/44,631=96.92%, unknown 3.08%; 7-class histogram; 46 thing objects; params voxel0.10m z-buffer320x240",
+  "Test bundle built: docs/v25/semantic/test_bundle/{map_semfb1,ondevice_map_semfb1} 5.4MB, 40 Isaac cam0 RGB frames+GT poses+44,631 GT-depth TSDF points; dense_meta metric metres synthetic; map_points600 sampled fallback",
+  "UI standalone SemanticMapActivity implemented: map/model cycle buttons, prominent domain/mIoU warning, progress, coverage/unknown reasons, legend, object list, pick info, semantic points/objects/geometry modes, regenerate/delete/refresh",
+  "Class constants/extras fixed: com.xunjing.slam.SemanticMapActivity, EXTRA_MAP_ID=\"map_id\", EXTRA_WORLD_ID=\"world_id\", launch(ctx,mapId,worldId)",
+  "Host artifacts: docs/v25/semantic/host/{home24_samples.json,warehouse7_isaac.json,warehouse7_semfb1_40kf.json,reference_map.json,host_summary.json,masks}",
+  "Honest boundaries documented: home24 2D mIoU_target24 0.1623 experimental/mid-low; warehouse7 0.9372 Isaac synthetic only; no 3D GT mIoU; background/unknown not free space; not navigation/safety; home real 3D untested",
+  "AVD API35 x86_64 v25.0.0-x86_64-bench/code35: SemanticMapActivity Core entry -> map_semfb1 warehouse7 -> SEMANTIC_MAP_OK candidates44631 known43258 unknown1373 objects43 views40 ms4985; 40/40 SEG_OK; layer ready; semantic_map.json 43226B + semantic_vertices.bin 1160422B = 16+44631*26",
+  "AVD API35: home24 25-class path runs on map_fb1 (EuRoC, domain mismatch): 40/40 SEG_OK classes=25 mean139ms, known20348/23140=87.93%, unknown2792, objects10, ms6648; dominated by bed 17233 (74.47%) -> low-quality/domain-mismatch illustration only, NOT home 3D accuracy"
+ ],
+ "host": {
+  "home24_samples": {
+   "n_ok": 5,
+   "n_total": 5,
+   "first_total_ms": 950.8,
+   "cached_total_ms_range": [
+    78.7,
+    96.4
+   ],
+   "mean_conf": 0.649
+  },
+  "warehouse7_semfb1_40kf": {
+   "n_ok": 40,
+   "n_total": 40,
+   "mean_total_ms": 23.8,
+   "median_total_ms": 20.7,
+   "mean_conf": 0.906
+  },
+  "reference_lift": {
+   "known": 43258,
+   "candidates": 44631,
+   "known_pct": 96.92,
+   "unknown": 1373,
+   "unknown_pct": 3.08,
+   "n_objects": 46,
+   "voxel": 0.1,
+   "classes": {
+    "shelf": 14209,
+    "floor": 9465,
+    "carton": 9419,
+    "ceiling": 7642,
+    "other": 1345,
+    "wall": 647,
+    "pallet": 531
+   }
+  }
+ },
+ "pending_lead_avd": [
+  "arm64/Mi8SE install/run (not tested)",
+  "API29 (not tested)",
+  "real home multi-view 3D for home24 (still not available)",
+  "real warehouse domain (warehouse7 synthetic only)",
+  "release packaging/report39/verification merge"
+ ],
+ "not_tested": [
+  "3D semantic GT accuracy / 3D mIoU / object mAP (no GT)",
+  "real home multi-view data for home24 3D",
+  "arm64/Mi8SE, API29",
+  "real warehouse domain (warehouse7 synthetic only)",
+  "on-device timing/memory for 40-frame home24 (host only)",
+  "navigation/safety use (explicitly not claimed)",
+  "home24 3D on AVD ran only on EuRoC domain-mismatch map_fb1; real home multi-view 3D still untested"
+ ],
+ "known_limitations": [
+  "home24 2D mIoU_target24 0.1623 experimental/mid-low, COCO val2017 home subset only; background dominant in samples",
+  "warehouse7 mIoU 0.9372 only Isaac synthetic; GT-depth/GT-pose bundle is for algorithm validation not deployment accuracy",
+  "3D heuristic visibility/voting/clustering; no CRF/temporal smoothing/instance GT; objects may over/under-segment",
+  "unknown/background not free space; not a navigation safety input",
+  "AVD output may differ numerically from Python reference; reference is not Android output",
+  "APK +44MB; home on-device time/memory unverified"
+ ],
+ "avd": {
+  "device": "emulator-5554 API35 x86_64 xj_api35_x",
+  "apk": "25.0.0-x86_64-bench code35",
+  "map": "map_semfb1",
+  "model": "warehouse7",
+  "status": "PASS",
+  "keyframes_2d": "40/40 SEG_OK, mean 99.9ms, mean_conf .9064",
+  "duration_ms": 4979,
+  "candidates": 44631,
+  "known": 43258,
+  "known_pct": 96.92,
+  "unknown": 1373,
+  "unknown_pct": 3.08,
+  "unknown_reasons": {
+   "no_projection": 0,
+   "occluded_or_zbuffer": 546,
+   "background_or_low_conf": 0,
+   "insufficient_votes": 190,
+   "low_consistency": 637
+  },
+  "objects": 43,
+  "object_points": 25454,
+  "classes": {
+   "shelf": 14209,
+   "floor": 9465,
+   "carton": 9419,
+   "ceiling": 7642,
+   "other": 1345,
+   "wall": 647,
+   "pallet": 531
+  },
+  "top_object": "sem_shelf_001 6448pts conf.9667 support30.4 centroid[3.942,1.604,1.284]",
+  "layer_ready": true,
+  "legacy_semantics_kept": true,
+  "map_json_bytes": 43226,
+  "bin_bytes": 1160422,
+  "reference_vs_avd": "known and all 7 class counts identical; objects 46->43, obj_points 25467->25454 due voxel 0.10000 (reference) vs 0.10098 (Android boundary); Android canonical",
+  "evidence_dir": "docs/v25/semantic/avd/",
+  "screenshots": [
+   "avd/03-semantic-result.png",
+   "avd/02-semantic-open.png",
+   "avd/10-home24-semantic.png"
+  ],
+  "semantic_only_log": "avd/avd-semantic-only.log",
+  "home24_domain_mismatch": {
+   "map": "map_fb1 (v24 EuRoC dense test, VO relative units; NOT home multi-view)",
+   "status": "PASS_PIPELINE_ONLY_DOMAIN_MISMATCH",
+   "keyframes_2d": "40/40 SEG_OK classes=25, AVD mean139ms, mean_conf .5721",
+   "duration_ms": 6648,
+   "candidates": 23140,
+   "known": 20348,
+   "known_pct": 87.93,
+   "unknown": 2792,
+   "unknown_pct": 12.07,
+   "unknown_reasons": {
+    "no_projection": 0,
+    "occluded_or_zbuffer": 55,
+    "background_or_low_conf": 1243,
+    "insufficient_votes": 361,
+    "low_consistency": 1133
+   },
+   "objects": 10,
+   "classes_nonzero": {
+    "bed": 17233,
+    "book": 2397,
+    "oven": 642,
+    "chair": 76
+   },
+   "interpretation": "25-class JNI/asset/3D lift/UI warnings executed on device; EuRoC is out-of-domain for home24 and bed 74.47% is a severe misclassification illustration; NOT home accuracy, no 3D GT; not navigation evidence"
+  }
+ }
+}

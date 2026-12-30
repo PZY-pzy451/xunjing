@@ -227,7 +227,10 @@ public final class CoreActivity extends Activity {
         addAction(c, "03", "地图 / 结果",
                 "统一 World：稀疏 / 稠密 / 语义 / 人员 / 标注 / 导航 / 回环",
                 new Runnable() { @Override public void run() { openActivity(WorldMapActivity.class, "open_world_map"); } });
-        addAction(c, "04", "日志诊断",
+        addAction(c, "04", "语义地图 · 分割 / 对象",
+                "2D 分割多视提升为 3D 语义层：类别 / 置信 / 支持帧 / 对象；实验模型，mIoU/域明示",
+                new Runnable() { @Override public void run() { openActivity(SemanticMapActivity.class, "open_semantic_map"); } });
+        addAction(c, "05", "日志诊断",
                 "运行事件、设备与诊断；导出或转发日志包，供问题排查",
                 new Runnable() { @Override public void run() { openActivity(LogDiagActivity.class, "open_log_diag"); } });
 
@@ -274,7 +277,7 @@ public final class CoreActivity extends Activity {
         MonoUi.addTop(this, c, compatRow, 14);
 
         TextView foot = MonoUi.text(this,
-                "数据只保存在本机 App 私有目录；标定档案与采集自动联动。旧实验/检测/语义/回环 DEMO 等页面不在本主页提供入口。",
+                "数据只保存在本机 App 私有目录；标定档案与采集自动联动。语义分割在「语义地图」统一入口；旧实验/旧检测/旧语义 DEMO 等页面不在本主页提供入口。",
                 8.4f, getColor(R.color.studio_dim), Typeface.DEFAULT);
         foot.setLineSpacing(dp(2), 1.12f);
         MonoUi.addTop(this, c, foot, 8);

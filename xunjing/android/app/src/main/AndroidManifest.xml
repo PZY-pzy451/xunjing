@@ -59,6 +59,14 @@
             android:screenOrientation="portrait"
             android:theme="@style/Theme.XunjingStudio" />
 
+        <!-- v25.0.0 3D semantic map: 2D home24/warehouse7 segmentation lifted to 3D vertices/objects. -->
+        <activity
+            android:name=".SemanticMapActivity"
+            android:exported="false"
+            android:label="语义地图（实验）"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.XunjingStudio" />
+
         <!-- Legacy v1.0 Studio capture/gallery/diagnostics page: no launcher since v24; reachable only via old pages
              (e.g. MonoSlamActivity's legacy card), not from CoreActivity. -->
         <activity

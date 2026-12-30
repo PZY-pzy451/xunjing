@@ -25,6 +25,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * status + path verdict); no per-frame int[]/Bitmap/color/grid allocations (preview built only on due frames, grid/path only <=4Hz);
  * F logs throttled to every 5 frames (still parseable); AppLog init/crash/session events + 日志 button; tracked-frame keyframe
  * capture (DenseKeyframeCapture) + 保存+稠密 (MonoMapStore.saveNewMap -> finalizeToMap -> OnDeviceDenseActivity auto).
+ * v25-B: after save + keyframe finalize and BEFORE dense, AutoLoop (save-time automatic loop closure + apply; pref
+ * auto_loop_v25 default ON, toggle on this page) runs MapLoopPost and writes corrected poses back to map.json /
+ * dense_keyframes.json (backup .pre_loop, rollback on error, worlds/<id>/loop.json). NOT live/in-engine loop closure.
  */
 public final class StreamActivity extends Activity {
     static {System.loadLibrary("mono_slam");}
@@ -72,6 +75,10 @@ public final class StreamActivity extends Activity {
         LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(0,dp(46),1);sp.setMargins(3,3,3,3);last.addView(saveBtn,sp);
         button(last,"日志",v->{AppLog.event("STREAM","open logs");try{startActivity(new Intent(this,LogDiagActivity.class));}catch(Throwable t){toast("日志页不可用："+t);}});
         button(last,"返回",v->finish());
+        // v25-B: save-time automatic loop closure + apply (default ON; can be turned off here).
+        Button autoLoopBtn=MonoUi.small(this,"保存时自动回环："+(AutoLoop.isEnabled(this)?"开":"关"));
+        autoLoopBtn.setOnClickListener(v->{boolean on=!AutoLoop.isEnabled(StreamActivity.this);AutoLoop.setEnabled(StreamActivity.this,on);autoLoopBtn.setText("保存时自动回环："+(on?"开":"关"));toast(on?"保存后自动检测回环并应用（非实时在线）":"已关闭保存时自动回环；手动回环按钮仍可用");});
+        LinearLayout.LayoutParams alp=new LinearLayout.LayoutParams(-1,dp(40));alp.setMargins(3,dp(3),3,dp(2));root.addView(autoLoopBtn,alp);
         TextView foot=text(root,"仅离线 DEMO/研究模式，不驱动设备；静态场景不保证跟踪。",10,0xff8fa9b6);foot.setSingleLine(true);
     }
     void start(boolean live){
@@ -109,7 +116,7 @@ public final class StreamActivity extends Activity {
         if(r==null || r.tracked==0 || r.traj.isEmpty()){
             toast("无跟踪帧，未保存"); AppLog.event("STREAM","save_dense aborted: no tracked frames tracked="+(r==null?0:r.tracked)+" traj="+(r==null?0:r.traj.size())); return;
         }
-        saveBtn.setEnabled(false); stats.setText("正在保存地图并收尾关键帧…");
+        saveBtn.setEnabled(false); stats.setText("正在保存地图并收尾关键帧…（随后保存时自动回环）");
         AppLog.event("STREAM","save_dense requested tracked="+r.tracked+" kfRequested="+r.kfRequested+" traj="+r.traj.size());
         io.execute(()->{
             try{
@@ -127,14 +134,23 @@ public final class StreamActivity extends Activity {
                     runOnUiThread(()->{saveBtn.setEnabled(true);stats.setText("已保存 · 关键帧不足（"+kfSaved+"）");toast("已保存地图，但关键帧不足（"+kfSaved+" < 2），无法生成稠密；请重新回放并保持跟踪");});
                     return;
                 }
+                // v25-B: save-time automatic loop closure + apply, BEFORE auto dense.
+                // Honest scope: runs on the just-saved map (background IO thread); NOT live/in-engine
+                // loop closure and never feeds corrected poses back into live tracking.
+                // Preference auto_loop_v25 default ON (toggle on this page). No loops => map untouched.
+                AutoLoopCore.Outcome loopOut=null;
+                try{ loopOut=AutoLoop.runForSavedMap(getApplicationContext(),id); }
+                catch(Throwable t){ Log.e(TAG,"AUTOLOOP wrapper exception",t); AppLog.event("AUTOLOOP","wrapper_exception map="+id+" err="+t); }
+                final AutoLoopCore.Outcome lo=loopOut;
+                final String loopTag=lo==null?"":(lo.applied?" · 自动回环已应用("+lo.loops+")":(lo.rollback?" · 回环失败已回滚":(lo.skipped?"":(("no_accepted_loops".equals(lo.reason)||"not_optimized".equals(lo.reason))?" · 无可用回环(原图不变)":""))));
                 if(!OnDeviceDense.isAvailable()){
                     AppLog.event("STREAM","save_dense native_unavailable "+OnDeviceDense.loadErrorText());
-                    runOnUiThread(()->{saveBtn.setEnabled(true);stats.setText("已保存 · 本机稠密库不可用");toast("已保存地图；本机稠密库不可用，无法生成");});
+                    runOnUiThread(()->{saveBtn.setEnabled(true);stats.setText("已保存"+loopTag+" · 本机稠密库不可用");toast("已保存地图"+loopTag+"；本机稠密库不可用，无法生成");});
                     return;
                 }
                 AppLog.event("ONDEVICE","auto trigger after Stream save map="+id+" keyframes="+kfSaved+" skipped="+skipped);
                 runOnUiThread(()->{
-                    stats.setText("已保存 · 关键帧 "+kfSaved+" · 启动本机稠密…");toast("已保存地图并启动本机稠密（关键帧 "+kfSaved+"）");
+                    stats.setText("已保存"+loopTag+" · 关键帧 "+kfSaved+" · 启动本机稠密…");toast("已保存地图"+loopTag+"并启动本机稠密（关键帧 "+kfSaved+"）");
                     try{startActivity(new Intent(StreamActivity.this,OnDeviceDenseActivity.class).putExtra(OnDeviceDenseActivity.EXTRA_MAP_ID,id).putExtra(OnDeviceDenseActivity.EXTRA_AUTO,true));}
                     catch(Throwable t){saveBtn.setEnabled(true);toast("稠密启动失败："+t);AppLog.event("ONDEVICE","auto start failed after Stream save map="+id+" err="+t);}
                 });

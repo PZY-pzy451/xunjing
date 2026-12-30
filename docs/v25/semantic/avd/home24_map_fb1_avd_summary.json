@@ -1,0 +1,137 @@
+{
+ "schema": "xunjing.v25.semantic.avd_home24_domain_mismatch",
+ "date": "2026-12-30",
+ "device": "emulator-5554 API35 x86_64",
+ "apk": "25.0.0-x86_64-bench code35",
+ "map": "map_fb1 (EuRoC dense test, VO relative units)",
+ "model": "home24",
+ "status": "PASS_PIPELINE_ONLY_DOMAIN_MISMATCH",
+ "note": "home24 25-class JNI/asset/UI 3D pipeline ran on-device; dataset is EuRoC/dense VO, NOT home multi-view -> domain mismatch; this is NOT home accuracy and has no 3D GT. Result dominated by bed (74.47%) and is a low-quality/misclassification illustration, consistent with experimental mIoU0.1623 warning.",
+ "result": {
+  "candidates": 23140,
+  "known": 20348,
+  "known_pct": 87.93,
+  "unknown": 2792,
+  "unknown_pct": 12.07,
+  "unknown_reasons": {
+   "no_projection": 0,
+   "occluded_or_zbuffer": 55,
+   "background_or_low_conf": 1243,
+   "insufficient_votes": 361,
+   "low_consistency": 1133
+  },
+  "objects": 10,
+  "object_points": 20337,
+  "views": 40,
+  "duration_ms": 6644,
+  "two_d_mean_total_ms": 139,
+  "two_d_mean_conf": 0.5721,
+  "classes_nonzero": [
+   [
+    "chair",
+    76,
+    0.33,
+    1
+   ],
+   [
+    "bed",
+    17233,
+    74.47,
+    2
+   ],
+   [
+    "oven",
+    642,
+    2.77,
+    1
+   ],
+   [
+    "book",
+    2397,
+    10.36,
+    6
+   ]
+  ]
+ },
+ "objects": [
+  {
+   "id": "sem_bed_001",
+   "class": "bed",
+   "n": 17206,
+   "conf": 0.9456,
+   "support": 26.13
+  },
+  {
+   "id": "sem_book_002",
+   "class": "book",
+   "n": 1891,
+   "conf": 0.8962,
+   "support": 15.41
+  },
+  {
+   "id": "sem_oven_003",
+   "class": "oven",
+   "n": 642,
+   "conf": 0.6223,
+   "support": 8.78
+  },
+  {
+   "id": "sem_book_004",
+   "class": "book",
+   "n": 136,
+   "conf": 0.9808,
+   "support": 24.05
+  },
+  {
+   "id": "sem_book_005",
+   "class": "book",
+   "n": 131,
+   "conf": 0.9498,
+   "support": 2.46
+  },
+  {
+   "id": "sem_book_006",
+   "class": "book",
+   "n": 83,
+   "conf": 0.6048,
+   "support": 21.14
+  },
+  {
+   "id": "sem_chair_007",
+   "class": "chair",
+   "n": 76,
+   "conf": 0.6661,
+   "support": 14.76
+  },
+  {
+   "id": "sem_book_008",
+   "class": "book",
+   "n": 76,
+   "conf": 0.6933,
+   "support": 7.84
+  },
+  {
+   "id": "sem_book_009",
+   "class": "book",
+   "n": 73,
+   "conf": 0.5862,
+   "support": 19.07
+  },
+  {
+   "id": "sem_bed_010",
+   "class": "bed",
+   "n": 23,
+   "conf": 0.7969,
+   "support": 5.22
+  }
+ ],
+ "log_line": "SEMANTIC_MAP_OK world=map_fb1 map=map_fb1 model=home24 candidates=23140 known=20348 unknown=2792 objects=10 views=40 ms=6648",
+ "screenshots": [
+  "10-home24-semantic.png (lead captured build-logs/v25/device-run)"
+ ],
+ "not_claimed": [
+  "not home data; EuRoC VO relative units; domain mismatch",
+  "no 3D GT mIoU/mAP; bed 74.47% is likely severe misclassification",
+  "do not use as precision or navigation evidence"
+ ]
+}

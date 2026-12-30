@@ -24,7 +24,11 @@
 #include <limits>
 #include <map>
 #include <stdexcept>
+#include <unordered_map>
+#include <unordered_set>
 #include <utility>
+
+#include "mono_vo_ikd_index.h"
 
 namespace xunjing {
 namespace mono_vo {
@@ -401,6 +405,10 @@ struct MonoVoEngine::Impl {
   bool f_reloc_attempted = false, f_relocalized = false;
   int f_reloc_matches = 0, f_reloc_inliers = 0, f_reloc_kfs = 0;
   double f_reloc_ms = 0.0;
+  bool f_reloc_ikd_used = false;      // v25.0: ikd spatial ranking influenced candidate order
+  int f_reloc_ikd_prior_kfs = 0;      // v25.0: tried keyframes with ikd-nearby landmark hits
+  int f_reloc_ikd_landmarks = 0;      // v25.0: landmarks returned by kNN probe
+  double f_reloc_ikd_ms = 0.0;        // v25.0: index build+query time
 
   // ---- v2.1 prior/loaded map (persistence + cross-session/cross-reset recovery) ----
   std::vector<Landmark> prior_landmarks;
@@ -1221,6 +1229,10 @@ struct MonoVoEngine::Impl {
     out_matches = 0;
     out_inliers = 0;
     out_kfs = 0;
+    f_reloc_ikd_used = false;
+    f_reloc_ikd_prior_kfs = 0;
+    f_reloc_ikd_landmarks = 0;
+    f_reloc_ikd_ms = 0.0;
     if (!cfg.enable_relocalization || !orb || map_keyframes.empty() || map_landmarks.empty()) return false;
     std::vector<cv::KeyPoint> ckps;
     cv::Mat cdesc;
@@ -1237,8 +1249,88 @@ struct MonoVoEngine::Impl {
     std::vector<BaObs> best_seeds;
     const int nkf = static_cast<int>(map_keyframes.size());
     const int try_n = std::min(nkf, cfg.reloc_max_keyframes_try);
-    for (int t = 0; t < try_n; ++t) {
-      const Keyframe& kf = map_keyframes[nkf - 1 - t];  // most recent first
+    // v25.0 candidate decision: if we have a last valid camera position, build an ikd-Tree
+    // over map_landmarks, kNN-query near last_valid_pose.t, count each keyframe's associated
+    // landmarks in that neighbourhood, try those spatially relevant keyframes first, then fill
+    // the remainder with the old most-recent-first order.  With the config flag off (or no
+    // last pose / no ikd hits) cand_order is exactly the old order (old path reproducible).
+    std::vector<int> cand_order;
+    cand_order.reserve(static_cast<size_t>(try_n));
+    for (int t = 0; t < try_n; ++t) cand_order.push_back(nkf - 1 - t);
+    if (cfg.enable_ikd_reloc_candidates && have_pose && finite3(last_valid_pose.t)) {
+      const auto t_ikd0 = Clock::now();
+      try {
+        MonoVoIkdIndex tree;
+        std::vector<MonoVoIkdIndex::Point> pts;
+        std::vector<int> lm_of_pt;
+        pts.reserve(map_landmarks.size());
+        lm_of_pt.reserve(map_landmarks.size());
+        for (int i = 0; i < static_cast<int>(map_landmarks.size()); ++i) {
+          const cv::Vec3d& pw = map_landmarks[i].pw;
+          if (!std::isfinite(pw[0]) || !std::isfinite(pw[1]) || !std::isfinite(pw[2])) continue;
+          pts.emplace_back(pw[0], pw[1], pw[2]);
+          lm_of_pt.push_back(i);
+        }
+        if (!pts.empty()) {
+          const std::vector<MonoVoIkdIndex::Id> ids = tree.insertBatch(pts);
+          std::unordered_map<MonoVoIkdIndex::Id, int> id_to_lm;
+          id_to_lm.reserve(ids.size());
+          for (size_t i = 0; i < ids.size() && i < lm_of_pt.size(); ++i) id_to_lm[ids[i]] = lm_of_pt[i];
+          const int kq = std::min<int>(static_cast<int>(pts.size()), std::max(64, try_n * 12));
+          const MonoVoIkdIndex::Point q(last_valid_pose.t[0], last_valid_pose.t[1], last_valid_pose.t[2]);
+          const std::vector<MonoVoIkdIndex::Neighbor> nbrs = tree.kNearest(q, static_cast<size_t>(kq));
+          std::unordered_set<int> near_lm;
+          near_lm.reserve(nbrs.size() * 2 + 1);
+          for (const auto& nb : nbrs) {
+            const auto it = id_to_lm.find(nb.id);
+            if (it != id_to_lm.end()) near_lm.insert(it->second);
+          }
+          f_reloc_ikd_landmarks = static_cast<int>(near_lm.size());
+          std::vector<std::pair<int, int>> scored;  // (hits, kf index)
+          scored.reserve(static_cast<size_t>(nkf));
+          for (int ki = 0; ki < nkf; ++ki) {
+            int hits = 0;
+            for (int lm : map_keyframes[ki].lm_idx) if (lm >= 0 && near_lm.count(lm)) ++hits;
+            if (hits > 0) scored.emplace_back(hits, ki);
+          }
+          std::sort(scored.begin(), scored.end(), [](const std::pair<int, int>& a, const std::pair<int, int>& b) {
+            if (a.first != b.first) return a.first > b.first;
+            return a.second > b.second;  // more recent first on tie
+          });
+          std::vector<int> chosen;
+          std::vector<unsigned char> used(static_cast<size_t>(nkf), 0);
+          for (const auto& sc : scored) {
+            if (static_cast<int>(chosen.size()) >= try_n) break;
+            if (used[sc.second]) continue;
+            used[sc.second] = 1;
+            chosen.push_back(sc.second);
+            ++f_reloc_ikd_prior_kfs;
+          }
+          for (int t = 0; t < nkf && static_cast<int>(chosen.size()) < try_n; ++t) {
+            const int ki = nkf - 1 - t;
+            if (used[ki]) continue;
+            used[ki] = 1;
+            chosen.push_back(ki);
+          }
+          if (!chosen.empty()) {
+            cand_order.swap(chosen);
+            f_reloc_ikd_used = (f_reloc_ikd_prior_kfs > 0);
+          }
+        }
+      } catch (...) {
+        // ikd ranking is auxiliary; any failure falls back to the old most-recent order.
+        f_reloc_ikd_used = false;
+        f_reloc_ikd_prior_kfs = 0;
+        f_reloc_ikd_landmarks = 0;
+      }
+      f_reloc_ikd_ms = msSince(t_ikd0);
+      if (!f_reloc_ikd_used) {
+        cand_order.clear();
+        for (int t = 0; t < try_n; ++t) cand_order.push_back(nkf - 1 - t);
+      }
+    }
+    for (int co = 0; co < static_cast<int>(cand_order.size()); ++co) {
+      const Keyframe& kf = map_keyframes[cand_order[co]];
       if (kf.desc.empty() || kf.desc.rows < 8 || kf.lm_idx.size() < 8) continue;
       int nassoc_kf = 0;
       for (int x : kf.lm_idx) if (x >= 0) ++nassoc_kf;
@@ -1726,6 +1818,10 @@ struct MonoVoEngine::Impl {
     s.reloc_successes_total = reloc_successes;
     s.reloc_ms_total = reloc_ms_total;
     s.keyframes_stored = static_cast<int>(keyframes.size());
+    s.reloc_ikd_used = f_reloc_ikd_used;
+    s.reloc_ikd_prior_kfs = f_reloc_ikd_prior_kfs;
+    s.reloc_ikd_landmarks = f_reloc_ikd_landmarks;
+    s.reloc_ikd_ms = f_reloc_ikd_ms;
     s.map_loaded = map_loaded;
     s.map_loaded_landmarks = map_loaded_landmarks;
     s.map_loaded_keyframes = map_loaded_keyframes;
@@ -1865,6 +1961,10 @@ void MonoVoEngine::reset() {
   I.f_reloc_inliers = 0;
   I.f_reloc_kfs = 0;
   I.f_reloc_ms = 0.0;
+  I.f_reloc_ikd_used = false;
+  I.f_reloc_ikd_prior_kfs = 0;
+  I.f_reloc_ikd_landmarks = 0;
+  I.f_reloc_ikd_ms = 0.0;
   I.f_prior_attempted = false;
   I.f_prior_relocalized = false;
   I.f_prior_matches = 0;
@@ -1963,6 +2063,10 @@ MonoVoOutput MonoVoEngine::processImpl(const cv::Mat& raw_gray, std::int64_t tim
   I.f_reloc_inliers = 0;
   I.f_reloc_kfs = 0;
   I.f_reloc_ms = 0.0;
+  I.f_reloc_ikd_used = false;
+  I.f_reloc_ikd_prior_kfs = 0;
+  I.f_reloc_ikd_landmarks = 0;
+  I.f_reloc_ikd_ms = 0.0;
   I.f_prior_attempted = false;
   I.f_prior_relocalized = false;
   I.f_prior_matches = 0;

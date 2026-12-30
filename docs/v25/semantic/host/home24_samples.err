@@ -1,0 +1,6 @@
+OK 000000000632.jpg total=950.832ms fwd=115.924ms mean_conf=0.594945
+OK 000000037740.jpg total=86.0627ms fwd=83.4049ms mean_conf=0.771207
+OK 000000445658.jpg total=78.6727ms fwd=75.5962ms mean_conf=0.732837
+OK 000000540502.jpg total=84.9025ms fwd=81.927ms mean_conf=0.707588
+OK 000000571804.jpg total=96.3786ms fwd=93.5386ms mean_conf=0.439975
+wrote ../host/home24_samples.json n_ok=5/5

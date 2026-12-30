@@ -1,0 +1,6 @@
+OK 000000.png total=179.109ms fwd=79.5065ms mean_conf=0.906883
+OK 000001.png total=37.6559ms fwd=36.7071ms mean_conf=0.906836
+OK 000002.png total=35.8693ms fwd=34.9682ms mean_conf=0.906792
+OK 000003.png total=37.3042ms fwd=36.4148ms mean_conf=0.906846
+OK 000004.png total=37.1024ms fwd=36.1662ms mean_conf=0.906764
+wrote ../host/warehouse7_isaac.json n_ok=5/5

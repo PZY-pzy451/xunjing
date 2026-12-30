@@ -1,0 +1,13 @@
+{
+  "schema": "xunjing.v25.semantic_seg_host.v1",
+  "version": "semantic_seg_core 1.0.0-v25 (DeepLabV3-MobileNetV3 home24+bg 25c / warehouse UNet 7c; OpenCV DNN CPU; inference grid 320x240; separate class spaces)",
+  "model": "../../../../xunjing/android/app/src/main/assets/warehouse_semantic/warehouse_unet_small.onnx", "classes": 7,
+  "images": [
+    {"file": "000000.png", "ok": true, "w": 640, "h": 480, "total_ms": 179.109, "fwd_ms": 79.5065, "load_ms": 97.8599, "cached": false, "mean_conf": 0.906883, "hist": [16627,3350,15569,14478,1068,21006,4702], "mean_probs": [0.210723,0.0525486,0.192313,0.185608,0.0225329,0.265988,0.0702858]},
+    {"file": "000001.png", "ok": true, "w": 640, "h": 480, "total_ms": 37.6559, "fwd_ms": 36.7071, "load_ms": 97.8599, "cached": true, "mean_conf": 0.906836, "hist": [16624,3349,15569,14459,1067,21025,4707], "mean_probs": [0.210711,0.0525162,0.192345,0.185552,0.0225312,0.266076,0.0702683]},
+    {"file": "000002.png", "ok": true, "w": 640, "h": 480, "total_ms": 35.8693, "fwd_ms": 34.9682, "load_ms": 97.8599, "cached": true, "mean_conf": 0.906792, "hist": [16625,3341,15569,14457,1069,21028,4711], "mean_probs": [0.21071,0.0524556,0.19242,0.185546,0.0225335,0.266101,0.0702341]},
+    {"file": "000003.png", "ok": true, "w": 640, "h": 480, "total_ms": 37.3042, "fwd_ms": 36.4148, "load_ms": 97.8599, "cached": true, "mean_conf": 0.906846, "hist": [16623,3344,15565,14453,1070,21034,4711], "mean_probs": [0.21075,0.0524508,0.192431,0.185589,0.0225151,0.266067,0.0701975]},
+    {"file": "000004.png", "ok": true, "w": 640, "h": 480, "total_ms": 37.1024, "fwd_ms": 36.1662, "load_ms": 97.8599, "cached": true, "mean_conf": 0.906764, "hist": [16626,3335,15571,14462,1068,21033,4705], "mean_probs": [0.210727,0.0524257,0.192501,0.185594,0.0225294,0.266126,0.070097]}
+  ],
+  "n_ok": 5, "n_total": 5
+}

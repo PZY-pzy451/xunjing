@@ -1,0 +1,99 @@
+--------- beginning of main
+D/AutofillManager( 5278): Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+D/audioserver(  450): logFgsApiBegin: FGS Logger Transaction failed, -129
+I/AppLog  ( 5278): SEMANTIC start map=map_fb1 world=map_fb1 model=home24
+W/AS.PlaybackActivityMon(  594): No piid assigned for invalid/internal port id 15
+D/AudioFlinger(  450): mixer(0x74045f80b8e0) throttle end: throttle time(44)
+D/EGL_emulation( 5278): app_time_stats: avg=1218.40ms min=10.41ms max=19309.87ms count=16
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+D/audioserver(  450): logFgsApiEnd: FGS Logger Transaction failed, -129
+I/SemanticMapEngine( 5278): MODEL_READY home24 /data/user/0/com.xunjing.slam/files/semantic_models/home_deeplab_mobilenet.onnx bytes=44133115
+D/nativeloader( 5278): Load /data/app/~~coMtX8S3wwArfIe0kDGEKQ==/com.xunjing.slam-VGtgEWfXbNe6WU7yuoxdaQ==/base.apk!/lib/x86_64/libmono_slam.so using ns clns-7 from class loader (caller=/data/app/~~coMtX8S3wwArfIe0kDGEKQ==/com.xunjing.slam-VGtgEWfXbNe6WU7yuoxdaQ==/base.apk): ok
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.588 total=301.8 fwd=215.4 cached=0
+I/om.xunjing.slam( 5278): Compiler allocated 12MB to compile com.xunjing.slam.SemanticMapEngine$Result com.xunjing.slam.SemanticMapEngine.generate(android.content.Context, java.lang.String, java.lang.String, java.lang.String, com.xunjing.slam.SemanticMapEngine$Progress)
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.558 total=155.5 fwd=150.1 cached=1
+I/om.xunjing.slam( 5278): JIT allocated 63KB for compiled code of com.xunjing.slam.SemanticMapEngine$Result com.xunjing.slam.SemanticMapEngine.generate(android.content.Context, java.lang.String, java.lang.String, java.lang.String, com.xunjing.slam.SemanticMapEngine$Progress)
+I/om.xunjing.slam( 5278): Compiler allocated 14MB to compile com.xunjing.slam.SemanticMapEngine$Result com.xunjing.slam.SemanticMapEngine.generate(android.content.Context, java.lang.String, java.lang.String, java.lang.String, com.xunjing.slam.SemanticMapEngine$Progress)
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.575 total=145.0 fwd=139.5 cached=1
+D/EGL_emulation( 5278): app_time_stats: avg=113.97ms min=7.74ms max=394.21ms count=9
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.726 total=118.5 fwd=113.2 cached=1
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.680 total=142.0 fwd=136.7 cached=1
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.582 total=131.1 fwd=127.4 cached=1
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.717 total=131.2 fwd=126.0 cached=1
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.682 total=131.0 fwd=125.1 cached=1
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.499 total=145.1 fwd=137.5 cached=1
+--------- beginning of kernel
+I/logd    (    0): logdr: UID=2000 GID=2000 PID=5406 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.398 total=148.9 fwd=143.2 cached=1
+D/EGL_emulation( 5278): app_time_stats: avg=80.29ms min=16.14ms max=154.71ms count=13
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.616 total=138.3 fwd=133.0 cached=1
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.605 total=136.3 fwd=131.0 cached=1
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.543 total=137.7 fwd=132.2 cached=1
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.348 total=140.5 fwd=135.3 cached=1
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.654 total=143.8 fwd=140.0 cached=1
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.593 total=127.2 fwd=122.2 cached=1
+D/android.hardware.audio@7.1-impl.ranchu(  400): threadLoop: entering standby, frames: 2668864
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.613 total=132.3 fwd=127.1 cached=1
+D/EGL_emulation( 5278): app_time_stats: avg=74.36ms min=5.87ms max=153.42ms count=14
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.671 total=131.5 fwd=126.1 cached=1
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.615 total=132.6 fwd=126.9 cached=1
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.585 total=129.1 fwd=123.2 cached=1
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.374 total=131.1 fwd=125.0 cached=1
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.522 total=128.0 fwd=123.7 cached=1
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.512 total=128.2 fwd=122.3 cached=1
+I/logd    (    0): logdr: UID=2000 GID=2000 PID=5409 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.572 total=153.2 fwd=146.8 cached=1
+D/EGL_emulation( 5278): app_time_stats: avg=70.61ms min=5.30ms max=172.11ms count=14
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.497 total=132.1 fwd=126.5 cached=1
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.521 total=124.5 fwd=119.1 cached=1
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.653 total=135.8 fwd=130.6 cached=1
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.688 total=132.6 fwd=127.3 cached=1
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.736 total=129.2 fwd=123.9 cached=1
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.645 total=124.0 fwd=118.6 cached=1
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.680 total=130.0 fwd=124.7 cached=1
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.564 total=140.3 fwd=134.8 cached=1
+D/EGL_emulation( 5278): app_time_stats: avg=79.09ms min=5.46ms max=155.07ms count=14
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.599 total=140.1 fwd=134.9 cached=1
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.426 total=129.0 fwd=123.0 cached=1
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.522 total=121.4 fwd=115.6 cached=1
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.491 total=130.8 fwd=125.7 cached=1
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.489 total=127.0 fwd=121.7 cached=1
+I/logd    (    0): logdr: UID=2000 GID=2000 PID=5412 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.440 total=131.8 fwd=126.4 cached=1
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.492 total=150.5 fwd=144.7 cached=1
+D/EGL_emulation( 5278): app_time_stats: avg=77.19ms min=11.71ms max=139.30ms count=13
+I/SemanticSeg( 5278): SEG_OK classes=25 src=752x480 mean_conf=0.617 total=142.0 fwd=136.6 cached=1
+I/SemanticMapEngine( 5278): SEMANTIC_MAP_OK world=map_fb1 map=map_fb1 model=home24 candidates=23140 known=20348 unknown=2792 objects=10 views=40 ms=6648
+I/AppLog  ( 5278): SEMANTIC done world=map_fb1 map=map_fb1 model=home24 candidates=23140 known=20348 objects=10 ms=6648
+I/AppLog  ( 5278): SEMANTIC ui done world=map_fb1 known=20348 unknown=2792 objects=10
+I/GmscoreIpa( 1494): Starting mediastore instant index [CONTEXT service_id=255 ]
+I/AiAiEcho( 1409): Predicting[0]:  [CONTEXT sampling_count=5 ]
+I/AiAiEcho( 1409): EchoTargets: 
+I/AiAiEcho( 1409): Filtered by AiAi flag check: 
+I/AiAiEcho( 1409): [CONTEXT ratelimit_period="10 SECONDS" ]
+I/AiAiEcho( 1409): Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+I/AiAiEcho( 1409): #remoteViewsTwiddler: feature disabled.
+I/AiAiEcho( 1409): Predicting[0]:  [CONTEXT sampling_count=5 ]
+I/AiAiEcho( 1409): EchoTargets: 
+I/AiAiEcho( 1409): Filtered by AiAi flag check: 
+I/AiAiEcho( 1409): [CONTEXT ratelimit_period="10 SECONDS" ]
+I/AiAiEcho( 1409): Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+I/AiAiEcho( 1409): #remoteViewsTwiddler: feature disabled.
+I/AiAiEcho( 1409): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+I/AiAiEcho( 1409): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+W/PageIndicator(  836): Total number of pages invalid: 0. Assuming 1 page.
+D/SsBaseTemplateCard( 1062): No text view can be set up
+D/SsBaseTemplateCard( 1062): Passed-in item info is null
+D/SsBaseTemplateCard( 1062): Passed-in item info is null
+D/SsBaseTemplateCard( 1062): Passed-in item info is null
+I/SsBaseTemplateCard( 1062): Secondary card pane is null
+D/EGL_emulation(  836): app_time_stats: avg=30331.78ms min=30331.78ms max=30331.78ms count=1
+W/ogle.android.as( 1409): Missing inline cache for void lea.a(java.lang.String, java.util.List)
+W/ogle.android.as( 1409): Missing inline cache for void lea.a(java.lang.String, java.util.List)
+W/ogle.android.as( 1409): Missing inline cache for void lea.a(java.lang.String, java.util.List)
+W/ogle.android.as( 1409): Missing inline cache for void lea.a(java.lang.String, java.util.List)
+W/ogle.android.as( 1409): Missing inline cache for void lea.a(java.lang.String, java.util.List)
+W/ogle.android.as( 1409): Missing inline cache for void lea.a(java.lang.String, java.util.List)
+W/ogle.android.as( 1409): Missing inline cache for void lea.a(java.lang.String, java.util.List)
+W/IPCThreadState(  594): Sending oneway calls to frozen process.
+W/IPCThreadState(  594): Sending oneway calls to frozen process.

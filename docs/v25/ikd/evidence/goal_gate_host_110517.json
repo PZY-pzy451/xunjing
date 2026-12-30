@@ -1,0 +1,13 @@
+{
+  "schema": "xunjing.ikd_goal_gate_host.v1",
+  "input": "xunjing/android/artifacts/v21.0.0-lean-fix/device-run/records/map_20261229_110517/map.json",
+  "n_points": 3215,
+  "extent_diag": 228.804463,
+  "radius_fraction": 0.0200,
+  "radius": 4.576089,
+  "unit": "relative_unit",
+  "near": {"target": [-2.95373, 2.11650, 10.96611], "nearest_dist": 0.000000, "inside_count": 988, "pass": false, "query_ms": 0.291, "reason": "goal_too_close_to_ikd_obstacle"},
+  "far": {"target": [207.70723, -61.32192, 37.37597], "nearest_dist": 141.137835, "inside_count": 0, "pass": true, "query_ms": 0.271},
+  "ok": true,
+  "note": "host replication of mono_slam_jni nativeGoalGate logic (MonoVoIkdIndex kNN, relative units); not Android JNI run; gate only, not A*/ESDF/safe navigation"
+}

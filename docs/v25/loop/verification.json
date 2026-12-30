@@ -1,0 +1,74 @@
+{
+  "schema": "xunjing.v25.loop.verification.v1",
+  "task": "task-84 (v25-B save-time AutoLoop)",
+  "date": "2026-12-30",
+  "status": "HOST_PASS_AVD_PENDING",
+  "pass_count": 31,
+  "fail_count": 0,
+  "passes": [
+    "AutoLoopCore.java compiles/runs on host with org.json only (no Android runtime, no mocked apply logic); 27/27 assertions PASS on real40 fixture + real MapLoopPost evidence",
+    "StreamActivity.saveDense: AutoLoop.runForSavedMap called after saveNewMap/finalizeToMap/onMapSaved and BEFORE auto dense; also runs when native dense is unavailable (kfSaved>=2)",
+    "Stream page toggle 保存时自动回环：开/关 + SharedPreferences auto_loop_v25 default true (xunjing_v25); pref off => skipped, no map writes",
+    "A1 apply: ok=true applied=true loops=10 optimized=true; traj 120/120 matched / map kf 13/13 / dense KF 40/40 (frame0 pose-graph gauge unchanged => 119/120, 12/13, 39/40 changed)",
+    "A5 non-pose fields preserved: id/name/map_points/calibration/timestamps/frame/image_rel/K/D/note unchanged; only poses + auto_loop marker added",
+    "A8 dense frames all 40 Rwc/twc == corrected_keyframes corrected_Rwc/corrected_twc (<=1e-9)",
+    "A9 map keyframes follow corrected TUM rows (13/13; R matches within TUM 9-decimal quaternion rounding ~5e-7, twc <=1e-9); trajectory row30/117 match corrected KF frame30/117",
+    "A3/A15 backups map.json.pre_loop + dense_keyframes.json.pre_loop hold exact pre-call bytes (map sha b9c6094a…, dense sha e127a300…)",
+    "A12-A14 applied markers: map.json auto_loop.applied=true source=maplocal_auto_v25; loop_out/applied_map.json applied=true unchanged=false; worlds/<id>/loop.json available/applied=true loops=10 cost0.149034624->0.03185522169 runtime1457.96ms online_loop_closure=false",
+    "B idempotent second call: skipped=true reason=already_applied; map/dense/world loop/applied_map bytes unchanged; prior applied loop layer kept",
+    "C rollback: injected IOException after map.json write -> ok=false rollback=true unchanged=true; map.json/dense_keyframes.json restored byte-identical to pre-call; backups remain original; world loop status=rollback applied=false; applied_map rollback=true",
+    "C5 retry after rollback applies cleanly (10 loops; 120/13/40 updated) and backup still holds the original",
+    "D no-loop (derived from real output accepted_loops=0 optimized=false): unchanged=true reason=no_accepted_loops; map/dense byte-identical; NO .pre_loop backups created; world loop available=false status=no_loops; applied_map unchanged=true",
+    "AutoLoopCore validates full pose coverage before touching files (pose_match_incomplete => fail, no partial apply); TUM/threshold handling verified on real40 (<=5ms nearest ts)"
+  ],
+  "host_test": {
+    "command": "powershell -NoProfile -ExecutionPolicy Bypass -File docs\\v25\\loop\\run_host_test.ps1",
+    "pass": 27,
+    "fail": 0,
+    "fixture": "xunjing/android/build-logs/v24-slam/fixtures/real40",
+    "loop_outputs": "docs/v24/slam/evidence/real40",
+    "evidence": "docs/v25/loop/evidence/host/{host_test_result.json,host_test.log,script_run.log}",
+    "map_id": "map_20261229_110651",
+    "apply": {"applied": true, "loops": 10, "optimized": true, "trajectory_updated": 120, "map_keyframes_updated": 13, "dense_keyframes_updated": 40, "cost_before": 0.149034624, "cost_after": 0.03185522169, "runtime_ms": 1457.957725},
+    "map_json_sha256_before": "b9c6094a5b1be079bbc824873a3b5b83665dd6bde73d8b413db737a8e96d2808",
+    "map_json_sha256_after": "0900481ec23a84c52390515eae55bdb57a4ed8b4f80233849c632370dd84e213",
+    "dense_keyframes_sha256_before": "e127a30067fc0883e6eb8ab85e46cbc326683c0d6a264995a4b6a40ffa0aa558",
+    "dense_keyframes_sha256_after": "e9f6104866423bfbc91829c4c88061ee224fe5b274de2fc3ff2d9973d458ac83",
+    "rollback_after_map_write": {"rollback": true, "restored": true},
+    "no_loop": {"unchanged": true, "map_identical": true, "backups_created": false},
+    "idempotent_second_call": {"skipped": true, "reason": "already_applied", "bytes_unchanged": true}
+  },
+  "source_review": {
+    "StreamActivity": "saveDense insert at after kfSaved<2 check and before OnDeviceDense.isAvailable/dense launch; autoLoop toggle UI added; save UI text/Toast shows loopTag; compile-checked via javac against app classes (only deprecation notes)",
+    "MapLoopPost": "Javadoc only; native API unchanged",
+    "AutoLoopCore": "pure Java; no GT; backup/rollback/idempotent/no-loop; only pose fields + auto_loop marker written",
+    "not_modified": ["CMakeLists.txt", "WorldStore", "WorldDetailActivity", "CoreActivity", "AndroidManifest.xml", "build.gradle", "dense_ondevice", "mono_vo", "other agents' files"]
+  },
+  "avd_test_needed_by_lead": [
+    "Build v25 x86 bench from current worktree; install; Core→采集建图(VIO)→双传感回放→等到 RETURN→保存+稠密",
+    "Expect logcat/AppLog: AUTOLOOP start map=<new> mode=save_time_auto; AUTOLOOP done map=<new> applied=true loops=10/11 optimized=true cost=... runtime_ms=... corrected_rows=...; then ONDEVICE start/done for the same new map (dense reads corrected poses)",
+    "Check files: mono_maps/<new>/{map.json,map.json.pre_loop,dense_keyframes.json,dense_keyframes.json.pre_loop}; loop_out/<new>/{maploop_result.json,corrected_keyframes.json,corrected_trajectory_tum.txt,applied_map.json}; worlds/<new>/loop.json (applied=true, available=true, source=maplocal_auto_v25)",
+    "Check trajectory[30].twc changed vs .pre_loop while frame0 unchanged; nodes/fields preserved (jq or python)",
+    "Toggle 保存时自动回环→关, save again: AUTOLOOP skip reason=pref_disabled; map not auto-corrected and no loop.json",
+    "No-loop/failed map: AUTOLOOP done applied=false unchanged=true reason=no_accepted_loops (or rollback=true); map byte-identical; no .pre_loop",
+    "WorldDetail applied display is expected from other v25 agents reading loop.json; old WorldDetail wording may still say offline DEMO"
+  ],
+  "not_tested": [
+    "Android AVD / physical device runtime of AutoLoop.runForSavedMap (MapLoopPost JNI + Context prefs + WorldStore.sync + OnDeviceDense sequence) — lead to test after build",
+    "Stream replay map loop count on AVD with new map id (host real40 evidence 10 loops; expect 10/11)",
+    "Real long trajectory / warehouse revisit / cross-segment Sim3 application on device",
+    "arm64 / MI 8 SE, API29",
+    "storage full / concurrent save / process kill during apply",
+    "WorldDetail/WorldStore applied display and stale marking (other agents; this task only writes loop.json sidecar)",
+    "dense stale marking after applying loop to an already-dense map (AutoLoop normally runs before dense; no existing dense for new map)"
+  ],
+  "known_limitations": [
+    "Save-time automatic loop closure + apply; NOT live/in-engine loop closure; no periodic background snapshots; never feeds corrected poses to live tracking",
+    "Only pose fields rewritten (map.json trajectory[]/keyframes[], dense_keyframes.json frames[].Rwc/twc); map_points not re-triangulated/recomputed; no dense mesh rebuild inside AutoLoop (dense launch follows using corrected map)",
+    "Pose-graph gauge keeps frame0 unchanged (119/120 trajectory rows, 39/40 dense KFs changed in real40 apply)",
+    "TUM quaternion is printed 9 decimals: R diff vs corrected_keyframes up to ~5e-7; trajectory timestamps double precision; nearest ts <=5ms",
+    "No accepted loop / not optimized => byte-identical originals and no .pre_loop backups (correct behavior; do not expect apply on forward-only maps)",
+    "Backups .pre_loop are not overwritten on retry (first pre-loop original kept); manual recovery copies them back",
+    "No GT/miDaS/metric claim; graph cost reduction is not an ATE claim; host evidence uses v24 real40 outputs only"
+  ]
+}

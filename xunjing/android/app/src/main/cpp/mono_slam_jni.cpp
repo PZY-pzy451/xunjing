@@ -843,3 +843,76 @@ Java_com_xunjing_slam_HomeDetector_nativeDetect(JNIEnv* env, jclass, jstring jmo
     return fail("unknown exception");
   }
 }
+
+// =====================================================================================
+// v25.0 ikd-Tree goal-gap gate (planning decision input; NOT A*/ESDF/safe navigation)
+//
+// Input: float[] xyz = flat sparse map_points [x0,y0,z0, x1,y1,z1, ...] in VO relative units;
+//        goal (qx,qy,qz); radius (>0). Builds a fresh MonoVoIkdIndex, performs an exact kNN
+//        query from the goal, returns nearest distance / inside count / query time / pass.
+// pass = (nearest_dist >= radius); points within radius are "too close to an ikd map point".
+// A radius <= 0 (or empty points) is reported as skipped so the caller can save the goal
+// without gate evidence.  This is a geometric goal-gap gate only: no path planning, no ESDF,
+// no safety guarantee, and all lengths are relative (non-metric) units.
+// =====================================================================================
+extern "C" JNIEXPORT jstring JNICALL
+Java_com_xunjing_slam_IkdQueryNative_nativeGoalGate(JNIEnv* env, jclass, jfloatArray jxyz,
+                                                    jfloat qx, jfloat qy, jfloat qz, jfloat radius) {
+  try {
+    std::vector<float> flat;
+    if (jxyz != nullptr) {
+      const jsize n = env->GetArrayLength(jxyz);
+      if (n > 0) {
+        flat.resize(static_cast<size_t>(n));
+        env->GetFloatArrayRegion(jxyz, 0, n, flat.data());
+      }
+    }
+    if (!(std::isfinite(qx) && std::isfinite(qy) && std::isfinite(qz))) {
+      return env->NewStringUTF("{\"ok\":false,\"evaluated\":true,\"error\":\"non_finite_goal\"}");
+    }
+    const bool radiusUsable = std::isfinite(radius) && radius > 0.0f;
+    std::vector<xunjing::mono_vo::MonoVoIkdIndex::Point> pts;
+    pts.reserve(flat.size() / 3);
+    for (size_t i = 0; i + 2 < flat.size(); i += 3) {
+      const float x = flat[i], y = flat[i + 1], z = flat[i + 2];
+      if (!(std::isfinite(x) && std::isfinite(y) && std::isfinite(z))) continue;
+      pts.emplace_back(static_cast<double>(x), static_cast<double>(y), static_cast<double>(z));
+    }
+    if (pts.empty()) {
+      return env->NewStringUTF("{\"ok\":false,\"evaluated\":false,\"skipped\":true,\"pass\":true,"
+                               "\"reason\":\"no_sparse_map_points\",\"nearest_dist\":-1.0,\"radius\":0.0,"
+                               "\"inside_count\":0,\"n_points\":0,\"query_ms\":0.0,\"unit\":\"relative_unit\"}");
+    }
+    const auto t0 = std::chrono::steady_clock::now();
+    xunjing::mono_vo::MonoVoIkdIndex tree;
+    tree.insertBatch(pts);
+    const xunjing::mono_vo::MonoVoIkdIndex::Point q(static_cast<double>(qx), static_cast<double>(qy), static_cast<double>(qz));
+    const std::vector<xunjing::mono_vo::MonoVoIkdIndex::Neighbor> nbrs = tree.kNearest(q, pts.size());
+    const double queryMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+    const double nearest = nbrs.empty() ? -1.0 : std::sqrt(std::max(0.0, nbrs[0].dist2));
+    int inside = 0;
+    const double r2 = radiusUsable ? static_cast<double>(radius) * static_cast<double>(radius) : -1.0;
+    for (const auto& nb : nbrs) {
+      if (radiusUsable && nb.dist2 <= r2) ++inside;
+    }
+    const bool skipped = !radiusUsable;
+    const bool pass = skipped || (nearest >= 0.0 && nearest >= static_cast<double>(radius));
+    char buf[700];
+    std::snprintf(buf, sizeof(buf),
+                  "{\"ok\":true,\"evaluated\":true,\"skipped\":%s,\"pass\":%s,\"reason\":\"%s\","
+                  "\"nearest_dist\":%.6f,\"radius\":%.6f,\"inside_count\":%d,\"n_points\":%zu,"
+                  "\"query_ms\":%.3f,\"method\":\"ikd_knn_goal_gap_gate\",\"unit\":\"relative_unit\"}",
+                  skipped ? "true" : "false", pass ? "true" : "false",
+                  skipped ? "radius_disabled" : (pass ? "" : "goal_too_close_to_ikd_obstacle"),
+                  nearest, radiusUsable ? static_cast<double>(radius) : 0.0, inside, pts.size(), queryMs);
+    LOGI("IKD_PLAN_GATE ok=true evaluated=true skipped=%d pass=%d nearest=%.4f radius=%.4f inside=%d n=%zu query_ms=%.2f (relative_unit; goal-gap gate only)",
+         skipped ? 1 : 0, pass ? 1 : 0, nearest, radiusUsable ? static_cast<double>(radius) : 0.0, inside, pts.size(), queryMs);
+    return env->NewStringUTF(buf);
+  } catch (const std::exception& e) {
+    LOGE("IKD_PLAN_GATE exception: %s", e.what());
+    return env->NewStringUTF("{\"ok\":false,\"evaluated\":true,\"skipped\":true,\"pass\":true,\"reason\":\"ikd_gate_exception\",\"error\":\"exception\"}");
+  } catch (...) {
+    LOGE("IKD_PLAN_GATE unknown exception");
+    return env->NewStringUTF("{\"ok\":false,\"evaluated\":true,\"skipped\":true,\"pass\":true,\"reason\":\"ikd_gate_exception\",\"error\":\"unknown\"}");
+  }
+}

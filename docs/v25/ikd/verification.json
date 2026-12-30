@@ -1,0 +1,40 @@
+{
+  "schema": "xunjing.verification.v25.ikd",
+  "task": "task-85",
+  "date": "2026-12-30",
+  "status": "PASS_HOST_WITH_CAVEATS",
+  "pass_count": 8,
+  "fail_count": 0,
+  "passes": [
+    "Reloc decision code in BOTH Android and research mono_vo_engine.cpp: per-attempt MonoVoIkdIndex over map_landmarks from last_valid_pose.t, kNN -> keyframe lm_idx hit scoring -> spatial-prior candidates, fill rest most-recent; config enable_ikd_reloc_candidates default true; false reproduces old order; stats reloc_ikd_used/prior_kfs/landmarks/ms",
+    "Research mono_vo_cli rebuilt (WSL g++/OpenCV4.2/Eigen); A/B EuRoC MH01 600 frames reloc skip-after150 skip-count10: ikd-off 30 attempts/17 successes/570 pose frames/2 resets; ikd-on 30/17/570/2; ikd used on all 30 attempts, prior_kfs_sum=250 (7-10/10), near_landmarks_sum=3600, ikd total 36.40ms; trajectories differ on 6 rows (real decision change), no degradation/crash",
+    "Honest baseline: historical v19 15/27 not reproduced by current research engine even with ikd off (current off=30/17); A/B is same-binary on/off, not v19 comparison",
+    "Android engine copy g++ -fsyntax-only passed with Android mono_vo include + third_party/slam include + Eigen/OpenCV4.2",
+    "mono_slam_jni.cpp adds nativeGoalGate(float[] xyz,float qx,qy,qz,float radius): builds MonoVoIkdIndex, exact kNN all points, nearest_dist/inside_count/n_points/query_ms/pass/skip/unit JSON; radius<=0 or empty -> skipped; logs IKD_PLAN_GATE",
+    "New IkdQueryNative.java / IkdPlanGate.java: flatten map_points, extent diag, radius=2% extent (relative), load world sparse map, background evaluateForWorld, isBlocked, describe, attachPlanGate sidecar (does not modify WorldStore)",
+    "WorldDetailActivity: setTargetFromSelection asynchronous ikd gate; BLOCK -> no addGoal, dialog+toast+IKD_PLAN_GATE ok=false reason=goal_too_close_to_ikd_obstacle; PASS -> addGoal + plan_gate annotation + info card summary + log; skip/no points -> save with skipped plan_gate; added 语义地图（实验） button -> SemanticMapActivity extra world_id",
+    "Host goal gate on real map.json: 110651 (1565 pts, diag 68.47, r 1.369): near existing point nearest 0.000 inside163 pass=false; far open nearest 33.416 inside0 pass=true. 110517 (3215 pts, diag 228.80, r 4.576): near0/inside988 false; far141.138/inside0 true. query 0.12-0.29ms host",
+    "Java syntax check (javac JDK21 against android.jar + R.jar + previous classes): IkdQueryNative, IkdPlanGate, WorldDetailActivity compile EXIT=0 (only deprecation note)"
+  ],
+  "not_tested": [
+    "Android v25 APK build / native JNI link / AVD run of goal gate and reloc stats — lead builds and must verify",
+    "arm64/Mi8SE, API29",
+    "real interactive near/far goal selection by touch on AVD; exact logcat lines to be captured by lead",
+    "any real mapped environment beyond two EuRoC sparse maps for goal gap; map_fb1 has 0 map_points and will skip",
+    "reloc_ikd stats on Android Stream run; historical v19 15/27 not reproduced by current engine baseline"
+  ],
+  "known_limitations": [
+    "Goal gate is a sparse-map-point geometric gap gate only: sparse points are not certified obstacles; pass is not collision-free/safe; no A*/ESDF/path planning; relative units, radius=2% of 3D extent, non-metric",
+    "attachPlanGate edits annotations.json sidecar directly (WorldStore.java untouched per instruction); if write fails, goal still saved but plan_gate absent (logged attached=false)",
+    "reloc ikd ranking influences candidate KF order only; ORB/PnP/BA unchanged; no success-rate improvement claimed (17/17 A/B equal); extra ~1.2ms/attempt host",
+    "Android engine copy changed in sync with research copy but not separately executed on device; only syntax check",
+    "No online loop / semantic changes in this task"
+  ],
+  "evidence": {
+    "reloc_on": "evidence/reloc_ikd_on/",
+    "reloc_off": "evidence/reloc_ikd_off/",
+    "goal_gate_host": ["evidence/goal_gate_host_110651.json", "evidence/goal_gate_host_110517.json"],
+    "readme": "README.md",
+    "scripts": "scripts/goal_gate_host_test.cpp"
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "schema": "xunjing.world.v1",
+  "id": "map_semfb1",
+  "created_ms": 1798596000000,
+  "demo": false,
+  "created_iso": "2026-12-30T02:00:00Z",
+  "name": "Isaac仓库 · 语义地图测试 (GT-depth 40KF)",
+  "layers": {
+    "sparse": {
+      "status": "ready",
+      "mapid": "map_semfb1",
+      "keyframes": 40,
+      "points": 604,
+      "trajectory": 40,
+      "objects": 0,
+      "name": "Isaac仓库 · 语义地图测试 (GT-depth 40KF)",
+      "calibration_id": "",
+      "saved_ms": 1798599937000,
+      "updated_ms": 1798599937000
+    },
+    "semantics": {
+      "objects": 0,
+      "status": "unavailable"
+    },
+    "dense": {
+      "status": "ready",
+      "entryId": "ondevice_map_semfb1",
+      "vertices": 44631,
+      "triangles": 82277,
+      "points": 44631,
+      "keyframes": 100,
+      "name": "Isaac GT-depth TSDF · semantic test",
+      "generated_utc": "",
+      "generated_ms": 1798599937000,
+      "ondevice": true,
+      "builtin": false,
+      "stale_reason": "",
+      "ref_keyframes": 40,
+      "ref_saved_ms": 1798599937000,
+      "ref_trajectory": 40
+    },
+    "annotations": {
+      "goals": 0,
+      "notes": 0,
+      "total": 0
+    },
+    "people": {
+      "count": 0,
+      "observations": 0,
+      "demo": false,
+      "demo_tracks": 0,
+      "status": "unavailable",
+      "note": "动态观察层；仅展示，不参与导航\/障碍\/安全决策"
+    },
+    "loop": {
+      "available": false,
+      "status": "unavailable",
+      "source": "none"
+    },
+    "nav": {
+      "available": false,
+      "status": "unavailable",
+      "source": "none"
+    },
+    "semantic_map": {
+      "status": "ready",
+      "available": true,
+      "model_id": "warehouse7_unet_small",
+      "model_name": "UNet small · warehouse7 (Isaac Isaac Sim 合成域)",
+      "domain": "Isaac Sim warehouse_smoke_01 合成域（仅合成 7 类：floor\/wall\/ceiling\/shelf\/pallet\/carton\/other）",
+      "quality": "synthetic_domain_only",
+      "miou_target": 0.9372,
+      "classes": 7,
+      "objects": 43,
+      "points": 44631,
+      "known": 43258,
+      "unknown": 1373,
+      "known_pct": 96.92,
+      "unknown_pct": 3.08,
+      "generated_ms": 1798600681760,
+      "generated_iso": "2026-12-30T03:18:01Z",
+      "map_id": "map_semfb1",
+      "semantic_map_file": "worlds\/map_semfb1\/semantic_map.json",
+      "vertices_file": "semantic_vertices.bin",
+      "note": "3D语义层（多视投影+z-buffer可见性+投票\/对象）；与旧 semantics(2D对象计数) 分离；非导航\/安全依据"
+    }
+  },
+  "source_ids": {
+    "mono_map": "map_semfb1",
+    "mono_map_json": "mono_maps\/map_semfb1\/map.json",
+    "dense_entry": "ondevice_map_semfb1"
+  },
+  "updated_ms": 1798600681765,
+  "updated_iso": "2026-12-30T03:18:01Z"
+}
