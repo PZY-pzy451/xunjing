@@ -1,0 +1,53 @@
+{
+  "schema": "xunjing.v27.dense.verification.v1",
+  "task": "task-90 (v27-A: ORT 1.19.2 NNAPI/ORT CPU depth backend for dense_ondevice)",
+  "date": "2026-12-30",
+  "status": "BUILD_STATIC_PASS_AVD_PENDING",
+  "pass_count": 14,
+  "fail_count": 0,
+  "passes": [
+    "MidasRunner supports CPU (original OpenCV DNN path unchanged) + ORT NNAPI EP + ORT CPU; Options.infer_backend added (0=cpu, 1=nnapi, 2=ort_cpu); XUNJING_HAVE_ORT guards ORT includes/code.",
+    "Fallback chain implemented: requested nnapi -> NNAPI EP (OrtSessionOptionsAppendExecutionProvider_Nnapi(so, 0), flags=0) -> ORT CPU (intra-op threads=2, inter-op=1) -> OpenCV CPU; requested ort_cpu -> ORT CPU -> OpenCV CPU; requested cpu -> OpenCV CPU only. Session-load and Run failures both caught; errors appended to backend_note; no crash/zeroing.",
+    "Actual backend values implemented exactly: nnapi / ort_cpu / ort_cpu_fallback / opencv_cpu / opencv_cpu_fallback; requested names cpu/nnapi/ort_cpu; fallback bool; notes include failure reasons.",
+    "Same preprocessing as CPU path for ORT: BGR->RGB, INTER_CUBIC NxN (256/518), /255, ImageNet mean/std, blobFromImage NCHW; same postprocess: count==N*N check, INTER_LINEAR to source, z_rel=1/max(disp,1e-3). ORT input/output names read from actual session (MiDaS / DA names not hardcoded).",
+    "Result/meta/logging: Result requested/actual/fallback/note fields; dense_meta.json inference_backend{requested,actual,fallback,requested_code,ort_version,note}; depth_source uses actual backend; ondevice_result.json requested_backend/actual_backend/backend_fallback/backend_note/inference_backend; depth_model fixed to actual MiDaS/DA name; versionString bumped to 0.4.0-v27; DENSE_BACKEND logs (Android tag XjDense).",
+    "JNI: legacy nativeReconstruct(model,dataset,out,maxDim) retained and forces backend=0 (original CPU semantics); new nativeReconstructBackend(..., jint backend) exported; result/error JSON include backend fields; JNI compiled into both ABI libs with symbol Java_com_xunjing_slam_OnDeviceDense_nativeReconstructBackend.",
+    "Java: OnDeviceDense.nativeReconstructBackend added; OnDeviceDenseJob reads InferenceBackend.get(ctx), passes backend, catches UnsatisfiedLinkError and falls back to legacy 4-arg CPU; parses actual/requested/fallback/note; writes inference_backend to meta and ondevice_run.json; AppLog DENSE_BACKEND / ONDEVICE done backend=requested->actual; stage/message/lastSummary include actual backend.",
+    "NDK r26.2 clang 17.0.2 build succeeded for x86_64 (--target x86_64-linux-android29) and arm64-v8a (aarch64-linux-android29), with -DXUNJING_HAVE_ORT -I third_party/onnxruntime/include -L .toolchains/ort/extracted/jni/<abi> -lonnxruntime -llog.",
+    "x86_64 libdense_ondevice.so 393408 B sha256 6b0275fd3438a2340915a1e4c74fa2de5c3d275301150583ab723366cfbd1ed8; arm64-v8a 350424 B sha256 51a7a1b3b686bc122dda2860e5696989d43c66afac8d1ad6652f06b8ee6ef5b5; prebuilt/<abi> and app/src/main/jniLibs/<abi> hashes identical.",
+    "llvm-readelf: both libs NEEDED include libonnxruntime.so, libopencv_java4.so, liblog.so, libc++_shared.so, libm/dl/libc; undefined symbols OrtSessionOptionsAppendExecutionProvider_Nnapi@VERS_1.19.2 and OrtGetApiBase@VERS_1.19.2 present; strings include DENSE_BACKEND, ort_cpu_fallback, opencv_cpu_fallback, ONNX Runtime 1.19.2 NNAPI EP, 0.4.0-v27.",
+    "libonnxruntime.so untouched: x86_64 20338608 B sha256 b52d76067e7709f6f98757d71afc318abf04e814baf5bf0324980cc189614702; arm64-v8a 17575696 B sha256 b414d0bab0f1b1fcaf78423c9a8d9b74e15fb44297605861e8eeada325af7bc5.",
+    "No-ORT guard compile check: NDK clang -fsyntax-only (dense_ondevice.cpp + ondevice_jni.cpp, without XUNJING_HAVE_ORT, no ORT include/link) exit 0; host build script does not define XUNJING_HAVE_ORT and keeps original CPU path; host CLI --infer-backend 1/2 would report opencv_cpu_fallback (not executed).",
+    "Java javac check (android-35 android.jar + release classes + R.jar, -source 8 -target 8) on InferenceBackend.java + OnDeviceDense.java + OnDeviceDenseJob.java exit 0.",
+    "build_ndk.ps1 updated (ORT include/lib, XUNJING_HAVE_ORT, -lonnxruntime -llog, copies dense lib to app jniLibs, never touches libonnxruntime.so); docs/v27/dense README + evidence (ndk_build.log, symbols_and_needed.txt, libs_sha256.txt, no_ort_syntax_result.txt, javac_result.txt) archived."
+  ],
+  "build": {
+    "ndk": "r26.2.11394342 clang 17.0.2",
+    "x86_64": {"size": 393408, "sha256": "6b0275fd3438a2340915a1e4c74fa2de5c3d275301150583ab723366cfbd1ed8", "needed": ["libopencv_java4.so", "libonnxruntime.so", "liblog.so", "libc++_shared.so", "libm.so", "libdl.so", "libc.so"]},
+    "arm64-v8a": {"size": 350424, "sha256": "51a7a1b3b686bc122dda2860e5696989d43c66afac8d1ad6652f06b8ee6ef5b5", "needed": ["libopencv_java4.so", "libonnxruntime.so", "liblog.so", "libc++_shared.so", "libm.so", "libdl.so", "libc.so"]},
+    "libonnxruntime": {"x86_64": {"size": 20338608, "sha256": "b52d76067e7709f6f98757d71afc318abf04e814baf5bf0324980cc189614702"}, "arm64-v8a": {"size": 17575696, "sha256": "b414d0bab0f1b1fcaf78423c9a8d9b74e15fb44297605861e8eeada325af7bc5"}}
+  },
+  "backend_semantics": {
+    "requested": {"0": "cpu -> OpenCV DNN CPU (original path)", "1": "nnapi -> ORT NNAPI EP(flags=0) -> ORT CPU -> OpenCV CPU", "2": "ort_cpu -> ORT CPU -> OpenCV CPU"},
+    "actual_values": ["nnapi", "ort_cpu", "ort_cpu_fallback", "opencv_cpu", "opencv_cpu_fallback"],
+    "note": "actual=nnapi means ORT NNAPI EP session succeeded and ran; it does NOT prove the Android NNAPI driver selected the GPU. AVD NNAPI may fall back to ORT CPU or OpenCV CPU."
+  },
+  "not_tested": [
+    "AVD/device execution of CPU/ORT CPU/NNAPI dense runs (lead will run; no AVD/install/gradle by this subagent)",
+    "actual nnapi / ort_cpu runtime success, timing, memory, thermal; no speedup claim",
+    "numerical comparison OpenCV CPU vs ORT CPU vs NNAPI (V/T, depth_alignment, mesh) and bitwise-equality claims",
+    "DA V2 static518 via ORT/NNAPI (input pixel_values/output predicted_depth via actual names; not run)",
+    "UnsatisfiedLinkError legacy-lib fallback path in Java; mid-run NNAPI->ORT CPU mixed-backend behavior on a real failed Run",
+    "host CLI compile/run (WSL localhost/NAT error in this session); only no-ORT -fsyntax-only exit 0",
+    "real phone MI 8 SE / arm64 runtime / API29; GPU usage proof via NNAPI device assignment/logcat"
+  ],
+  "known_risks": [
+    "ORT/NNAPI outputs may differ slightly from OpenCV DNN (FP rounding/kernels); V/T/mesh/depth_alignment may change; CPU path unchanged; no root cause/acceptance threshold defined yet",
+    "NNAPI flags=0 lets driver pick CPU/GPU/DSP; actual=nnapi is not GPU proof; emulator numbers not device numbers",
+    "NNAPI may build session then fail at Run on some drivers/models -> fallback after earlier frames may mix backends; actual reports final backend and note records error",
+    "ORT adds 17.6/20.3MB libs + runtime memory; Mi 8 SE / low-RAM thermal risk; DA V2 99MB/755MB host history not suitable to assume on device",
+    "libdense_ondevice.so now NEEDED libonnxruntime.so; if lead packages a different ABI/omits libonnxruntime.so, dense library fails to load (OnDeviceDense.isAvailable false); libonnxruntime.so hashes untouched",
+    "build_ndk.ps1 default Chinese literal paths break under Windows PowerShell 5.1 without BOM; use X: mapping + XUNJING_NDK/XUNJING_OPENCV_SDK env or pwsh 7",
+    "versionString changed 0.3.0-v24 -> 0.4.0-v27; JNI result depth_model now actual model name (old hardcoded MiDaS fixed); old greps/docs may need update"
+  ]
+}

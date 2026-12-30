@@ -31,6 +31,10 @@ struct Options {
   float plane_disp_rel = 0.14f;  // max ray-snap displacement relative to median scene depth
   bool prune = true;          // connected-component floater pruning on the mesh
   int prune_min_tris = 50;    // drop components with fewer triangles
+  // v27: depth inference backend for MiDaS/DA only. 0=OpenCV CPU (default,
+  // original path), 1=ONNX Runtime NNAPI EP, 2=ONNX Runtime CPU.  NNAPI/ORT
+  // failures fall back to ORT CPU then OpenCV CPU; actual backend is reported.
+  int infer_backend = 0;
 };
 
 struct Result {
@@ -53,6 +57,14 @@ struct Result {
   int grid_nx = 0, grid_ny = 0, grid_nz = 0;
   double bounds_min[3] = {0, 0, 0};
   double bounds_max[3] = {0, 0, 0};
+  // v27: requested/actual depth inference backend (actual is what really ran).
+  int requested_backend = 0;
+  std::string requested_backend_name = "cpu";
+  std::string actual_backend = "opencv_cpu";
+  bool backend_fallback = false;
+  std::string backend_note;
+  std::string depth_model_name;
+  int depth_input = 0;
 };
 
 const char* versionString();

@@ -163,6 +163,7 @@ add_library(mono_slam SHARED
 target_include_directories(mono_slam PRIVATE
     ${XUNJING_MONO_ROOT}/include
     ${XUNJING_SEMANTIC_ROOT}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/onnxruntime/include  # v27: ORT NNAPI/CPU for semantic 2D
     ${CMAKE_CURRENT_SOURCE_DIR}/third_party/slam/include)  # v24.1: ikd-Tree online map index
 target_include_directories(mono_slam SYSTEM PRIVATE
     ${XUNJING_OPENCV_SDK}/jni/include
@@ -170,12 +171,14 @@ target_include_directories(mono_slam SYSTEM PRIVATE
 target_compile_features(mono_slam PRIVATE cxx_std_17)
 target_compile_definitions(mono_slam PRIVATE
     XUNJING_VERSION="${XUNJING_VERSION}"
-    XUNJING_OPENCV_VERSION="${XUNJING_OPENCV_VERSION}")
+    XUNJING_OPENCV_VERSION="${XUNJING_OPENCV_VERSION}"
+    XUNJING_HAVE_ORT=1)
 target_compile_options(mono_slam PRIVATE
     -O2 -ffunction-sections -fdata-sections
     -Wall -Wextra -Wno-unused-parameter -Wno-unused-variable -Wno-unused-function -Wno-sign-compare)
 target_link_libraries(mono_slam PRIVATE
     "${XUNJING_OPENCV_LIB}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../jniLibs/${ANDROID_ABI}/libonnxruntime.so"  # v27 ORT Android 1.19.2
     log)
 target_link_options(mono_slam PRIVATE
     -Wl,--gc-sections

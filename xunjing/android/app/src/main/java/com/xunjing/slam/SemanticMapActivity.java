@@ -538,6 +538,30 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
         StringBuilder sb = new StringBuilder();
         sb.append("3D 语义地图 · ").append(ev == null ? 0 : ev.optInt("keyframes_used", 0)).append(" 关键帧 / ").append(ev == null ? 0 : ev.optInt("views", 0)).append(" 视角");
         if (ev != null) sb.append(" · 几何源 ").append(ev.optString("points_source", "?"));
+        // v27: requested vs actual 2D inference backend (and explicit fallback; never silent)
+        JSONObject ib = semanticMap.optJSONObject("inference_backend");
+        if (ib != null) {
+            sb.append("\n推理后端：请求 ").append(ib.optString("requested_label", ib.optString("requested", "CPU")))
+                    .append(" · 实际 ").append(ib.optString("actual_label", ib.optString("actual", "?")));
+            JSONObject cnt = ib.optJSONObject("counts");
+            if (cnt != null) {
+                sb.append(" · 计数 ");
+                boolean first = true;
+                for (java.util.Iterator<String> it = cnt.keys(); it.hasNext(); ) {
+                    String k = it.next();
+                    if (!first) sb.append(" / ");
+                    first = false;
+                    sb.append(k).append("×").append(cnt.optInt(k, 0));
+                }
+            }
+            if (ib.optBoolean("fallback", false)) {
+                sb.append(" · ⚠ 已回退（").append(ib.optString("fallback_reason", "NNAPI 不可用/失败")).append("）");
+            }
+            String note = ib.optString("note", "");
+            if (!note.isEmpty()) sb.append("\n").append(note);
+        } else {
+            sb.append("\n推理后端：旧结果未记录（旧版本仅 OpenCV CPU）；重新生成后显示请求/实际后端。");
+        }
         sb.append("\n候选 3D 点 ").append(fmtCount(candidates))
                 .append(" · known ").append(fmtCount(known)).append("（").append(String.format(Locale.US, "%.1f%%", knownPct)).append("）")
                 .append(" · unknown ").append(fmtCount(unknown)).append("（").append(cov == null ? "0" : String.format(Locale.US, "%.1f%%", cov.optDouble("unknown_pct", 0))).append("）")
@@ -577,6 +601,19 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
     }
 
     private int parseColor(String s, int fallback) { try { return Color.parseColor(s); } catch (Throwable t) { return fallback; } }
+
+    /** v27: short backend suffix for the status line; explicitly says when a fallback happened. */
+    private String backendStatusShort(JSONObject sm) {
+        try {
+            JSONObject ib = sm == null ? null : sm.optJSONObject("inference_backend");
+            if (ib == null) return "";
+            String actual = ib.optString("actual_label", ib.optString("actual", ""));
+            if (ib.optBoolean("fallback", false)) {
+                return " · 推理 " + actual + "（请求 " + ib.optString("requested_label", ib.optString("requested", "")) + "，已自动回退）";
+            }
+            return " · 推理 " + actual;
+        } catch (Throwable t) { return ""; }
+    }
 
     private void selectObject(int idx) {
         if (idx < 0 || idx >= objectsArr.length()) return;
@@ -638,9 +675,10 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
         if (busy) return;
         if (maps.isEmpty()) { toast("没有已保存地图；请先采集建图/保存"); return; }
         final String mapId = currentMapId(); final String model = modelKey; final String wid = worldId;
+        final int inferBackend = InferenceBackend.get(getApplicationContext());
         busy = true; genPct = 0; lastError = "";
         refreshUi();
-        infoText.setText("生成中…"); AppLog.event("SEMANTIC", "start map=" + mapId + " world=" + wid + " model=" + model);
+        infoText.setText("生成中…"); AppLog.event("SEMANTIC", "start map=" + mapId + " world=" + wid + " model=" + model + " backend=" + InferenceBackend.key(inferBackend));
         statusText.setText("准备…");
         new Thread(new Runnable() { @Override public void run() {
             final SemanticMapEngine.Result r = SemanticMapEngine.generate(getApplicationContext(), mapId, wid, model, new SemanticMapEngine.Progress() {
@@ -654,7 +692,7 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
                         statusText.setText(stage + (total > 0 ? "  (" + done + "/" + total + ")" : ""));
                     } });
                 }
-            });
+            }, inferBackend);
             if (destroyed) return;
             runOnUiThread(new Runnable() { @Override public void run() {
                 busy = false; genPct = -1;
@@ -668,7 +706,7 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
                         vertices = SemanticMapEngine.loadVertices(getApplicationContext(), worldId);
                         mapView.setData(vertices, classesArr, objectsArr);
                         lastError = "";
-                        statusText.setText("完成 · 已写入 semantic_map.json + semantic_vertices.bin");
+                        statusText.setText("完成 · 已写入 semantic_map.json + semantic_vertices.bin" + backendStatusShort(semanticMap));
                         renderSemantic(); refreshUi();
                         AppLog.event("SEMANTIC", "ui done world=" + worldId + " known=" + r.known + " unknown=" + r.unknown + " objects=" + r.objects);
                     } else {

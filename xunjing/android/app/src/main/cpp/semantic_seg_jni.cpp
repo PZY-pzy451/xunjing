@@ -1,5 +1,8 @@
-// v25 JNI: 2D semantic segmentation for the 3D semantic map pipeline.
+// v27 JNI: 2D semantic segmentation for the 3D semantic map pipeline.
 // Separate JNI class com.xunjing.slam.SemanticSeg (does not touch WarehouseSegmenter/mono_slam_jni).
+// v27 adds backend selection: 0=OpenCV CPU (old default), 1=ONNX Runtime + NNAPI EP
+// (automatic fallback ORT CPU -> OpenCV CPU), 2=ORT CPU (-> OpenCV CPU fallback).
+// Old 6-argument nativeSegmentHome/Warehouse remain backend=0 CPU for compatibility.
 #include <jni.h>
 #include <android/log.h>
 
@@ -37,11 +40,18 @@ std::string jsonEscape(const std::string& s) {
   return o;
 }
 
+const char* backendReqName(int b) {
+  return b == 1 ? "NNAPI" : (b == 2 ? "ORT_CPU" : "CPU");
+}
+
 jstring runSegJni(JNIEnv* env, jstring jmodel, jbyteArray jrgb, jint w, jint h,
-                  jbyteArray joutIds, jfloatArray joutConf, int classes) {
+                      jbyteArray joutIds, jfloatArray joutConf, int classes, int backend) {
   constexpr int kW = 320, kH = 240;
+  const int requested = backend == 1 ? 1 : (backend == 2 ? 2 : 0);
   auto fail = [&](const std::string& msg) -> jstring {
-    std::string js = "{\"ok\":false,\"error\":\"" + jsonEscape(msg) + "\"}";
+    std::string js = "{\"ok\":false,\"error\":\"" + jsonEscape(msg) +
+                     "\",\"backend_requested\":" + std::to_string(requested) +
+                     ",\"backend_actual\":\"error\"}";
     return env->NewStringUTF(js.c_str());
   };
   if (!jmodel || !jrgb || !joutIds || !joutConf) return fail("null arg");
@@ -55,10 +65,15 @@ jstring runSegJni(JNIEnv* env, jstring jmodel, jbyteArray jrgb, jint w, jint h,
   std::vector<uint8_t> ids;
   std::vector<float> conf;
   xunjing::semantic::SegStats st;
-  const bool ok = xunjing::semantic::runSegment(model, rgb.data(), w, h, classes, &ids, &conf, &st);
+  const bool ok = xunjing::semantic::runSegment(model, rgb.data(), w, h, classes, &ids, &conf, &st, backend);
   if (!ok) {
-    LOGE("SEG_FAIL classes=%d w=%d h=%d err=%s", classes, w, h, st.error.c_str());
-    return fail(st.error.empty() ? "segment failed" : st.error);
+    LOGE("SEG_FAIL classes=%d w=%d h=%d backend=%s/%s err=%s", classes, w, h, backendReqName(requested),
+         st.backend_actual.empty() ? "error" : st.backend_actual.c_str(), st.error.c_str());
+    std::string js = "{\"ok\":false,\"error\":\"" + jsonEscape(st.error.empty() ? "segment failed" : st.error) +
+                     "\",\"backend_requested\":" + std::to_string(requested) +
+                     ",\"backend_actual\":\"" + jsonEscape(st.backend_actual.empty() ? "error" : st.backend_actual) +
+                     "\",\"fallback_reason\":\"" + jsonEscape(st.fallback_reason) + "\"}";
+    return env->NewStringUTF(js.c_str());
   }
   env->SetByteArrayRegion(joutIds, 0, kW * kH, reinterpret_cast<const jbyte*>(ids.data()));
   env->SetFloatArrayRegion(joutConf, 0, kW * kH, conf.data());
@@ -71,6 +86,9 @@ jstring runSegJni(JNIEnv* env, jstring jmodel, jbyteArray jrgb, jint w, jint h,
                    ",\"fwd_ms\":" + std::to_string(st.fwd_ms) +
                    ",\"post_ms\":" + std::to_string(st.post_ms) +
                    ",\"cached\":" + (st.cached ? "true" : "false") +
+                   ",\"backend_requested\":" + std::to_string(requested) +
+                   ",\"backend_actual\":\"" + jsonEscape(st.backend_actual) + "\"" +
+                   ",\"fallback_reason\":\"" + jsonEscape(st.fallback_reason) + "\"" +
                    ",\"version\":\"" + jsonEscape(xunjing::semantic::versionString()) + "\",\"mean_probs\":[";
   for (int k = 0; k < classes; ++k) {
     if (k) js += ",";
@@ -78,7 +96,12 @@ jstring runSegJni(JNIEnv* env, jstring jmodel, jbyteArray jrgb, jint w, jint h,
     js += b;
   }
   js += "]}";
-  LOGI("SEG_OK classes=%d src=%dx%d mean_conf=%.3f total=%.1f fwd=%.1f cached=%d", classes, w, h, st.mean_conf, st.total_ms, st.fwd_ms, st.cached ? 1 : 0);
+  LOGI("SEG_OK classes=%d src=%dx%d mean_conf=%.3f total=%.1f fwd=%.1f cached=%d backend=%s/%s", classes, w, h,
+       st.mean_conf, st.total_ms, st.fwd_ms, st.cached ? 1 : 0, backendReqName(requested), st.backend_actual.c_str());
+  if (!st.fallback_reason.empty()) {
+    LOGI("SEG_FALLBACK classes=%d backend=%s/%s reason=%s", classes, backendReqName(requested),
+         st.backend_actual.c_str(), st.fallback_reason.c_str());
+  }
   return env->NewStringUTF(js.c_str());
 }
 }  // namespace
@@ -89,11 +112,12 @@ Java_com_xunjing_slam_SemanticSeg_nativeVersion(JNIEnv* env, jclass) {
 }
 
 // Home24 DeepLab: 25 channels (24 home objects + background=24). IDs/conf at 320x240.
+// v25 6-arg entry: kept for compatibility, backend=CPU (0).
 extern "C" JNIEXPORT jstring JNICALL
 Java_com_xunjing_slam_SemanticSeg_nativeSegmentHome(JNIEnv* env, jclass, jstring jmodel,
                                                      jbyteArray jrgb, jint w, jint h,
                                                      jbyteArray joutIds, jfloatArray joutConf) {
-  return runSegJni(env, jmodel, jrgb, w, h, joutIds, joutConf, 25);
+  return runSegJni(env, jmodel, jrgb, w, h, joutIds, joutConf, 25, 0);
 }
 
 // Warehouse7 UNet: 7 classes (floor/wall/ceiling/shelf/pallet/carton/other). IDs/conf at 320x240.
@@ -101,5 +125,22 @@ extern "C" JNIEXPORT jstring JNICALL
 Java_com_xunjing_slam_SemanticSeg_nativeSegmentWarehouse(JNIEnv* env, jclass, jstring jmodel,
                                                           jbyteArray jrgb, jint w, jint h,
                                                           jbyteArray joutIds, jfloatArray joutConf) {
-  return runSegJni(env, jmodel, jrgb, w, h, joutIds, joutConf, 7);
+  return runSegJni(env, jmodel, jrgb, w, h, joutIds, joutConf, 7, 0);
+}
+
+// v27 explicit-backend entries: 0=CPU, 1=NNAPI (fallback ORT CPU -> OpenCV CPU), 2=ORT CPU.
+extern "C" JNIEXPORT jstring JNICALL
+Java_com_xunjing_slam_SemanticSeg_nativeSegmentHomeEx(JNIEnv* env, jclass, jstring jmodel,
+                                                       jbyteArray jrgb, jint w, jint h,
+                                                       jbyteArray joutIds, jfloatArray joutConf,
+                                                       jint backend) {
+  return runSegJni(env, jmodel, jrgb, w, h, joutIds, joutConf, 25, static_cast<int>(backend));
+}
+
+extern "C" JNIEXPORT jstring JNICALL
+Java_com_xunjing_slam_SemanticSeg_nativeSegmentWarehouseEx(JNIEnv* env, jclass, jstring jmodel,
+                                                            jbyteArray jrgb, jint w, jint h,
+                                                            jbyteArray joutIds, jfloatArray joutConf,
+                                                            jint backend) {
+  return runSegJni(env, jmodel, jrgb, w, h, joutIds, joutConf, 7, static_cast<int>(backend));
 }

@@ -1,0 +1,20 @@
+{
+  "schema": "xunjing.v27.semantic.verification",
+  "task": "task-91",
+  "status": "SYNTAX_PASS_BUILD_AVD_PENDING",
+  "date": "2026-12-30",
+  "ndk_syntax_all_ok": true,
+  "javac_exit": 0,
+  "notes": [
+    "semantic_seg_core/JNI syntax-checked with and without XUNJING_HAVE_ORT=1",
+    "Java compile-check exit 0 (only deprecation notes)",
+    "NNAPI/ORT actual runtime behaviour and CPU-vs-GPU timing require APK build + AVD/real-device; not run by subagent"
+  ],
+  "inputs": [
+    "semantic_seg_core.cpp",
+    "semantic_seg_jni.cpp",
+    "SemanticSeg.java",
+    "SemanticMapEngine.java",
+    "SemanticMapActivity.java"
+  ]
+}

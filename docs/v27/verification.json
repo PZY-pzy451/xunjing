@@ -1,0 +1,67 @@
+{
+  "schema": "xunjing.verification.v27",
+  "version": "27.0.0",
+  "version_code": 39,
+  "date": "2026-12-30",
+  "status": "PASS_WITH_CAVEATS",
+  "pass_count": 18,
+  "fail_count": 0,
+  "builds": {
+    "arm64_apk_bytes": 222532520,
+    "arm64_apk_sha256": "11ea16bc8bd4a37436dc89c86b3fb7b1aa5ecd2e9c3e8b963b289758d98b570d",
+    "x86_bench_bytes": 259689959,
+    "x86_bench_sha256": "17a505894158115f1e3e32ab404c566f325b4bf57083c2c995aa85bc6efb9ff4",
+    "ort_version": "1.19.2",
+    "ort_arm64_so_packaged": 17575688,
+    "ort_x86_64_so_packaged": 20338600,
+    "dense_x86_so": 341272,
+    "dense_arm64_so": 286464,
+    "mono_x86_so": 996936,
+    "mono_arm64_so": 826240
+  },
+  "passes": [
+    "v27 built code39: arm64 222,532,520B sha 11ea16bc…570d; x86 bench 259,689,959B sha 17a50589…bff4; APK now packages libonnxruntime.so (arm64 17.58MB/x86 20.34MB); libdense_ondevice NEEDED libonnxruntime.so; mono_slam linked ORT; ABIs arm64-v8a/x86_64 only",
+    "ONNX Runtime Android 1.19.2 (MIT) vendored: C++ headers + libonnxruntime.so; no Java ORT; license included; CMake mono_slam + dense NDK build integrated; host no-ORT syntax preserved",
+    "InferenceBackend.java + Core tools selector: CPU (default) / NNAPI (phone accel experimental) / ORT CPU (comparison); persisted in xunjing_v27/infer_backend; selection survives force-stop; note/honest boundary shown; tech details updated",
+    "Fallback chain implemented in both dense & semantic: CPU→opencv_cpu; ORT_CPU→ort_cpu or opencv_cpu_fallback; NNAPI→nnapi or ort_cpu_fallback or opencv_cpu_fallback; fallback_reason/note propagated; actual backend written to logs/meta/semantic_map/tech details",
+    "Dense ORT integration: MidasRunner supports OpenCV CPU / ORT NNAPI EP (flags=0) / ORT CPU; dynamic I/O names (MiDaS 0→797, DA pixel_values→predicted_depth); same pre/post; Options.infer_backend; JNI nativeReconstructBackend added (old 4-arg CPU kept); OnDeviceDenseJob reads pref and writes inference_backend meta/run/log; actual model named correctly",
+    "Semantic ORT integration: runSegment(...,backend=0) with per-backend cache; ORT NNAPI/ORT CPU + OpenCV CPU; nativeSegmentHomeEx/WarehouseEx added (old kept CPU); SemanticMapEngine.generate(...,backend) per-frame Ex; semantic_map.json top-level inference_backend; SEMANTIC_BACKEND/SEG_OK/SEG_FALLBACK logs; SemanticMapActivity status/tech details show requested vs actual; old 5-arg generate delegates CPU",
+    "CPU default regression (dense): API35 AVD 38/38 V=16980 T=29115 ms=27107 depth=10795 actual=opencv_cpu → identical V/T to v26 CPU (16980/29115)",
+    "CPU default regression (semantic): map_20261230_042854 home24 38 views → known15628/unknown1352/objects12 6,314ms actual=opencv_cpu (same counts as v26/v27 ORT/NNAPI)",
+    "ORT CPU dense AVD: 38/38 V=16894 T=29558 total=19811ms depth=4252ms actual=ort_cpu fallback=false; depth ~2.54x faster than CPU (10795ms), total ~1.37x (27107→19811)",
+    "ORT CPU semantic AVD: same map 042854 known15628/unknown1352/objects12; 3,247ms and 3,113ms; 2D fwd≈43–67ms vs CPU≈120–155ms; actual=ort_cpu counts38; semantic_map inference_backend.actual=ort_cpu",
+    "NNAPI dense AVD: 38/38 V=16897 T=29566 total=44106ms depth=28251ms actual=nnapi fallback=false; NNAPI EP really ran but was much slower on emulator; V/T slightly different from CPU",
+    "NNAPI semantic AVD: same map 042854 known15628/unknown1352/objects12; 15,291ms; first fwd 331.8ms; actual=nnapi counts38; NNAPI EP really ran but slower on emulator",
+    "Dense cross-backend V/T difference reported: CPU 16980/29115; ORT CPU 16894/29558; NNAPI 16897/29566 — not bit-identical (FP differences affect TSDF/MC); no GT accuracy eval; semantic known/unknown/objects identical across 3 backends on same map",
+    "dense_meta JSON verified on device: inference_backend requested/actual/fallback/note/ort_version; depth_source actual backend; timings depth_inference; maps: 054057 ort_cpu, 053923 nnapi, 054707 opencv_cpu",
+    "semantic_map JSON verified on device for ORT CPU run: inference_backend requested=ort_cpu actual=ort_cpu counts{ort_cpu:38} fallback=false; tech details/UI status shows actual backend",
+    "No FATAL EXCEPTION / OutOfMemoryError / Fatal signal in v27 AVD logcat buffer; all 3 dense runs completed 38/38; all 3 semantic runs completed",
+    "CPU/ORT CPU/NNAPI backend selection was done through Core UI; switch persistence checked after force-stop for ORT CPU and NNAPI",
+    "Docs/evidence: README_V27_GPU, REPORT_V27, docs/010-v27-GPU-NNAPI, docs/v27/{dense,semantic}, device-run logs/screenshots, dense_meta & semantic_map pulls archived"
+  ],
+  "api35_avd": {
+    "device": "sdk_gphone64_x86_64 Android15 API35 (software GPU; NOT phone GPU)",
+    "semantic_same_map": "map_20261230_042854 home24 38views 16980 candidates: CPU 6314ms opencv_cpu; ORT_CPU 3247/3113ms ort_cpu; NNAPI 15291ms nnapi; all 15628/1352/12",
+    "dense": "38KF MiDaS256 maxDim128: CPU 27107ms depth10795 V16980/T29115 opencv_cpu; ORT_CPU 19811ms depth4252 V16894/T29558 ort_cpu; NNAPI 44106ms depth28251 V16897/T29566 nnapi",
+    "fallback": "not triggered on AVD (NNAPI succeeded for both); fallback branches compiled/syntax-checked only"
+  },
+  "not_tested": [
+    "physical MI 8 SE / any real arm64 device runtime",
+    "NNAPI actually selecting phone GPU/NPU (actual=nnapi only means ORT+NNAPI EP session+inference succeeded; driver may use CPU/reference)",
+    "real-phone acceleration ratio, thermal, battery, memory peak",
+    "forced NNAPI failure/fallback branches (AVD NNAPI succeeded; no forced failure AVD test)",
+    "DA V2 518 under ORT/NNAPI (external 99MB model; same path, I/O dynamic; not run)",
+    "mask/vertex element-wise diff or dense GT accuracy across backends",
+    "host ORT (no host ORT build/run)",
+    "v27 re-run of route.blocked/near goal dialog/live camera (v26 evidence)"
+  ],
+  "known_limitations": [
+    "NNAPI on AVD executed successfully but was SLOWER than CPU/ORT CPU (semantic 15.29s vs 6.31/3.25s; dense 44.11s vs 27.11/19.81s); emulator has no phone GPU; cannot infer real-phone GPU performance",
+    "actual=nnapi does not prove GPU usage (NNAPI partitions ops; flags=0 allows CPU partition); not claiming GPU acceleration achieved on phone",
+    "ORT CPU on AVD was faster (semantic ~2x; dense total ~1.37x, depth ~2.54x) but AVD x86 is not a phone; no real-device performance claim",
+    "Dense V/T differ slightly across backends (CPU 16980/29115, ORT 16894/29558, NNAPI 16897/29566); not bit-identical; no GT accuracy evaluation",
+    "Fallback chain implemented/compiled but not triggered on AVD; no forced-failure verification; DA ORT/NNAPI untested",
+    "APK grew +18–20MB/ABI (arm64 222.5MB/x86 259.7MB); ORT MIT license included; ARM real-device runtime & memory unverified",
+    "All prior v25/v26 boundaries remain: 3D semantic no GT; home24 mIoU .1623 experimental; warehouse7 synthetic-only; loop is replay-end before-save, not real-time engine; ikd gate not full planning; tbc unestimated/non-metric"
+  ]
+}

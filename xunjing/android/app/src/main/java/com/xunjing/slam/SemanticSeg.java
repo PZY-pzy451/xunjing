@@ -12,6 +12,14 @@ package com.xunjing.slam;
  *
  * Output grid is 320x240: ids[0..76799], conf[0..76799] (max prob). The engine maps projected
  * source pixels into this grid. Call from a background thread; DNN is CPU-heavy.
+ *
+ * v27: nativeSegmentHomeEx/WarehouseEx add an inference backend argument:
+ *   0 = CPU (OpenCV DNN; same as old 6-arg entries)
+ *   1 = NNAPI (ONNX Runtime 1.19.2 + Android NNAPI EP; auto fallback ORT CPU -> OpenCV CPU)
+ *   2 = ORT CPU (ONNX Runtime CPU; auto fallback OpenCV CPU)
+ * The JSON result reports backend_requested / backend_actual / fallback_reason; backend_actual is
+ * one of nnapi, ort_cpu, ort_cpu_fallback, opencv_cpu, opencv_cpu_fallback. "nnapi" means the
+ * NNAPI EP session ran successfully; NNAPI may still schedule GPU/NPU/CPU via the vendor driver.
  */
 public final class SemanticSeg {
     private static final String TAG = "SemanticSeg";
@@ -44,4 +52,10 @@ public final class SemanticSeg {
 
     /** Warehouse7 (7 channels); same layout/JSON contract. */
     public static native String nativeSegmentWarehouse(String modelPath, byte[] rgb, int w, int h, byte[] outIds, float[] outConf);
+
+    /** v27 Home24 with explicit backend: 0=CPU, 1=NNAPI, 2=ORT_CPU. Same outputs/JSON + backend fields. */
+    public static native String nativeSegmentHomeEx(String modelPath, byte[] rgb, int w, int h, byte[] outIds, float[] outConf, int backend);
+
+    /** v27 Warehouse7 with explicit backend: 0=CPU, 1=NNAPI, 2=ORT_CPU. */
+    public static native String nativeSegmentWarehouseEx(String modelPath, byte[] rgb, int w, int h, byte[] outIds, float[] outConf, int backend);
 }

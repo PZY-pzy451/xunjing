@@ -45,8 +45,12 @@ std::string resultJson(const xunjing::dense_ondevice::Result& r) {
   if (!r.ok) {
     return "{\"ok\":false,\"error\":\"" + esc(r.error) + "\",\"ms\":" + std::to_string(r.total_ms) +
            ",\"keyframes\":" + std::to_string(r.keyframes) + ",\"used_frames\":" + std::to_string(r.used_frames) +
+           ",\"requested_backend\":\"" + esc(r.requested_backend_name) + "\",\"actual_backend\":\"" + esc(r.actual_backend) +
+           "\",\"backend_fallback\":" + (r.backend_fallback ? "true" : "false") +
+           ",\"backend_note\":\"" + esc(r.backend_note) + "\"" +
            ",\"stage\":\"error\",\"version\":\"" + esc(xunjing::dense_ondevice::versionString()) + "\"}";
   }
+  const std::string dmodel = r.depth_model_name.empty() ? "MiDaS v2.1 small 256" : r.depth_model_name;
   std::string s = "{\"ok\":true,\"ms\":" + std::to_string(r.total_ms) +
                   ",\"depth_ms\":" + std::to_string(r.depth_ms) +
                   ",\"align_ms\":" + std::to_string(r.align_ms) +
@@ -63,20 +67,18 @@ std::string resultJson(const xunjing::dense_ondevice::Result& r) {
                   ",\"voxel_size_units\":" + std::to_string(r.voxel_size) +
                   ",\"grid\":{\"nx\":" + std::to_string(r.grid_nx) + ",\"ny\":" + std::to_string(r.grid_ny) +
                   ",\"nz\":" + std::to_string(r.grid_nz) + "}" +
-                  ",\"stage\":\"done\",\"ondevice\":true,\"depth_model\":\"MiDaS v2.1 small 256\"" +
+                  ",\"stage\":\"done\",\"ondevice\":true,\"depth_model\":\"" + esc(dmodel) + "\"" +
+                  ",\"depth_input\":" + std::to_string(r.depth_input) +
+                  ",\"requested_backend\":\"" + esc(r.requested_backend_name) + "\",\"actual_backend\":\"" + esc(r.actual_backend) + "\"" +
+                  ",\"backend_fallback\":" + (r.backend_fallback ? "true" : "false") +
+                  ",\"backend_note\":\"" + esc(r.backend_note) + "\"" +
+                  ",\"inference_backend\":{\"requested\":\"" + esc(r.requested_backend_name) + "\",\"actual\":\"" + esc(r.actual_backend) +
+                  "\",\"fallback\":" + (r.backend_fallback ? "true" : "false") + ",\"ort_version\":\"1.19.2\"}" +
                   ",\"version\":\"" + esc(xunjing::dense_ondevice::versionString()) + "\"}";
   return s;
 }
-}  // namespace
 
-extern "C" {
-
-JNIEXPORT jstring JNICALL Java_com_xunjing_slam_OnDeviceDense_nativeVersion(JNIEnv* env, jclass) {
-  return env->NewStringUTF(xunjing::dense_ondevice::versionString());
-}
-
-JNIEXPORT jstring JNICALL Java_com_xunjing_slam_OnDeviceDense_nativeReconstruct(
-    JNIEnv* env, jclass, jstring modelPath, jstring datasetDir, jstring outDir, jint maxDim) {
+std::string reconstructJson(JNIEnv* env, jstring modelPath, jstring datasetDir, jstring outDir, jint maxDim, jint backend) {
   using namespace xunjing::dense_ondevice;
   Result r;
   try {
@@ -91,6 +93,8 @@ JNIEXPORT jstring JNICALL Java_com_xunjing_slam_OnDeviceDense_nativeReconstruct(
       o.max_dim = static_cast<int>(maxDim);
       o.preview = false;
       o.write_obj = false;
+      // 0=OpenCV CPU (default), 1=ORT NNAPI EP, 2=ORT CPU. Unknown -> 0.
+      o.infer_backend = (backend == 1 || backend == 2) ? static_cast<int>(backend) : 0;
       r = reconstruct(model, dataset, out, o);
     }
   } catch (const std::exception& e) {
@@ -100,7 +104,27 @@ JNIEXPORT jstring JNICALL Java_com_xunjing_slam_OnDeviceDense_nativeReconstruct(
     r.ok = false;
     r.error = "native exception: unknown";
   }
-  return env->NewStringUTF(resultJson(r).c_str());
+  return resultJson(r);
+}
+}  // namespace
+
+extern "C" {
+
+JNIEXPORT jstring JNICALL Java_com_xunjing_slam_OnDeviceDense_nativeVersion(JNIEnv* env, jclass) {
+  return env->NewStringUTF(xunjing::dense_ondevice::versionString());
+}
+
+JNIEXPORT jstring JNICALL Java_com_xunjing_slam_OnDeviceDense_nativeReconstruct(
+    JNIEnv* env, jclass, jstring modelPath, jstring datasetDir, jstring outDir, jint maxDim) {
+  // v27: legacy 4-arg entry stays CPU default (original behaviour).
+  return env->NewStringUTF(reconstructJson(env, modelPath, datasetDir, outDir, maxDim, 0).c_str());
+}
+
+JNIEXPORT jstring JNICALL Java_com_xunjing_slam_OnDeviceDense_nativeReconstructBackend(
+    JNIEnv* env, jclass, jstring modelPath, jstring datasetDir, jstring outDir, jint maxDim, jint backend) {
+  // v27: 0=OpenCV CPU, 1=ORT NNAPI EP, 2=ORT CPU; native handles automatic fallback
+  // (NNAPI -> ORT CPU -> OpenCV CPU) and reports requested/actual in the JSON.
+  return env->NewStringUTF(reconstructJson(env, modelPath, datasetDir, outDir, maxDim, backend).c_str());
 }
 
 }  // extern "C"

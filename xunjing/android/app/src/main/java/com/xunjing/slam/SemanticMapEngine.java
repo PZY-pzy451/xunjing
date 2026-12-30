@@ -26,6 +26,7 @@ import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -76,6 +77,12 @@ public final class SemanticMapEngine {
         public long durationMs = 0;
         public String jsonPath = "", binPath = "";
         public JSONObject semanticMap;
+        // v27 inference backend reporting (requested 0=CPU/1=NNAPI/2=ORT_CPU; actual nnapi/ort_cpu/
+        // ort_cpu_fallback/opencv_cpu/opencv_cpu_fallback, or counts-joined if frames differed)
+        public int backendRequested = 0;
+        public String backendActual = "";
+        public String backendNote = "";
+        public JSONObject inferenceBackend;
     }
 
     private SemanticMapEngine() {}
@@ -187,7 +194,18 @@ public final class SemanticMapEngine {
     // Public generate entry
     // =====================================================================================
     public static Result generate(Context ctx, String mapIdIn, String worldIdIn, String modelKey, Progress cb) {
+        return generate(ctx, mapIdIn, worldIdIn, modelKey, cb, InferenceBackend.CPU);
+    }
+
+    /**
+     * v27: explicit 2D inference backend (0=OpenCV CPU, 1=ONNX Runtime NNAPI, 2=ORT CPU).
+     * The native side applies automatic fallback and reports the actual backend per frame.
+     */
+    public static Result generate(Context ctx, String mapIdIn, String worldIdIn, String modelKey, Progress cb, int backend) {
+        final int requested = (backend == InferenceBackend.NNAPI || backend == InferenceBackend.ORT_CPU)
+                ? backend : InferenceBackend.CPU;
         Result R = new Result();
+        R.backendRequested = requested;
         long tAll = System.currentTimeMillis();
         try {
             final Context app = ctx.getApplicationContext();
@@ -280,6 +298,9 @@ public final class SemanticMapEngine {
             final float[] segConf = new float[GRID_N];
             final int[] frameIdsUsed = new int[chosen.size()];
             double twoDMsSum = 0, twoDConfSum = 0; int twoDCount = 0;
+            // v27: aggregate actual 2D inference backend per frame
+            final LinkedHashMap<String, Integer> backendCounts = new LinkedHashMap<>();
+            String backendFallbackReason = "";
 
             for (int vi = 0; vi < chosen.size(); vi++) {
                 int ki = chosen.get(vi);
@@ -296,10 +317,16 @@ public final class SemanticMapEngine {
                 byte[] idsOut = new byte[GRID_N];
                 float[] confOut = new float[GRID_N];
                 String sj;
-                if (MODEL_WAREHOUSE.equals(ms.key)) sj = SemanticSeg.nativeSegmentWarehouse(modelFile.getAbsolutePath(), rgb, iw, ih, idsOut, confOut);
-                else sj = SemanticSeg.nativeSegmentHome(modelFile.getAbsolutePath(), rgb, iw, ih, idsOut, confOut);
+                if (MODEL_WAREHOUSE.equals(ms.key)) sj = SemanticSeg.nativeSegmentWarehouseEx(modelFile.getAbsolutePath(), rgb, iw, ih, idsOut, confOut, requested);
+                else sj = SemanticSeg.nativeSegmentHomeEx(modelFile.getAbsolutePath(), rgb, iw, ih, idsOut, confOut, requested);
                 JSONObject sr = new JSONObject(sj);
                 if (!sr.optBoolean("ok", false)) { R.error = "2D 分割失败（frame " + frameIdsUsed[vi] + "）：" + sr.optString("error", sj); return R; }
+                String segActual = sr.optString("backend_actual", "");
+                if (segActual.isEmpty()) segActual = requested == InferenceBackend.CPU ? "opencv_cpu" : "unknown";
+                Integer bcnt = backendCounts.get(segActual);
+                backendCounts.put(segActual, bcnt == null ? 1 : bcnt + 1);
+                String freason = sr.optString("fallback_reason", "");
+                if (backendFallbackReason.isEmpty() && !freason.isEmpty()) backendFallbackReason = freason;
                 for (int i = 0; i < GRID_N; i++) { segIds[i] = idsOut[i] & 255; segConf[i] = confOut[i]; }
                 twoDMsSum += sr.optDouble("total_ms", 0); twoDConfSum += sr.optDouble("mean_conf", 0); twoDCount++;
 
@@ -523,6 +550,12 @@ public final class SemanticMapEngine {
             model.put("miou_note", MODEL_WAREHOUSE.equals(ms.key) ? "host held-out Isaac synthetic warehouse mIoU 0.9372 / pixel acc 97.86% — 仅合成域，不是真实仓库/3D精度" : "host 2D test mIoU_target24 0.1623（实验/中低）；仅 2D COCO val2017 家庭图；不是 3D 语义精度");
             model.put("input_grid", new JSONArray().put(GRID_W).put(GRID_H)); model.put("input_resolution", "320x240 RGB, ImageNet norm");
             sm.put("model", model);
+            // v27: 2D inference backend actually used (requested vs actual, per-frame counts, fallback)
+            JSONObject ib = buildInferenceBackend(requested, backendCounts, backendFallbackReason);
+            sm.put("inference_backend", ib);
+            R.inferenceBackend = ib;
+            R.backendActual = ib.optString("actual", "");
+            R.backendNote = ib.optString("note", "");
             JSONObject ev = new JSONObject();
             ev.put("keyframes_total", kfs.length()); ev.put("keyframes_used", chosen.size()); ev.put("views", chosen.size());
             ev.put("frame_ids", toJsonIntArray(frameIdsUsed)); ev.put("points_source", pts.source);
@@ -559,6 +592,7 @@ public final class SemanticMapEngine {
             nc.put("background / unknown 不是空/可通行；unknown 不参与导航；本层不是导航/安全/障碍判定依据");
             nc.put("不是实时语义 SLAM；只在保存地图上离线多视提升；arm64真机/API29/真实家庭多视未验证");
             nc.put("不是完整实例分割；对象是同类 3D 体素连通聚类（可能过/欠分割），无人工标注校正");
+            nc.put("GPU/后端声明：actual=nnapi 仅表示 ONNX Runtime + NNAPI EP 会话创建并推理成功；NNAPI 可能由厂商驱动调度到 GPU/NPU/CPU，并不保证一定使用 GPU；真机加速比未测。回退见 inference_backend。");
             sm.put("not_claimed", nc);
             sm.put("note", "v25 3D semantic map (multi-view lift). Separate from legacy `semantics` (2D object counts). Not for navigation safety.");
             File smFile = WorldStore.semanticMapFile(app, worldId);
@@ -566,9 +600,15 @@ public final class SemanticMapEngine {
             WorldStore.refreshSemanticLayer(app, worldId);
             R.ok = true; R.known = knownN; R.unknown = N - knownN; R.objects = objArr.length(); R.durationMs = System.currentTimeMillis() - tAll;
             R.jsonPath = smFile.getAbsolutePath(); R.binPath = binFile.getAbsolutePath(); R.semanticMap = sm;
+            Log.i(TAG, "SEMANTIC_BACKEND map=" + mapId + " model=" + ms.key + " requested=" + InferenceBackend.key(requested) +
+                    " actual=" + R.backendActual + " counts=" + backendCounts + " fallback=" + !backendFallbackReason.isEmpty() +
+                    " note=" + R.backendNote);
+            AppLog.event("SEMANTIC_BACKEND", "map=" + mapId + " model=" + ms.key + " requested=" + InferenceBackend.key(requested) +
+                    " actual=" + R.backendActual + " counts=" + backendCounts + " fallback=" + !backendFallbackReason.isEmpty());
             Log.i(TAG, "SEMANTIC_MAP_OK world=" + worldId + " map=" + mapId + " model=" + ms.key + " candidates=" + N + " known=" + knownN +
-                    " unknown=" + (N - knownN) + " objects=" + objArr.length() + " views=" + chosen.size() + " ms=" + R.durationMs);
-            AppLog.event("SEMANTIC", "done world=" + worldId + " map=" + mapId + " model=" + ms.key + " candidates=" + N + " known=" + knownN + " objects=" + objArr.length() + " ms=" + R.durationMs);
+                    " unknown=" + (N - knownN) + " objects=" + objArr.length() + " views=" + chosen.size() + " ms=" + R.durationMs +
+                    " backend=" + InferenceBackend.key(requested) + "/" + R.backendActual);
+            AppLog.event("SEMANTIC", "done world=" + worldId + " map=" + mapId + " model=" + ms.key + " candidates=" + N + " known=" + knownN + " objects=" + objArr.length() + " ms=" + R.durationMs + " backend=" + InferenceBackend.key(requested) + "/" + R.backendActual);
             if (cb != null) cb.onProgress("完成：3D 语义地图已保存", chosen.size(), chosen.size());
             return R;
         } catch (Throwable t) {
@@ -580,6 +620,56 @@ public final class SemanticMapEngine {
 
     private static JSONArray toJsonIntArray(int[] a) {
         JSONArray ja = new JSONArray(); for (int v : a) ja.put(v); return ja;
+    }
+
+    /** v27: human note for requested/actual backend; keeps NNAPI scope honest. */
+    private static String backendNote(int requested, String actual, String reason) {
+        String r = reason == null ? "" : reason;
+        if (r.length() > 500) r = r.substring(0, 500) + "…";
+        boolean fallback = actual.contains("fallback");
+        if (requested == InferenceBackend.NNAPI) {
+            if (actual.startsWith("nnapi") && !fallback) {
+                return "NNAPI EP 会话创建并推理成功；NNAPI 由厂商驱动调度，可能使用 GPU/NPU/CPU，不能仅据此断言用了 GPU；真机加速比未测。";
+            }
+            if (actual.startsWith("ort_cpu")) {
+                return "NNAPI 不可用/失败，已自动回退 ONNX Runtime CPU（未使用 NNAPI）" + (r.isEmpty() ? "" : "；原因：" + r);
+            }
+            return "NNAPI 与 ONNX Runtime CPU 均失败，已自动回退 OpenCV DNN CPU" + (r.isEmpty() ? "" : "；原因：" + r);
+        }
+        if (requested == InferenceBackend.ORT_CPU) {
+            if (actual.startsWith("ort_cpu") && !fallback) {
+                return "ONNX Runtime CPU 对比路径（不调用 GPU）；用于与 OpenCV CPU 对比，未必更快。";
+            }
+            return "ONNX Runtime CPU 失败，已自动回退 OpenCV DNN CPU" + (r.isEmpty() ? "" : "；原因：" + r);
+        }
+        return "OpenCV DNN CPU 默认稳定路径（不调用 GPU）。";
+    }
+
+    /** v27: build inference_backend JSON {requested,actual,note,...} from per-frame actual counts. */
+    private static JSONObject buildInferenceBackend(int requested, LinkedHashMap<String, Integer> counts, String reason) throws Exception {
+        JSONObject ib = new JSONObject();
+        ib.put("requested", InferenceBackend.key(requested));
+        ib.put("requested_value", requested);
+        ib.put("requested_label", InferenceBackend.shortLabel(requested));
+        StringBuilder joined = new StringBuilder();
+        JSONObject cnt = new JSONObject();
+        for (Map.Entry<String, Integer> en : counts.entrySet()) {
+            if (joined.length() > 0) joined.append("+");
+            joined.append(en.getKey()).append("×").append(en.getValue());
+            cnt.put(en.getKey(), en.getValue());
+        }
+        String actual = counts.size() == 1 ? counts.keySet().iterator().next() : joined.toString();
+        if (actual.isEmpty()) actual = requested == InferenceBackend.CPU ? "opencv_cpu" : "unknown";
+        ib.put("actual", actual);
+        ib.put("actual_label", InferenceBackend.describeActual(actual));
+        ib.put("counts", cnt);
+        ib.put("fallback", actual.contains("fallback") || !(reason == null || reason.isEmpty()));
+        String fr = reason == null ? "" : reason;
+        if (fr.length() > 500) fr = fr.substring(0, 500) + "…";
+        ib.put("fallback_reason", fr);
+        ib.put("note", backendNote(requested, actual, reason));
+        ib.put("schema", "xunjing.inference_backend.v27");
+        return ib;
     }
 
     private static double round(double v, int p) { double m = Math.pow(10, p); return Math.round(v * m) / m; }

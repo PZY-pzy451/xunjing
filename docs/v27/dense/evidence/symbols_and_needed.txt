@@ -1,0 +1,28 @@
+﻿== x86_64 ==
+0x0000000000000001 (NEEDED) Shared library: [libopencv_java4.so]
+0x0000000000000001 (NEEDED) Shared library: [libonnxruntime.so]
+0x0000000000000001 (NEEDED) Shared library: [liblog.so]
+0x0000000000000001 (NEEDED) Shared library: [libc++_shared.so]
+0x0000000000000001 (NEEDED) Shared library: [libm.so]
+0x0000000000000001 (NEEDED) Shared library: [libdl.so]
+0x0000000000000001 (NEEDED) Shared library: [libc.so]
+0x000000000000000e (SONAME) Library soname: [libdense_ondevice.so]
+140: 0000000000000000 0 FUNC GLOBAL DEFAULT UND OrtSessionOptionsAppendExecutionProvider_Nnapi@VERS_1.19.2
+141: 0000000000000000 0 FUNC GLOBAL DEFAULT UND OrtGetApiBase@VERS_1.19.2
+196: 00000000000491d0 116 FUNC GLOBAL DEFAULT 13 Java_com_xunjing_slam_OnDeviceDense_nativeReconstruct
+212: 00000000000491b0 28 FUNC GLOBAL DEFAULT 13 Java_com_xunjing_slam_OnDeviceDense_nativeVersion
+213: 0000000000049940 116 FUNC GLOBAL DEFAULT 13 Java_com_xunjing_slam_OnDeviceDense_nativeReconstructBackend
+== arm64-v8a ==
+0x0000000000000001 (NEEDED) Shared library: [libopencv_java4.so]
+0x0000000000000001 (NEEDED) Shared library: [libonnxruntime.so]
+0x0000000000000001 (NEEDED) Shared library: [liblog.so]
+0x0000000000000001 (NEEDED) Shared library: [libc++_shared.so]
+0x0000000000000001 (NEEDED) Shared library: [libm.so]
+0x0000000000000001 (NEEDED) Shared library: [libdl.so]
+0x0000000000000001 (NEEDED) Shared library: [libc.so]
+0x000000000000000e (SONAME) Library soname: [libdense_ondevice.so]
+140: 0000000000000000 0 FUNC GLOBAL DEFAULT UND OrtGetApiBase@VERS_1.19.2
+141: 0000000000000000 0 FUNC GLOBAL DEFAULT UND OrtSessionOptionsAppendExecutionProvider_Nnapi@VERS_1.19.2
+199: 000000000003caac 156 FUNC GLOBAL DEFAULT 13 Java_com_xunjing_slam_OnDeviceDense_nativeReconstruct
+215: 000000000003ca7c 48 FUNC GLOBAL DEFAULT 13 Java_com_xunjing_slam_OnDeviceDense_nativeVersion
+216: 000000000003d088 156 FUNC GLOBAL DEFAULT 13 Java_com_xunjing_slam_OnDeviceDense_nativeReconstructBackend

@@ -22,6 +22,7 @@
 #include <algorithm>
 #include <array>
 #include <cctype>
+#include <cstdarg>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
@@ -33,6 +34,7 @@
 #include <iostream>
 #include <limits>
 #include <map>
+#include <memory>
 #include <numeric>
 #include <random>
 #include <set>
@@ -46,9 +48,34 @@
 #include <sys/types.h>
 #include <unistd.h>
 
+#if defined(__ANDROID__)
+#include <android/log.h>
+#endif
+
+// v27: ONNX Runtime (NNAPI EP / ORT CPU) is optional.  Host builds without ORT
+// still compile the original OpenCV CPU path (and requested ORT backends fall
+// back to OpenCV CPU, reported as opencv_cpu_fallback).
+#ifdef XUNJING_HAVE_ORT
+#include "onnxruntime_cxx_api.h"
+#include "nnapi_provider_factory.h"
+#endif
+
 namespace xunjing {
 namespace dense_ondevice {
 namespace {
+
+void denseLog(const char* fmt, ...) {
+  char buf[1400];
+  va_list ap;
+  va_start(ap, fmt);
+  std::vsnprintf(buf, sizeof(buf), fmt, ap);
+  va_end(ap);
+#if defined(__ANDROID__)
+  __android_log_print(ANDROID_LOG_INFO, "XjDense", "%s", buf);
+#else
+  std::fprintf(stderr, "[dense] %s\n", buf);
+#endif
+}
 
 using Clock = std::chrono::steady_clock;
 double msSince(const Clock::time_point& t0) {
@@ -481,14 +508,198 @@ static DepthKind depthKindFromPath(const std::string& p) {
 
 class MidasRunner {
  public:
-  bool load(const std::string& modelPath, DepthKind kind, std::string* err) {
+  bool load(const std::string& modelPath, DepthKind kind, int requestedBackend, std::string* err) {
     kind_ = kind;
     in_size_ = (kind == DepthKind::DAV2) ? 518 : 256;
+    model_path_ = modelPath;
+    requested_ = (requestedBackend == 1 || requestedBackend == 2) ? requestedBackend : 0;
+    active_ = ACT_OPENCV;
+    fallback_ = false;
+    actual_ = "opencv_cpu";
+    note_.clear();
+    if (requested_ == 0) {
+      // Original path, unchanged: OpenCV DNN CPU only.
+      if (!loadOpenCv(modelPath, err)) return false;
+      actual_ = "opencv_cpu";
+      note_ = "requested cpu; OpenCV DNN CPU (original path)";
+      logBackend("load");
+      return true;
+    }
+#ifdef XUNJING_HAVE_ORT
+    if (requested_ == 1) {
+      std::string e;
+      if (tryLoadOrt(modelPath, /*nnapi=*/true, &e)) {
+        actual_ = "nnapi";
+        fallback_ = false;
+        note_ = "requested nnapi; ONNX Runtime 1.19.2 NNAPI EP (flags=0); which accelerator NNAPI picks is decided by the Android driver; NOT verified as GPU";
+        logBackend("load");
+        denseLog("DENSE_BACKEND stage=load requested=nnapi actual=nnapi fallback=0 ort=1.19.2");
+        return true;
+      }
+      appendNote(std::string("NNAPI EP session failed: ") + e);
+      denseLog("DENSE_BACKEND fallback stage=load from=nnapi to=ort_cpu err=%s", e.c_str());
+      std::string e2;
+      if (tryLoadOrt(modelPath, /*nnapi=*/false, &e2)) {
+        actual_ = "ort_cpu_fallback";
+        fallback_ = true;
+        appendNote("fell back to ORT CPU after NNAPI failure");
+        logBackend("load");
+        denseLog("DENSE_BACKEND stage=load requested=nnapi actual=ort_cpu_fallback fallback=1");
+        return true;
+      }
+      appendNote(std::string("ORT CPU session failed: ") + e2);
+      std::string e3;
+      if (loadOpenCv(modelPath, &e3)) {
+        actual_ = "opencv_cpu_fallback";
+        fallback_ = true;
+        appendNote("fell back to OpenCV CPU after NNAPI and ORT CPU failures");
+        logBackend("load");
+        denseLog("DENSE_BACKEND stage=load requested=nnapi actual=opencv_cpu_fallback fallback=1");
+        return true;
+      }
+      appendNote(std::string("OpenCV CPU load failed: ") + e3);
+      *err = "all depth inference backends failed; " + note_;
+      actual_ = "opencv_cpu_fallback";
+      fallback_ = true;
+      logBackend("load_failed");
+      return false;
+    }
+    // requested ORT CPU
+    std::string e;
+    if (tryLoadOrt(modelPath, /*nnapi=*/false, &e)) {
+      actual_ = "ort_cpu";
+      fallback_ = false;
+      note_ = "requested ort_cpu; ONNX Runtime 1.19.2 CPU (intra-op threads=2)";
+      logBackend("load");
+      denseLog("DENSE_BACKEND stage=load requested=ort_cpu actual=ort_cpu fallback=0 ort=1.19.2");
+      return true;
+    }
+    appendNote(std::string("ORT CPU session failed: ") + e);
+    std::string e2;
+    if (loadOpenCv(modelPath, &e2)) {
+      actual_ = "opencv_cpu_fallback";
+      fallback_ = true;
+      appendNote("fell back to OpenCV CPU after ORT CPU failure");
+      logBackend("load");
+      denseLog("DENSE_BACKEND stage=load requested=ort_cpu actual=opencv_cpu_fallback fallback=1");
+      return true;
+    }
+    appendNote(std::string("OpenCV CPU load failed: ") + e2);
+    *err = "all depth inference backends failed; " + note_;
+    actual_ = "opencv_cpu_fallback";
+    fallback_ = true;
+    logBackend("load_failed");
+    return false;
+#else
+    // Host build without ORT headers/libs: keep original OpenCV CPU semantics.
+    // A requested ORT backend is reported honestly as opencv_cpu_fallback.
+    std::string e;
+    if (loadOpenCv(modelPath, &e)) {
+      actual_ = "opencv_cpu_fallback";
+      fallback_ = true;
+      note_ = "requested " + backendName(requested_) + "; built without ORT (host); fell back to OpenCV CPU";
+      logBackend("load");
+      denseLog("DENSE_BACKEND stage=load requested=%s actual=opencv_cpu_fallback fallback=1 note=no_ort_in_build", backendName(requested_).c_str());
+      return true;
+    }
+    *err = std::string("depth model load failed (host build without ORT): ") + e;
+    actual_ = "opencv_cpu_fallback";
+    fallback_ = true;
+    logBackend("load_failed");
+    return false;
+#endif
+  }
+
+  // Returns z_rel = 1/max(upsampled raw disp, 1e-3), float32 [H*W], higher=farther.
+  bool infer(const cv::Mat& bgr, int W, int H, std::vector<float>* zrel, double* inferMs,
+             std::string* err) {
+    if (active_ == ACT_OPENCV) return inferOpenCv(bgr, W, H, zrel, inferMs, err);
+#ifdef XUNJING_HAVE_ORT
+    std::string e;
+    bool ok = false;
+    try {
+      ok = inferOrt(bgr, W, H, zrel, inferMs, &e);
+    } catch (const std::exception& ex) { e = std::string("ORT exception: ") + ex.what(); ok = false; }
+    catch (...) { e = "ORT unknown exception"; ok = false; }
+    if (ok) return true;
+    const std::string from = (active_ == ACT_ORT_NNAPI) ? "nnapi" : "ort_cpu";
+    denseLog("DENSE_BACKEND fallback stage=infer from=%s err=%s", from.c_str(), e.c_str());
+    appendNote("inference failed on " + from + ": " + e);
+    if (active_ == ACT_ORT_NNAPI) {
+      // NNAPI may build a session successfully yet fail at Run on some drivers/models.
+      std::string e2;
+      if (tryLoadOrt(model_path_, /*nnapi=*/false, &e2)) {
+        active_ = ACT_ORT_CPU;
+        actual_ = "ort_cpu_fallback";
+        fallback_ = true;
+        appendNote("fell back to ORT CPU after NNAPI inference failure");
+        denseLog("DENSE_BACKEND fallback stage=infer from=nnapi to=ort_cpu_fallback");
+        std::string e3;
+        bool ok2 = false;
+        try { ok2 = inferOrt(bgr, W, H, zrel, inferMs, &e3); }
+        catch (const std::exception& ex) { e3 = std::string("ORT CPU exception: ") + ex.what(); }
+        catch (...) { e3 = "ORT CPU unknown exception"; }
+        if (ok2) { logBackend("infer"); return true; }
+        appendNote("ORT CPU inference failed: " + e3);
+      } else {
+        appendNote("ORT CPU fallback session failed: " + e2);
+      }
+    }
+    std::string e4;
+    actual_ = "opencv_cpu_fallback";
+    fallback_ = true;
+    if (loadOpenCv(model_path_, &e4)) {
+      active_ = ACT_OPENCV;
+      appendNote("fell back to OpenCV CPU");
+      denseLog("DENSE_BACKEND fallback stage=infer to=opencv_cpu_fallback");
+      std::string e5;
+      if (inferOpenCv(bgr, W, H, zrel, inferMs, &e5)) { logBackend("infer"); return true; }
+      appendNote("OpenCV CPU inference failed: " + e5);
+      *err = "all depth inference backends failed; " + note_;
+      return false;
+    }
+    appendNote("OpenCV CPU reload failed: " + e4);
+    *err = "all depth inference backends failed; " + note_;
+    return false;
+#else
+    return inferOpenCv(bgr, W, H, zrel, inferMs, err);
+#endif
+  }
+
+  int inputSize() const { return in_size_; }
+  DepthKind kind() const { return kind_; }
+  std::string actualBackend() const { return actual_; }
+  std::string requestedName() const { return backendName(requested_); }
+  bool backendFallback() const { return fallback_; }
+  std::string backendNote() const { return note_; }
+
+ private:
+  enum Active { ACT_OPENCV = 0, ACT_ORT_NNAPI = 1, ACT_ORT_CPU = 2 };
+
+  static std::string backendName(int b) {
+    if (b == 1) return "nnapi";
+    if (b == 2) return "ort_cpu";
+    return "cpu";
+  }
+
+  void appendNote(const std::string& s) {
+    if (!note_.empty()) note_ += " | ";
+    note_ += s;
+  }
+
+  void logBackend(const char* stage) {
+    denseLog("DENSE_BACKEND stage=%s requested=%s actual=%s fallback=%d note=%s",
+             stage, requestedName().c_str(), actual_.c_str(), fallback_ ? 1 : 0, note_.c_str());
+  }
+
+  bool loadOpenCv(const std::string& modelPath, std::string* err) {
     try {
       cv::setNumThreads(1);
       net_ = cv::dnn::readNetFromONNX(modelPath);
       net_.setPreferableBackend(cv::dnn::DNN_BACKEND_OPENCV);
       net_.setPreferableTarget(cv::dnn::DNN_TARGET_CPU);
+      active_ = ACT_OPENCV;
+      return true;
     } catch (const std::exception& e) {
       *err = std::string("depth model load failed (") + e.what() + "): " + modelPath;
       return false;
@@ -496,11 +707,25 @@ class MidasRunner {
       *err = "depth model load failed: " + modelPath;
       return false;
     }
-    return true;
   }
-  // Returns z_rel = 1/max(upsampled raw disp, 1e-3), float32 [H*W], higher=farther.
-  bool infer(const cv::Mat& bgr, int W, int H, std::vector<float>* zrel, double* inferMs,
-             std::string* err) {
+
+  static void dispToZrel(const cv::Mat& dispMat, int inSize, int W, int H,
+                         std::vector<float>* zrel, std::string* err) {
+    if (dispMat.rows != inSize || dispMat.cols != inSize) { *err = "depth model output not NxN"; return; }
+    cv::Mat disp_up;
+    cv::resize(dispMat, disp_up, cv::Size(W, H), 0, 0, cv::INTER_LINEAR);
+    zrel->resize(static_cast<std::size_t>(W) * H);
+    const float* dp = disp_up.ptr<float>(0);
+    for (std::size_t k = 0; k < zrel->size(); ++k) {
+      double d = dp[k];
+      if (!std::isfinite(d) || d < 1e-3) d = 1e-3;
+      (*zrel)[k] = static_cast<float>(1.0 / d);
+    }
+  }
+
+  // Original OpenCV DNN CPU inference path (kept behaviour-identical for backend=0).
+  bool inferOpenCv(const cv::Mat& bgr, int W, int H, std::vector<float>* zrel, double* inferMs,
+                   std::string* err) {
     try {
       cv::Mat rgb, resized;
       cv::cvtColor(bgr, rgb, cv::COLOR_BGR2RGB);
@@ -524,28 +749,111 @@ class MidasRunner {
       if (dispMat.rows != in_size_ && dispMat.cols != in_size_) { *err = "depth model unexpected output shape"; return false; }
       if (dispMat.rows == 1) dispMat = dispMat.reshape(1, in_size_);
       if (dispMat.cols != in_size_ || dispMat.rows != in_size_) { *err = "depth model output not NxN"; return false; }
-      cv::Mat disp_up;
-      cv::resize(dispMat, disp_up, cv::Size(W, H), 0, 0, cv::INTER_LINEAR);
-      zrel->resize(static_cast<std::size_t>(W) * H);
-      const float* dp = disp_up.ptr<float>(0);
-      for (std::size_t k = 0; k < zrel->size(); ++k) {
-        double d = dp[k];
-        if (!std::isfinite(d) || d < 1e-3) d = 1e-3;
-        (*zrel)[k] = static_cast<float>(1.0 / d);
-      }
-      return true;
+      dispToZrel(dispMat, in_size_, W, H, zrel, err);
+      return err->empty();
     } catch (const std::exception& e) {
       *err = std::string("depth model inference failed: ") + e.what();
       return false;
+    } catch (...) {
+      *err = "depth model inference failed: unknown";
+      return false;
     }
   }
-  int inputSize() const { return in_size_; }
-  DepthKind kind() const { return kind_; }
 
- private:
+#ifdef XUNJING_HAVE_ORT
+  bool tryLoadOrt(const std::string& modelPath, bool nnapi, std::string* err) {
+    sess_.reset();
+    try {
+      if (!env_) env_.reset(new Ort::Env(ORT_LOGGING_LEVEL_WARNING, "xunjing_dense_ort"));
+      Ort::SessionOptions so;
+      so.SetIntraOpNumThreads(2);
+      so.SetInterOpNumThreads(1);
+      if (nnapi) {
+        OrtStatus* st = OrtSessionOptionsAppendExecutionProvider_Nnapi(so, 0);
+        if (st != nullptr) {
+          const char* m = Ort::GetApi().GetErrorMessage(st);
+          *err = std::string("NNAPI EP append failed: ") + (m ? m : "unknown");
+          Ort::GetApi().ReleaseStatus(st);
+          return false;
+        }
+      }
+      std::unique_ptr<Ort::Session> ns(new Ort::Session(*env_, modelPath.c_str(), so));
+      Ort::AllocatorWithDefaultOptions alloc;
+      auto in0 = ns->GetInputNameAllocated(0, alloc);
+      auto out0 = ns->GetOutputNameAllocated(0, alloc);
+      if (!in0 || !out0) { *err = "ORT model has no input/output 0"; return false; }
+      ort_in_name_ = in0.get();
+      ort_out_name_ = out0.get();
+      sess_ = std::move(ns);
+      active_ = nnapi ? ACT_ORT_NNAPI : ACT_ORT_CPU;
+      return true;
+    } catch (const std::exception& e) {
+      *err = e.what();
+      sess_.reset();
+      return false;
+    } catch (...) {
+      *err = "unknown ORT exception";
+      sess_.reset();
+      return false;
+    }
+  }
+
+  bool inferOrt(const cv::Mat& bgr, int W, int H, std::vector<float>* zrel, double* inferMs,
+                std::string* err) {
+    if (!sess_) { *err = "ORT session not initialized"; return false; }
+    // Identical preprocessing to the OpenCV CPU path: BGR->RGB, INTER_CUBIC NxN,
+    // /255, ImageNet mean/std, then HWC->NCHW via blobFromImage.
+    cv::Mat rgb, resized;
+    cv::cvtColor(bgr, rgb, cv::COLOR_BGR2RGB);
+    cv::resize(rgb, resized, cv::Size(in_size_, in_size_), 0, 0, cv::INTER_CUBIC);
+    cv::Mat f;
+    resized.convertTo(f, CV_32FC3, 1.0 / 255.0);
+    std::vector<cv::Mat> ch(3);
+    cv::split(f, ch);
+    for (int c = 0; c < 3; ++c) ch[c] = (ch[c] - mean_[c]) / stdv_[c];
+    cv::merge(ch, f);
+    cv::Mat blob;
+    cv::dnn::blobFromImage(f, blob, 1.0, cv::Size(in_size_, in_size_), cv::Scalar(), false, false, CV_32F);
+    const std::array<int64_t, 4> dims = {1, 3, in_size_, in_size_};
+    auto mem = Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault);
+    Ort::Value input = Ort::Value::CreateTensor<float>(mem, blob.ptr<float>(),
+                                                       static_cast<size_t>(blob.total()), dims.data(), dims.size());
+    const char* in_names[] = {ort_in_name_.c_str()};
+    const char* out_names[] = {ort_out_name_.c_str()};
+    const auto t0 = Clock::now();
+    auto outputs = sess_->Run(Ort::RunOptions{nullptr}, in_names, &input, 1, out_names, 1);
+    if (inferMs) *inferMs = msSince(t0);
+    if (outputs.empty()) { *err = "ORT returned no output"; return false; }
+    auto info = outputs[0].GetTensorTypeAndShapeInfo();
+    const size_t count = info.GetElementCount();
+    if (count != static_cast<size_t>(in_size_) * static_cast<size_t>(in_size_)) {
+      *err = "ORT output element count mismatch: got " + std::to_string(count) + " expected " +
+             std::to_string(static_cast<size_t>(in_size_) * static_cast<size_t>(in_size_));
+      return false;
+    }
+    const float* dp = outputs[0].GetTensorData<float>();
+    if (dp == nullptr) { *err = "ORT output data null"; return false; }
+    cv::Mat dispMat(in_size_, in_size_, CV_32F);
+    std::memcpy(dispMat.ptr<float>(), dp, count * sizeof(float));
+    dispToZrel(dispMat, in_size_, W, H, zrel, err);
+    return err->empty();
+  }
+#endif
+
   cv::dnn::Net net_;
+#ifdef XUNJING_HAVE_ORT
+  std::unique_ptr<Ort::Env> env_;
+  std::unique_ptr<Ort::Session> sess_;
+  std::string ort_in_name_, ort_out_name_;
+#endif
+  std::string model_path_;
   int in_size_ = 256;
   DepthKind kind_ = DepthKind::MIDAS;
+  int requested_ = 0;
+  int active_ = ACT_OPENCV;
+  bool fallback_ = false;
+  std::string actual_ = "opencv_cpu";
+  std::string note_;
   const double mean_[3] = {0.485, 0.456, 0.406};
   const double stdv_[3] = {0.229, 0.224, 0.225};
 };
@@ -1517,7 +1825,7 @@ void recomputeMeshManifold(Mesh* m, MeshStats* ms) {
 
 }  // namespace
 
-const char* versionString() { return "xunjing-dense-ondevice 0.3.0-v24 (RGB + optional Depth Anything V2 Small static518 / legacy MiDaS 256 + ORB fallback for <3 sparse points + MV consistency + bilateral + RANSAC plane snap + floater prune; TSDF/MC)"; }
+const char* versionString() { return "xunjing-dense-ondevice 0.4.0-v27 (RGB + optional DA V2 518 / MiDaS 256 + optional ONNX Runtime 1.19.2 NNAPI/ORT CPU depth backend, CPU default + ORB fallback + MV consistency + bilateral + RANSAC plane snap + floater prune; TSDF/MC)"; }
 
 Result reconstruct(const std::string& model_path, const std::string& dataset_dir,
                    const std::string& out_dir, const Options& options) {
@@ -1548,10 +1856,18 @@ Result reconstruct(const std::string& model_path, const std::string& dataset_dir
   const std::string id = !options.asset_id.empty() ? options.asset_id : ("ondevice_" + sanitizeId(bundle.map_id));
   R.id = id;
   MidasRunner midas;
+  auto syncBackend = [&]() {
+    R.requested_backend = options.infer_backend;
+    R.requested_backend_name = midas.requestedName();
+    R.actual_backend = midas.actualBackend();
+    R.backend_fallback = midas.backendFallback();
+    R.backend_note = midas.backendNote();
+    R.depth_input = midas.inputSize();
+  };
   DepthKind depth_kind = depthKindFromPath(model_path);
   std::string loaded_model_path = model_path;
   bool model_fallback_used = false;
-  if (!midas.load(model_path, depth_kind, &err)) {
+  if (!midas.load(model_path, depth_kind, options.infer_backend, &err)) {
     // Old-model fallback is explicit: only when an optional DA V2 was requested
     // but failed, try the legacy MiDaS sibling.  Never silently upgrade MiDaS.
     bool fell = false;
@@ -1559,13 +1875,18 @@ Result reconstruct(const std::string& model_path, const std::string& dataset_dir
       const std::size_t slash = model_path.find_last_of("/\\");
       const std::string dir = slash == std::string::npos ? std::string(".") : model_path.substr(0, slash);
       const std::string alt = joinPath(dir, "midas_v21_small.onnx");
-      if (fileExists(alt) && midas.load(alt, DepthKind::MIDAS, &err)) {
+      if (fileExists(alt) && midas.load(alt, DepthKind::MIDAS, options.infer_backend, &err)) {
         loaded_model_path = alt; depth_kind = DepthKind::MIDAS; model_fallback_used = true; fell = true;
       }
     }
-    if (!fell) return fail(err);
+    if (!fell) { syncBackend(); R.depth_model_name = depth_kind == DepthKind::DAV2 ? "Depth Anything V2 Small static518" : "MiDaS v2.1 small 256"; return fail(err); }
   }
   const std::string depth_model_name = depth_kind == DepthKind::DAV2 ? "Depth Anything V2 Small static518" : "MiDaS v2.1 small 256";
+  R.depth_model_name = depth_model_name;
+  syncBackend();
+  denseLog("DENSE_BACKEND stage=model_ready requested=%s actual=%s fallback=%d model=%s input=%d",
+           midas.requestedName().c_str(), midas.actualBackend().c_str(), midas.backendFallback() ? 1 : 0,
+           depth_model_name.c_str(), midas.inputSize());
   const std::string depth_model_file = loaded_model_path.substr(loaded_model_path.find_last_of("/\\") == std::string::npos ? 0 : loaded_model_path.find_last_of("/\\") + 1);
   bool input_has_chroma = false, color_checked = false;
 
@@ -1597,7 +1918,7 @@ Result reconstruct(const std::string& model_path, const std::string& dataset_dir
     }
     std::vector<float> zrel;
     double inferMs = 0;
-    if (!midas.infer(img, bundle.width, bundle.height, &zrel, &inferMs, &err)) return fail(err);
+    if (!midas.infer(img, bundle.width, bundle.height, &zrel, &inferMs, &err)) { syncBackend(); return fail(err); }
     depthMsSum += inferMs;
     totalPixels += static_cast<long long>(bundle.width) * bundle.height;
 
@@ -1640,6 +1961,10 @@ Result reconstruct(const std::string& model_path, const std::string& dataset_dir
     fa.push_back(std::move(f));
   }
   const double depthMs = depthMsSum, alignMs = alignMsSum;
+  syncBackend();
+  denseLog("DENSE_BACKEND stage=depth_done requested=%s actual=%s fallback=%d depth_ms=%d",
+           midas.requestedName().c_str(), midas.actualBackend().c_str(), midas.backendFallback() ? 1 : 0,
+           toIntMs(depthMs));
   int usedFrames = 0;
   for (const auto& f : fa) if (f.used) ++usedFrames;
   R.used_frames = usedFrames;
@@ -1915,6 +2240,14 @@ Result reconstruct(const std::string& model_path, const std::string& dataset_dir
   writeTextFile(joinPath(out_dir, "depth_alignment.json"), al.str());
 
   // meta
+  auto backendDesc = [&]() -> std::string {
+    const std::string a = midas.actualBackend();
+    if (a == "nnapi") return "ONNX Runtime 1.19.2 NNAPI EP";
+    if (a == "ort_cpu") return "ONNX Runtime 1.19.2 CPU";
+    if (a == "ort_cpu_fallback") return "ONNX Runtime 1.19.2 CPU (fallback from NNAPI)";
+    if (a == "opencv_cpu_fallback") return "OpenCV DNN CPU (fallback from ORT/NNAPI)";
+    return "OpenCV DNN CPU";
+  };
   const std::string name = !options.name.empty() ? options.name : "本机稠密重建 · EuRoC MH01 (on-device)";
   const int totalMs = toIntMs(msSince(tAll));
   R.total_ms = totalMs;
@@ -1923,7 +2256,10 @@ Result reconstruct(const std::string& model_path, const std::string& dataset_dir
   m << "  \"schema\": \"xunjing.dense_recon.meta.v1\",\n  \"schema_version\": \"1.0\",\n";
   m << "  \"id\": " << jstr(id) << ",\n  \"asset_id\": " << jstr(id) << ",\n  \"name\": " << jstr(name) << ",\n";
   m << "  \"source\": \"on-device v24 (Android native libdense_ondevice.so): v4.0 real keyframe bundle + RGB-aware depth model + per-frame VO RANSAC alignment + v24 MV/bilateral/plane/prune + TSDF + table-free Marching Cubes\",\n";
-  m << "  \"depth_source\": " << jstr("on-device " + depth_model_name + " ONNX (OpenCV DNN CPU, input " + std::to_string(midas.inputSize()) + ") -> per-frame RANSAC linear/scale alignment to VO map points") << ",\n";
+  m << "  \"depth_source\": " << jstr("on-device " + depth_model_name + " ONNX (" + backendDesc() + ", input " + std::to_string(midas.inputSize()) + ") -> per-frame RANSAC linear/scale alignment to VO map points") << ",\n";
+  m << "  \"inference_backend\": {\"requested\": " << jstr(midas.requestedName()) << ", \"actual\": " << jstr(midas.actualBackend())
+     << ", \"fallback\": " << (midas.backendFallback() ? "true" : "false") << ", \"requested_code\": " << options.infer_backend
+     << ", \"ort_version\": \"1.19.2\", \"note\": " << jstr(midas.backendNote()) << "},\n";
   m << "  \"license_note\": \"Research prototype; EuRoC data per its license; MiDaS v2.1 small model MIT; model not bundled in this output directory\",\n";
   m << "  \"note\": \"computed on-device (native C++17 JNI); VO relative units; RGB images are read with IMREAD_COLOR and vertex RGB comes from the source images (grayscale inputs give R=G=B); monocular depth is not GT; TSDF+MC fragments/holes expected\",\n";
   m << "  \"method\": " << jstr("on-device C++17: " + depth_model_name + " (input " + std::to_string(midas.inputSize()) + ") -> per-frame RANSAC linear (scale fallback) depth alignment to VO map points -> v24 MV consistency (auto fallback if coverage low) -> bilateral + RANSAC-plane ray snap -> TSDF volumetric fusion (truncation 4 voxels, weight cap 64) -> table-free Marching Cubes -> connected-component floater pruning") << ",\n";
@@ -2026,7 +2362,12 @@ Result reconstruct(const std::string& model_path, const std::string& dataset_dir
      << ", \"map_points_fallback\": " << (bundle.map_points_fallback ? "true" : "false")
      << ", \"map_points_used\": " << bundle.map_points.size()
      << ", \"files\": [\"dense.xmesh\", \"dense_mesh.ply\", \"dense_points.ply\", \"dense_meta.json\", \"depth_alignment.json\", \"ondevice_result.json\"]"
-     << ", \"depth_model\": " << jstr(depth_model_name) << ", \"depth_input\": " << midas.inputSize()
+     << ", \"depth_model\": " << jstr(R.depth_model_name.empty() ? depth_model_name : R.depth_model_name) << ", \"depth_input\": " << midas.inputSize()
+     << ", \"requested_backend\": " << jstr(midas.requestedName()) << ", \"actual_backend\": " << jstr(midas.actualBackend())
+     << ", \"backend_fallback\": " << (midas.backendFallback() ? "true" : "false")
+     << ", \"backend_note\": " << jstr(midas.backendNote())
+     << ", \"inference_backend\": {\"requested\": " << jstr(midas.requestedName()) << ", \"actual\": " << jstr(midas.actualBackend())
+     << ", \"fallback\": " << (midas.backendFallback() ? "true" : "false") << ", \"ort_version\": \"1.19.2\"}"
      << ", \"rgb_input\": true, \"input_has_chroma\": " << (input_has_chroma ? "true" : "false")
      << ", \"mv_used\": " << (mv.used ? "true" : "false") << ", \"mv_fallback\": " << (mv.fallback ? "true" : "false")
      << ", \"mv_coverage_mean\": " << jnum(mv.coverage_mean) << ", \"planes_found\": " << pl.found
@@ -2077,6 +2418,7 @@ int main(int argc, char** argv) {
     else if (a == "--prune-min-tris") { need(1); o.prune_min_tris = std::atoi(argv[++i]); }
     else if (a == "--plane-thr-rel") { need(1); o.plane_thr_rel = static_cast<float>(std::atof(argv[++i])); }
     else if (a == "--plane-disp-rel") { need(1); o.plane_disp_rel = static_cast<float>(std::atof(argv[++i])); }
+    else if (a == "--infer-backend") { need(1); o.infer_backend = std::atoi(argv[++i]); }
     else if (a == "--version") { std::cout << versionString() << "\n"; return 0; }
     else { std::cerr << "unknown arg " << a << "\n"; return 2; }
   }
@@ -2093,7 +2435,9 @@ int main(int argc, char** argv) {
               << ",\"keyframes\":" << r.keyframes << ",\"used_frames\":" << r.used_frames
               << ",\"vertices\":" << r.vertices << ",\"triangles\":" << r.triangles << ",\"points\":" << r.points
               << ",\"voxel_size_units\":" << r.voxel_size << ",\"grid\":[" << r.grid_nx << "," << r.grid_ny << "," << r.grid_nz
-              << "],\"output_dir\":\"" << r.output_dir << "\",\"id\":\"" << r.id << "\"}\n";
+              << "],\"output_dir\":\"" << r.output_dir << "\",\"id\":\"" << r.id
+              << "\",\"requested_backend\":\"" << r.requested_backend_name << "\",\"actual_backend\":\"" << r.actual_backend
+              << "\",\"backend_fallback\":" << (r.backend_fallback ? "true" : "false") << "}\n";
     return 0;
   }
   std::cout << "{\"ok\":false,\"error\":\"" << r.error << "\",\"ms\":" << r.total_ms << "}\n";

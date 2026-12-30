@@ -57,6 +57,8 @@ public final class CoreActivity extends Activity {
     private boolean exportBusy = false;
 
     private Button refreshBtn, btnShareMap, btnShareLog, btnCalib, btnStart, btnOpenLatest, btnSemantic, btnLogs, btnCompat;
+    private Button[] inferBtns;
+    private TextView inferNote;
     private TextView calibChip, calibTitle, calibDetail;
     private TextView latestBadge, latestName, latestDetail;
     private TextView versionText, exportStatus;
@@ -95,6 +97,7 @@ public final class CoreActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         refreshStatus();
+        refreshInferButtons();
     }
 
     @Override protected void onDestroy() {
@@ -104,6 +107,18 @@ public final class CoreActivity extends Activity {
     }
 
     private int dp(int v) { return MonoUi.dp(this, v); }
+
+    private void refreshInferButtons() {
+        if (inferBtns == null) return;
+        int cur = InferenceBackend.get(this);
+        int[] vals = new int[]{InferenceBackend.CPU, InferenceBackend.NNAPI, InferenceBackend.ORT_CPU};
+        for (int i = 0; i < inferBtns.length && i < vals.length; i++) {
+            String mark = vals[i] == cur ? "● " : "○ ";
+            inferBtns[i].setText(mark + InferenceBackend.shortLabel(vals[i]));
+            inferBtns[i].setTextColor(getColor(vals[i] == cur ? R.color.studio_teal : R.color.studio_muted));
+        }
+        if (inferNote != null) inferNote.setText("当前：" + InferenceBackend.label(cur) + "。" + InferenceBackend.noteFor(cur));
+    }
 
     // =====================================================================================
     // UI
@@ -252,6 +267,34 @@ public final class CoreActivity extends Activity {
             @Override public void onClick(View v) { openActivity(MonoSlamActivity.class, "open_compat_mono_scan"); }
         });
         MonoUi.addRow(this, tools, 6, btnShareMap, btnCompat);
+        // v27: user-selectable inference backend (dense depth + semantic 2D). Default CPU.
+        TextView inferTitle = MonoUi.bold(this, "推理加速（稠密深度 / 语义 2D）", 9.5f, getColor(R.color.studio_muted));
+        MonoUi.addTop(this, tools, inferTitle, 10);
+        final LinearLayout inferRow = new LinearLayout(this);
+        inferRow.setOrientation(LinearLayout.HORIZONTAL);
+        inferBtns = new Button[3];
+        final int[] vals = new int[]{InferenceBackend.CPU, InferenceBackend.NNAPI, InferenceBackend.ORT_CPU};
+        for (int i = 0; i < 3; i++) {
+            final int val = vals[i];
+            Button b = MonoUi.small(this, "○ " + InferenceBackend.shortLabel(val));
+            b.setContentDescription("core_infer_backend_" + InferenceBackend.key(val));
+            b.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    InferenceBackend.set(CoreActivity.this, val);
+                    refreshInferButtons();
+                    toast("推理后端：" + InferenceBackend.label(val) + "（下次稠密/语义生成生效；不支持时自动回退 CPU）");
+                }
+            });
+            inferBtns[i] = b;
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            if (i > 0) lp.leftMargin = dp(5);
+            inferRow.addView(b, lp);
+        }
+        MonoUi.addTop(this, tools, inferRow, 5);
+        inferNote = MonoUi.text(this, "", 8.6f, getColor(R.color.studio_dim), Typeface.DEFAULT);
+        inferNote.setLineSpacing(dp(2), 1.12f);
+        inferNote.setContentDescription("core_infer_backend_note");
+        MonoUi.addTop(this, tools, inferNote, 4);
         exportStatus = MonoUi.text(this, "转发：日志包（事件/诊断/设备/崩溃）或最新地图包（关键帧+位姿+K/D+map.json+calibration）。",
                 9.0f, getColor(R.color.studio_dim), Typeface.DEFAULT);
         exportStatus.setLineSpacing(dp(2), 1.13f);
@@ -274,6 +317,7 @@ public final class CoreActivity extends Activity {
         TextView techNote = MonoUi.text(this,
                 "转发说明：日志包 = 事件/诊断/设备/崩溃；最新地图包 = dense_recon_bundle.zip（关键帧+位姿+K/D+map.json+calibration+README），只读 FileProvider + 临时 URI，不新增权限、不联网。\n"
                 + "数据只保存在本机 App 私有目录；标定档案与采集自动联动；语义分割在「查看结果 → 地图」或「语义地图」统一入口；旧实验/旧检测/旧语义 DEMO 等页面不在本主页提供入口。\n"
+                + "推理后端：CPU（默认，OpenCV DNN CPU）；NNAPI（ONNX Runtime + Android NNAPI，尝试手机 GPU/NPU，实验性；不可用/异常自动回退 ORT CPU → OpenCV CPU）；ORT CPU（对比）。实际后端写入日志/稠密 meta/语义技术详情；GPU 加速未在真机验证，AVD 不能代表手机 GPU 性能。\n"
                 + "相对尺度/相对单位、非米制；研究与演示用途，不是导航/安全系统；标定 tbc 未估时只作 R/td 紧耦合基础，不宣称米制。",
                 8.8f, getColor(R.color.studio_dim), Typeface.DEFAULT);
         techNote.setLineSpacing(dp(2), 1.14f);

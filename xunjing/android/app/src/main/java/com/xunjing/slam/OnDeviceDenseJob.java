@@ -237,8 +237,10 @@ public final class OnDeviceDenseJob {
             // 3) native reconstruct (synchronous, worker thread); real progress from outDir/progress.txt
             File stageDir = new File(new File(app.getCacheDir(), "ondevice_out"), safe);
             DenseMapStore.deleteTree(stageDir); stageDir.mkdirs(); stageDirRef = stageDir;
+            final int requestedBackend = InferenceBackend.get(app);
+            final String requestedBackendName = InferenceBackend.key(requestedBackend);
             synchronized (LOCK) { state = RUNNING; stage = "本机重建中：深度推理 → 对齐 → TSDF → 网格…"; AppLog.metric("ondevice", "RUNNING map=" + mapId); notifyUi(); }
-            AppLog.event("ONDEVICE", "native start model=" + modelPath + " dataset=" + dataset.getAbsolutePath() + " keyframes=" + copied + " maxDim=" + MAX_DIM);
+            AppLog.event("ONDEVICE", "native start model=" + modelPath + " dataset=" + dataset.getAbsolutePath() + " keyframes=" + copied + " maxDim=" + MAX_DIM + " requested_backend=" + requestedBackendName + " (" + requestedBackend + ")");
             final File sd = stageDir;
             final AtomicBoolean polling = new AtomicBoolean(true);
             Thread poll = new Thread(new Runnable() { @Override public void run() {
@@ -250,7 +252,13 @@ public final class OnDeviceDenseJob {
             } }, "ondevice-progress");
             poll.setDaemon(true); poll.start();
             String raw = null; Throwable thrown = null; long t0 = SystemClock.elapsedRealtime();
-            try { raw = OnDeviceDense.nativeReconstruct(modelPath, dataset.getAbsolutePath(), stageDir.getAbsolutePath(), MAX_DIM); }
+            try { raw = OnDeviceDense.nativeReconstructBackend(modelPath, dataset.getAbsolutePath(), stageDir.getAbsolutePath(), MAX_DIM, requestedBackend); }
+            catch (UnsatisfiedLinkError ule) {
+                // Old libdense_ondevice.so without the 5-arg export: original 4-arg CPU path.
+                AppLog.event("ONDEVICE", "nativeReconstructBackend missing -> legacy CPU path:" + ule);
+                try { raw = OnDeviceDense.nativeReconstruct(modelPath, dataset.getAbsolutePath(), stageDir.getAbsolutePath(), MAX_DIM); }
+                catch (Throwable t) { thrown = t; }
+            }
             catch (Throwable t) { thrown = t; }
             long nativeMs = SystemClock.elapsedRealtime() - t0;
             polling.set(false); try { poll.join(500); } catch (InterruptedException ignored) {}
@@ -263,6 +271,13 @@ public final class OnDeviceDenseJob {
             JSONObject j;
             try { j = new JSONObject(raw); } catch (Throwable t) { fail("本机重建返回无法解析：" + t + " raw=" + raw.substring(0, Math.min(160, raw.length()))); return; }
             if (!j.optBoolean("ok", false)) { fail("本机重建失败：" + j.optString("error", "native ok=false") + "；原地图与关键帧已保留。"); return; }
+            final String reqBackend = j.optString("requested_backend", requestedBackendName);
+            final String actualBackend = j.optString("actual_backend", "opencv_cpu");
+            final boolean backendFallback = j.optBoolean("backend_fallback", false);
+            final String backendNote = j.optString("backend_note", "");
+            final String backendLabel = InferenceBackend.describeActual(actualBackend);
+            AppLog.event("ONDEVICE", "DENSE_BACKEND requested=" + reqBackend + " actual=" + actualBackend + " fallback=" + backendFallback
+                    + " (" + backendLabel + ") note=" + backendNote + " map=" + mapId);
 
             // 4) validate + register into dense_maps/ondevice_<mapid>
             synchronized (LOCK) { state = REGISTERING; stage = "保存稠密地图并注册…"; notifyUi(); }
@@ -299,6 +314,12 @@ public final class OnDeviceDenseJob {
             meta.put("method", "on-device C++17: " + (usedDaModel ? "optional Depth Anything V2 small static518 (external model; MiDaS fallback)" : "MiDaS v2.1 small 256") + " depth → per-frame RANSAC scale alignment → optional MV consistency / bilateral / plane snap / floater prune → TSDF fusion → Marching Cubes (libdense_ondevice.so; maxDim=" + MAX_DIM + "); " + OnDeviceDense.version());
             meta.put("model_selection", usedDaModel ? "optional_da_v2_static518_external" : "bundled_midas_v21_small_256");
             meta.put("optional_da_model_used", usedDaModel);
+            JSONObject inferBackend = new JSONObject();
+            inferBackend.put("requested", reqBackend); inferBackend.put("actual", actualBackend);
+            inferBackend.put("fallback", backendFallback); inferBackend.put("note", backendNote);
+            inferBackend.put("requested_code", requestedBackend); inferBackend.put("ort_version", "1.19.2");
+            inferBackend.put("label", backendLabel);
+            meta.put("inference_backend", inferBackend);
             meta.put("keyframes", used); meta.put("keyframes_used", used); meta.put("generated_utc", iso); meta.put("ondevice_ms", nativeTotal);
             meta.put("device", Build.MANUFACTURER + " " + Build.MODEL + " · Android " + Build.VERSION.RELEASE + " API " + Build.VERSION.SDK_INT);
             meta.put("vertices", V); meta.put("triangles", T); meta.put("points", P);
@@ -314,6 +335,7 @@ public final class OnDeviceDenseJob {
             run.put("native_raw", j); run.put("registered_utc", iso); run.put("max_dim", MAX_DIM); run.put("keyframe_images_copied", copied);
             run.put("files", files); run.put("device", Build.MANUFACTURER + " " + Build.MODEL + " / Android " + Build.VERSION.RELEASE + " / " + java.util.Arrays.toString(Build.SUPPORTED_ABIS));
             run.put("depth_model_selection", usedDaModel ? "optional_da_v2_static518_external" : "bundled_midas_v21_small_256");
+            run.put("inference_backend", new JSONObject(inferBackend.toString()));
             run.put("note", "Produced on-device by libdense_ondevice.so from the real captured keyframes; not the host task26 asset. No GT accuracy claim.");
             MonoMapStore.writeJsonAtomic(new File(finalDir, "ondevice_run.json"), run);
             // v22: mark the World dense layer ready (and refresh its sparse snapshot)
@@ -321,12 +343,13 @@ public final class OnDeviceDenseJob {
             // remove stale entry if a prior map with same id was selected via old dir? (id derived from dir)
             synchronized (LOCK) {
                 entryId = finalId; result = j; state = SUCCESS; finishedAtMs = SystemClock.elapsedRealtime();
-                stage = "完成：本机生成 " + String.format(Locale.US, "%d 顶点 / %d 三角 / %d 点", V, T, P);
-                message = "本机生成成功：" + V + " 顶点 / " + T + " 三角 / " + P + " 点 · 本机耗时 " + String.format(Locale.US, "%.1f", nativeTotal / 1000.0) + " s";
+                stage = "完成：本机生成 " + String.format(Locale.US, "%d 顶点 / %d 三角 / %d 点", V, T, P) + " · 推理 " + actualBackend;
+                message = "本机生成成功：" + V + " 顶点 / " + T + " 三角 / " + P + " 点 · 本机耗时 " + String.format(Locale.US, "%.1f", nativeTotal / 1000.0) + " s · 推理 " + backendLabel + "（" + actualBackend + "）";
                 stopAutoOpen = cancelRequested;
                 if (stopAutoOpen) message += "（已请求停止自动打开；结果已保留到稠密地图库）";
-                lastSummary = "SUCCESS map=" + mapId + " entry=" + finalId + " V=" + V + " T=" + T + " P=" + P + " ms=" + nativeTotal;
-                AppLog.event("ONDEVICE", "done map=" + mapId + " entry=" + finalId + " keyframes=" + used + "/" + nf + " V=" + V + " T=" + T + " P=" + P + " ms=" + nativeTotal + " depth_ms=" + j.optLong("depth_ms") + " align_ms=" + j.optLong("align_ms") + " tsdf_ms=" + j.optLong("tsdf_ms") + " mc_ms=" + j.optLong("mc_ms") + " files=" + files + " cancelled=" + stopAutoOpen + " dir=" + finalDir.getAbsolutePath());
+                lastSummary = "SUCCESS map=" + mapId + " entry=" + finalId + " V=" + V + " T=" + T + " P=" + P + " ms=" + nativeTotal
+                        + " backend=" + reqBackend + "->" + actualBackend;
+                AppLog.event("ONDEVICE", "done map=" + mapId + " entry=" + finalId + " keyframes=" + used + "/" + nf + " V=" + V + " T=" + T + " P=" + P + " ms=" + nativeTotal + " depth_ms=" + j.optLong("depth_ms") + " align_ms=" + j.optLong("align_ms") + " tsdf_ms=" + j.optLong("tsdf_ms") + " mc_ms=" + j.optLong("mc_ms") + " files=" + files + " cancelled=" + stopAutoOpen + " backend=" + reqBackend + "->" + actualBackend + " fallback=" + backendFallback + " dir=" + finalDir.getAbsolutePath());
                 AppLog.metric("ondevice", "SUCCESS map=" + mapId + " entry=" + finalId + " · " + V + " 顶点 / " + T + " 三角 / " + P + " 点 · " + String.format(Locale.US, "%.1f", nativeTotal / 1000.0) + " s");
                 cleanup(stageDirRef, datasetDirRef); stageDirRef = null; datasetDirRef = null;
                 notifyUi();

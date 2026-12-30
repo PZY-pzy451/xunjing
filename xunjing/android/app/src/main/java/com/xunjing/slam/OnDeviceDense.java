@@ -22,6 +22,13 @@ public final class OnDeviceDense {
 
     /** Native synchronous reconstruct; returns UTF-8 JSON {ok, ms, depth_ms, align_ms, tsdf_ms, mc_ms, keyframes, used_frames, vertices, triangles, points, output_dir, error}. */
     public static native String nativeReconstruct(String modelPath, String datasetDir, String outDir, int maxDim);
+    /**
+     * v27: explicit depth-inference backend selection.
+     * backend: 0=OpenCV DNN CPU (same as nativeReconstruct), 1=ONNX Runtime NNAPI EP,
+     * 2=ONNX Runtime CPU.  Native falls back NNAPI -> ORT CPU -> OpenCV CPU on failure and
+     * returns requested_backend/actual_backend/backend_fallback/backend_note in the JSON.
+     */
+    public static native String nativeReconstructBackend(String modelPath, String datasetDir, String outDir, int maxDim, int backend);
     /** Native library version string (e.g. "dense_ondevice 1.0.0 / task-29"). */
     public static native String nativeVersion();
 
