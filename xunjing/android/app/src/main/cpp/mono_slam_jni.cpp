@@ -151,6 +151,27 @@ xunjing::mono_vo::MonoVoConfig makeConfig(int w, int h, double fx, double fy, do
     c.tri_max_depth = 200.0;
     c.max_lost_frames = 5;
   }
+  // v28: live weak-texture boost (slamFlags bit5 = 32; only default live preset presetMode==0).
+  // More features / lower detection thresholds / wider KLT+FB gate / easier init / more tolerant loss.
+  // BA (bit0), ORB reloc (bit1) and online feedback (bit4) flags below are untouched.
+  if (presetMode == 0 && (slamFlags & 32) != 0) {
+    c.target_features = 420;
+    c.quality_level = 0.006;
+    c.min_distance = 6;
+    c.klt_win = 31;
+    c.klt_max_levels = 4;
+    c.fb_thresh_px = 8.0;
+    c.max_new_features_per_frame = 160;
+    c.pnp_min_inliers = 8;
+    c.pnp_ransac_iterations = 200;
+    c.min_tracked_features = 10;
+    c.init_min_points = 24;
+    c.init_min_tracked = 16;
+    c.init_min_median_disparity_px = 6.0;
+    c.init_min_tri_angle_deg = 1.5;
+    c.tri_min_angle_deg = 1.8;
+    c.max_lost_frames = 8;
+  }
   // v6.0.0 experimental SLAM v2 flags (default OFF: all legacy presets byte-identical; only set when user toggles).
   // BA uses the host-recommended LIGHT config (w16/e4/i3) to limit overhead; reloc is derated for phones (ORB 600,
   // 5 keyframes tried, DB 20, every 8 tracked frames) because host measured ~101 ms/attempt at full defaults.
@@ -201,13 +222,15 @@ std::string makeInfo(const EngineHandle* h) {
            "\"world_frame\":\"first initialized camera frame; scale arbitrary (first two-view baseline=1 relative unit)\","
            "\"imu_used\":false,\"threading\":\"single-threaded synchronous\","
            "\"preset_mode\":%d,"
+           "\"live_weak_texture\":%d,"
            "\"target_features\":%d,\"klt_win\":%d,\"klt_levels\":%d,\"max_new_features\":%d,"
            "\"pnp_ransac_iterations\":%d,\"init_min_median_disparity_px\":%.1f,\"init_min_points\":%d,"
            "\"max_lost_frames\":%d,\"max_output_features\":%d,\"max_output_map_points\":%d}",
            xunjing::mono_vo::monoVoVersion(), xunjing::mono_vo::kMonoVoApiVersionMajor,
            xunjing::mono_vo::kMonoVoApiVersionMinor, xunjing::mono_vo::kMonoVoApiVersionPatch,
            h->width, h->height, c.camera.fx, c.camera.fy, c.camera.cx, c.camera.cy,
-           c.camera.dist_coeffs.size(), h->presetMode, c.target_features, c.klt_win, c.klt_max_levels,
+           c.camera.dist_coeffs.size(), h->presetMode, ((h->slamFlags & 32) != 0) ? 1 : 0,
+           c.target_features, c.klt_win, c.klt_max_levels,
            c.max_new_features_per_frame, c.pnp_ransac_iterations, c.init_min_median_disparity_px,
            c.init_min_points, c.max_lost_frames, c.max_features_output, c.max_map_points_output);
   return std::string(buf);

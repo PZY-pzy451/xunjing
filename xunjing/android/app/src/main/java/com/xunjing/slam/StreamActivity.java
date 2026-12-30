@@ -41,8 +41,15 @@ public final class StreamActivity extends Activity {
     TextView label,stats,plan;
     ImageView preview;
     Button saveBtn,startReplayBtn,startLiveBtn,stopBtn,retryBtn,autoLoopBtn,logBtn;
+    Button weakTextureBtn;
     LinearLayout startBox,runBox,doneBox;
     TextView doneBanner;
+    // v28: live preview pump + adaptive keyframe + weak-texture preset
+    static final int LIVE_KF_MAX=72;       // live keyframe cap (replay stays 38–40 forward keyframes)
+    static final int REPLAY_KF_LIMIT=40;
+    static final String WEAK_PREF="xunjing_v28", WEAK_KEY="weak_texture_boost";
+    boolean weakTextureOn(){try{return getSharedPreferences(WEAK_PREF,MODE_PRIVATE).getBoolean(WEAK_KEY,true);}catch(Throwable t){return true;}}
+    void setWeakTexture(boolean on){try{getSharedPreferences(WEAK_PREF,MODE_PRIVATE).edit().putBoolean(WEAK_KEY,on).apply();}catch(Throwable ignored){}}
     // v26 UI state: 0=开始前, 1=采集中/回放中, 2=结束可保存, 3=保存中(含启动稠密)
     volatile int uiState=0;
     static final int ST_START=0,ST_RUNNING=1,ST_DONE=2,ST_SAVING=3;
@@ -96,6 +103,10 @@ public final class StreamActivity extends Activity {
         LinearLayout.LayoutParams lvp=new LinearLayout.LayoutParams(-1,dp(48));lvp.topMargin=dp(8);startBox.addView(startLiveBtn,lvp);
         TextView eb=MonoUi.text(this,"双传感 = 相机 + IMU；演示回放不需要相机权限，真机请用实时相机采集。",9.3f,getColor(R.color.studio_muted),Typeface.DEFAULT);
         eb.setLineSpacing(dp(2),1.12f);MonoUi.addTop(this,startBox,eb,6);
+        // v28: visible low-texture / enclosed-space guidance before live capture (helps ceiling/wall coverage)
+        TextView ltTip=MonoUi.text(this,"小空间/弱纹理：慢速平移+旋转，四周拍完再缓慢仰拍天花板；让门/家具/灯具/墙角入镜，避免贴白墙。",9.4f,getColor(R.color.studio_amber),Typeface.DEFAULT);
+        ltTip.setLineSpacing(dp(2),1.12f);ltTip.setContentDescription("stream_low_texture_tip");
+        MonoUi.addTop(this,startBox,ltTip,7);
         MonoUi.addTop(this,root,startBox,10);
 
         // ---- state 2: 采集中/回放中 -> 主按钮「停止」（预览/状态行已在上方）----
@@ -136,6 +147,18 @@ public final class StreamActivity extends Activity {
         LinearLayout.LayoutParams alp=new LinearLayout.LayoutParams(-1,dp(42));alp.topMargin=dp(2);advContent.addView(autoLoopBtn,alp);
         TextView an=MonoUi.text(this,"回放结束时会自动检测回环并优化轨迹（保存前）；若未运行，保存时仍会尝试自动优化。关闭后仍可在 WorldDetail 手动回环优化。",9.2f,getColor(R.color.studio_muted),Typeface.DEFAULT);
         an.setLineSpacing(dp(2),1.12f);MonoUi.addTop(this,advContent,an,4);
+        // v28: weak-texture live preset (more features / lower thresholds; default ON)
+        weakTextureBtn=MonoUi.small(this,"弱纹理增强（更多特征/低阈值，推荐）："+(weakTextureOn()?"已开启":"已关闭"));
+        weakTextureBtn.setContentDescription("stream_weak_texture_toggle");
+        weakTextureBtn.setOnClickListener(v->{
+            boolean on=!weakTextureOn();setWeakTexture(on);
+            weakTextureBtn.setText("弱纹理增强（更多特征/低阈值，推荐）："+(on?"已开启":"已关闭"));
+            toast(on?"已开启弱纹理增强：实时采集使用更多特征/低阈值（更吃 CPU，但更利于白墙/天花板）":"已关闭弱纹理增强；实时采集回到默认特征配置");
+            AppLog.event("STREAM","weak_texture_toggle on="+on);
+        });
+        LinearLayout.LayoutParams wlp=new LinearLayout.LayoutParams(-1,dp(42));wlp.topMargin=dp(4);advContent.addView(weakTextureBtn,wlp);
+        TextView wnote=MonoUi.text(this,"仅实时相机、下次采集生效（回放固定 EuRoC 预设）；默认开启。弱纹理增强=特征 420 / 更低检测阈值 / 更大 KLT 窗口 / 更宽 FB 门限 / 更易初始化；更多关键帧（≤72）与更多特征可缓解白墙/天花板空洞，但不保证无空洞。",9.2f,getColor(R.color.studio_muted),Typeface.DEFAULT);
+        wnote.setLineSpacing(dp(2),1.12f);MonoUi.addTop(this,advContent,wnote,4);
         MonoUi.addTop(this,root,UiFlow.collapsible(this,"高级选项",advContent,false),8);
 
         // ---- tech fold: all internal stats + path verdict stay available, hidden by default ----
@@ -152,7 +175,9 @@ public final class StreamActivity extends Activity {
 
         // ---- honest notes fold (original disclaimer kept; only collapsed, not deleted) ----
         LinearLayout infoContent=new LinearLayout(this);infoContent.setOrientation(LinearLayout.VERTICAL);
-        TextView foot=MonoUi.text(this,"仅离线 DEMO/研究模式，不驱动设备；静态场景不保证跟踪。\n相对尺度（非米制）；不是实时高精度建图；回放结束/保存时的自动回环优化不是实时引擎内闭环；数据只保存在本机 App 私有目录。",9.2f,getColor(R.color.studio_muted),Typeface.DEFAULT);
+        TextView foot=MonoUi.text(this,"仅离线 DEMO/研究模式，不驱动设备；静态场景不保证跟踪。\n相对尺度（非米制）；不是实时高精度建图；回放结束/保存时的自动回环优化不是实时引擎内闭环；数据只保存在本机 App 私有目录。\n"
+                +"封闭小空间/天花板：纯白墙、天花板缺少可跟踪纹理，单目 KLT 容易跟丢或三角化不足，会出现轨迹断开或稠密空洞。IMU 只用于融合预览/栅格（不写入保存的轨迹/关键帧），当前没有 IMU-only 关键帧 fallback。本版用更多关键帧（实时最多 72 张）+ 弱纹理增强（更多特征/低阈值，可选）+ 更易初始化来缓解；不保证封顶、不保证无空洞。请慢速、有重叠地拍，让门/家具/灯具/墙角等有纹理物体入镜，四周拍完再缓慢仰拍天花板。\n"
+                +"实时取景预览为灰度、独立 pump 目标 15fps（不阻塞 SLAM worker）；关键帧仍保存彩色 JPEG（live I420→JPEG）。关键帧为自适应采集，上限 72（达到上限后停止新增，仍可保存）；回放固定前向 stride=3（约 38–40 张）。",9.2f,getColor(R.color.studio_muted),Typeface.DEFAULT);
         foot.setLineSpacing(dp(2),1.12f);MonoUi.addTop(this,infoContent,foot,4);
         MonoUi.addTop(this,root,UiFlow.collapsible(this,"说明与限制",infoContent,false),4);
 
@@ -236,7 +261,8 @@ public final class StreamActivity extends Activity {
     }
     void stop(){
         Run a=active;active=null;
-        if(a!=null){a.cancel=true;try{worker.execute(a::close);}catch(Throwable ignored){}}
+        if(a!=null){a.cancel=true;try{a.stopPreviewPump();}catch(Throwable ignored){}try{worker.execute(a::close);}catch(Throwable ignored){}}
+        try{if(lastRun!=null)lastRun.stopPreviewPump();}catch(Throwable ignored){}
         AppLog.event("STREAM","stop requested active="+(a!=null));
         // v26: only an actively running capture transitions the UI. A completed replay already in
         // ST_DONE must not flip back to "已停止" when onPause fires while launching the 3D page;
@@ -261,7 +287,12 @@ public final class StreamActivity extends Activity {
             saveBtn.setEnabled(false);
         }
     }
-    @Override protected void onDestroy(){AppLog.event("STREAM","destroy");worker.shutdown();io.shutdown();super.onDestroy();}
+    @Override protected void onDestroy(){
+        AppLog.event("STREAM","destroy");
+        try{if(active!=null)active.stopPreviewPump();if(lastRun!=null)lastRun.stopPreviewPump();}catch(Throwable ignored){}
+        try{ui.removeCallbacksAndMessages(null);}catch(Throwable ignored){}
+        worker.shutdown();io.shutdown();super.onDestroy();
+    }
     String asset(String f)throws Exception{
         try(BufferedReader r=new BufferedReader(new InputStreamReader(getAssets().open(f)))){
             StringBuilder s=new StringBuilder();for(String l;(l=r.readLine())!=null;)s.append(l);return s.toString();
@@ -384,6 +415,10 @@ public final class StreamActivity extends Activity {
         JSONObject st=new JSONObject();
         st.put("frames_processed",r.frames); st.put("tracking_frames",r.tracked); st.put("trajectory_poses",tr.length()); st.put("keyframes",kf.length());
         st.put("dense_keyframes_captured",r.kfRequested); st.put("dense_keyframes_skipped",DenseKeyframeCapture.skippedCount());
+        st.put("kf_limit",r.kfLimit());
+        st.put("kf_policy",r.live?"live_adaptive_v28":"replay_forward_stride3");
+        st.put("weak_texture_boost",r.live&&((r.flagsUsed&32)!=0));
+        st.put("live_preview_pump","v28_15fps_decoupled");
         st.put("imu_samples",r.imuCount); st.put("loops",r.loops); st.put("depth_runs",r.depth); st.put("drops",r.drops); st.put("map_points",pts.length()); st.put("objects",0);
         st.put("map_points_kind",r.mapPts.isEmpty()?"no real VO landmarks (<3) -> dense_ondevice ORB/known-pose fallback":"real VO map3d landmarks from MonoSlamEngine.Frame.map3d");
         st.put("note","v23 Stream VIO: real trajectory from tracked frames; map_points = real sparse VO landmarks (Frame.map3d) when available; if <3, dense_ondevice fallback triangulates ORB matches using known VO poses; objects empty; dense mesh generated on-device from captured keyframes (dense_maps/ondevice_<id>)");
@@ -422,6 +457,21 @@ public final class StreamActivity extends Activity {
         final LinkedHashMap<Integer,float[]> mapPts=new LinkedHashMap<>(); // v21: real VO map landmarks from Frame.map3d (id -> x,y,z,id,obs,created)
         final double[] config=new double[22];
         int w,h,frames,tracked,segment=-1,drops,loops,updates,depth,imuCount,ready,freeMax,obstacleMax,gridCalls,kfRequested;
+        // v28 live adaptive keyframes + weak-texture preset + preview pump
+        int flagsUsed=19;
+        double lastKfTime=-1e9;
+        int lastKfTracked=-1;
+        boolean kfLimitLogged=false;
+        volatile boolean previewPumpRunning=false;
+        final Object previewLock=new Object();
+        byte[] previewY;
+        int previewSeq=0, previewSeenSeq=0;
+        Bitmap previewBmp;
+        int[] previewPx;
+        int previewDispW,previewDispH;
+        boolean previewAttached=false;
+        int previewShown=0,previewSkipped=0;
+        long previewT0=0,previewLastLog=0;
         double shift; volatile double lastGyro=-1;
         volatile long accelTime; volatile int gyroEvents,accelEvents;
         float ax,ay,az;
@@ -443,6 +493,89 @@ public final class StreamActivity extends Activity {
         byte[] yBuf;
         Run(boolean live){this.live=live;}
         void post(Runnable r){ui.post(()->{if(active==this && !cancel)r.run();});}
+
+        /** v28: independent 15fps live preview pump (does not wait for SLAM worker / due-frame cadence). */
+        void startPreviewPump(){
+            if(!live)return;
+            stopPreviewPump();
+            if(w<=0||h<=0)return;
+            previewY=new byte[w*h];
+            previewSeq=0;previewSeenSeq=0;previewShown=0;previewSkipped=0;
+            previewAttached=false;
+            boolean swap=(orientation==90||orientation==270);
+            previewDispW=swap?h:w;previewDispH=swap?w:h;
+            try{previewBmp=Bitmap.createBitmap(previewDispW,previewDispH,Bitmap.Config.ARGB_8888);previewPx=new int[previewDispW*previewDispH];}
+            catch(Throwable t){Log.w(TAG,"PREVIEW_PUMP alloc failed: "+t);return;}
+            previewT0=SystemClock.elapsedRealtime();previewLastLog=previewT0;
+            previewPumpRunning=true;
+            wsafepost(previewPump,0);
+            Log.i(TAG,"PREVIEW_PUMP start live=1 target_fps=15 size="+w+"x"+h+" display="+previewDispW+"x"+previewDispH+" rotation="+orientation);
+        }
+        void stopPreviewPump(){
+            previewPumpRunning=false;
+            try{ui.removeCallbacks(previewPump);}catch(Throwable ignored){}
+        }
+        void wsafepost(Runnable r,long delay){
+            try{if(delay<=0)ui.post(r);else ui.postDelayed(r,delay);}catch(Throwable ignored){}
+        }
+        void fillPreviewPixels(byte[] y,int[] px,int w,int h,int ori){
+            if(ori==90){
+                // dest display = h x w; source (x,y) -> dest (h-1-y, x) (clockwise)
+                for(int yy=0;yy<h;yy++){
+                    final int row=yy*w; final int dstX=h-1-yy;
+                    for(int x=0;x<w;x++){int v=y[row+x]&255;px[x*h+dstX]=0xff000000|(v<<16)|(v<<8)|v;}
+                }
+            }else if(ori==270){
+                // source (x,y) -> dest (y, w-1-x)
+                for(int yy=0;yy<h;yy++){
+                    final int row=yy*w;
+                    for(int x=0;x<w;x++){int v=y[row+x]&255;px[(w-1-x)*h+yy]=0xff000000|(v<<16)|(v<<8)|v;}
+                }
+            }else if(ori==180){
+                for(int yy=0;yy<h;yy++){
+                    final int row=yy*w; final int dstRow=(h-1-yy)*w;
+                    for(int x=0;x<w;x++){int v=y[row+x]&255;px[dstRow+(w-1-x)]=0xff000000|(v<<16)|(v<<8)|v;}
+                }
+            }else{
+                for(int i=0;i<w*h;i++){int v=y[i]&255;px[i]=0xff000000|(v<<16)|(v<<8)|v;}
+            }
+        }
+        final Runnable previewPump=new Runnable(){
+            @Override public void run(){
+                if(!previewPumpRunning||cancel||!live)return;
+                if(active!=Run.this||uiState!=ST_RUNNING){
+                    // keep the pump dormant while not actively capturing; stop()/onPause clears it explicitly
+                    if(previewPumpRunning&&!cancel)wsafepost(this,66);
+                    return;
+                }
+                try{
+                    int seq;
+                    synchronized(previewLock){
+                        seq=previewSeq;
+                        if(seq!=previewSeenSeq&&previewY!=null&&previewPx!=null&&previewBmp!=null){
+                            previewSeenSeq=seq;
+                            fillPreviewPixels(previewY,previewPx,w,h,orientation);
+                            try{previewBmp.setPixels(previewPx,0,previewDispW,0,0,previewDispW,previewDispH);}catch(Throwable ignored){}
+                            if(!previewAttached){preview.setImageBitmap(previewBmp);previewAttached=true;}
+                            preview.setVisibility(View.VISIBLE);
+                            preview.invalidate();
+                            previewShown++;
+                        }else{
+                            previewSkipped++;
+                        }
+                    }
+                }catch(Throwable t){
+                    if(previewShown==0)Log.w(TAG,"PREVIEW_PUMP frame error: "+t);
+                }
+                long now=SystemClock.elapsedRealtime();
+                if(previewShown>0&&(previewShown%60==0||now-previewLastLog>=2000)){
+                    previewLastLog=now;
+                    double sec=Math.max(0.001,(now-previewT0)/1000.0);
+                    Log.i(TAG,String.format(Locale.US,"PREVIEW_PUMP shown=%d skipped=%d fps=%.1f drops=%d seq=%d",previewShown,previewSkipped,previewShown/sec,drops,previewSeq));
+                }
+                if(previewPumpRunning&&!cancel)wsafepost(this,66);
+            }
+        };
         void fail(Exception e){
             Log.e(TAG,"FAIL",e);AppLog.event("STREAM","FAIL "+(live?"live":"replay")+" "+e);
             post(()->{
@@ -452,6 +585,7 @@ public final class StreamActivity extends Activity {
             });
         }
         synchronized void close(){
+            try{stopPreviewPump();}catch(Throwable ignored){}
             if(sensors!=null)sensors.unregisterListener(this);
             if(camera!=null)camera.close();
             if(reader!=null)reader.close();
@@ -464,6 +598,7 @@ public final class StreamActivity extends Activity {
             String s=mode+" frames="+frames+" tracked="+tracked+" ready="+ready+" fused="+updates+
                 " depth="+depth+" loops="+loops+" imu="+imuCount+" drops="+drops+" grid="+gridCalls+
                 " freeMax="+freeMax+" occMax="+obstacleMax+" semantic=0 gyro="+gyroEvents+" accel="+accelEvents+" elapsedMs="+(SystemClock.elapsedRealtime()-begin)+" kfReq="+kfRequested+" kfSkip="+DenseKeyframeCapture.skippedCount();
+            s += " kfLimit="+kfLimit()+" weakTexture="+(((flagsUsed&32)!=0)?"on":"off")+" liveFlags="+flagsUsed+" previewPump="+(previewShown>0?previewShown:0);
             Log.i(TAG,s); AppLog.event("STREAM",s);
         }
         void configure(MonoCalibration c,double[] r,double[] t){
@@ -472,10 +607,14 @@ public final class StreamActivity extends Activity {
             System.arraycopy(c.dist,0,config,4,Math.min(c.dist.length,5));
             System.arraycopy(r,0,config,9,9);System.arraycopy(t,0,config,18,3);
             config[21]=trusted?1:0;
-            engine=new MonoSlamEngine(w,h,c,live?0:1,19);
+            boolean boost=live&&weakTextureOn();
+            flagsUsed=19|(boost?32:0);
+            engine=new MonoSlamEngine(w,h,c,live?0:1,flagsUsed);
             handle=createStream(config);begin=SystemClock.elapsedRealtime();
             if(handle==0)throw new IllegalStateException("融合初始化失败");
+            Log.i(TAG,"LIVE_FLAGS v28 live="+(live?1:0)+" weak_texture="+(boost?1:0)+" flags="+flagsUsed+" kfLimit="+kfLimit());
         }
+        int kfLimit(){return live?LIVE_KF_MAX:REPLAY_KF_LIMIT;}
         void replay()throws Exception{
             w=752;h=480;trusted=true;quality="数据集外参";
             configure(MonoCalibration.forReplay(w,h,458.654,457.296,367.215,248.375,
@@ -596,6 +735,7 @@ public final class StreamActivity extends Activity {
             }
             if(size==null)throw new IOException("无可用 4:3 YUV 尺寸");
             w=size.getWidth();h=size.getHeight(); yBuf=new byte[w*h];
+            startPreviewPump();
             boolean clock=Integer.valueOf(CameraCharacteristics.SENSOR_INFO_TIMESTAMP_SOURCE_REALTIME).equals(cc.get(CameraCharacteristics.SENSOR_INFO_TIMESTAMP_SOURCE));
             CalibrationProfileStore.Profile p=new CalibrationProfileStore(StreamActivity.this).evaluate(id).profile;
             boolean mi="sirius".equalsIgnoreCase(Build.DEVICE)&&"0".equals(id);
@@ -641,13 +781,24 @@ public final class StreamActivity extends Activity {
                 if(cancel)return;
                 try(Image im=src.acquireLatestImage()){
                     if(im==null)return;
-                    if(!busy.compareAndSet(false,true)){drops++;return;}
                     Image.Plane yp=im.getPlanes()[0];
                     int start=yp.getBuffer().position(),rs=yp.getRowStride(),ps=yp.getPixelStride(),cols=w,rows=h;
+                    final java.nio.ByteBuffer ypb=yp.getBuffer();
+                    // v28: publish latest Y to the preview buffer FIRST, even when the SLAM worker is busy
+                    // and this frame will be dropped (decouples 15fps preview from SLAM throughput).
+                    synchronized(previewLock){
+                        if(previewY==null||previewY.length<cols*rows)previewY=new byte[cols*rows];
+                        for(int yy=0;yy<rows;yy++){
+                            int base=start+yy*rs;
+                            for(int x=0;x<cols;x++)previewY[yy*cols+x]=ypb.get(base+x*ps);
+                        }
+                        previewSeq++;
+                    }
+                    if(!busy.compareAndSet(false,true)){drops++;return;}
                     byte[] y=yBuf;
                     for(int yy=0;yy<rows;yy++){
                         int base=start+yy*rs;
-                        for(int x=0;x<cols;x++)y[yy*cols+x]=yp.getBuffer().get(base+x*ps);
+                        for(int x=0;x<cols;x++)y[yy*cols+x]=ypb.get(base+x*ps);
                     }
                     // v24: also copy U/V planes (I420) so live keyframes can be saved as TRUE RGB
                     // instead of grayscale (dense RGB / 3DGS / semantic need colour). Planes are
@@ -734,10 +885,24 @@ public final class StreamActivity extends Activity {
                 if(f.map3d!=null){ int n3=Math.min(f.n3d,f.map3d.length/6); for(int i=0;i<n3;i++){ float[] m=f.map3d; int pid=(int)m[i*6+3]; mapPts.put(pid,new float[]{m[i*6],m[i*6+1],m[i*6+2],pid,m[i*6+4],m[i*6+5]}); } }
                 // v21: capture REAL keyframes only on tracked+poseValid frames (replay: asset source JPEG; live: gray JPEG fallback on capture IO).
                 int stride=live?DenseKeyframeCapture.STRIDE_LIVE:DenseKeyframeCapture.STRIDE_REPLAY;
-                // v21: replay captures REAL source keyframes of the FORWARD segment only (0,3,…117 -> 40 real EuRoC JPEGs; no duplicate images from the artificial reverse segment).
-                boolean kfDue = live ? (frames%stride==0) : (frames<=120 && (frames-1)%stride==0);
+                // v28 live adaptive keyframes: first tracked frame immediately; then at least 2 new tracked
+                // frames AND (>=0.22s since last KF OR frame multiple of stride); >=0.65s forces a KF if tracking
+                // advanced; hard cap 72. Replay keeps forward-only stride-3 capture (38–40 KFs).
+                boolean kfDue;
+                if(live){
+                    boolean capOk=kfRequested<LIVE_KF_MAX;
+                    boolean first=(lastKfTracked<0);
+                    double kfDt=time-lastKfTime;
+                    boolean due=first||(capOk&&tracked-lastKfTracked>=2&&(kfDt>=0.22||frames%stride==0))
+                            ||(capOk&&kfDt>=0.65&&tracked>lastKfTracked);
+                    kfDue=capOk&&due;
+                    if(!capOk&&!kfLimitLogged){kfLimitLogged=true;Log.i(TAG,"KF_LIMIT live kfLimit="+LIVE_KF_MAX+" kfRequested="+kfRequested+" tracked="+tracked);}
+                }else{
+                    kfDue=(frames<=120&&(frames-1)%stride==0);
+                }
                 if(kfDue){
                     kfRequested++;
+                    if(live){lastKfTime=time;lastKfTracked=tracked;}
                     if(live){
                         byte[] i420=null;
                         if(uPlane!=null&&vPlane!=null&&uPlane.length==w*h/4&&vPlane.length==w*h/4){
@@ -790,15 +955,18 @@ public final class StreamActivity extends Activity {
                 else reason="仅预览 "+String.format(Locale.US,"%.2f m",path.lengthM);
                 if(frames%12==0)Log.i(TAG,"PLAN "+frames+" "+path.status+" qc="+qc+" result="+reason);
             }
+            // v28: live preview is produced by the independent 15fps previewPump; process() no longer
+            // builds Bitmaps for live. Replay keeps its due-frame Bitmap preview (previewBitmap).
             Bitmap pv=previewBitmap;
-            if(live && pv==null)pv=grayBitmap(gray,w,h); // live preview built only on due frames (<=4Hz)
             long elapsedMs=SystemClock.elapsedRealtime()-begin;
             String stage=live?"实时相机":(frames>120?"人工折返重访":"EuRoC 回放");
-            String report=String.format(Locale.US,"阶段：%s\n跟踪 %d · 融合 %d · 深度 %d · 回环 %d · 丢帧 %d\nIMU %d · 关键帧 %d · 用时 %.1fs · 质量：%s",
-                    stage,tracked,updates,depth,loops,drops,gyroEvents,kfRequested,elapsedMs/1000.0,quality);
+            String report=String.format(Locale.US,"阶段：%s\n跟踪 %d · 融合 %d · 深度 %d · 回环 %d · 丢帧 %d\nIMU %d · 关键帧 %d/%d · 用时 %.1fs · 质量：%s\n弱纹理增强：%s · flags=%d · 预览：%s",
+                    stage,tracked,updates,depth,loops,drops,gyroEvents,kfRequested,kfLimit(),elapsedMs/1000.0,quality,
+                    (live?(weakTextureOn()?"开":"关"):"不适用(回放)"),flagsUsed,(live?"独立 pump 目标15fps（灰度）":"回放 due 帧"));
             String verdict="路径判定："+reason;
             // v26: main screen only shows a user-level line; stats/plan verdict live in 技术详情.
-            final String line=live?("正在实时采集… 已采集 "+frames+" 帧"):("正在回放… 已采集 "+frames+" 帧"+(frames>120?"（重访校验）":""));
+            final String line=live?("正在实时采集… 已采集 "+frames+" 帧 · 关键帧 "+kfRequested+"/"+LIVE_KF_MAX)
+                    :("正在回放… 已采集 "+frames+" 帧"+(frames>120?"（重访校验）":"")+" · 关键帧 "+kfRequested+"/"+REPLAY_KF_LIMIT);
             final Bitmap fpv=pv;
             post(()->{
                 if(uiState==ST_RUNNING)label.setText(line);

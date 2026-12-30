@@ -57,7 +57,7 @@ import java.util.TimeZone;
 public final class SemanticMapEngine {
     private static final String TAG = "SemanticMapEngine";
     public static final String SCHEMA = "xunjing.world.semantic_map.v1";
-    public static final String VERSION = "25.0.0";
+    public static final String VERSION = "28.0.0";
     public static final String MODEL_HOME = "home24";
     public static final String MODEL_WAREHOUSE = "warehouse7";
     public static final int GRID_W = 320, GRID_H = 240, GRID_N = 320 * 240;
@@ -66,6 +66,19 @@ public final class SemanticMapEngine {
     public static final double DEFAULT_MIN_SHARE = 0.55;
     public static final int DEFAULT_MIN_OBJECT_POINTS = 8;
     public static final int DEFAULT_MAX_KEYFRAMES = 40;
+    // v28 strict home24 multiview/object filtering (warehouse7 keeps the original defaults above).
+    public static final int HOME_MIN_VOTES = 3;
+    public static final double HOME_MIN_CONF = 0.40;
+    public static final double HOME_MIN_SHARE = 0.60;
+    public static final int HOME_MIN_OBJECT_POINTS = 60;
+    public static final double HOME_MIN_OBJECT_MEAN_SUPPORT = 2.0;
+    // v28 home24 detection gate: a seg pixel (class 0..23) survives only when the same class has a
+    // YOLOv8n detection (score>=GATE_MIN_SCORE) on that keyframe and the pixel lies inside that
+    // class's detection box (expanded a little in the 320x240 seg grid).  "宁缺勿滥" — may miss.
+    public static final double GATE_MIN_SCORE = 0.30;
+    public static final int GATE_EXPAND_PX = 4;
+    public static final double GATE_EXPAND_FRAC = 0.04;
+    public static final String GATE_MODEL = "YOLOv8n 24类 · home_indoor_det/yolov8n_zeroshot24_480.onnx";
 
     public interface Progress { void onProgress(String stage, int done, int total); }
 
@@ -83,6 +96,9 @@ public final class SemanticMapEngine {
         public String backendActual = "";
         public String backendNote = "";
         public JSONObject inferenceBackend;
+        // v28 detection gate summary (also stored as semantic_map.json.detection_gate)
+        public JSONObject detectionGate;
+        public int gateRejectedVotes = 0;
     }
 
     private SemanticMapEngine() {}
@@ -288,6 +304,57 @@ public final class SemanticMapEngine {
             final int C = ms.classes;
             final int target = ms.targetClasses;
             final int bgClass = ms.backgroundClass;
+            // v28: strict home24 multiview/object filtering; warehouse7 keeps v25 defaults.
+            final boolean isHome = MODEL_HOME.equals(ms.key);
+            final int minVotes = isHome ? HOME_MIN_VOTES : DEFAULT_MIN_VOTES;
+            final double minConf = isHome ? HOME_MIN_CONF : DEFAULT_MIN_CONF;
+            final double minShare = isHome ? HOME_MIN_SHARE : DEFAULT_MIN_SHARE;
+            final int minObjPoints = isHome ? HOME_MIN_OBJECT_POINTS : DEFAULT_MIN_OBJECT_POINTS;
+            final double minObjMeanSupport = isHome ? HOME_MIN_OBJECT_MEAN_SUPPORT : 0.0;
+            final double gateMinScore = GATE_MIN_SCORE;
+            final int gateExpandPx = GATE_EXPAND_PX;
+            final double gateExpandFrac = GATE_EXPAND_FRAC;
+            final int[] gateRejected = new int[N];
+            // v28 detection gate state (home24 only). Preflight on the first chosen frame so a
+            // missing/broken detector falls back to the original ungated path for the WHOLE run
+            // instead of silently mixing gated/ungated frames.
+            boolean gateEnabled = isHome;
+            boolean gateFallback = false;
+            String gateReason = "";
+            String gatePreflightJson = null;
+            String gateModelPath = "";
+            double gateDetMsSum = 0;
+            int gateRawDetTotal = 0, gateDetTotal = 0, gateFrames = 0, gateZeroDetFrames = 0, gateFrameFailures = 0;
+            int gatePixelsRejected = 0;
+            final HashSet<Integer> gateClassesSeen = new HashSet<>();
+            if (isHome) {
+                try {
+                    File dm = HomeDetector.modelFile(app);
+                    gateModelPath = dm.getAbsolutePath();
+                    JSONObject k0 = kfs.getJSONObject(chosen.get(0));
+                    File img0 = new File(mapDir, k0.optString("image_rel", k0.optString("image", "")));
+                    Bitmap b0 = BitmapFactory.decodeFile(img0.getAbsolutePath());
+                    if (b0 == null) throw new IOException("preflight image decode failed");
+                    int iw0 = b0.getWidth(), ih0 = b0.getHeight();
+                    byte[] rgb0 = bitmapToRgb(b0);
+                    b0.recycle();
+                    if (rgb0 == null || iw0 <= 0 || ih0 <= 0) throw new IOException("preflight rgb failed");
+                    String pj = HomeDetector.nativeDetect(gateModelPath, rgb0, iw0, ih0);
+                    JSONObject po = new JSONObject(pj);
+                    if (!po.optBoolean("ok", false)) throw new IOException(po.optString("error", "nativeDetect not ok"));
+                    gatePreflightJson = pj;
+                    gateDetMsSum += po.optDouble("ms_total", 0);
+                    Log.i(TAG, "SEMANTIC_GATE preflight ok det_ms=" + po.optDouble("ms_total", 0) + " n=" + po.optInt("n", 0));
+                    AppLog.event("SEMANTIC_GATE", "preflight ok det_ms=" + po.optDouble("ms_total", 0) + " n=" + po.optInt("n", 0));
+                } catch (Throwable t) {
+                    gateEnabled = false; gateFallback = true; gatePreflightJson = null;
+                    gateReason = "detector_unavailable: " + t;
+                    Log.w(TAG, "SEMANTIC_GATE fallback (ungated home24): " + t);
+                    AppLog.event("SEMANTIC_GATE", "fallback reason=detector_unavailable err=" + t);
+                }
+            } else {
+                gateReason = "only_home24_gated";
+            }
             final float[][] votes = new float[N][C];
             final int[] support = new int[N];
             final int[] projCnt = new int[N];
@@ -329,6 +396,58 @@ public final class SemanticMapEngine {
                 if (backendFallbackReason.isEmpty() && !freason.isEmpty()) backendFallbackReason = freason;
                 for (int i = 0; i < GRID_N; i++) { segIds[i] = idsOut[i] & 255; segConf[i] = confOut[i]; }
                 twoDMsSum += sr.optDouble("total_ms", 0); twoDConfSum += sr.optDouble("mean_conf", 0); twoDCount++;
+
+                // ---- v28 home24 detection gate: same-class YOLOv8n boxes on THIS keyframe ----
+                // A seg pixel class c (0..23) may vote only if this frame has a same-class detection
+                // (score>=GATE_MIN_SCORE) and the pixel lies in that class's box (scaled to 320x240,
+                // expanded by GATE_EXPAND_PX + GATE_EXPAND_FRAC*box size). No detection => no vote
+                // ("宁缺勿滥"; this can miss real objects — reported honestly). Warehouse7 is never gated.
+                HashMap<Integer, boolean[]> classMasks = null;
+                if (gateEnabled) {
+                    try {
+                        String dj;
+                        if (vi == 0 && gatePreflightJson != null) dj = gatePreflightJson;
+                        else dj = HomeDetector.nativeDetect(gateModelPath, rgb, iw, ih);
+                        JSONObject d = new JSONObject(dj);
+                        if (!d.optBoolean("ok", false)) throw new IOException(d.optString("error", "nativeDetect not ok"));
+                        if (!(vi == 0 && gatePreflightJson != null)) gateDetMsSum += d.optDouble("ms_total", 0);
+                        JSONArray dets = d.optJSONArray("detections");
+                        int nRaw = dets == null ? 0 : dets.length();
+                        gateRawDetTotal += nRaw;
+                        classMasks = new HashMap<>();
+                        int kept = 0;
+                        for (int di = 0; dets != null && di < nRaw; di++) {
+                            JSONObject o = dets.optJSONObject(di); if (o == null) continue;
+                            double score = o.optDouble("score", 0);
+                            if (score < gateMinScore) continue;
+                            int cls = o.optInt("cls", -1);
+                            if (cls < 0 || cls >= target) continue;
+                            kept++;
+                            gateClassesSeen.add(cls);
+                            double x1 = o.optDouble("x1", 0), y1 = o.optDouble("y1", 0), x2 = o.optDouble("x2", 0), y2 = o.optDouble("y2", 0);
+                            if (x2 < x1) { double t = x1; x1 = x2; x2 = t; }
+                            if (y2 < y1) { double t = y1; y1 = y2; y2 = t; }
+                            double gx1 = x1 * GRID_W / iw, gx2 = x2 * GRID_W / iw, gy1 = y1 * GRID_H / ih, gy2 = y2 * GRID_H / ih;
+                            double ew = Math.max(gateExpandPx, gateExpandFrac * Math.max(1.0, gx2 - gx1));
+                            double eh = Math.max(gateExpandPx, gateExpandFrac * Math.max(1.0, gy2 - gy1));
+                            int bx0 = Math.max(0, (int) Math.floor(gx1 - ew)), bx1 = Math.min(GRID_W - 1, (int) Math.ceil(gx2 + ew));
+                            int by0 = Math.max(0, (int) Math.floor(gy1 - eh)), by1 = Math.min(GRID_H - 1, (int) Math.ceil(gy2 + eh));
+                            if (bx1 < bx0 || by1 < by0) continue;
+                            boolean[] m = classMasks.get(cls);
+                            if (m == null) { m = new boolean[GRID_N]; classMasks.put(cls, m); }
+                            for (int yy = by0; yy <= by1; yy++) for (int xx = bx0; xx <= bx1; xx++) m[yy * GRID_W + xx] = true;
+                        }
+                        gateFrames++; gateDetTotal += kept;
+                        if (kept == 0) gateZeroDetFrames++;
+                    } catch (Throwable t) {
+                        gateFrameFailures++;
+                        gateFallback = true;
+                        if (gateReason.isEmpty()) gateReason = "frame_detection_failed";
+                        gateEnabled = false; classMasks = null;
+                        Log.w(TAG, "SEMANTIC_GATE frame fallback frame=" + frameIdsUsed[vi] + " err=" + t);
+                        AppLog.event("SEMANTIC_GATE", "frame_fallback frame=" + frameIdsUsed[vi] + " err=" + t);
+                    }
+                }
 
                 // pose / intrinsics
                 double R0, R1, R2, R3, R4, R5, R6, R7, R8;
@@ -389,7 +508,11 @@ public final class SemanticMapEngine {
                     int c = segIds[cell]; float cf = segConf[cell];
                     if (c == bgClass) { bgCnt[i]++; continue; }
                     if (c < 0 || c >= target) continue;
-                    if (cf < (float) DEFAULT_MIN_CONF) continue;
+                    if (cf < (float) minConf) continue;
+                    if (gateEnabled && classMasks != null) {
+                        boolean[] gm = classMasks.get(c);
+                        if (gm == null || !gm[cell]) { gateRejected[i]++; gatePixelsRejected++; continue; }
+                    }
                     votes[i][c] += cf;
                     support[i]++;
                     if (vi < 64) frMask[i] |= (1L << vi);
@@ -399,17 +522,17 @@ public final class SemanticMapEngine {
             // argmax / unknown decisions
             int[] top = new int[N]; double[] share = new double[N];
             boolean[] known = new boolean[N];
-            int[] reason = new int[N]; // 0 known, 1 no_projection, 2 occluded, 3 bg_or_lowconf, 4 insufficient_votes, 5 low_consistency
+            int[] reason = new int[N]; // 0 known, 1 no_projection, 2 occluded, 3 bg_or_lowconf, 4 insufficient_votes, 5 low_consistency, 6 rejected_by_detection
             int knownN = 0;
             for (int i = 0; i < N; i++) {
                 double tot = 0; int b = 0; double bw = -1;
                 for (int c = 0; c < target; c++) { double v = votes[i][c]; tot += v; if (v > bw) { bw = v; b = c; } }
                 top[i] = b; share[i] = tot > 1e-9 ? bw / tot : 0;
-                if (support[i] >= DEFAULT_MIN_VOTES && share[i] >= DEFAULT_MIN_SHARE && b < target) { known[i] = true; knownN++; reason[i] = 0; }
+                if (support[i] >= minVotes && share[i] >= minShare && b < target) { known[i] = true; knownN++; reason[i] = 0; }
                 else if (projCnt[i] == 0) reason[i] = 1;
                 else if (visCnt[i] == 0) reason[i] = 2;
-                else if (support[i] == 0) reason[i] = 3;
-                else if (support[i] < DEFAULT_MIN_VOTES) reason[i] = 4;
+                else if (support[i] == 0) reason[i] = gateRejected[i] > 0 ? 6 : 3;
+                else if (support[i] < minVotes) reason[i] = 4;
                 else reason[i] = 5;
             }
 
@@ -445,8 +568,9 @@ public final class SemanticMapEngine {
                 double conf; double supportMean; long mask; int n;
             }
             List<Obj> objs = new ArrayList<>();
+            int objRejectedSmall = 0, objRejectedSupport = 0;
             for (ArrayList<Integer> l : comps.values()) {
-                if (l.size() < DEFAULT_MIN_OBJECT_POINTS) continue;
+                if (l.size() < minObjPoints) { objRejectedSmall++; continue; }
                 int c = top[l.get(0)]; if (stuff.contains(c)) continue;
                 Obj o = new Obj(); o.cls = c; o.idx = l; o.n = l.size();
                 double sx = 0, sy = 0, sz = 0, cs = 0, ss = 0; double mnx = 1e30, mny = 1e30, mnz = 1e30, mxx = -1e30, mxy = -1e30, mxz = -1e30; long mask = 0;
@@ -457,7 +581,9 @@ public final class SemanticMapEngine {
                     cs += share[p]; ss += support[p]; mask |= frMask[p];
                 }
                 o.centroid = new double[]{sx / o.n, sy / o.n, sz / o.n}; o.bmin = new double[]{mnx, mny, mnz}; o.bmax = new double[]{mxx, mxy, mxz};
-                o.conf = cs / o.n; o.supportMean = ss / o.n; o.mask = mask; objs.add(o);
+                o.conf = cs / o.n; o.supportMean = ss / o.n; o.mask = mask;
+                if (isHome && o.supportMean < minObjMeanSupport) { objRejectedSupport++; continue; }
+                objs.add(o);
             }
             Collections.sort(objs, new Comparator<Obj>() { @Override public int compare(Obj a, Obj b) { return Integer.compare(b.n, a.n); } });
             int objCap = Math.min(objs.size(), 300);
@@ -508,10 +634,11 @@ public final class SemanticMapEngine {
             }
 
             // unknown reasons
-            int[] rc = new int[6]; for (int i = 0; i < N; i++) if (!known[i]) rc[Math.max(0, Math.min(5, reason[i]))]++;
+            int[] rc = new int[7]; for (int i = 0; i < N; i++) if (!known[i]) rc[Math.max(0, Math.min(6, reason[i]))]++;
             JSONObject reasons = new JSONObject();
             reasons.put("no_projection", rc[1]); reasons.put("occluded_or_zbuffer", rc[2]); reasons.put("background_or_low_conf", rc[3]);
             reasons.put("insufficient_votes", rc[4]); reasons.put("low_consistency", rc[5]);
+            reasons.put("rejected_by_detection", rc[6]);
 
             // binary vertices (big-endian): x,y,z f32; class u8; conf u8; support u8; flags u8; object_plus1 u16; support_mask u64
             File binFile = new File(wd, WorldStore.SEMANTIC_VERTICES_BIN);
@@ -556,6 +683,42 @@ public final class SemanticMapEngine {
             R.inferenceBackend = ib;
             R.backendActual = ib.optString("actual", "");
             R.backendNote = ib.optString("note", "");
+            // v28 home24 detection gate summary (also for warehouse with enabled=false/applicable=false)
+            JSONObject gate = new JSONObject();
+            gate.put("applicable", isHome);
+            gate.put("enabled", gateEnabled);
+            gate.put("model", GATE_MODEL);
+            gate.put("min_score", gateMinScore);
+            gate.put("expand_px", gateExpandPx);
+            gate.put("expand_frac", gateExpandFrac);
+            gate.put("frames", gateFrames);
+            gate.put("raw_detections_total", gateRawDetTotal);
+            gate.put("detections_total", gateDetTotal);
+            gate.put("frames_with_zero_det", gateZeroDetFrames);
+            gate.put("frame_failures", gateFrameFailures);
+            gate.put("pixels_rejected", gatePixelsRejected);
+            JSONArray seenCls = new JSONArray();
+            JSONArray seenNames = new JSONArray();
+            ArrayList<Integer> seenSorted = new ArrayList<>(gateClassesSeen);
+            Collections.sort(seenSorted);
+            for (int c : seenSorted) {
+                seenCls.put(c);
+                JSONObject lab = ms.labels.optJSONObject(c);
+                seenNames.put(lab == null ? ("class" + c) : lab.optString("en", "class" + c));
+            }
+            gate.put("classes_seen", seenCls);
+            gate.put("classes_seen_names", seenNames);
+            gate.put("det_ms", round(gateDetMsSum, 1));
+            gate.put("fallback", gateFallback);
+            gate.put("reason", gateReason);
+            gate.put("note", isHome
+                    ? (gateFallback
+                        ? "家居检测门控不可用：本轮回退原 ungated 多视投票（严格阈值 minVotes/minConf/minShare 仍生效）；仍为实验/中低质量、3D 无 GT；YOLO=COCO 家庭 24 类、非实例分割/非安全。"
+                        : "家居模式：2D 分割像素仅在同一关键帧存在同类别 YOLOv8n 检测（score≥" + gateMinScore + "）且落在该类别检测框（320x240 网格外扩 " + gateExpandPx + "px+" + gateExpandFrac + "×框尺寸）内才计票；其余不计票/计入 rejected_by_detection。可能漏检真实物体（宁缺勿滥）；YOLO 为 COCO 域 24 类、可能误检；不是实例分割；3D 无 GT；非导航/安全。warehouse7 不做检测门控。")
+                    : "仅 home24 启用检测门控；warehouse7（合成域）保持原 ungated 多视投票。");
+            sm.put("detection_gate", gate);
+            R.detectionGate = gate;
+            R.gateRejectedVotes = gatePixelsRejected;
             JSONObject ev = new JSONObject();
             ev.put("keyframes_total", kfs.length()); ev.put("keyframes_used", chosen.size()); ev.put("views", chosen.size());
             ev.put("frame_ids", toJsonIntArray(frameIdsUsed)); ev.put("points_source", pts.source);
@@ -565,14 +728,23 @@ public final class SemanticMapEngine {
             ev.put("host_reference", "docs/v25/semantic/host/reference_map.json (Python mirror on Isaac test bundle; NOT Android output)");
             sm.put("evidence", ev);
             JSONObject params = new JSONObject();
-            params.put("max_keyframes", maxKf); params.put("min_votes", DEFAULT_MIN_VOTES); params.put("min_conf_per_view", DEFAULT_MIN_CONF); params.put("min_vote_share", DEFAULT_MIN_SHARE);
+            params.put("max_keyframes", maxKf); params.put("min_votes", minVotes); params.put("min_conf_per_view", minConf); params.put("min_vote_share", minShare);
+            params.put("strict_home24", isHome); params.put("strict_home24_profile", "v28: minVotes3/minConf0.40/minShare0.60/minObjectPoints60/objectMeanSupport>=2");
+            params.put("gate_min_score", gateMinScore); params.put("gate_expand_px", gateExpandPx); params.put("gate_expand_frac", gateExpandFrac);
+            params.put("detection_gate_enabled", gateEnabled); params.put("detection_gate_fallback", gateFallback);
             params.put("z_buffer_grid", new JSONArray().put(GRID_W).put(GRID_H)); params.put("z_buffer_3x3", true);
             params.put("z_visibility_rel_tol", 0.12); params.put("z_visibility_abs_tol", round(absTol, 5)); params.put("bbox_diag", round(diag[0], 4));
-            params.put("cluster_voxel", round(ot, 5)); params.put("cluster_26_neighbour", true); params.put("min_object_points", DEFAULT_MIN_OBJECT_POINTS);
+            params.put("cluster_voxel", round(ot, 5)); params.put("cluster_26_neighbour", true); params.put("min_object_points", minObjPoints);
+            params.put("min_object_mean_support", minObjMeanSupport);
             params.put("thing_only_objects", true); params.put("stuff_class_ids", toJsonIntArray(new int[]{0, 1, 2}));
             params.put("vote_weight", "per-view max class probability (conf>=min_conf_per_view); background ignored");
             params.put("unknown_is_free_space", false); params.put("nav_safety_input", false);
             sm.put("params", params);
+            JSONObject of = new JSONObject();
+            of.put("min_points", minObjPoints); of.put("min_mean_support", minObjMeanSupport);
+            of.put("rejected_small_components", objRejectedSmall); of.put("rejected_low_support_components", objRejectedSupport);
+            of.put("note", "home24 v28 strict: <min_points or mean support<2 components are not emitted as objects; warehouse7 keeps v25 defaults");
+            sm.put("object_filtering", of);
             JSONObject cov = new JSONObject();
             cov.put("candidates", N); cov.put("known", knownN); cov.put("known_pct", round(100.0 * knownN / Math.max(1, N), 2));
             cov.put("unknown", N - knownN); cov.put("unknown_pct", round(100.0 * (N - knownN) / Math.max(1, N), 2));
@@ -593,8 +765,10 @@ public final class SemanticMapEngine {
             nc.put("不是实时语义 SLAM；只在保存地图上离线多视提升；arm64真机/API29/真实家庭多视未验证");
             nc.put("不是完整实例分割；对象是同类 3D 体素连通聚类（可能过/欠分割），无人工标注校正");
             nc.put("GPU/后端声明：actual=nnapi 仅表示 ONNX Runtime + NNAPI EP 会话创建并推理成功；NNAPI 可能由厂商驱动调度到 GPU/NPU/CPU，并不保证一定使用 GPU；真机加速比未测。回退见 inference_backend。");
+            nc.put("v28 家居检测门控：2D 分割像素只在同帧同类 YOLOv8n 检测（score≥0.30）框内才计票；无同类检测/框外像素不计票（rejected_by_detection），会漏检真实物体（宁缺勿滥）；YOLOv8n 为 COCO val2017 家庭 24 类 allowlist 的 AGPL-3.0 权重、非新采集家庭数据、可能误检；不是实例分割/跟踪；检测不可用时自动回退 ungated 多视投票（fallback=true），不阻断生成。");
+            nc.put("v28 家居严格阈值：minVotes3 / minConf0.40 / minShare0.60；对象≥60 点且平均支持帧≥2（home24）；提高阈值减少误检但增加漏检；warehouse7 保持原阈值且不做检测门控。3D 语义层仍无 3D GT 精度评估。");
             sm.put("not_claimed", nc);
-            sm.put("note", "v25 3D semantic map (multi-view lift). Separate from legacy `semantics` (2D object counts). Not for navigation safety.");
+            sm.put("note", "v28 3D semantic map (multi-view lift + home24 YOLOv8n detection gate + strict home24 thresholds). Separate from legacy `semantics` (2D object counts). Not for navigation safety.");
             File smFile = WorldStore.semanticMapFile(app, worldId);
             MonoMapStore.writeJsonAtomic(smFile, sm);
             WorldStore.refreshSemanticLayer(app, worldId);
@@ -603,6 +777,14 @@ public final class SemanticMapEngine {
             Log.i(TAG, "SEMANTIC_BACKEND map=" + mapId + " model=" + ms.key + " requested=" + InferenceBackend.key(requested) +
                     " actual=" + R.backendActual + " counts=" + backendCounts + " fallback=" + !backendFallbackReason.isEmpty() +
                     " note=" + R.backendNote);
+            Log.i(TAG, "SEMANTIC_GATE map=" + mapId + " model=" + ms.key + " applicable=" + isHome + " enabled=" + gateEnabled +
+                    " frames=" + gateFrames + " detections=" + gateDetTotal + " raw_detections=" + gateRawDetTotal +
+                    " zero_det_frames=" + gateZeroDetFrames + " pixels_rejected=" + gatePixelsRejected + " det_ms=" + round(gateDetMsSum, 1) +
+                    " fallback=" + gateFallback + " reason=" + gateReason + " unknown_rejected_by_detection=" + rc[6] +
+                    " strict=" + (isHome ? "minVotes3/minConf0.40/minShare0.60/minObj60/support2" : "warehouse_unchanged"));
+            AppLog.event("SEMANTIC_GATE", "map=" + mapId + " model=" + ms.key + " enabled=" + gateEnabled + " frames=" + gateFrames +
+                    " detections=" + gateDetTotal + " pixels_rejected=" + gatePixelsRejected + " det_ms=" + round(gateDetMsSum, 1) +
+                    " fallback=" + gateFallback + " reason=" + gateReason + " unknown_rejected_by_detection=" + rc[6]);
             AppLog.event("SEMANTIC_BACKEND", "map=" + mapId + " model=" + ms.key + " requested=" + InferenceBackend.key(requested) +
                     " actual=" + R.backendActual + " counts=" + backendCounts + " fallback=" + !backendFallbackReason.isEmpty());
             Log.i(TAG, "SEMANTIC_MAP_OK world=" + worldId + " map=" + mapId + " model=" + ms.key + " candidates=" + N + " known=" + knownN +

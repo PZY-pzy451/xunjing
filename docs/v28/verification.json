@@ -1,0 +1,59 @@
+{
+  "schema": "xunjing.verification.v28",
+  "version": "28.0.0",
+  "version_code": 40,
+  "date": "2026-12-30",
+  "status": "PASS_WITH_CAVEATS",
+  "pass_count": 18,
+  "fail_count": 0,
+  "builds": {
+    "arm64_apk_bytes": 222532511,
+    "arm64_apk_sha256": "cb37fa572089aa60a6ec424627a890dd89c3dec9ce1c91c957be0276612ef492",
+    "x86_bench_bytes": 259689969,
+    "x86_bench_sha256": "dda98fd1932c01cc0b6c8ed290f47e4444d61a15d2590cf6a0f2da21d6b8f340"
+  },
+  "passes": [
+    "v28 built code40: arm64 222,532,511B sha cb37fa57…f492; x86 bench 259,689,969B sha dda98fd1…f340; ORT libs retained; both ABIs packaged",
+    "GPU option visibility: Core first screen now has dedicated 推理加速 · GPU/CPU card (CPU / GPU（NNAPI） / ORT CPU) below 3-step strip; SemanticMapActivity has 推理加速（GPU 可选） chips; same shared pref xunjing_v27/infer_backend; label NNAPI renamed GPU（NNAPI）; honest notes retained; AVD 01-core-gpu-card & 02-semantic-open-v28 show chips",
+    "Preview pump: live Camera2 Y copied to independent buffer before busy gate; UI Handler 66ms refresh with reused Bitmap/int[]; worker no longer builds live preview; replay preview unchanged; stop/close/onDestroy cleanup",
+    "AVD live preview measurement (after fixing duplicate busy CAS bug): PREVIEW_PUMP shown=25 fps=12.5 → … → shown=2416 fps=13.1; same run frames=2483 SLAM frames processed, drops=2064, tracked=0 (AVD toy virtual scene); demonstrates preview independent of SLAM throughput",
+    "Live keyframe policy: first tracked frame immediate; tracked-lastKfTracked>=2 && (time-lastKfTime>=0.22s || frames%stride==0); force if time>=0.65s && tracked>lastKfTracked; LIVE_KF_MAX=72; status 关键帧 K/72; kfLimit/kf_policy/weak_texture stats; replay unchanged (38/40)",
+    "Weak-texture live preset: pref xunjing_v28/weak_texture_boost default ON + Stream advanced toggle; live flags 19|32=51, replay 19; mono_slam_jni makeConfig presetMode0 bit32 params target420/quality.006/minDist6/klt31/L4/fb8/new160/pnp inliers8/iters200/minTracked10/init24/16/disparity6/angle1.5/tri1.8/maxLost8; LIVE_FLAGS logged",
+    "Closed-space/ceiling guidance visible before start: 小空间/弱纹理：慢速平移+旋转，四周拍完再缓慢仰拍天花板；让门/家具/灯具/墙角入镜，避免贴白墙。+ 说明与限制 (KLT weak texture, IMU not saved/fallback, more KFs+features only mitigation, not guaranteed closure)",
+    "Replay regression v28: flags=19, kfReq=38 kfLimit=40 previewPump=0, ONLINE_LOOP applied 4 loops (traj235/kf38), advanced weak texture toggle default ON; no preview pump in replay",
+    "AVD live limitation recorded: toy virtual camera tracked=0, kfReq=0 → adaptive live KFs/weak-texture preset not exercised on AVD; requires real phone test (honest)",
+    "Semantic detection gate home24: existing YOLOv8n 24-class detector (same class order 0..23) run per KF; same-class detection score>=0.30 + inside expanded box (4px+4%) required to keep seg pixel; else rejected vote; detection failure/preflight fallback recorded; warehouse7 ungated (applicable=false)",
+    "Semantic strict thresholds home24: minVotes3/minConf0.40/minShare0.60/minObjectPoints60/object mean support>=2; params/object_filtering recorded; warehouse7 keeps v25 thresholds",
+    "AVD semantic A/B same map_20261230_042854 home24 38 views 16980 candidates ORT CPU: v27 old 12 objects/known15628/unknown1352 → v28 0 objects/known0/unknown16980 ms8425; SEMANTIC_GATE frames38 detections0 raw0 zero_det_frames38 pixels_rejected301699 det_ms4757.4 fallback=false unknown_rejected_by_detection=16262 strict=minVotes3/minConf0.40/minShare0.60/minObj60/support2",
+    "Semantic gate interpretation: EuRoC has no COCO-home objects → YOLO 0 detections → all seg votes rejected → 0 objects; false objects eliminated (precision-oriented) but real-home recall/accuracy NOT validated; 0 objects is NOT accuracy proof",
+    "Semantic gate metadata/UI: detection_gate + unknown_reasons.rejected_by_detection + params + not_claimed; SEMANTIC_GATE logs; tech details show gate stats; description adds possible misses/COCO domain/AGPL/non-instance-seg/non-safety; GPU chips on semantic page selectable (ORT CPU tested; status shows actual)",
+    "Fix during integration: first v28 build had duplicate busy.compareAndSet before preview copy causing live worker stuck after first frame (frames=0, seq=1, shown=1, drops growing); removed duplicate; retest gave frames=2483, shown=2416, fps 13.1, tracked=0",
+    "No FATAL EXCEPTION/OutOfMemoryError/Fatal signal in current v28 AVD logcat buffer; replay + live + semantic runs completed",
+    "Docs/evidence: README_V28_FEEDBACK, REPORT_V28, docs/011-v28-feedback-fixes, docs/v28/{stream,semantic}, device-run screenshots/logs archived"
+  ],
+  "api35_avd": {
+    "device": "sdk_gphone64_x86_64 Android15 API35 (toy virtual camera; no phone GPU)",
+    "core_gpu": "first-screen card CPU/GPU（NNAPI）/ORT CPU visible; semantic page chips visible and selectable",
+    "live_preview": "PREVIEW_PUMP shown=2416 fps=13.1, frames=2483, drops=2064, tracked=0, kfReq=0; LIVE_FLAGS live=1 weak_texture=1 flags=51 kfLimit=72",
+    "replay": "kfReq=38 kfLimit=40 flags=19 previewPump=0; ONLINE_LOOP applied 4 loops",
+    "semantic_gate": "map_20261230_042854 home24 ORT CPU: known0/unknown16980/objects0 ms8425; detections0/38 frames; pixels_rejected301699; det_ms4757.4; old v27 12 objects/known15628"
+  },
+  "not_tested": [
+    "physical MI 8 SE / arm64 real-device runtime (v28)",
+    "real phone GPU/NNAPI execution and acceleration; NNAPI on AVD was slower (v27 evidence)",
+    "live adaptive keyframes & weak-texture preset on a real textured room (AVD toy camera tracked=0)",
+    "real closed space / ceiling closure / dense hole improvement",
+    "real home semantic precision/recall with detection gate; COCO home samples; user may see 0 objects or misses",
+    "fallback branches: NNAPI/ORT failure, detection preflight/per-frame failure",
+    "DA V2 under ORT/NNAPI; warehouse7 re-run in v28 (v25 tested; ungated); route.blocked; near goal dialog; live save+dense at 72 KFs"
+  ],
+  "known_limitations": [
+    "GPU option is now prominent and called GPU（NNAPI）, but real-phone GPU usage/acceleration is still NOT verified; AVD NNAPI was slower; actual=nnapi does not prove GPU",
+    "Preview 13.1fps measured on AVD target 15; real phone fps unverified; live preview is grayscale; continuous invalidate may make uiautomator report idle timeout (automation, not crash)",
+    "Live keyframe policy/weak-texture preset not exercised on AVD (tracked=0); 72-KF cap + 0.22s/0.65s rules & weaker gates are heuristics; no IMU-only fallback; pure white ceiling/walls may remain untracked/holes; not guaranteed closure",
+    "Semantic detection gate uses YOLOv8n COCO 24 classes (AGPL-3.0, not home-specific); may miss small/occluded/low-score objects; zero detections → zero objects (宁缺勿滥); EuRoC 0 objects only shows false-positive suppression, NOT real-home accuracy; det adds ~4.76s on AVD ORT CPU; looser mode not implemented",
+    "Strict thresholds minVotes3/minConf.40/minShare.60/minObj60/support2 further reduce small/unstable objects; warehouse7 unchanged and not re-run in v28",
+    "First v28 build had live busy-CAS deadlock bug (fixed); highlights need real-phone live regression",
+    "APK ~222.5MB arm64 /259.7MB x86; arm64/Mi8SE/API29 untested; v27/v25/v24 limitations remain (home24 mIoU .1623, warehouse7 synthetic, 3D no GT, loop replay-end not realtime engine, ikd gate not full planning, tbc non-metric)"
+  ]
+}

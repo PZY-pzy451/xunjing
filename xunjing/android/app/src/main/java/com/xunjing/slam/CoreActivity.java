@@ -242,6 +242,39 @@ public final class CoreActivity extends Activity {
         MonoUi.addRow(this, s3, 10, btnOpenLatest, btnSemantic);
         MonoUi.addTop(this, c, s3, 10);
 
+        // v28: inference/GPU selector directly on the first screen (below the 3 steps).
+        LinearLayout inferCard = MonoUi.card(this);
+        inferCard.addView(MonoUi.bold(this, "推理加速 · GPU / CPU（稠密深度 / 语义 2D）", 11, getColor(R.color.studio_teal)));
+        TextView inferSub = MonoUi.text(this, "默认 CPU 稳定；GPU 走 Android NNAPI（实验），失败自动回退 CPU。实际后端看日志/技术详情。", 9.0f, getColor(R.color.studio_muted), Typeface.DEFAULT);
+        inferSub.setLineSpacing(dp(2), 1.12f);
+        MonoUi.addTop(this, inferCard, inferSub, 3);
+        final LinearLayout inferRow = new LinearLayout(this);
+        inferRow.setOrientation(LinearLayout.HORIZONTAL);
+        inferBtns = new Button[3];
+        final int[] vals = new int[]{InferenceBackend.CPU, InferenceBackend.NNAPI, InferenceBackend.ORT_CPU};
+        for (int i = 0; i < 3; i++) {
+            final int val = vals[i];
+            Button b = MonoUi.small(this, "○ " + InferenceBackend.shortLabel(val));
+            b.setContentDescription("core_infer_backend_" + InferenceBackend.key(val));
+            b.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    InferenceBackend.set(CoreActivity.this, val);
+                    refreshInferButtons();
+                    toast("推理后端：" + InferenceBackend.label(val) + "（下次稠密/语义生成生效；不支持时自动回退 CPU）");
+                }
+            });
+            inferBtns[i] = b;
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            if (i > 0) lp.leftMargin = dp(5);
+            inferRow.addView(b, lp);
+        }
+        MonoUi.addTop(this, inferCard, inferRow, 7);
+        inferNote = MonoUi.text(this, "", 8.6f, getColor(R.color.studio_dim), Typeface.DEFAULT);
+        inferNote.setLineSpacing(dp(2), 1.12f);
+        inferNote.setContentDescription("core_infer_backend_note");
+        MonoUi.addTop(this, inferCard, inferNote, 4);
+        MonoUi.addTop(this, c, inferCard, 10);
+
         // ---- tools / forwarding: compact, always reachable, secondary ----
         LinearLayout tools = MonoUi.card(this);
         tools.addView(MonoUi.bold(this, "工具", 11, getColor(R.color.studio_teal)));
@@ -267,34 +300,6 @@ public final class CoreActivity extends Activity {
             @Override public void onClick(View v) { openActivity(MonoSlamActivity.class, "open_compat_mono_scan"); }
         });
         MonoUi.addRow(this, tools, 6, btnShareMap, btnCompat);
-        // v27: user-selectable inference backend (dense depth + semantic 2D). Default CPU.
-        TextView inferTitle = MonoUi.bold(this, "推理加速（稠密深度 / 语义 2D）", 9.5f, getColor(R.color.studio_muted));
-        MonoUi.addTop(this, tools, inferTitle, 10);
-        final LinearLayout inferRow = new LinearLayout(this);
-        inferRow.setOrientation(LinearLayout.HORIZONTAL);
-        inferBtns = new Button[3];
-        final int[] vals = new int[]{InferenceBackend.CPU, InferenceBackend.NNAPI, InferenceBackend.ORT_CPU};
-        for (int i = 0; i < 3; i++) {
-            final int val = vals[i];
-            Button b = MonoUi.small(this, "○ " + InferenceBackend.shortLabel(val));
-            b.setContentDescription("core_infer_backend_" + InferenceBackend.key(val));
-            b.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View v) {
-                    InferenceBackend.set(CoreActivity.this, val);
-                    refreshInferButtons();
-                    toast("推理后端：" + InferenceBackend.label(val) + "（下次稠密/语义生成生效；不支持时自动回退 CPU）");
-                }
-            });
-            inferBtns[i] = b;
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            if (i > 0) lp.leftMargin = dp(5);
-            inferRow.addView(b, lp);
-        }
-        MonoUi.addTop(this, tools, inferRow, 5);
-        inferNote = MonoUi.text(this, "", 8.6f, getColor(R.color.studio_dim), Typeface.DEFAULT);
-        inferNote.setLineSpacing(dp(2), 1.12f);
-        inferNote.setContentDescription("core_infer_backend_note");
-        MonoUi.addTop(this, tools, inferNote, 4);
         exportStatus = MonoUi.text(this, "转发：日志包（事件/诊断/设备/崩溃）或最新地图包（关键帧+位姿+K/D+map.json+calibration）。",
                 9.0f, getColor(R.color.studio_dim), Typeface.DEFAULT);
         exportStatus.setLineSpacing(dp(2), 1.13f);

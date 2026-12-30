@@ -1,0 +1,35 @@
+{
+  "schema": "xunjing.v28.semantic.verification.v1",
+  "task": "task-93 (v28-B semantic false-positive reduction + GPU chips on semantic page)",
+  "date": "2026-12-30",
+  "status": "JAVAC_PASS_AVD_PENDING",
+  "pass_count": 9,
+  "fail_count": 0,
+  "passes": [
+    "javac release check EXIT=0 for SemanticMapEngine.java + SemanticMapActivity.java against android-35/R.jar/release classes (only deprecation notes); log docs/v28/semantic/javac_check.log",
+    "home24 detection gate implemented with existing HomeDetector (YOLOv8n 24-class; class id order verified identical to home24 seg 0..23 via assets labels)",
+    "whole-run preflight detection on first chosen frame: model/load/native failure disables gate for whole run (enabled=false, fallback=true, reason), does not block semantic generation; preflight result reused for first frame",
+    "per-frame same-class box gate: score>=0.30, cls 0..23, box scaled to 320x240 grid, expanded 4px + 4% per side; only in-class pixels vote; gateRejected per point + gatePixelsRejected; unknown reason code 6 rejected_by_detection; unknown_reasons now 7 keys",
+    "detection_gate JSON written to semantic_map.json with applicable/enabled/model/min_score/expand_px/expand_frac/frames/raw_detections_total/detections_total/frames_with_zero_det/frame_failures/pixels_rejected/classes_seen/classes_seen_names/det_ms/fallback/reason/note; warehouse gets applicable=false enabled=false fallback=false reason=only_home24_gated",
+    "strict home24 thresholds: HOME_MIN_VOTES=3, HOME_MIN_CONF=0.40, HOME_MIN_SHARE=0.60, HOME_MIN_OBJECT_POINTS=60, HOME_MIN_OBJECT_MEAN_SUPPORT=2.0; params write actual thresholds; object_filtering JSON with rejected small/low-support counts; warehouse7 keeps DEFAULT 2/0.35/0.55/8 and no gate",
+    "SEMANTIC_GATE logs/AppLog; not_claimed and 说明与限制 updated with gate miss/COCO/AGPL/non-instance/non-safe + strict thresholds; tech details show rejected_by_detection, gate stats, object filtering, actual inference backend",
+    "SemanticMapActivity GPU chips added in flow card: CPU (semantic_infer_cpu) / GPU（NNAPI）(semantic_infer_nnapi) / ORT CPU (semantic_infer_ortcpu); reads/writes InferenceBackend.get/set; highlighted current; sync via refreshUi/onResume and same pref as Core; disabled while busy; toast next-generate; note includes NNAPI fallback/not-phone-GPU-verified; actual backend display retained",
+    "SemanticMapEngine.VERSION=28.0.0; schema unchanged; old results without detection_gate still load (tech details show old/0); existing v26/v27 map/model/generate/delete/object selection/World layer/ORT-NNAPI/fallback logic untouched"
+  ],
+  "not_run": [
+    "No gradle/build/AVD by this agent (lead builds and AVD-tests)",
+    "No actual YOLOv8n inference on AVD or real home; no real-home accuracy/recall measurement; no 3D GT",
+    "Fallback branches (detector unavailable / frame failure) not exercised; no fault injection",
+    "CPU vs ORT vs NNAPI with gate not run; timings/det_ms not measured",
+    "warehouse7 regression on AVD not run (code path preserved; expected v25 numbers only as expectation)",
+    "GPU on real phone still not validated (v27 boundary)"
+  ],
+  "risks": [
+    "Detection gate is aggressive: on EuRoC/out-of-domain frames YOLO may find zero/few household objects -> all/ most pixels rejected -> known/objects may drop to 0 or near 0; this is intended 宁缺勿滥 but not a precision claim",
+    "Real home objects missed by YOLO (small/occluded/low score) are rejected; COCO 24-class allowlist AGPL-3.0, may still false-positive, not instance seg/safety",
+    "Strict thresholds may remove real small objects (<60 points or mean support<2); false negatives increase",
+    "Detector adds latency (CPU) and first-load cost; total generation may be slower than v27",
+    "Per-frame detection failure after preflight disables gate for remaining frames (recorded frame_failures/fallback); not exercised",
+    "GPU chip selects NNAPI attempt only; driver may use CPU and AVD NNAPI was slower; real GPU unverified"
+  ]
+}

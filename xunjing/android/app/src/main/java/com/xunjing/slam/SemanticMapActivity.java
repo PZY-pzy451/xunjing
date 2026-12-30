@@ -63,6 +63,9 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
     // v26: compact flow + result hierarchy. All v25 data fields still rendered (some in 技术详情).
     private TextView limitsText, statusText, errorText, step3Label, summaryObjects, summaryCoverage, legendTitle, objTitle, infoText, emptyText, coverageText;
     private Button btnMap, btnMapSwitch, btnModelHome, btnModelWarehouse, btnGen, btnRegen, btnDelete, btnRefresh, btnModePts, btnModeObj, btnModeGeo;
+    // v28: visible inference-acceleration chips right on this page (sync with Core's selector).
+    private Button btnInferCpu, btnInferNnapi, btnInferOrt;
+    private TextView inferNote;
     private SemanticMapView mapView;
     private LinearLayout legendBox, objBox, resultCard, emptyCard;
 
@@ -244,6 +247,27 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
         addFlex(mr, btnModelHome, 1f); addFlex(mr, btnModelWarehouse, 1f);
         MonoUi.addTop(this, flow, mr, 4);
 
+        // v28: GPU/NNAPI option directly on the semantic page (same pref as Core tools).
+        // CPU = default OpenCV; GPU (NNAPI) = ONNX Runtime + Android NNAPI EP (experimental,
+        // auto-fallback to ORT CPU → OpenCV CPU); ORT CPU = comparison. Applies to next generate.
+        MonoUi.addTop(this, flow, stepTitle("推理加速（GPU 可选）"), 10);
+        LinearLayout ir = new LinearLayout(this); ir.setOrientation(LinearLayout.HORIZONTAL);
+        btnInferCpu = MonoUi.small(this, "CPU");
+        btnInferNnapi = MonoUi.small(this, "GPU（NNAPI）");
+        btnInferOrt = MonoUi.small(this, "ORT CPU");
+        btnInferCpu.setContentDescription("semantic_infer_cpu");
+        btnInferNnapi.setContentDescription("semantic_infer_nnapi");
+        btnInferOrt.setContentDescription("semantic_infer_ortcpu");
+        btnInferCpu.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { pickInferBackend(InferenceBackend.CPU); } });
+        btnInferNnapi.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { pickInferBackend(InferenceBackend.NNAPI); } });
+        btnInferOrt.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { pickInferBackend(InferenceBackend.ORT_CPU); } });
+        addFlex(ir, btnInferCpu, 1f); addFlex(ir, btnInferNnapi, 1.35f); addFlex(ir, btnInferOrt, 1f);
+        MonoUi.addTop(this, flow, ir, 4);
+        inferNote = MonoUi.text(this, "", 8.6f, getColor(R.color.studio_dim), Typeface.DEFAULT);
+        inferNote.setLineSpacing(dp(1), 1.12f);
+        inferNote.setContentDescription("semantic_infer_note");
+        MonoUi.addTop(this, flow, inferNote, 4);
+
         step3Label = stepTitle("3 生成");
         MonoUi.addTop(this, flow, step3Label, 10);
         btnGen = MonoUi.pill(this, "生成语义地图", true);
@@ -358,6 +382,28 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
                 dp(16), dp(1), selected ? getColor(R.color.studio_teal) : getColor(R.color.studio_border)));
     }
 
+    /** v28: refresh CPU / GPU（NNAPI）/ ORT CPU chips from the shared InferenceBackend pref. */
+    private void refreshInferChips() {
+        if (btnInferCpu == null) return;
+        int cur = InferenceBackend.get(getApplicationContext());
+        styleModelChip(btnInferCpu, cur == InferenceBackend.CPU, !busy);
+        styleModelChip(btnInferNnapi, cur == InferenceBackend.NNAPI, !busy);
+        styleModelChip(btnInferOrt, cur == InferenceBackend.ORT_CPU, !busy);
+        if (inferNote != null) {
+            inferNote.setText("当前：" + InferenceBackend.label(cur) + "。" + InferenceBackend.noteFor(cur)
+                    + " 与 Core「工具 → 推理加速」同步；切换后下一次生成生效。");
+        }
+    }
+
+    private void pickInferBackend(int v) {
+        if (busy) { toast("正在生成，请等本次完成后再切换推理加速"); return; }
+        InferenceBackend.set(getApplicationContext(), v);
+        refreshInferChips();
+        String extra = (v == InferenceBackend.NNAPI) ? "（尝试手机 GPU/NPU；不可用/异常自动回退 CPU；不一定更快，实际看技术详情）" : "";
+        toast("推理加速：" + InferenceBackend.label(v) + extra + " · 下次生成生效");
+        AppLog.event("SEMANTIC", "infer_backend selected=" + InferenceBackend.key(v) + " next_generate=" + InferenceBackend.key(v));
+    }
+
     private String buildLimitsText() {
         String homeName = "home24 DeepLab", whName = "warehouse7 UNet";
         try {
@@ -378,7 +424,11 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
                 + "• 本页是 3D 语义层（semantic_map.json + semantic_vertices.bin），不是 2D 分割截图；旧 semantics(2D对象) 保留且不混用。\n"
                 + "• 2D 模型只在关键帧推理；3D 点依赖投影+z-buffer+多视票；遮挡/无视角/票不足→unknown；background/unknown 不是空，不可当可通行。\n"
                 + "• home24 是实验/中低（2D mIoU 0.1623，仅 COCO 家庭图）；warehouse7 仅 Isaac 合成域；3D 语义层没有 GT 精度评估。\n"
-                + "• 不是导航/安全/障碍判定依据；不是实时语义 SLAM；不是完整实例标注。";
+                + "• 不是导航/安全/障碍判定依据；不是实时语义 SLAM；不是完整实例标注。\n\n"
+                + "v28 家居模式改进（默认，warehouse7 不适用）：\n"
+                + "• 检测框门控：2D 分割像素只有在同一关键帧存在同类别 YOLOv8n 检测（score≥0.30）且落入该类别检测框（320×240 网格外扩 4px+4% 框尺寸）内才计票；无检测/框外/分数不足的像素不计票（unknown 原因 rejected_by_detection）。显著减少误检，但可能漏检真实物体（宁缺勿滥）；YOLO 为 COCO val2017 家庭 24 类 allowlist（AGPL-3.0），非新采集家庭、非实例分割、仍可能误检；检测器不可用时整轮回退原 ungated 多视投票（detection_gate.fallback=true，不阻断生成）。\n"
+                + "• 更严格多视/对象：minVotes 3、minConf 0.40、minShare 0.60；对象最少 60 点且平均支持帧≥2（会过滤小/不稳的假对象，也可能漏掉真实小物体）；warehouse7 保持 v25 阈值。\n"
+                + "• 3D 语义层仍无 GT 精度评估；非导航/安全依据。";
     }
 
     private void refreshUi() {
@@ -390,6 +440,7 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
         boolean home = !SemanticMapEngine.MODEL_WAREHOUSE.equals(modelKey);
         styleModelChip(btnModelHome, home, !busy);
         styleModelChip(btnModelWarehouse, !home, !busy);
+        refreshInferChips();
         limitsText.setText(buildLimitsText());
 
         if (busy) {
@@ -570,9 +621,10 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
             JSONObject rr = cov.optJSONObject("unknown_reasons");
             sb.append("\nunknown 原因：无投影 ").append(rr.optInt("no_projection", 0)).append(" · 遮挡/z-buffer ").append(rr.optInt("occluded_or_zbuffer", 0))
                     .append(" · 背景/低conf ").append(rr.optInt("background_or_low_conf", 0)).append(" · 票不足 ").append(rr.optInt("insufficient_votes", 0))
-                    .append(" · 票一致低 ").append(rr.optInt("low_consistency", 0));
+                    .append(" · 票一致低 ").append(rr.optInt("low_consistency", 0))
+                    .append(" · 检测门控拒绝 ").append(rr.optInt("rejected_by_detection", 0));
         }
-        if (par != null) sb.append("\n参数：minVotes ").append(par.optInt("min_votes", 0)).append(" · minConf ").append(par.optDouble("min_conf_per_view", 0)).append(" · minShare ").append(par.optDouble("min_vote_share", 0)).append(" · voxel ").append(par.optDouble("cluster_voxel", 0)).append("（模型单位）· z-buffer ").append(par.optInt("z_visibility_rel_tol", 0) == 0 ? "" : "320x240/3x3").append(" · zrel ").append(par.optDouble("z_visibility_rel_tol", 0));
+        if (par != null) sb.append("\n参数：minVotes ").append(par.optInt("min_votes", 0)).append(" · minConf ").append(par.optDouble("min_conf_per_view", 0)).append(" · minShare ").append(par.optDouble("min_vote_share", 0)).append(" · minObjPoints ").append(par.optInt("min_object_points", 0)).append(" · minObjMeanSupport ").append(par.optDouble("min_object_mean_support", 0)).append(" · voxel ").append(par.optDouble("cluster_voxel", 0)).append("（模型单位）· z-buffer ").append(par.optInt("z_visibility_rel_tol", 0) == 0 ? "" : "320x240/3x3").append(" · zrel ").append(par.optDouble("z_visibility_rel_tol", 0));
         if (durationMs > 0) sb.append("\n生成耗时 ").append(durationMs).append(" ms");
         sb.append("\n").append(semanticMap.optString("generated_iso", ""));
         if (model != null) {
@@ -582,6 +634,28 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
         if (ev != null && ev.optJSONObject("two_d") != null) {
             JSONObject td = ev.optJSONObject("two_d");
             sb.append("\n2D 分割（AVD）：").append(td.optInt("frames", 0)).append(" 帧 · 平均 ").append(td.optDouble("mean_total_ms", 0)).append(" ms · mean_conf ").append(td.optDouble("mean_conf", 0));
+        }
+        JSONObject dg = semanticMap.optJSONObject("detection_gate");
+        if (dg != null) {
+            sb.append("\n检测门控：适用 ").append(dg.optBoolean("applicable", false) ? "是" : "否")
+                    .append(" · 启用 ").append(dg.optBoolean("enabled", false) ? "是" : "否")
+                    .append(" · 门控帧 ").append(dg.optInt("frames", 0))
+                    .append(" · 检测 ").append(dg.optInt("detections_total", 0)).append("（raw ").append(dg.optInt("raw_detections_total", 0)).append("）")
+                    .append(" · 零检测帧 ").append(dg.optInt("frames_with_zero_det", 0))
+                    .append(" · 拒绝像素票 ").append(dg.optInt("pixels_rejected", 0))
+                    .append(" · det ").append(dg.optDouble("det_ms", 0)).append(" ms")
+                    .append(" · 回退 ").append(dg.optBoolean("fallback", false) ? "是" : "否");
+            if (!dg.optString("reason", "").isEmpty()) sb.append("（").append(dg.optString("reason", "")).append("）");
+            sb.append("\n  模型：").append(dg.optString("model", "")).append(" · score≥").append(dg.optDouble("min_score", 0))
+                    .append(" · 框外扩 ").append(dg.optInt("expand_px", 0)).append("px+").append(dg.optDouble("expand_frac", 0));
+            JSONArray csn = dg.optJSONArray("classes_seen_names");
+            if (csn != null) sb.append(" · 检出类 ").append(csn.toString());
+            sb.append("\n  ").append(dg.optString("note", ""));
+        }
+        JSONObject of = semanticMap.optJSONObject("object_filtering");
+        if (of != null) {
+            sb.append("\n对象过滤：minPoints ").append(of.optInt("min_points", 0)).append(" · minMeanSupport ").append(of.optDouble("min_mean_support", 0))
+                    .append(" · 小分量拒绝 ").append(of.optInt("rejected_small_components", 0)).append(" · 低支持拒绝 ").append(of.optInt("rejected_low_support_components", 0));
         }
         sb.append("\n3D 点：").append(vertices == null ? "（未找到 semantic_vertices.bin）" : (fmtCount(vertices.n) + " 个（semantic_vertices.bin）"));
         sb.append("\n类别明细（点数 · 占比 · 对象数）：");

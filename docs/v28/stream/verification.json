@@ -1,0 +1,38 @@
+{
+  "schema": "xunjing.v28.stream.verification.v1",
+  "task": "task-92 (v28-A live preview pump / adaptive keyframes / weak-texture preset)",
+  "date": "2026-12-30",
+  "status": "STATIC_PASS_AVD_PENDING",
+  "pass_count": 14,
+  "fail_count": 0,
+  "passes": [
+    "StreamActivity.java javac (JDK21, -source 8 -target 8, release classes + R.jar + android-35) EXIT=0 (only pre-existing deprecation notes); see javac_check.log",
+    "mono_slam_jni.cpp NDK r26.2 clang++ -fsyntax-only (arm64, v27 build flags incl ORT include / XUNJING_HAVE_ORT=1) exit 0; only 2 command-line quote pp-token warnings from the syntax-check harness; see ndk_syntax_check.log",
+    "Independent 15fps live preview pump added in StreamActivity.Run: listener copies Y to locked previewY BEFORE busy check (so preview updates even when SLAM worker is busy and drops frames); UI Handler pump every 66ms converts/reuses previewBmp+previewPx and invalidates preview; no per-frame Bitmap/int[] allocation",
+    "process() no longer generates live preview Bitmaps (removed grayBitmap fallback); replay keeps due-frame previewBitmap logic; preview BMP is set once and reused; preview only drawn when live && previewPumpRunning && active==Run.this && uiState==ST_RUNNING",
+    "Preview pump supports sensor orientation 0/90/180/270 mapping; logs PREVIEW_PUMP start + throttled shown/skipped/fps/drops/seq every 60 shown or 2s; stopPreviewPump removes callbacks and is called in Stream.stop(), Run.close(), onDestroy() (also removeCallbacksAndMessages, worker/io shutdown)",
+    "Live adaptive keyframe rule implemented: first tracked frame immediate; tracked-lastKfTracked>=2 && (dt>=0.22 || frames%stride==0); dt>=0.65 && tracked>lastKfTracked force; hard cap LIVE_KF_MAX=72; only tracked+poseValid frames; replay branch unchanged (frames<=120 && (frames-1)%3==0)",
+    "Keyframe cap logged once KF_LIMIT live kfLimit=72; summary appends kfLimit/weakTexture/liveFlags/previewPump; buildStreamMap.stats adds kf_limit, kf_policy=live_adaptive_v28|replay_forward_stride3, weak_texture_boost, live_preview_pump=v28_15fps_decoupled",
+    "Live status line shows 正在实时采集… 已采集 N 帧 · 关键帧 K/72; replay shows … · 关键帧 K/40; tech stats show 关键帧 K/limit, weak-texture on/off, flagsUsed, preview mode",
+    "Weak-texture live preset: SharedPreferences xunjing_v28/weak_texture_boost default true; Advanced toggle 弱纹理增强（更多特征/低阈值，推荐）：已开启/已关闭; configure() passes flags 19|32 when live && enabled, 19 otherwise (replay always 19); LIVE_FLAGS log added",
+    "mono_slam_jni makeConfig: bit32 only for presetMode==0 overrides target_features=420, quality_level=0.006, min_distance=6, klt_win=31, klt_max_levels=4, fb_thresh_px=8.0, max_new_features_per_frame=160, pnp_min_inliers=8, pnp_ransac_iterations=200, min_tracked_features=10, init_min_points=24, init_min_tracked=16, init_min_median_disparity_px=6.0, init_min_tri_angle_deg=1.5, tri_min_angle_deg=1.8, max_lost_frames=8; BA(w16/e4/i3)/reloc/feedback flag handling unchanged; makeInfo adds live_weak_texture integer",
+    "Pre-capture visible low-texture / ceiling guidance added (stream_low_texture_tip): slow translation+rotation, shoot surroundings then tilt up to ceiling, include doors/furniture/lamps/corners, avoid blank walls",
+    "说明与限制 expanded with honest boundaries: mono KLT weak texture; IMU only fused preview/grid not saved trajectory/keyframes; no IMU-only keyframe fallback; more KFs (<=72)+weak-texture boost mitigate but do not guarantee ceiling/no holes; preview is grayscale 15fps pump; keyframes still colour JPEG; replay forward stride=3",
+    "v27 LoopOnline/AutoLoop/save/auto-dense/ST_* state machine/GPU backend (InferenceBackend) logic untouched; only StreamActivity + mono_slam_jni weak block/info + docs/v28/stream modified",
+    "Docs/evidence written: docs/v28/stream/README_V28_STREAM.md, javac_check.log, ndk_syntax_check.log, verification.json"
+  ],
+  "not_tested": [
+    "APK build / install / AVD run (lead builds and tests)",
+    "Actual live preview fps, visual rotation correctness, UI smoothness, camera-thread overhead",
+    "Actual live adaptive keyframe distribution in an enclosed/weak-texture room; 72 cap behavior; dense time/memory with up to 72 KFs",
+    "Weak-texture preset quality/CPU effect vs default; dynamic/strong-light scenes; GT accuracy",
+    "live stop→save→AutoLoop→GPU dense→World flow under v28; AVD virtual camera may fail to initialize (INITIALIZING) so live may need real phone",
+    "onPause/onResume/background/kill lifecycle under active preview pump beyond code review; no stress test",
+    "Replay regression runtime in lead AVD (static logic unchanged but status line now includes 关键帧 K/40)"
+  ],
+  "notes": [
+    "Preview is grayscale Y-plane only; colour I420→JPEG keyframes unchanged.",
+    "Keyframe cap is an upper bound: actual captured count is kfRequested/dense_keyframes_captured; replay theoretical limit 40 but actual often 38 due backpressure.",
+    "PREVIEW_PUMP logs go to logcat tag XJ21 (and summary includes previewPump=shown count), not AppLog per-frame."
+  ]
+}

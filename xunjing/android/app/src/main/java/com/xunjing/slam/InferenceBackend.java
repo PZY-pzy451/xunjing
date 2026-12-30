@@ -54,34 +54,34 @@ public final class InferenceBackend {
     }
 
     public static String label(int v) {
-        if (v == NNAPI) return "NNAPI（手机加速·实验）";
+        if (v == NNAPI) return "GPU（NNAPI，实验）";
         if (v == ORT_CPU) return "ORT CPU（对比）";
         return "CPU（默认）";
     }
 
     public static String shortLabel(int v) {
-        if (v == NNAPI) return "NNAPI";
+        if (v == NNAPI) return "GPU（NNAPI）";
         if (v == ORT_CPU) return "ORT CPU";
         return "CPU";
     }
 
     /** Selection buttons (short, fits the Core tools card). */
     public static String[] buttonLabels() {
-        return new String[]{"CPU（默认）", "NNAPI（加速·实验）", "ORT CPU（对比）"};
+        return new String[]{"CPU（默认）", "GPU（NNAPI）", "ORT CPU（对比）"};
     }
 
     /** Human-readable actual backend returned by native (not the requested one). */
     public static String describeActual(String actual) {
         if (actual == null) return "未知";
         String a = actual.toLowerCase(java.util.Locale.US);
-        if (a.contains("nnapi")) return "NNAPI";
+        if (a.contains("nnapi")) return "GPU（NNAPI）";
         if (a.contains("ort_cpu") || a.equals("ort")) return "ORT CPU";
         if (a.contains("opencv")) return "OpenCV CPU";
         return actual;
     }
 
     public static String noteFor(int v) {
-        if (v == NNAPI) return "NNAPI 需要手机驱动/加速器支持；不可用或异常时自动回退 ORT CPU → OpenCV CPU。实际后端看日志 / 技术详情。实验性，未必比 CPU 快。";
+        if (v == NNAPI) return "GPU（NNAPI）：经 Android NNAPI 尝试手机 GPU/NPU，需手机驱动支持；不可用或异常自动回退 ORT CPU → OpenCV CPU。实际后端看日志 / 技术详情；实验性，未必比 CPU 快，真机是否走 GPU 未验证。";
         if (v == ORT_CPU) return "ONNX Runtime CPU：用于对比/回退验证，不调用 GPU；不会比 OpenCV CPU 必然更快。";
         return "OpenCV DNN CPU：默认稳定路径，不调用 GPU。";
     }
