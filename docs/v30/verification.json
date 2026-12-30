@@ -1,0 +1,50 @@
+{
+  "schema": "xunjing.verification.v30",
+  "version": "30.0.0",
+  "version_code": 42,
+  "date": "2026-12-30",
+  "status": "PASS_WITH_CAVEATS",
+  "pass_count": 14,
+  "fail_count": 0,
+  "builds": {
+    "arm64_apk_bytes": 222581721,
+    "arm64_apk_sha256": "151594bfab0b24f11616561973d692f51032db971a7f5da689c8e48c89f720a9",
+    "x86_bench_bytes": 259739174,
+    "x86_bench_sha256": "a5316ad2c5d85402469bf0fdedcfa88a7e7072851cd0d1bda17b2c24cb2dc607"
+  },
+  "passes": [
+    "v30.0.0/code42 built: arm64 222,581,721B sha 151594bf…20a9; x86 bench 259,739,174B sha a5316ad2…c607; APK size similar to v29; no native changes",
+    "One-button auto calibration: 自动采集关键帧并标定（推荐） (desc charuco_auto_run) auto permission→auto preview→auto capture 10s/72 frames→auto screen keyframes→calibrate→handeye→save→result→auto scroll result; no manual stop needed; manual buttons/demo retained and also auto-screen",
+    "New CharucoKeyframeSelector: <=800px thumbs, 2D ChArUco detect, Laplacian sharpness, bbox in-frame margin/coverage, geometric diversity; 2D-only n_markers=-1 treated unknown (found + fixed: initially rejected all 85 demo frames); writes auto_selection.json; selected frames only passed to unchanged calibration math",
+    "Keyframe selection tuning: 36 selected → hand-eye pairs 24 unverified; 48 → pairs 15 unverified; final 72 good frames → pairs 46 verified; AUTO_SELECT_MAX=72; AUTO_CAPTURE_MAX=72/10s; good-frame rules corners>=27%, markers>=6 (unknown ok), margin>=0.4%, coverage 3–88%, sharp>=60; near fallback only if selected<3",
+    "AVD demo auto-screen: 85 frames → usable=85, selected=72 (diverse=21 fill=51), screen 3.3–3.4s; native 24,768ms; RMS 0.2156px used 72/72; hand-eye ok pairs=46 resMed .093 resP90 .161 split .346 td 14.01ms; verified=true; total 29,134ms; profile charuco_1_20261230_125340.json; auto-selection/last_result verified; UI auto-scroll shows 状态 VERIFIED / RMS 0.216 / 72/72",
+    "AVD auto live flow (toy camera no ChArUco): preview camera1 jpeg1856x1392 → auto capture time_limit 10,137ms 68 frames → auto stop/screen 1,119ms → usable0 → early fail no_board_frames → done total 1,159ms after stop (12.4s overall); UI unblocked with clear suggestions; no hang; 156 XunjingCharuco log lines",
+    "Full phone-side logging: Logcat tag XunjingCharuco; AppLog category CHARUCO (日志诊断); page log text (last ~14k chars) auto-scrolls to result; CAPTURE per frame; SCREEN per frame with corners/sharp/center/size/usable/reject; stages; native/intrinsics/handeye/result; CALIB_WAIT heartbeat every 5s (observed 5008/10029/15048/20063ms); CALIB_WATCHDOG 120s unblocks UI and stale late result ignored; local last_result.json includes selection",
+    "Hang mitigation: old manual 120 full-res frames (AVD JPEG 1856×1392) + no-progress native calibrate → long/invisible stall; v30 caps auto capture at 72/10s, rejects bad/blur/partial frames, skips native when <3 good, heartbeat & watchdog, early finite failures, explicit result auto-scroll",
+    "Auto flow log stages verified in AVD: CALIB_AUTO button pressed/preview_ready/capture_start/time_limit/capture_done; CALIB_CAPTURE frame; CALIB_PREVIEW_READY; CALIB_PIPELINE; CALIB_STAGE load/screen/calibrate; CALIB_SCREEN; CALIB_SELECT; CHARUCO_NATIVE/INTRINSICS/HANDEYE/RESULT; CALIB_RESULT; CALIB_WAIT; CALIB_PIPELINE done",
+    "No FATAL EXCEPTION/OutOfMemoryError/Fatal signal in current v30 AVD logcat; 3 auto runs (36/48/72 selected), live auto 68 frames, demo verified all completed",
+    "All v29 features retained (GPU card/semantic chips, hi-res capture, KF150, dense160/72 subsample, 3DGSx derived splats, bedroom prior); only calibration files + build.gradle/docs changed",
+    "Docs/evidence: README_V30_CALIB_AUTO.md, REPORT_V30.md, docs/013-v30-calib-auto.md, device-run logs/screenshots, demo profile, auto_selection.json"
+  ],
+  "api35_avd": {
+    "demo_auto": "85 scanned→72 selected (diverse21/fill51); screen 3.3s; native 24.77s; RMS .2156; 72/72; hand-eye pairs46 resMed .093 p90 .161 split .346 td14.01ms; verified=true; total 29.13s; profile charuco_1_20261230_125340.json",
+    "live_auto": "toy camera: preview 1856x1392; capture 10.137s/68 frames; screen 1.119s; usable0; early fail no_board_frames; total 12.4s; no hang",
+    "heartbeat": "CALIB_WAIT at 5008/10029/15048/20063ms; watchdog120s path not triggered"
+  },
+  "not_tested": [
+    "physical MI8SE/arm64 v30",
+    "real-phone auto capture with the actual ChArUco board/screen (tracking/lighting/reflection/rotation/hand-eye excitation/success rate/time)",
+    "real phone native time for 72 full-res frames and whether >120s watchdog triggers",
+    "forced watchdog timeout path, forced native exception, back/pause during busy auto calibration",
+    "manual button flow end-to-end on device (same code path; not separately tested)",
+    "A3 10x7 board under auto screen; high blur/low light edge thresholds"
+  ],
+  "known_limitations": [
+    "Auto calibration with a real board was NOT run in this session: AVD virtual camera sees no board; demo is synthetic/pre-recorded 85 frames; v30 arm64 untested; user must verify on phone and share XunjingCharuco logs",
+    "AVD demo: 72-frame native took 24.7s + screen 3.4s → total 29.1s; real phone may be slower; watchdog at 120s only unblocks UI (background native may still run; late result ignored); reduce AUTO_SELECT_MAX or capture frames if too slow",
+    "Screening thresholds are heuristics (corners≥25/15, margin≥0.4%, coverage 3–88%, sharp≥60, diversity); real phone moiré/reflection/motion may need tuning; reject reason per frame in CALIB_SCREEN; 0 usable → no calibration (clear failure)",
+    "verified gates unchanged (pairs≥30, resMed≤2°, resP90≤4°, split≤2°, tdCI≤12ms, gyro≥20Hz/≥2 axes/p95≥.05); sparse/insufficient rotation → UNVERIFIED (K/D kept _unverified, R not written); 36/48 selected subsets gave only 24/15 pairs",
+    "t_cam_imu translation still not estimated; board physical size assumes 25mm squares on 2560x1440 1:1 screen; A3 alternative; not VIO accuracy calibration",
+    "v29 limitations remain: 3DGSx is derived not trained 3DGS; hi-res/KF150/dense160 real-phone untested; bedroom semantic real recall untested; warehouse7 not rerun; old limits (3D semantic no GT, loop replay-end not realtime, ikd not full planning, tbc non-metric)"
+  ]
+}

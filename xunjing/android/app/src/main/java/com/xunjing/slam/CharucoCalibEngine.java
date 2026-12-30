@@ -101,6 +101,12 @@ public final class CharucoCalibEngine {
 
     private CharucoCalibEngine() {}
 
+    /** v30: stage log to Logcat (XunjingCharuco) + AppLog CHARUCO for phone-side visibility. */
+    private static void stage(String s) {
+        Log.i(TAG, s);
+        try { AppLog.event("CHARUCO", s); } catch (Throwable ignored) {}
+    }
+
     // ------------------------------------------------------------------ reading
     public static String readText(File f) {
         try (FileInputStream in = new FileInputStream(f);
@@ -237,24 +243,40 @@ public final class CharucoCalibEngine {
     public static Result run(Context ctx, SessionData d, boolean saveToStore) {
         Result r = new Result();
         r.demo = d.demo;
+        final long tRun = System.currentTimeMillis();
         try {
             r.status = "running";
             if (d.frames.size() < 3) { r.status = "failed"; r.message = "帧数不足：需要至少3张 ChArUco 图像（建议≥12，手眼建议≥30）"; return r; }
+            stage("CHARUCO_RUN start frames=" + d.frames.size() + " demo=" + d.demo + " camera=" + d.cameraId
+                    + " image=" + d.width + "x" + d.height + " gyro=" + d.imu.gyroT.length + " accel=" + d.imu.accelT.length
+                    + " saveToStore=" + saveToStore);
             String[] paths = new String[d.frames.size()];
             for (int i = 0; i < paths.length; i++) paths[i] = d.frames.get(i).file.getAbsolutePath();
+            long tNative = System.currentTimeMillis();
+            stage("CHARUCO_NATIVE start frames=" + paths.length + " (ChArUco detect + calibrateCamera)");
             String cj = CharucoNative.nativeCalibrateCharuco(paths,
                     d.board.sx, d.board.sy, d.board.squareM, d.board.markerM, d.board.dictionary, d.board.legacy);
+            stage("CHARUCO_NATIVE done ms=" + (System.currentTimeMillis() - tNative));
             JSONObject calib = new JSONObject(cj);
             r.calib = calib;
             if (!calib.optBoolean("ok", false)) {
                 r.status = "intrinsics_failed";
                 r.message = "ChArUco 内参标定失败: " + calib.optString("error", "unknown")
                         + " (可用帧 " + calib.optInt("n_used", 0) + "/" + calib.optInt("n_images", d.frames.size()) + ")";
+                stage("CHARUCO_NATIVE fail error=" + calib.optString("error", "unknown")
+                        + " n_used=" + calib.optInt("n_used", 0) + "/" + calib.optInt("n_images", d.frames.size()));
                 return r;
             }
             double rms = calib.optDouble("rms_px", 999.0);
             int nUsed = calib.optInt("n_used", 0);
             r.ok = true;
+            stage(String.format(Locale.US, "CHARUCO_INTRINSICS ok rms=%.4fpx used=%d/%d image=%s K=[%.2f,0,%.2f;0,%.2f,%.2f;0,0,1] rejected=%d",
+                    rms, nUsed, calib.optInt("n_images", d.frames.size()), calib.optJSONArray("image_size"),
+                    calib.optJSONArray("K") == null ? 0 : calib.optJSONArray("K").optDouble(0, 0),
+                    calib.optJSONArray("K") == null ? 0 : calib.optJSONArray("K").optDouble(2, 0),
+                    calib.optJSONArray("K") == null ? 0 : calib.optJSONArray("K").optDouble(4, 0),
+                    calib.optJSONArray("K") == null ? 0 : calib.optJSONArray("K").optDouble(5, 0),
+                    calib.optJSONArray("rejected") == null ? 0 : calib.optJSONArray("rejected").length()));
 
             // camera trajectory (in board frame) for rotation-only hand-eye
             JSONArray cframes = calib.optJSONArray("frames");
@@ -291,7 +313,12 @@ public final class CharucoCalibEngine {
                 double[][] camP = new double[nPose][];
                 for (int i = 0; i < nPose; i++) { camT[i] = cT.get(i); camR[i] = cR.get(i); camP[i] = cP.get(i); }
                 OnDeviceHandEye.F_SCALE = 0.02;
+                long tHe = System.currentTimeMillis();
+                stage("CHARUCO_HANDEYE start poses=" + nPose + " gyro=" + d.imu.gyroT.length + " accel=" + d.imu.accelT.length);
                 he = OnDeviceHandEye.estimate(camT, camR, camP, d.imu.gyroT, d.imu.gyro, d.imu.accelT, d.imu.accel);
+                stage(String.format(Locale.US, "CHARUCO_HANDEYE done ms=%d ok=%s pairs=%d resMed=%.3f resP90=%.3f split=%.3f td=%.2fms tdCI=%.2fms fail=%s",
+                        System.currentTimeMillis() - tHe, he.ok, he.nPairs, he.resMedian, he.resP90, he.splitRDiff,
+                        he.tdMs, he.tdGridSpanMs, he.ok ? "-" : String.valueOf(he.fail)));
                 r.handeye = he;
                 int activeAxes = 0;
                 double gyroRate = 0.0, p95 = 0.0;
@@ -474,11 +501,15 @@ public final class CharucoCalibEngine {
             Log.i(TAG, "CHARUCO_DONE verified=" + verified + " rms=" + rms + " used=" + nUsed
                     + " heOk=" + heOk + " td=" + (he != null ? he.tdMs : Double.NaN)
                     + " profile=" + (r.profileFile == null ? "" : r.profileFile.getAbsolutePath()) + " store=" + r.storeState);
+            stage("CHARUCO_RESULT status=" + r.status + " verified=" + verified + " rms=" + rms + " used=" + nUsed
+                    + " heOk=" + heOk + " totalMs=" + (System.currentTimeMillis() - tRun)
+                    + " profile=" + (r.profileFile == null ? "" : r.profileFile.getName()) + " store=" + r.storeState);
             return r;
         } catch (Throwable t) {
             r.status = "error";
             r.message = "标定异常: " + t;
             Log.w(TAG, "CHARUCO_FAIL " + t, t);
+            stage("CHARUCO_FAIL " + t + " totalMs=" + (System.currentTimeMillis() - tRun));
             return r;
         }
     }
