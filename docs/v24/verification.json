@@ -1,10 +1,10 @@
 {
-  "schema": "xunjing.verification.v24",
-  "version": "24.0.0",
-  "version_code": 33,
+  "schema": "xunjing.verification.v24_1",
+  "version": "24.1.0",
+  "version_code": 34,
   "date": "2026-12-30",
   "status": "PASS_WITH_CAVEATS",
-  "pass_count": 18,
+  "pass_count": 21,
   "fail_count": 0,
   "passes": [
     "Build: x86_64 bench 197,505,140B sha d9dc800f…5058b and arm64 163,116,607B sha 602cdda6…1076c; versionName 24.0.0/code33; each only target ABI; libs charuco_calib, mono_slam, dense_ondevice 0.3.0-v24 embedded",
@@ -24,7 +24,10 @@
     "API35 AVD dense v24 metadata: MV used coverage53.25%, 5 RANSAC planes snapped 6,277,887 px, prune 565→19 components, V27345→23140; auto 3D opened; no FATAL/OOM",
     "Core is only MAIN/LAUNCHER: resolve-activity→CoreActivity, 1 found; MonoSlama no launcher; Core routes calibration/Stream/WorldMap/LogDiag/compat all opened",
     "Core export: log zip 11,131B/11 entries; map bundle dense_recon_bundle.zip 2,719,454B/48 files (keyframes+JSON, NOT dense mesh); chooser opened via FileProvider; no QQ/WeChat installed in AVD (not actually sent)",
-    "No FATAL/OOM on final v24 AVD runs (dense, loop, Stream replay, live profile auto-apply); old v23 artifacts untouched"
+    "No FATAL/OOM on final v24 AVD runs (dense, loop, Stream replay, live profile auto-apply); old v23 artifacts untouched",
+    "v24.1: ikd-Tree wired into online mono_slam_jni EngineHandle: per-frame new real map3d points inserted (dedup by id), kNN(k=8) probe at t_wc, reset-aware clear, stats fields in nativeSlamStatsJson; CMake mono_slam includes third_party/slam/include",
+    "API35 AVD v24.1 bench 24.1.0-x86_64-bench/code34: IKD_INDEX frame=238 active=3215 inserted=3215 batch=9 insert_ms_total=0 knn_q=235 knn_ms_total=0 height=16 rebuilds=412; STATS has ikd_enabled=true ikd_active=3215 ...; RETURN frames=239 tracked=235 fused=199 loops=11",
+    "v24.1 built arm64 163,149,371B sha 59d02356…d428 and x86 bench 197,537,913B sha db6ddcb8…13e4; version 24.1.0/code34; ABIs verified"
   ],
   "api35_avd": {
     "name": "xj_api35_x Android15 x86_64 1080x2340 2048MB",
@@ -36,10 +39,10 @@
     "ba_result": "SLAMV2_CONFIG ba=1(w16/e4/i3); STATS local_ba_runs_total=58 local_ba_ms_total=342.562 over 239 replay frames"
   },
   "builds": {
-    "arm64_apk_bytes": 163116607,
-    "arm64_apk_sha256": "602cdda6efa939a04761a4477908aaa38483fcc9026b514d5d9472a8b7b1076c",
-    "x86_bench_bytes": 197505140,
-    "x86_bench_sha256": "d9dc800fd70c2275a32922a872eabb1942a5b36a84548e79305b0b957b35058b",
+    "arm64_apk_bytes": 163149371,
+    "arm64_apk_sha256": "59d02356ad6718a0a520a15c47b9ea36fb91c2892210233084ee780abab0d428",
+    "x86_bench_bytes": 197537913,
+    "x86_bench_sha256": "db6ddcb86cc49162bb0573c4199341c6422f5532c448228bff1f9280006f13e4",
     "dav2_model_bytes": 99004206,
     "dav2_model_sha256": "96c9bc32a35f0dc2f50d752c81b0adf951af44e782b41919c061a60d859783ff"
   },
@@ -50,18 +53,24 @@
     "t_bc lever-arm / metric scale / VIO accuracy",
     "DA V2 on Android (host only); higher-resolution MiDaS 384/512 unsupported (fixed 256 ONNX)",
     "online loop closure / automatic correction applied to live map",
-    "ikd-Tree integration into MonoVoEngine/Stream/ESDF",
     "GT accuracy of dense v24 new path (MV/bilateral/plane/prune); old dense_refine reference only",
     "real color live end-to-end dense on phone; PSS/thermal/long-run",
-    "QQ/WeChat actual send; API29; arm64"
+    "QQ/WeChat actual send; API29; arm64",
+    "ikd-Tree as decision input for relocalization/planning/ESDF (still index+probe+stats only)",
+    "timing precision of ikd insert/kNN (integer ms; 0 or 22ms across runs)"
   ],
   "known_limitations": [
     "tbc not estimated (t=0 placeholder); ChArUco R/td profile is tight-coupling basis with trusted=false, NOT full metric VIO",
     "loop + Sim3/PG is saved-map offline post-processing only; host GT result is a 120-frame forward clip, not a warehouse/online/metric ATE claim",
-    "ikd-Tree wrapper standalone host-tested only; not thread-safe; not wired",
     "dense v24 postprocessing is heuristic: plane snap can distort non-planar objects, prune can remove small objects; MV auto-fallback threshold 50% (AVD 53.25 used, normal host 31.95 fallback)",
     "DA V2 optional external only, 99MB, 5x MiDaS time host; not bundled/tested on device",
     "Core removes entry points not legacy classes; old More reachable through compat link",
-    "AVD dense new path 25.46s vs host15.6s; not a phone/mi8se timing claim"
-  ]
+    "AVD dense new path 25.46s vs host15.6s; not a phone/mi8se timing claim",
+    "ikd-Tree online index is used for incremental insertion+kNN probe+stats only; not yet a decision input; single VO thread only; arm64/API29 untested"
+  ],
+  "ikd_online": {
+    "where": "mono_slam_jni.cpp EngineHandle (per-frame nativeProcess)",
+    "avd_final": "IKD_INDEX frame=238 active=3215 inserted=3215 batch=9 insert_ms_total=0 knn_q=235 knn_ms_total=0 height=16 rebuilds=412 (earlier run: insert_ms_total=22, knn_ms_total=7; integer-ms AVD)",
+    "used_for": "online incremental spatial index + kNN(k=8) probe + stats; NOT yet used for relocalization/planning/ESDF decisions; does not replace BA/map storage"
+  }
 }

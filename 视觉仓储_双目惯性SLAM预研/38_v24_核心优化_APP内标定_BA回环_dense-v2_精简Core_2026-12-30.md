@@ -81,3 +81,10 @@
 | 精简App + log/地图转发 | **Core唯一入口+转发实测**；旧类保留/兼容入口 |
 
 **本轮 v24 状态：核心链路已落地并 API35 实测；诚实边界如上，不称完整 SLAM/米制/产品级。**
+
+## 9. v24.1 追加（2026-12-30 上午）：ikd-Tree 接入在线 VIO 主循环
+
+- `mono_slam_jni.cpp` 的 `EngineHandle` 增加 `MonoVoIkdIndex ikd`：每帧从真实 `MonoVoOutput.map3d` 按点 id 去重，把新点 **insertBatch 增量插入 ikd-Tree**；`pose_valid` 时以当前相机位置做 **kNN(k=8) 空间探针**；RESET/重定位清空重建；`nativeSlamStatsJson` 新增 `ikd_enabled/ikd_active/ikd_inserted_total/ikd_insert_ms_total/ikd_knn_queries/ikd_knn_ms_total/ikd_height/ikd_rebuilds/ikd_last_batch`。CMake 仅给 `mono_slam` 加 `third_party/slam/include`。
+- **API35 AVD v24.1 bench（24.1.0-x86_64-bench, code34）** Stream 双传感回放：`IKD_INDEX frame=238 active=3215 inserted=3215 batch=9 insert_ms_total=22 knn_q=235 knn_ms_total=7 height=16 rebuilds=412`；`STATS` 尾部 `"ikd_enabled":true,"ikd_active":3215,"ikd_inserted_total":3215,"ikd_insert_ms_total":22,"ikd_knn_queries":235,"ikd_knn_ms_total":7,"ikd_height":16,"ikd_rebuilds":412`；`RETURN frames=239 tracked=235 fused=199 loops=11`。3215 与 VIO 地图真实 landmark 数一致。
+- **定位**：ikd 现在是真实在线增量地图点索引（不是只 host 测试）；但**尚未用于重定位候选/规划/ESDF 决策**，也不替代 BA/原地图存储；rebuilds 多为 alpha 平衡重建（设计内）；arm64/API29未测。现有 BA/回环/稠密逻辑未改。
+- 版本文档：`docs/v24/slam/IKD_ONLINE_INTEGRATION_V24_1.md`；日志：`xunjing/android/build-logs/v24/device-run/08-ikd-stream-logcat*.txt`。

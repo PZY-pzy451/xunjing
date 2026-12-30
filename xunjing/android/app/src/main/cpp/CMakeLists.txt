@@ -160,7 +160,8 @@ add_library(mono_slam SHARED
 
 target_include_directories(mono_slam PRIVATE
     ${XUNJING_MONO_ROOT}/include
-    ${XUNJING_SEMANTIC_ROOT}/include)
+    ${XUNJING_SEMANTIC_ROOT}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/slam/include)  # v24.1: ikd-Tree online map index
 target_include_directories(mono_slam SYSTEM PRIVATE
     ${XUNJING_OPENCV_SDK}/jni/include
     ${XUNJING_EIGEN_ROOT})  # v6.0: mono_vo 2.0.0 BA uses Eigen3 header-only

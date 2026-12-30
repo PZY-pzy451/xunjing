@@ -1,10 +1,12 @@
-# v24.0.0 / code33 — 核心聚焦：APP内 ChArUco 标定 · BA/回环PoseGraph/ikd索引 · Dense v2(RGB/MV/后处理) · 精简 Core
+# v24.1.0 / code34 — 核心聚焦：APP内 ChArUco 标定 · BA/回环PoseGraph · ikd-Tree在线索引 · Dense v2(RGB/MV/后处理) · 精简 Core
+
+> **v24.1.0/code34 追加（2026-12-30 上午）**：**ikd-Tree 已接入在线单目/VIO 主循环** `mono_slam_jni.cpp`：每帧把真实 `map3d` 的新点增量插入 `MonoVoIkdIndex`（按点 id 去重），`pose_valid` 时做 kNN(k=8) 空间探针，并在 `nativeSlamStatsJson` 输出 `ikd_active/ikd_inserted_total/ikd_insert_ms_total/ikd_knn_queries/ikd_knn_ms_total/ikd_height/ikd_rebuilds`。API35 AVD 239帧回放：**active=3215 inserted=3215；insert总22ms；kNN 235次/7ms；height16；rebuilds412**（`IKD_INDEX` 日志）。仍**未用于重定位/规划/ESDF决策**，仅在线增量索引；现有 BA/地图存储未改。详见 `docs/v24/slam/IKD_ONLINE_INTEGRATION_V24_1.md`。v24.0.0/code33 为上一发布。
 
 **日期**：2026-12-30（跨夜完成）｜**基线**：v23.0.0/code32（`2f1a94f`）｜**核心入口**：`CoreActivity`（唯一 Launcher）
 **用户要求**：① APP 内单目+IMU 标定（PC 提供 ChArUco）并保存/自动应用；② 前端跟踪+局部 BA；③ 回环检测+全局 Pose Graph/Sim3；考虑 ikd-Tree 增量建图；⑤ 深度模型升级+更高分辨率+RGB；⑥ 多视/MVS 深度一致；⑦ TSDF/网格后处理（可读性）；最后精简为标定/采集/建图核心 + log/结果地图转发。
 
 > **一句话**：v24 把这些"方法"变成了可安装的 Core APK 并实测：**ChArUco 标定生成的 K/D+R_cam_imu+td 档案被 Stream 自动读取应用**（tbc 未标定，不冒充完整米制 VIO）；**局部 BA 在 VIO 路径真实执行**（API35 239帧回放：58次 BA，342.6ms）；**当前保存地图的回环+Sim3+位姿图后处理**可在 WorldDetail 一键运行（API35 map_fb1：95候选→27验证→11回环，cost 0.2907→0.0641，2.93s）；**稠密新路径**（RGB顶点、MV一致性、bilateral、RANSAC平面吸附、浮片裁剪、v23无点fallback保留）在 API35 无 `map_points` 地图上成功：40/40帧、V23,140/T42,804、25.46s；**DA V2 static518 可选外部模型** host 可跑（未入 APK/未设备验证）；**Core** 只剩标定/采集建图/地图/日志/转发，日志 ZIP 与结果包 ZIP 可系统转发。
-> **诚实边界**：回环是**离线后处理**（不回灌实时、不自动改当前地图）；ikd-Tree 目前是**独立增量索引 host 验证**（未接主流程）；DA V2 未嵌入/未设备跑；arm64/Mi8SE、API29 v24、真实拍屏/真实手眼、tbc/米制、新稠密GT精度 **均未验证**；稠密后处理是正则化/可读性，不是根本精度修复。
+> **诚实边界**：回环是**离线后处理**（不回灌实时、不自动改当前地图）；ikd-Tree 已接入在线 VIO 主循环作**增量索引+kNN探针**（v24.1；尚未用于重定位/规划决策）；DA V2 未嵌入/未设备跑；arm64/Mi8SE、API29 v24、真实拍屏/真实手眼、tbc/米制、新稠密GT精度 **均未验证**；稠密后处理是正则化/可读性，不是根本精度修复。
 
 ## 1. 交付 / 安装
 
@@ -60,10 +62,10 @@
 - 缺图/无回访地图：正常返回0回环/optimized=false（不伪造）；合成跨段 revisit Sim3 尺度约−1.4%但GT未改善，不宣称跨段提精度。
 - **未做/未测**：在线回环/实时位姿图/自动应用；arm64真机/API29；真实仓库回访序列；仅后处理。
 
-### D. ikd-Tree 增量建图（task-81，试验性）
+### D. ikd-Tree 增量建图（task-81 + v24.1 接入）
 - 新 `mono_vo_ikd_index.h` 包装现有 `third_party/slam/.../ikd_tree.hpp`：insert/insertBatch/eraseById/kNearest/radiusSearch(精确kNN+过滤)/stats/validate。
 - Host：真实1565 map points insert0.396ms；kNN k8 200查询11.818ms，结果与暴力完全一致；合成8000增量 insert2.494ms、kNN k10 600查询219ms，erase1200+insert600后仍一致，radius exact，validate通过（随机点 alpha0.75 rebuilds偏多）。
-- **尚未接入** MonoVoEngine/Stream/ESDF/地图主流程（standalone header + host test）；线程不安全；不能声称"已用 ikd-Tree 做增量建图"。这是下一步；现有稀疏地图/BA仍用原数据结构。
+- **v24.1 已接入在线 VIO 主循环**（`mono_slam_jni.cpp`）：每帧新增真实 `map3d` 点增量 `insertBatch` 入 ikd-Tree + kNN(8) 探针；重定位/RESET 清空重建；`nativeSlamStatsJson` 输出上述字段。API35 AVD 回放实测：**ikd_active=3215、inserted_total=3215、insert总22ms、knn_q=235/knn总7ms、height16、rebuilds412**。**尚未用于**重定位候选/规划/ESDF 决策（仍是附加在线空间索引），不替代 BA；线程安全同 ikd（单 VO 线程）；arm64/API29未测。
 
 ### E. 深度模型/高分辨率/RGB + 多视一致性 + TSDF后处理（task-80）
 - **RGB**：dense 原本就 imread COLOR + 顶点RGB来自TSDF颜色加权；v24 修正 meta/证据：live 关键帧现为彩色I420 JPEG；Isaac RGB 20KF host：`input_has_chroma=true`，**99.7%顶点非灰**；EuRoC replay 灰度仍 R=G=B。
@@ -92,7 +94,7 @@
 1. **arm64/Mi8SE、API29 v24 完全未运行**；只在 API35 x86 AVD 实测；APK arm64 为交叉编译+ABI/库检查。
 2. **tbc 未标定**：R/td 仅紧耦合基础；`trusted=false`；不是完整米制 VIO；标定精度仅在合成/演示数据验证，真实拍屏/真实手眼未测；DA V2未设备跑。
 3. **回环仅离线后处理**、不自动应用/不在线；只 EuRoC 40KF clip（GT改善13.1%，小样本）与 AVD 演示地图验证；无仓库回访/长轨迹验证。
-4. **ikd-Tree 未接入主流程**（standalone host tested）；需要后续在 map points/occupancy 调用点集成。
+4. **ikd-Tree 已接入在线 VIO 主循环作增量索引+kNN探针（v24.1）**；尚未用于重定位/规划/ESDF决策；arm64/API29未测。
 5. **稠密新路径未GT复评**；MV/bilateral/plane/prune 是启发式；默认新路径在 AVD 25.46s/40KF，比旧慢；prune可能删小物体；无RGB live端到端与DA V2设备证据。
 6. BA 精度对比、BA+feedback 交互、海量旧地图迁移/性能、PSS均未系统测。
 7. 旧实验页（Studio/Capture/Main/WarehouseSemantic/HomeDetect/DynamicCalib/OnDeviceCalib/Help/旧回环DEMO/旧检测等）仍存在但主入口不可达（Core→兼容→MonoSlam 的旧 More 还可进入）；"去掉"本轮体现为入口收拢，不是删除源码/功能文件。

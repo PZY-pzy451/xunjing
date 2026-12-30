@@ -18,9 +18,11 @@
 #include <memory>
 #include <mutex>
 #include <string>
+#include <unordered_set>
 #include <vector>
 
 #include "mono_vo_engine.h"
+#include "mono_vo_ikd_index.h"
 
 #define LOG_TAG "MonoSlamNative"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
@@ -52,6 +54,15 @@ struct EngineHandle {
   int lastFrame = -1;
   int lastMapPoints = 0;
   bool hasLast = false;
+  // v24.1: incremental ikd-Tree map-point index fed from real per-frame map3d output.
+  // It is an additional online spatial index (insert + kNN probes); the existing
+  // mono_vo map/BA storage is unchanged. Stats exposed in nativeSlamStatsJson.
+  xunjing::mono_vo::MonoVoIkdIndex ikd;
+  std::unordered_set<int> ikdPointIds;
+  long long ikdInsertedTotal = 0, ikdInsertMs = 0, ikdKnnMs = 0;
+  long long ikdKnnQueries = 0, ikdLastBatch = 0;
+  int ikdLastResets = 0;
+  bool ikdEnabled = true;
 };
 
 xunjing::mono_vo::MonoVoConfig makeConfig(int w, int h, double fx, double fy, double cx, double cy,
@@ -272,6 +283,8 @@ Java_com_xunjing_slam_MonoSlamEngine_nativeReset(JNIEnv*, jclass, jlong handle) 
   auto* h = reinterpret_cast<EngineHandle*>(handle);
   if (h == nullptr || !h->engine) return;
   h->engine->reset();
+  h->ikd.clear(); h->ikdPointIds.clear(); h->ikdLastResets = 0; h->ikdLastBatch = 0;
+  h->ikdInsertedTotal = 0; h->ikdInsertMs = 0; h->ikdKnnQueries = 0; h->ikdKnnMs = 0;
   LOGI("ENGINE_RESET");
 }
 
@@ -320,6 +333,44 @@ static jint monoProcessImpl(JNIEnv* env, jlong handle, jbyteArray jgray, jlong t
     auto o = dboxes.empty() ? h->engine->process(gray, static_cast<int64_t>(timestampNs))
                             : h->engine->process(gray, static_cast<int64_t>(timestampNs), dboxes);
     h->lastStats = o.stats; h->lastFrame = o.frame_index; h->lastMapPoints = o.stats.map_points; h->hasLast = true; // v6/v7 for nativeSlamStatsJson + saveMap info
+    // v24.1: online incremental ikd-Tree index of real map3d points (per-frame append; reset aware).
+    // This is a real runtime consumer of the ikd-Tree index, not only a host test. The map/BA
+    // decisions still use mono_vo's own storage; ikd provides incremental spatial queries.
+    if (h->ikdEnabled) {
+      if (o.stats.resets_total != h->ikdLastResets) {
+        h->ikd.clear(); h->ikdPointIds.clear(); h->ikdLastResets = o.stats.resets_total;
+      }
+      auto t0 = std::chrono::steady_clock::now();
+      std::vector<xunjing::mono_vo::MonoVoIkdIndex::Point> batch;
+      batch.reserve(o.map3d.size());
+      for (const auto& mp : o.map3d) {
+        if (mp.id < 0 || h->ikdPointIds.count(mp.id)) continue;
+        if (!std::isfinite(mp.x) || !std::isfinite(mp.y) || !std::isfinite(mp.z)) continue;
+        batch.emplace_back(static_cast<double>(mp.x), static_cast<double>(mp.y), static_cast<double>(mp.z));
+        h->ikdPointIds.insert(mp.id);
+      }
+      if (!batch.empty()) {
+        try { h->ikd.insertBatch(batch); h->ikdInsertedTotal += static_cast<long long>(batch.size()); }
+        catch (...) { /* keep tracking alive; index is auxiliary */ }
+      }
+      h->ikdLastBatch = static_cast<long long>(batch.size());
+      h->ikdInsertMs += static_cast<long long>(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+      if (o.pose_valid && !h->ikd.empty()) {
+        auto q0 = std::chrono::steady_clock::now();
+        try {
+          xunjing::mono_vo::MonoVoIkdIndex::Point q(static_cast<double>(o.t_wc[0]), static_cast<double>(o.t_wc[1]), static_cast<double>(o.t_wc[2]));
+          (void)h->ikd.kNearest(q, 8);
+          h->ikdKnnQueries++;
+        } catch (...) {}
+        h->ikdKnnMs += static_cast<long long>(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - q0).count());
+      }
+      if (o.frame_index >= 0 && (o.frame_index % 40 == 0 || h->ikdLastBatch > 0)) {
+        auto st = h->ikd.stats();
+        LOGI("IKD_INDEX frame=%d active=%zu inserted=%lld batch=%lld insert_ms_total=%lld knn_q=%lld knn_ms_total=%lld height=%zu rebuilds=%llu",
+             o.frame_index, st.active_points, h->ikdInsertedTotal, h->ikdLastBatch, h->ikdInsertMs,
+             h->ikdKnnQueries, h->ikdKnnMs, st.height, static_cast<unsigned long long>(st.rebuilds));
+      }
+    }
 
     out[0] = static_cast<float>(stateToInt(o.state));
     out[1] = o.pose_valid ? 1.f : 0.f;
@@ -425,7 +476,8 @@ Java_com_xunjing_slam_MonoSlamEngine_nativeSlamStatsJson(JNIEnv* env, jclass, jl
   auto* h = reinterpret_cast<EngineHandle*>(handle);
   if (h == nullptr || !h->hasLast) return env->NewStringUTF("{\"ok\":false,\"error\":\"no frame yet\"}");
   const auto& s = h->lastStats;
-  char buf[2400];
+  const auto ikdSt = h->ikd.stats();
+  char buf[3600];
   snprintf(buf, sizeof(buf),
            "{\"ok\":true,\"frame\":%d,\"local_ba_ran\":%s,\"ba_iterations\":%d,\"ba_poses\":%d,\"ba_landmarks\":%d,"
            "\"ba_observations\":%d,\"ba_cost_before\":%.6f,\"ba_cost_after\":%.6f,\"ba_ms\":%.3f,"
@@ -435,7 +487,10 @@ Java_com_xunjing_slam_MonoSlamEngine_nativeSlamStatsJson(JNIEnv* env, jclass, jl
            "\"map_loaded\":%s,\"map_loaded_landmarks\":%d,\"map_loaded_keyframes\":%d,"
            "\"prior_reloc_attempted\":%s,\"prior_relocalized\":%s,\"prior_reloc_matches\":%d,\"prior_reloc_inliers\":%d,"
            "\"prior_reloc_kfs\":%d,\"prior_reloc_ms\":%.3f,\"prior_reloc_attempts_total\":%d,"
-           "\"prior_reloc_successes_total\":%d,\"prior_reloc_ms_total\":%.3f,\"map_recoveries_total\":%d}",
+           "\"prior_reloc_successes_total\":%d,\"prior_reloc_ms_total\":%.3f,\"map_recoveries_total\":%d,"
+           "\"ikd_enabled\":%s,\"ikd_active\":%llu,\"ikd_inserted_total\":%lld,\"ikd_insert_ms_total\":%lld,"
+           "\"ikd_knn_queries\":%lld,\"ikd_knn_ms_total\":%lld,\"ikd_height\":%llu,\"ikd_rebuilds\":%llu,"
+           "\"ikd_last_batch\":%lld}",
            h->lastFrame, s.local_ba_ran ? "true" : "false", s.ba_iterations, s.ba_poses, s.ba_landmarks, s.ba_observations,
            s.ba_cost_before, s.ba_cost_after, s.ba_ms, s.local_ba_runs_total, s.local_ba_ms_total,
            s.reloc_attempted ? "true" : "false", s.relocalized ? "true" : "false", s.reloc_matches, s.reloc_inliers,
@@ -444,7 +499,11 @@ Java_com_xunjing_slam_MonoSlamEngine_nativeSlamStatsJson(JNIEnv* env, jclass, jl
            s.map_loaded ? "true" : "false", s.map_loaded_landmarks, s.map_loaded_keyframes,
            s.prior_reloc_attempted ? "true" : "false", s.prior_relocalized ? "true" : "false", s.prior_reloc_matches,
            s.prior_reloc_inliers, s.prior_reloc_kfs, s.prior_reloc_ms, s.prior_reloc_attempts_total,
-           s.prior_reloc_successes_total, s.prior_reloc_ms_total, s.map_recoveries_total);
+           s.prior_reloc_successes_total, s.prior_reloc_ms_total, s.map_recoveries_total,
+           h->ikdEnabled ? "true" : "false", static_cast<unsigned long long>(ikdSt.active_points),
+           h->ikdInsertedTotal, h->ikdInsertMs, h->ikdKnnQueries, h->ikdKnnMs,
+           static_cast<unsigned long long>(ikdSt.height), static_cast<unsigned long long>(ikdSt.rebuilds),
+           h->ikdLastBatch);
   return env->NewStringUTF(buf);
 }
 
