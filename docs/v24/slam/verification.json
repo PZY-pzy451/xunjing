@@ -36,5 +36,6 @@
     "radiusSearch uses exact kNN(all)+filter (reference; not an optimized radius pruner)",
     "ikd wrapper not thread-safe; ikd ids != map point ids; random insert caused high rebuild count (1066 for 8000 pts @alpha0.75)",
     "No AVD runtime of new JNI/APK from this subagent; no arm64; no device timing"
-  ]
+  ],
+  "v24_1_update": "ikd-Tree now wired online in mono_slam_jni (v24.1.0/code34): per-frame map3d insert + kNN(8) probe + stats; AVD active=3215/inserted=3215. Not yet used for decision making. See docs/v24/slam/IKD_ONLINE_INTEGRATION_V24_1.md"
 }

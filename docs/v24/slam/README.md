@@ -1,5 +1,7 @@
 # v24-C：局部BA审计 + 当前保存地图回环/Sim3/PoseGraph + ikd-Tree 增量索引
 
+> **v24.1 更新（2026-12-30 上午）**：本文件写的「ikd 未接主流程」是 v24.0.0 状态。v24.1.0/code34 已把 `MonoVoIkdIndex` 真正接入 `mono_slam_jni.cpp` 每帧 `nativeProcess`：真实 map3d 新点增量插入 + kNN(k=8) 探针 + `nativeSlamStatsJson` 输出（API35 AVD 239帧回放：active=3215/inserted=3215/knn_q=235）。仍不用于重定位/规划决策。详见 [IKD_ONLINE_INTEGRATION_V24_1.md](IKD_ONLINE_INTEGRATION_V24_1.md)。
+
 **子任务：** task-81（slam-v24）。**状态：** 局部BA代码审计+host实测；保存地图后处理回环（host验证+JNI/Java facade，真实40KF EuRoC GT 改善）；ikd-Tree 增量索引独立host测试（**未接主流程**）。
 **边界：** 本子任务**没有**修改 `CMakeLists.txt` / `StreamActivity.java` / `AndroidManifest.xml` / `build.gradle` / `dense_ondevice`；没有推 Git、没有重建 APK（v24 集成/打包由 lead 做）。**没有**在线回环、没有把修正回灌实时轨迹；没有在 AVD/物理手机运行本子任务新增 JNI；arm64 未测试。
 
