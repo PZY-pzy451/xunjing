@@ -11,7 +11,7 @@ plugins {
 // demo scenes (camera-start refused / safe subarea / v3 unsafe; task-41) + mono_vo 2.0.0 optional experimental
 // BA/reloc toggles (default OFF; light BA w16/e4/i3; derated reloc orb600/try5/db20/every8; no loop / cross-reset;
 // NOT SLAM-grade; old default path preserved).
-def appVersionName = '28.0.0'
+def appVersionName = '29.0.0'
 // -PbenchX86 builds the x86_64-native benchmark APK on the x86_64 AVD (no ARM translation).
 // It is the same source/package/signing key; only ABI + versionName suffix differ. The user-facing
 // arm64 release is built WITHOUT this property and never contains x86_64 native libraries.
@@ -45,7 +45,7 @@ android {
         applicationId 'com.xunjing.slam'
         minSdk 26
         targetSdk 35
-        versionCode 40
+        versionCode 41
         versionName appVersionName
         versionNameSuffix benchX86 ? '-x86_64-bench' : ''
 

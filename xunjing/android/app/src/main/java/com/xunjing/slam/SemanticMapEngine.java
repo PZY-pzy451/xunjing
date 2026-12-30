@@ -1,6 +1,7 @@
 package com.xunjing.slam;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.util.Log;
@@ -57,7 +58,7 @@ import java.util.TimeZone;
 public final class SemanticMapEngine {
     private static final String TAG = "SemanticMapEngine";
     public static final String SCHEMA = "xunjing.world.semantic_map.v1";
-    public static final String VERSION = "28.0.0";
+    public static final String VERSION = "29.0.0";
     public static final String MODEL_HOME = "home24";
     public static final String MODEL_WAREHOUSE = "warehouse7";
     public static final int GRID_W = 320, GRID_H = 240, GRID_N = 320 * 240;
@@ -80,6 +81,78 @@ public final class SemanticMapEngine {
     public static final double GATE_EXPAND_FRAC = 0.04;
     public static final String GATE_MODEL = "YOLOv8n 24类 · home_indoor_det/yolov8n_zeroshot24_480.onnx";
 
+    // v29: scene prior for HOME24 only.  Bedroom is the default scene (user: 家居场景需要注意是卧室).
+    // The prior does NOT add classes: home24 has only 24 COCO object classes; wardrobe/nightstand/
+    // lamp/pillow/blanket/curtain/mirror/desk are NOT in the model.  Bedroom mode suppresses classes
+    // that are implausible in a bedroom and lowers / tightens the per-class detection gate for bed
+    // and chair.  "all" restores the v28 24-class behaviour (0.30 / 4px+4%).
+    public static final String SCENE_BEDROOM = "bedroom";
+    public static final String SCENE_ALL = "all";
+    public static final String SCENE_PREF_NAME = "xunjing_v29";
+    public static final String SCENE_PREF_KEY = "semantic_scene";
+    public static final int[] BEDROOM_ALLOWED_CLASSES = {3, 0, 17, 7, 6, 2, 18, 19, 20, 22, 21, 23, 11, 9, 10, 8, 4};
+    // bed=3, chair=0, book=17, laptop=7, tv=6, potted plant=2, clock=18, vase=19, teddy bear=20,
+    // cup=22, bottle=21, bowl=23, cell phone=11, remote=9, keyboard=10, mouse=8, dining table=4
+    public static final int[] BEDROOM_SUPPRESSED_CLASSES = {1, 5, 12, 13, 14, 15, 16};
+    // couch=1, toilet=5, microwave=12, oven=13, toaster=14, sink=15, refrigerator=16
+    public static final String[] BEDROOM_MISSING_CLASSES = {
+            "wardrobe（衣柜）— 不在 COCO home24 24 类内，无法标注",
+            "nightstand（床头柜）— 不在模型内",
+            "lamp（台灯/床头灯）— 不在模型内",
+            "pillow（枕头）— 不在模型内",
+            "blanket（被子/床品）— 不在模型内",
+            "curtain（窗帘）— 不在模型内",
+            "mirror（镜子）— 不在模型内",
+            "desk（书桌）— 无专类；仅 dining table 作为近似（可能标成餐桌/不标）"
+    };
+
+    public static String normalizeScene(String scene) {
+        if (scene != null && SCENE_ALL.equalsIgnoreCase(scene.trim())) return SCENE_ALL;
+        return SCENE_BEDROOM;
+    }
+
+    public static String sceneLabel(String scene) {
+        return SCENE_ALL.equals(normalizeScene(scene)) ? "全部家居" : "卧室（推荐）";
+    }
+
+    /** v29 scene pref (default bedroom), shared by SemanticMapActivity + generate. */
+    public static String getScene(Context c) {
+        try {
+            SharedPreferences p = c.getApplicationContext().getSharedPreferences(SCENE_PREF_NAME, Context.MODE_PRIVATE);
+            return normalizeScene(p.getString(SCENE_PREF_KEY, SCENE_BEDROOM));
+        } catch (Throwable t) { return SCENE_BEDROOM; }
+    }
+
+    public static void setScene(Context c, String scene) {
+        String s = normalizeScene(scene);
+        try {
+            c.getApplicationContext().getSharedPreferences(SCENE_PREF_NAME, Context.MODE_PRIVATE)
+                    .edit().putString(SCENE_PREF_KEY, s).apply();
+            AppLog.event("SEMANTIC_SCENE", "pref " + SCENE_PREF_KEY + "=" + s + " (" + sceneLabel(s) + ")");
+        } catch (Throwable ignored) {}
+    }
+
+    private static final class GateRule {
+        final double minScore; final int expandPx; final double expandFrac;
+        GateRule(double s, int px, double f) { minScore = s; expandPx = px; expandFrac = f; }
+    }
+
+    /** v29 per-class home24 gate; bedroom: bed .20/8%, chair .25/6%, others .30/4px+4%; all: .30/4px+4%. */
+    private static GateRule gateRuleFor(boolean isHome, String sceneMode, int cls) {
+        if (isHome && SCENE_BEDROOM.equals(sceneMode)) {
+            if (cls == 3) return new GateRule(0.20, 4, 0.08);
+            if (cls == 0) return new GateRule(0.25, 4, 0.06);
+        }
+        return new GateRule(GATE_MIN_SCORE, GATE_EXPAND_PX, GATE_EXPAND_FRAC);
+    }
+
+    /** Object list order in bedroom: bed first, chair second, others by n_points (stable). */
+    private static int bedroomObjectRank(int cls) {
+        if (cls == 3) return 0;
+        if (cls == 0) return 1;
+        return 2;
+    }
+
     public interface Progress { void onProgress(String stage, int done, int total); }
 
     public static final class Result {
@@ -99,6 +172,10 @@ public final class SemanticMapEngine {
         // v28 detection gate summary (also stored as semantic_map.json.detection_gate)
         public JSONObject detectionGate;
         public int gateRejectedVotes = 0;
+        // v29 scene / bedroom prior (home24 only)
+        public String sceneMode = "";
+        public JSONObject bedroomPrior;
+        public int sceneSuppressedVotes = 0;
     }
 
     private SemanticMapEngine() {}
@@ -218,6 +295,16 @@ public final class SemanticMapEngine {
      * The native side applies automatic fallback and reports the actual backend per frame.
      */
     public static Result generate(Context ctx, String mapIdIn, String worldIdIn, String modelKey, Progress cb, int backend) {
+        // v29: backward-compatible callers (no scene arg) use the bedroom scene for home24.
+        // warehouse7 ignores the scene (prior not applied).
+        return generate(ctx, mapIdIn, worldIdIn, modelKey, cb, backend, SCENE_BEDROOM);
+    }
+
+    /**
+     * v29: explicit scene ("bedroom" default / "all" = original 24-class home24 behaviour).
+     * Only home24 uses the scene prior; warehouse7 is never gated/suppressed by it.
+     */
+    public static Result generate(Context ctx, String mapIdIn, String worldIdIn, String modelKey, Progress cb, int backend, String sceneIn) {
         final int requested = (backend == InferenceBackend.NNAPI || backend == InferenceBackend.ORT_CPU)
                 ? backend : InferenceBackend.CPU;
         Result R = new Result();
@@ -227,6 +314,11 @@ public final class SemanticMapEngine {
             final Context app = ctx.getApplicationContext();
             ModelSpec ms = modelSpec(app, modelKey);
             R.modelKey = ms.key;
+            final boolean isHome = MODEL_HOME.equals(ms.key);
+            final String sceneRequested = normalizeScene(sceneIn);
+            final String sceneMode = isHome ? sceneRequested : SCENE_ALL;
+            final boolean bedroomPrior = isHome && SCENE_BEDROOM.equals(sceneMode);
+            R.sceneMode = sceneMode;
             String mapId = mapIdIn == null ? "" : mapIdIn.trim();
             if (mapId.isEmpty()) {
                 CoreExporter.LatestMap lm = CoreExporter.findLatestMapWithKeyframes(app);
@@ -305,7 +397,6 @@ public final class SemanticMapEngine {
             final int target = ms.targetClasses;
             final int bgClass = ms.backgroundClass;
             // v28: strict home24 multiview/object filtering; warehouse7 keeps v25 defaults.
-            final boolean isHome = MODEL_HOME.equals(ms.key);
             final int minVotes = isHome ? HOME_MIN_VOTES : DEFAULT_MIN_VOTES;
             final double minConf = isHome ? HOME_MIN_CONF : DEFAULT_MIN_CONF;
             final double minShare = isHome ? HOME_MIN_SHARE : DEFAULT_MIN_SHARE;
@@ -314,7 +405,31 @@ public final class SemanticMapEngine {
             final double gateMinScore = GATE_MIN_SCORE;
             final int gateExpandPx = GATE_EXPAND_PX;
             final double gateExpandFrac = GATE_EXPAND_FRAC;
+            // v29 per-class gate rules + scene allow/suppress masks (home24 only).
+            final double[] gateScoreByClass = new double[target];
+            final int[] gatePxByClass = new int[target];
+            final double[] gateFracByClass = new double[target];
+            for (int c = 0; c < target; c++) {
+                GateRule gr = gateRuleFor(isHome, sceneMode, c);
+                gateScoreByClass[c] = gr.minScore; gatePxByClass[c] = gr.expandPx; gateFracByClass[c] = gr.expandFrac;
+            }
+            final boolean[] sceneSuppressedMask = new boolean[target];
+            final int[] sceneClassOrder;
+            if (bedroomPrior) {
+                for (int c : BEDROOM_SUPPRESSED_CLASSES) if (c >= 0 && c < target) sceneSuppressedMask[c] = true;
+                int bgN = (bgClass >= 0 && bgClass < C) ? 1 : 0;
+                sceneClassOrder = new int[BEDROOM_ALLOWED_CLASSES.length + BEDROOM_SUPPRESSED_CLASSES.length + bgN];
+                int oi = 0;
+                for (int c : BEDROOM_ALLOWED_CLASSES) sceneClassOrder[oi++] = c;
+                for (int c : BEDROOM_SUPPRESSED_CLASSES) sceneClassOrder[oi++] = c;
+                if (bgN == 1) sceneClassOrder[oi] = bgClass;
+            } else {
+                sceneClassOrder = new int[C];
+                for (int c = 0; c < C; c++) sceneClassOrder[c] = c;
+            }
             final int[] gateRejected = new int[N];
+            final int[] suppressedHits = new int[N];
+            int sceneSuppressedPixels = 0, gateSuppressedDets = 0;
             // v28 detection gate state (home24 only). Preflight on the first chosen frame so a
             // missing/broken detector falls back to the original ungated path for the WHOLE run
             // instead of silently mixing gated/ungated frames.
@@ -419,17 +534,19 @@ public final class SemanticMapEngine {
                         for (int di = 0; dets != null && di < nRaw; di++) {
                             JSONObject o = dets.optJSONObject(di); if (o == null) continue;
                             double score = o.optDouble("score", 0);
-                            if (score < gateMinScore) continue;
                             int cls = o.optInt("cls", -1);
                             if (cls < 0 || cls >= target) continue;
+                            // v29: suppressed classes are never allowed to vote in bedroom mode.
+                            if (bedroomPrior && sceneSuppressedMask[cls]) { gateSuppressedDets++; continue; }
+                            if (score < gateScoreByClass[cls]) continue;
                             kept++;
                             gateClassesSeen.add(cls);
                             double x1 = o.optDouble("x1", 0), y1 = o.optDouble("y1", 0), x2 = o.optDouble("x2", 0), y2 = o.optDouble("y2", 0);
                             if (x2 < x1) { double t = x1; x1 = x2; x2 = t; }
                             if (y2 < y1) { double t = y1; y1 = y2; y2 = t; }
                             double gx1 = x1 * GRID_W / iw, gx2 = x2 * GRID_W / iw, gy1 = y1 * GRID_H / ih, gy2 = y2 * GRID_H / ih;
-                            double ew = Math.max(gateExpandPx, gateExpandFrac * Math.max(1.0, gx2 - gx1));
-                            double eh = Math.max(gateExpandPx, gateExpandFrac * Math.max(1.0, gy2 - gy1));
+                            double ew = Math.max(gatePxByClass[cls], gateFracByClass[cls] * Math.max(1.0, gx2 - gx1));
+                            double eh = Math.max(gatePxByClass[cls], gateFracByClass[cls] * Math.max(1.0, gy2 - gy1));
                             int bx0 = Math.max(0, (int) Math.floor(gx1 - ew)), bx1 = Math.min(GRID_W - 1, (int) Math.ceil(gx2 + ew));
                             int by0 = Math.max(0, (int) Math.floor(gy1 - eh)), by1 = Math.min(GRID_H - 1, (int) Math.ceil(gy2 + eh));
                             if (bx1 < bx0 || by1 < by0) continue;
@@ -508,6 +625,8 @@ public final class SemanticMapEngine {
                     int c = segIds[cell]; float cf = segConf[cell];
                     if (c == bgClass) { bgCnt[i]++; continue; }
                     if (c < 0 || c >= target) continue;
+                    // v29 scene prior: suppressed classes never vote; unknown reason suppressed_by_scene.
+                    if (bedroomPrior && sceneSuppressedMask[c]) { suppressedHits[i]++; sceneSuppressedPixels++; continue; }
                     if (cf < (float) minConf) continue;
                     if (gateEnabled && classMasks != null) {
                         boolean[] gm = classMasks.get(c);
@@ -522,7 +641,7 @@ public final class SemanticMapEngine {
             // argmax / unknown decisions
             int[] top = new int[N]; double[] share = new double[N];
             boolean[] known = new boolean[N];
-            int[] reason = new int[N]; // 0 known, 1 no_projection, 2 occluded, 3 bg_or_lowconf, 4 insufficient_votes, 5 low_consistency, 6 rejected_by_detection
+            int[] reason = new int[N]; // 0 known, 1 no_projection, 2 occluded, 3 bg_or_lowconf, 4 insufficient_votes, 5 low_consistency, 6 rejected_by_detection, 7 suppressed_by_scene
             int knownN = 0;
             for (int i = 0; i < N; i++) {
                 double tot = 0; int b = 0; double bw = -1;
@@ -531,7 +650,7 @@ public final class SemanticMapEngine {
                 if (support[i] >= minVotes && share[i] >= minShare && b < target) { known[i] = true; knownN++; reason[i] = 0; }
                 else if (projCnt[i] == 0) reason[i] = 1;
                 else if (visCnt[i] == 0) reason[i] = 2;
-                else if (support[i] == 0) reason[i] = gateRejected[i] > 0 ? 6 : 3;
+                else if (support[i] == 0) reason[i] = suppressedHits[i] > 0 ? 7 : (gateRejected[i] > 0 ? 6 : 3);
                 else if (support[i] < minVotes) reason[i] = 4;
                 else reason[i] = 5;
             }
@@ -585,7 +704,14 @@ public final class SemanticMapEngine {
                 if (isHome && o.supportMean < minObjMeanSupport) { objRejectedSupport++; continue; }
                 objs.add(o);
             }
-            Collections.sort(objs, new Comparator<Obj>() { @Override public int compare(Obj a, Obj b) { return Integer.compare(b.n, a.n); } });
+            Collections.sort(objs, new Comparator<Obj>() { @Override public int compare(Obj a, Obj b) {
+                // v29 bedroom: bed first, chair second, then by n_points (stable); other scenes pure n_points.
+                if (bedroomPrior) {
+                    int ra = bedroomObjectRank(a.cls), rb = bedroomObjectRank(b.cls);
+                    if (ra != rb) return Integer.compare(ra, rb);
+                }
+                return Integer.compare(b.n, a.n);
+            } });
             int objCap = Math.min(objs.size(), 300);
             int[] objOfPt = new int[N];
             JSONArray objArr = new JSONArray();
@@ -620,6 +746,11 @@ public final class SemanticMapEngine {
             int[] cc = new int[C]; double[] csupp = new double[C];
             for (int i = 0; i < N; i++) if (known[i] && top[i] >= 0 && top[i] < C) { cc[top[i]]++; csupp[top[i]] += support[i]; }
             JSONArray classesArr = new JSONArray();
+            // NOTE: `classes` stays in class-id order because SemanticMapView.classColors[] and
+            // several consumers index it by class id.  The bedroom priority display order is
+            // exported separately as `class_order` + `classes_display` (UI legend/technical use it).
+            int[] classSceneOrder = new int[C]; Arrays.fill(classSceneOrder, -1);
+            for (int ci = 0; ci < sceneClassOrder.length; ci++) { int cid = sceneClassOrder[ci]; if (cid >= 0 && cid < C) classSceneOrder[cid] = ci; }
             for (int c = 0; c < C; c++) {
                 JSONObject lab = ms.labels.optJSONObject(c); if (lab == null) lab = new JSONObject();
                 JSONObject co = new JSONObject();
@@ -629,16 +760,30 @@ public final class SemanticMapEngine {
                 co.put("count", cc[c]); co.put("pct", round(100.0 * cc[c] / Math.max(1, N), 2));
                 co.put("support_mean", cc[c] > 0 ? round(csupp[c] / cc[c], 2) : 0);
                 co.put("obj_count", classObjCount[c]);
+                if (bedroomPrior) {
+                    co.put("scene_order", classSceneOrder[c]);
+                    if (c < target && sceneSuppressedMask[c]) {
+                        co.put("suppressed_by_scene", true); co.put("hidden", true);
+                        co.put("note", "卧室场景先验抑制类（不参与投票；全屋模式才可标注）");
+                    }
+                }
                 if (c == bgClass) co.put("note", "background = 未标注/墙地/其他（不是空，不可当可通行）");
                 classesArr.put(co);
             }
+            JSONArray classOrder = toJsonIntArray(sceneClassOrder);
+            JSONArray classesDisplay = new JSONArray();
+            for (int ci = 0; ci < sceneClassOrder.length; ci++) {
+                JSONObject co = classesArr.optJSONObject(sceneClassOrder[ci]);
+                if (co != null) classesDisplay.put(co);
+            }
 
             // unknown reasons
-            int[] rc = new int[7]; for (int i = 0; i < N; i++) if (!known[i]) rc[Math.max(0, Math.min(6, reason[i]))]++;
+            int[] rc = new int[8]; for (int i = 0; i < N; i++) if (!known[i]) rc[Math.max(0, Math.min(7, reason[i]))]++;
             JSONObject reasons = new JSONObject();
             reasons.put("no_projection", rc[1]); reasons.put("occluded_or_zbuffer", rc[2]); reasons.put("background_or_low_conf", rc[3]);
             reasons.put("insufficient_votes", rc[4]); reasons.put("low_consistency", rc[5]);
             reasons.put("rejected_by_detection", rc[6]);
+            reasons.put("suppressed_by_scene", rc[7]);
 
             // binary vertices (big-endian): x,y,z f32; class u8; conf u8; support u8; flags u8; object_plus1 u16; support_mask u64
             File binFile = new File(wd, WorldStore.SEMANTIC_VERTICES_BIN);
@@ -677,6 +822,12 @@ public final class SemanticMapEngine {
             model.put("miou_note", MODEL_WAREHOUSE.equals(ms.key) ? "host held-out Isaac synthetic warehouse mIoU 0.9372 / pixel acc 97.86% — 仅合成域，不是真实仓库/3D精度" : "host 2D test mIoU_target24 0.1623（实验/中低）；仅 2D COCO val2017 家庭图；不是 3D 语义精度");
             model.put("input_grid", new JSONArray().put(GRID_W).put(GRID_H)); model.put("input_resolution", "320x240 RGB, ImageNet norm");
             sm.put("model", model);
+            // v29 scene / bedroom prior (home24 only; warehouse7 receives applied=false).
+            sm.put("scene_mode", sceneMode); sm.put("scene_applicable", isHome);
+            sm.put("scene_label", isHome ? sceneLabel(sceneMode) : "不适用（仓库模型）");
+            JSONObject prior = buildBedroomPrior(ms, isHome, sceneMode, bedroomPrior, gateScoreByClass, gatePxByClass, gateFracByClass, target, gateSuppressedDets);
+            sm.put("bedroom_prior", prior);
+            R.bedroomPrior = prior;
             // v27: 2D inference backend actually used (requested vs actual, per-frame counts, fallback)
             JSONObject ib = buildInferenceBackend(requested, backendCounts, backendFallbackReason);
             sm.put("inference_backend", ib);
@@ -691,6 +842,13 @@ public final class SemanticMapEngine {
             gate.put("min_score", gateMinScore);
             gate.put("expand_px", gateExpandPx);
             gate.put("expand_frac", gateExpandFrac);
+            gate.put("scene_mode", sceneMode);
+            gate.put("min_score_by_class", prior.optJSONObject("gate_min_score_by_class"));
+            gate.put("expand_by_class", prior.optJSONObject("gate_expand_by_class"));
+            gate.put("suppressed_detections_ignored", gateSuppressedDets);
+            gate.put("suppressed_pixels_2d", sceneSuppressedPixels);
+            gate.put("suppressed_by_scene_votes", rc[7]);
+            gate.put("bedroom_prior_applied", bedroomPrior);
             gate.put("frames", gateFrames);
             gate.put("raw_detections_total", gateRawDetTotal);
             gate.put("detections_total", gateDetTotal);
@@ -713,8 +871,10 @@ public final class SemanticMapEngine {
             gate.put("reason", gateReason);
             gate.put("note", isHome
                     ? (gateFallback
-                        ? "家居检测门控不可用：本轮回退原 ungated 多视投票（严格阈值 minVotes/minConf/minShare 仍生效）；仍为实验/中低质量、3D 无 GT；YOLO=COCO 家庭 24 类、非实例分割/非安全。"
-                        : "家居模式：2D 分割像素仅在同一关键帧存在同类别 YOLOv8n 检测（score≥" + gateMinScore + "）且落在该类别检测框（320x240 网格外扩 " + gateExpandPx + "px+" + gateExpandFrac + "×框尺寸）内才计票；其余不计票/计入 rejected_by_detection。可能漏检真实物体（宁缺勿滥）；YOLO 为 COCO 域 24 类、可能误检；不是实例分割；3D 无 GT；非导航/安全。warehouse7 不做检测门控。")
+                        ? "家居检测门控不可用：本轮回退原 ungated 多视投票（严格阈值 minVotes/minConf/minShare 仍生效" + (bedroomPrior ? "；卧室场景抑制类仍不计票（suppressed_by_scene）" : "") + "）；仍为实验/中低质量、3D 无 GT；YOLO=COCO 家庭 24 类、非实例分割/非安全。"
+                        : (bedroomPrior
+                            ? "卧室场景门控：床检测 score≥0.20/框外扩8%，椅子≥0.25/6%，其余允许类≥0.30/4px+4%；2D 分割像素仅在同一关键帧存在同类别 YOLOv8n 检测且落在该类别检测框内才计票；无检测/框外→rejected_by_detection；卧室抑制类（couch/toilet/microwave/oven/toaster/sink/refrigerator）不计票→suppressed_by_scene（not_in_bedroom_prior）。先验不新增类别：无 wardrobe/nightstand/lamp/pillow/blanket/curtain/mirror/desk；可能漏检真实物体（宁缺勿滥）；YOLO 为 COCO 域 24 类、可能误检；不是实例分割；3D 无 GT；非导航/安全。warehouse7 不做检测门控。"
+                            : "家居模式：2D 分割像素仅在同一关键帧存在同类别 YOLOv8n 检测（score≥" + gateMinScore + "）且落在该类别检测框（320x240 网格外扩 " + gateExpandPx + "px+" + gateExpandFrac + "×框尺寸）内才计票；其余不计票/计入 rejected_by_detection。可能漏检真实物体（宁缺勿滥）；YOLO 为 COCO 域 24 类、可能误检；不是实例分割；3D 无 GT；非导航/安全。warehouse7 不做检测门控。"))
                     : "仅 home24 启用检测门控；warehouse7（合成域）保持原 ungated 多视投票。");
             sm.put("detection_gate", gate);
             R.detectionGate = gate;
@@ -729,7 +889,18 @@ public final class SemanticMapEngine {
             sm.put("evidence", ev);
             JSONObject params = new JSONObject();
             params.put("max_keyframes", maxKf); params.put("min_votes", minVotes); params.put("min_conf_per_view", minConf); params.put("min_vote_share", minShare);
-            params.put("strict_home24", isHome); params.put("strict_home24_profile", "v28: minVotes3/minConf0.40/minShare0.60/minObjectPoints60/objectMeanSupport>=2");
+            params.put("strict_home24", isHome); params.put("strict_home24_profile", "v29: minVotes3/minConf0.40/minShare0.60/minObjectPoints60/objectMeanSupport>=2");
+            params.put("scene_mode", sceneMode); params.put("scene_applicable", isHome);
+            params.put("bedroom_prior_applied", bedroomPrior);
+            params.put("bedroom_prior_unknown_reason", "suppressed_by_scene");
+            params.put("bedroom_allowed_classes", prior.optJSONArray("allowed_classes"));
+            params.put("bedroom_suppressed_classes", prior.optJSONArray("suppressed_classes"));
+            params.put("gate_min_score_by_class", prior.optJSONObject("gate_min_score_by_class"));
+            params.put("gate_expand_by_class", prior.optJSONObject("gate_expand_by_class"));
+            params.put("gate_bed_min_score", 0.20); params.put("gate_bed_expand", "4px+8%");
+            params.put("gate_chair_min_score", 0.25); params.put("gate_chair_expand", "4px+6%");
+            params.put("gate_suppressed_detections_ignored", gateSuppressedDets);
+            params.put("object_order", bedroomPrior ? "bedroom: bed first, chair second, then n_points desc" : "n_points desc");
             params.put("gate_min_score", gateMinScore); params.put("gate_expand_px", gateExpandPx); params.put("gate_expand_frac", gateExpandFrac);
             params.put("detection_gate_enabled", gateEnabled); params.put("detection_gate_fallback", gateFallback);
             params.put("z_buffer_grid", new JSONArray().put(GRID_W).put(GRID_H)); params.put("z_buffer_3x3", true);
@@ -743,14 +914,20 @@ public final class SemanticMapEngine {
             JSONObject of = new JSONObject();
             of.put("min_points", minObjPoints); of.put("min_mean_support", minObjMeanSupport);
             of.put("rejected_small_components", objRejectedSmall); of.put("rejected_low_support_components", objRejectedSupport);
-            of.put("note", "home24 v28 strict: <min_points or mean support<2 components are not emitted as objects; warehouse7 keeps v25 defaults");
+            of.put("note", "v29 home24 strict: <min_points or mean support<2 components are not emitted as objects; bedroom mode keeps the same object rule (min 60 pts / mean support>=2); warehouse7 keeps v25 defaults");
             sm.put("object_filtering", of);
             JSONObject cov = new JSONObject();
             cov.put("candidates", N); cov.put("known", knownN); cov.put("known_pct", round(100.0 * knownN / Math.max(1, N), 2));
             cov.put("unknown", N - knownN); cov.put("unknown_pct", round(100.0 * (N - knownN) / Math.max(1, N), 2));
             cov.put("unknown_reasons", reasons); cov.put("object_points", objPtsUsed);
             sm.put("coverage", cov);
-            sm.put("classes", classesArr); sm.put("objects", objArr);
+            // classes = class-id order (SemanticMapView color indexing); class_order/classes_display =
+            // v29 display order (bedroom priority: bed, chair, book, laptop, tv, potted plant, clock,
+            // vase, teddy bear, cup, bottle, bowl, cell phone, remote, keyboard, mouse, dining table,
+            // then suppressed 7 with count 0/hidden, then background).
+            sm.put("classes", classesArr);
+            sm.put("class_order", classOrder); sm.put("classes_display", classesDisplay);
+            sm.put("objects", objArr);
             sm.put("objects_truncated", objTruncated);
             sm.put("vertices_file", WorldStore.SEMANTIC_VERTICES_BIN);
             JSONObject vf = new JSONObject();
@@ -767,30 +944,43 @@ public final class SemanticMapEngine {
             nc.put("GPU/后端声明：actual=nnapi 仅表示 ONNX Runtime + NNAPI EP 会话创建并推理成功；NNAPI 可能由厂商驱动调度到 GPU/NPU/CPU，并不保证一定使用 GPU；真机加速比未测。回退见 inference_backend。");
             nc.put("v28 家居检测门控：2D 分割像素只在同帧同类 YOLOv8n 检测（score≥0.30）框内才计票；无同类检测/框外像素不计票（rejected_by_detection），会漏检真实物体（宁缺勿滥）；YOLOv8n 为 COCO val2017 家庭 24 类 allowlist 的 AGPL-3.0 权重、非新采集家庭数据、可能误检；不是实例分割/跟踪；检测不可用时自动回退 ungated 多视投票（fallback=true），不阻断生成。");
             nc.put("v28 家居严格阈值：minVotes3 / minConf0.40 / minShare0.60；对象≥60 点且平均支持帧≥2（home24）；提高阈值减少误检但增加漏检；warehouse7 保持原阈值且不做检测门控。3D 语义层仍无 3D GT 精度评估。");
+            nc.put("v29 卧室场景先验（默认，仅 home24）：只允许 17 类（bed/chair/book/laptop/tv/potted plant/clock/vase/teddy bear/cup/bottle/bowl/cell phone/remote/keyboard/mouse/dining table），抑制 7 类（couch/toilet/microwave/oven/toaster/sink/refrigerator）；抑制类像素不计票→unknown suppressed_by_scene（即 not_in_bedroom_prior）；全屋模式恢复 24 类全部允许。卧室门控阈值：床 score≥0.20/框外扩8%，椅子≥0.25/6%，其余允许类≥0.30/4px+4%；仍要求同类 YOLOv8n 检测；没检出→不标。");
+            nc.put("v29 卧室先验不新增类别：home24 仅有 COCO 24 类，没有 wardrobe(衣柜)/nightstand(床头柜)/lamp(台灯)/pillow(枕头)/blanket(被子)/curtain(窗帘)/mirror(镜子)/desk 专类；dining table 仅近似书桌。卧室可识别仅 bed/chair/book/laptop/tv/potted plant/clock/vase/teddy bear/bottle/cup/bowl/cell phone/remote/keyboard/mouse（dining table 近似）；YOLO 没检出/小物体/遮挡会漏；真实卧室精度/召回未测；3D 无 GT；非导航/安全。warehouse7 不套卧室先验。");
             sm.put("not_claimed", nc);
-            sm.put("note", "v28 3D semantic map (multi-view lift + home24 YOLOv8n detection gate + strict home24 thresholds). Separate from legacy `semantics` (2D object counts). Not for navigation safety.");
+            sm.put("note", "v29 3D semantic map (multi-view lift + home24 YOLOv8n detection gate + strict thresholds + bedroom scene prior default; 'all' = all 24 home classes). Bedroom prior suppresses 7 classes and sets per-class gate thresholds; it does NOT add missing classes (no wardrobe/nightstand/lamp/pillow/blanket/curtain/mirror/desk). Separate from legacy `semantics` (2D object counts). Not for navigation safety.");
             File smFile = WorldStore.semanticMapFile(app, worldId);
             MonoMapStore.writeJsonAtomic(smFile, sm);
             WorldStore.refreshSemanticLayer(app, worldId);
             R.ok = true; R.known = knownN; R.unknown = N - knownN; R.objects = objArr.length(); R.durationMs = System.currentTimeMillis() - tAll;
+            R.sceneSuppressedVotes = rc[7];
             R.jsonPath = smFile.getAbsolutePath(); R.binPath = binFile.getAbsolutePath(); R.semanticMap = sm;
             Log.i(TAG, "SEMANTIC_BACKEND map=" + mapId + " model=" + ms.key + " requested=" + InferenceBackend.key(requested) +
                     " actual=" + R.backendActual + " counts=" + backendCounts + " fallback=" + !backendFallbackReason.isEmpty() +
                     " note=" + R.backendNote);
+            Log.i(TAG, "SEMANTIC_SCENE map=" + mapId + " model=" + ms.key + " scene=" + sceneMode + " applied=" + bedroomPrior +
+                    " allowed=" + prior.optJSONArray("allowed_classes").length() + " suppressed=" + prior.optJSONArray("suppressed_classes").length() +
+                    " suppressed_detections=" + gateSuppressedDets + " suppressed_votes=" + rc[7] +
+                    " gate_bed=0.20/8% gate_chair=0.25/6% gate_default=0.30/4px+4%");
+            AppLog.event("SEMANTIC_SCENE", "map=" + mapId + " scene=" + sceneMode + " applied=" + bedroomPrior +
+                    " allowed=" + prior.optJSONArray("allowed_classes").length() + " suppressed=" + prior.optJSONArray("suppressed_classes").length() +
+                    " suppressed_detections=" + gateSuppressedDets + " suppressed_votes=" + rc[7]);
             Log.i(TAG, "SEMANTIC_GATE map=" + mapId + " model=" + ms.key + " applicable=" + isHome + " enabled=" + gateEnabled +
                     " frames=" + gateFrames + " detections=" + gateDetTotal + " raw_detections=" + gateRawDetTotal +
                     " zero_det_frames=" + gateZeroDetFrames + " pixels_rejected=" + gatePixelsRejected + " det_ms=" + round(gateDetMsSum, 1) +
                     " fallback=" + gateFallback + " reason=" + gateReason + " unknown_rejected_by_detection=" + rc[6] +
+                    " scene=" + sceneMode + " bedroom_prior=" + bedroomPrior + " unknown_suppressed_by_scene=" + rc[7] +
+                    " suppressed_detections=" + gateSuppressedDets +
                     " strict=" + (isHome ? "minVotes3/minConf0.40/minShare0.60/minObj60/support2" : "warehouse_unchanged"));
             AppLog.event("SEMANTIC_GATE", "map=" + mapId + " model=" + ms.key + " enabled=" + gateEnabled + " frames=" + gateFrames +
                     " detections=" + gateDetTotal + " pixels_rejected=" + gatePixelsRejected + " det_ms=" + round(gateDetMsSum, 1) +
-                    " fallback=" + gateFallback + " reason=" + gateReason + " unknown_rejected_by_detection=" + rc[6]);
+                    " fallback=" + gateFallback + " reason=" + gateReason + " unknown_rejected_by_detection=" + rc[6] +
+                    " scene=" + sceneMode + " unknown_suppressed_by_scene=" + rc[7]);
             AppLog.event("SEMANTIC_BACKEND", "map=" + mapId + " model=" + ms.key + " requested=" + InferenceBackend.key(requested) +
                     " actual=" + R.backendActual + " counts=" + backendCounts + " fallback=" + !backendFallbackReason.isEmpty());
-            Log.i(TAG, "SEMANTIC_MAP_OK world=" + worldId + " map=" + mapId + " model=" + ms.key + " candidates=" + N + " known=" + knownN +
+            Log.i(TAG, "SEMANTIC_MAP_OK world=" + worldId + " map=" + mapId + " model=" + ms.key + " scene=" + sceneMode + " candidates=" + N + " known=" + knownN +
                     " unknown=" + (N - knownN) + " objects=" + objArr.length() + " views=" + chosen.size() + " ms=" + R.durationMs +
                     " backend=" + InferenceBackend.key(requested) + "/" + R.backendActual);
-            AppLog.event("SEMANTIC", "done world=" + worldId + " map=" + mapId + " model=" + ms.key + " candidates=" + N + " known=" + knownN + " objects=" + objArr.length() + " ms=" + R.durationMs + " backend=" + InferenceBackend.key(requested) + "/" + R.backendActual);
+            AppLog.event("SEMANTIC", "done world=" + worldId + " map=" + mapId + " model=" + ms.key + " scene=" + sceneMode + " candidates=" + N + " known=" + knownN + " objects=" + objArr.length() + " ms=" + R.durationMs + " backend=" + InferenceBackend.key(requested) + "/" + R.backendActual);
             if (cb != null) cb.onProgress("完成：3D 语义地图已保存", chosen.size(), chosen.size());
             return R;
         } catch (Throwable t) {
@@ -803,6 +993,69 @@ public final class SemanticMapEngine {
     private static JSONArray toJsonIntArray(int[] a) {
         JSONArray ja = new JSONArray(); for (int v : a) ja.put(v); return ja;
     }
+
+    /** v29: build bedroom_prior metadata (scene allow/suppress lists, per-class gate thresholds, 24-class limits). */
+    private static JSONObject buildBedroomPrior(ModelSpec ms, boolean isHome, String sceneMode, boolean bedroomPrior,
+                                                double[] gateScoreByClass, int[] gatePxByClass, double[] gateFracByClass,
+                                                int target, int gateSuppressedDets) throws Exception {
+        JSONObject p = new JSONObject();
+        p.put("applied", bedroomPrior);
+        p.put("scene_mode", isHome ? sceneMode : "warehouse7_ungated");
+        p.put("scene_label", isHome ? sceneLabel(sceneMode) : "不适用（仓库模型）");
+        p.put("home24_only", true);
+        JSONArray allowedIds = new JSONArray(), allowedNames = new JSONArray();
+        JSONArray suppressedIds = new JSONArray(), suppressedNames = new JSONArray();
+        JSONArray recognizable = new JSONArray();
+        int[] allowed = bedroomPrior ? BEDROOM_ALLOWED_CLASSES : (isHome ? rangeInts(target) : new int[0]);
+        int[] suppressed = bedroomPrior ? BEDROOM_SUPPRESSED_CLASSES : new int[0];
+        for (int c : allowed) {
+            if (c < 0 || c >= target) continue;
+            allowedIds.put(c);
+            JSONObject lab = ms.labels.optJSONObject(c);
+            String en = lab == null ? ("class" + c) : lab.optString("en", "class" + c);
+            allowedNames.put(en); recognizable.put(en);
+        }
+        for (int c : suppressed) {
+            if (c < 0 || c >= target) continue;
+            suppressedIds.put(c);
+            JSONObject lab = ms.labels.optJSONObject(c);
+            suppressedNames.put(lab == null ? ("class" + c) : lab.optString("en", "class" + c));
+        }
+        p.put("allowed_classes", allowedIds); p.put("allowed_names", allowedNames);
+        p.put("suppressed_classes", suppressedIds); p.put("suppressed_names", suppressedNames);
+        JSONObject gs = new JSONObject(), ge = new JSONObject();
+        if (isHome) {
+            for (int c = 0; c < target; c++) {
+                if (bedroomPrior && containsInt(BEDROOM_SUPPRESSED_CLASSES, c)) continue;
+                JSONObject lab = ms.labels.optJSONObject(c);
+                String en = lab == null ? ("class" + c) : lab.optString("en", "class" + c);
+                gs.put(en, gateScoreByClass[c]);
+                ge.put(en, gatePxByClass[c] + "px+" + Math.round(gateFracByClass[c] * 100.0) + "%");
+            }
+        }
+        p.put("gate_min_score_by_class", gs);
+        p.put("gate_expand_by_class", ge);
+        p.put("gate_default_min_score", GATE_MIN_SCORE);
+        p.put("gate_bed_min_score", 0.20); p.put("gate_bed_expand", "4px+8%");
+        p.put("gate_chair_min_score", 0.25); p.put("gate_chair_expand", "4px+6%");
+        p.put("gate_other_allowed_min_score", 0.30); p.put("gate_other_allowed_expand", "4px+4%");
+        p.put("suppressed_detections_ignored", gateSuppressedDets);
+        p.put("unknown_reason", "suppressed_by_scene");
+        p.put("unknown_reason_alias", "not_in_bedroom_prior");
+        JSONArray missing = new JSONArray();
+        for (String s : BEDROOM_MISSING_CLASSES) missing.put(s);
+        p.put("missing_from_home24", missing);
+        p.put("recognizable_only", recognizable);
+        p.put("note", !isHome
+                ? "warehouse7（7 类 UNet，仅 Isaac 合成域）不套卧室先验、不套 YOLOv8n 家居检测门控；阈值/对象规则沿用 v25。"
+                : (bedroomPrior
+                    ? "卧室场景先验：只允许 17 类并抑制 7 类（couch/toilet/microwave/oven/toaster/sink/refrigerator）；床检测 score≥0.20、框外扩8%；椅子≥0.25、6%；其余允许类≥0.30、4px+4%；抑制类像素不计票（unknown=suppressed_by_scene，即 not_in_bedroom_prior）。先验不新增类别：home24 无 wardrobe/nightstand/lamp/pillow/blanket/curtain/mirror/desk 专类（dining table 仅近似书桌）；只可识别 bed/chair/book/laptop/tv/potted plant/clock/vase/teddy bear/cup/bottle/bowl/cell phone/remote/keyboard/mouse/dining table。YOLO 没检出→不标；小/遮挡物体可能漏；真实卧室精度/召回未测；3D 无 GT；非导航/安全。"
+                    : "全部家居：home24 24 类全部允许、无场景抑制；检测门控沿用 score≥0.30、4px+4%；仍会误检/漏检，真实家居未测、3D 无 GT、非导航/安全。"));
+        return p;
+    }
+
+    private static int[] rangeInts(int n) { int[] a = new int[n]; for (int i = 0; i < n; i++) a[i] = i; return a; }
+    private static boolean containsInt(int[] a, int v) { for (int x : a) if (x == v) return true; return false; }
 
     /** v27: human note for requested/actual backend; keeps NNAPI scope honest. */
     private static String backendNote(int requested, String actual, String reason) {

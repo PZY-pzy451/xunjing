@@ -39,7 +39,7 @@ public final class DenseKeyframeCapture {
     private static final String TAG = "DenseCapture";
     public static final int STRIDE_REPLAY = 3;   // 120 frames -> ~36-38 real keyframes
     public static final int STRIDE_LIVE = 6;
-    public static final int MAX_PENDING = 6;   // v21 IO backpressure: skip new captures when queued IO >= 6
+    public static final int MAX_PENDING = 10;  // v29: 6→10 to absorb high-res (1280×960) keyframe JPEG IO bursts
     private static final AtomicInteger skipped = new AtomicInteger(0);
     private static final Object LOCK = new Object();
     private static final ExecutorService IO = Executors.newSingleThreadExecutor();
@@ -191,7 +191,7 @@ public final class DenseKeyframeCapture {
                             for (int i = 0; i < w * h / 4; i++) { nv21[uv + i * 2] = i420Copy[uv + w * h / 4 + i]; nv21[uv + i * 2 + 1] = i420Copy[uv + i]; }
                             ByteArrayOutputStream bos = new ByteArrayOutputStream();
                             YuvImage yi = new YuvImage(nv21, ImageFormat.NV21, w, h, null);
-                            yi.compressToJpeg(new Rect(0, 0, w, h), 86, bos);
+                            yi.compressToJpeg(new Rect(0, 0, w, h), 90, bos);   // v29 live JPEG quality 86→90
                             jpg = bos.toByteArray();
                         } else if (grayCopy != null) {
                             Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
@@ -199,7 +199,7 @@ public final class DenseKeyframeCapture {
                             for (int i = 0; i < px.length; i++) { int v = grayCopy[i] & 255; px[i] = 0xFF000000 | (v << 16) | (v << 8) | v; }
                             b.setPixels(px, 0, w, 0, 0, w, h);
                             ByteArrayOutputStream bos = new ByteArrayOutputStream();
-                            b.compress(Bitmap.CompressFormat.JPEG, 86, bos);
+                            b.compress(Bitmap.CompressFormat.JPEG, 90, bos);    // v29 live gray fallback quality 86→90
                             b.recycle(); jpg = bos.toByteArray();
                         }
                         if (jpg == null || jpg.length == 0) throw new IllegalStateException("empty live keyframe JPEG");

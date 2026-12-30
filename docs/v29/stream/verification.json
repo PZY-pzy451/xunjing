@@ -1,0 +1,29 @@
+﻿{
+  "schema": "xunjing.v29.stream.verification",
+  "task": "task-94",
+  "status": "STATIC_PASS_AVD_PENDING",
+  "changed_files": ["xunjing/android/app/src/main/java/com/xunjing/slam/StreamActivity.java","xunjing/android/app/src/main/java/com/xunjing/slam/DenseKeyframeCapture.java","xunjing/android/app/src/main/java/com/xunjing/slam/OnDeviceDenseJob.java","xunjing/android/app/src/main/java/com/xunjing/slam/OnDeviceDenseActivity.java"],
+  "checks": {
+    "javac_exit": 0,
+    "ndk": "not applicable (no native changes)",
+    "preview_mapping_logic": "covered all destination pixels for 640x480 step1, 1280x960 step2, 960x720 step2, 1024x768 step2, orientations 0/90/180/270 (logic_check.txt)",
+    "subsample_logic": "nf 38->38, 72->72, 73->72, 100->72, 150->72, 200->72; first=0 last=nf-1 unique (logic_check.txt)",
+    "build_avd": "not run by this agent (lead)"
+  },
+  "implemented": {
+    "hi_res_pref": "xunjing_v29/capture_hi_res default true; 4:3 <=1280x960 priority 1280x960->960x720->640x480 then other 4:3 / closest to 640x480; fallback logged LIVE_RES chosen= requested= hi_res= supported=",
+    "hi_res_ui": "Stream advanced: stream_hires_toggle, text 高分辨率采集（1280×960，推荐）：已开启/已关闭",
+    "preview_downsample": "previewStep=max(1,ceil(max(w,h)/640)); display<=640; 1280x960->step2->480x640 rotated; 640 path step1 unchanged; no full-res ARGB",
+    "live_kf": "LIVE_KF_MAX=150; first tracked immediate; tracked-lastKfTracked>=1 && (dt>=0.10 || frames%stride==0); force dt>=0.35 && tracked>lastKfTracked; cap 150; status K/150; replay 38/40 unchanged",
+    "jpeg_quality": "live 86->90; MAX_PENDING 6->10",
+    "dense_maxdim": "MAX_DIM 128->160 default; pref xunjing_v29/dense_maxdim 128/160/192; getter/setter clamp; Stream advanced cycle button; OnDeviceDenseActivity display; logs/meta/run maxDim",
+    "dense_subsample": "if dense_keyframes frames>72: dataset staging evenly picks 72 incl first+last, copies only those images, writes filtered dataset dense_keyframes.json; source map untouched; meta/run dense_input_frames_requested/used/source; <=72 all_input",
+    "stream_stats": "capture_requested_size, capture_size, capture_hi_res, capture_supported, capture_hi_res_pref, dense_tsdf_max_dim, dense_input_frames_max/policy, kf_limit=150 live /40 replay, kf_policy live_adaptive_v29/replay_forward_stride3"
+  },
+  "not_tested": [
+    "gradle build / install / AVD / real phone (lead)",
+    "AVD virtual camera may not support 1280x960 4:3; fallback LIVE_RES expected; AVD toy tracked=0 so live KF/150/high-res tracking cannot be exercised",
+    "real phone high-res live FPS/memory, 150 KF capture, 72-subsample dense and TSDF160/192 runtime",
+    "DenseMapActivity still prints static OnDeviceDenseJob.MAX_DIM (160), not pref 128/192 (outside task-94 write scope; suggest lead patch to getMaxDim(ctx))"
+  ]
+}

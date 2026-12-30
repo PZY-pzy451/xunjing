@@ -42,14 +42,18 @@ public final class StreamActivity extends Activity {
     ImageView preview;
     Button saveBtn,startReplayBtn,startLiveBtn,stopBtn,retryBtn,autoLoopBtn,logBtn;
     Button weakTextureBtn;
+    Button hiResBtn;
     LinearLayout startBox,runBox,doneBox;
     TextView doneBanner;
     // v28: live preview pump + adaptive keyframe + weak-texture preset
-    static final int LIVE_KF_MAX=72;       // live keyframe cap (replay stays 38–40 forward keyframes)
+    static final int LIVE_KF_MAX=150;      // v29: live keyframe cap 72→150 (replay stays 38–40 forward keyframes)
     static final int REPLAY_KF_LIMIT=40;
     static final String WEAK_PREF="xunjing_v28", WEAK_KEY="weak_texture_boost";
+    static final String V29_PREF="xunjing_v29", HI_RES_KEY="capture_hi_res";
     boolean weakTextureOn(){try{return getSharedPreferences(WEAK_PREF,MODE_PRIVATE).getBoolean(WEAK_KEY,true);}catch(Throwable t){return true;}}
     void setWeakTexture(boolean on){try{getSharedPreferences(WEAK_PREF,MODE_PRIVATE).edit().putBoolean(WEAK_KEY,on).apply();}catch(Throwable ignored){}}
+    boolean captureHiResOn(){try{return getSharedPreferences(V29_PREF,MODE_PRIVATE).getBoolean(HI_RES_KEY,true);}catch(Throwable t){return true;}}
+    void setCaptureHiRes(boolean on){try{getSharedPreferences(V29_PREF,MODE_PRIVATE).edit().putBoolean(HI_RES_KEY,on).apply();}catch(Throwable ignored){}}
     // v26 UI state: 0=开始前, 1=采集中/回放中, 2=结束可保存, 3=保存中(含启动稠密)
     volatile int uiState=0;
     static final int ST_START=0,ST_RUNNING=1,ST_DONE=2,ST_SAVING=3;
@@ -147,6 +151,18 @@ public final class StreamActivity extends Activity {
         LinearLayout.LayoutParams alp=new LinearLayout.LayoutParams(-1,dp(42));alp.topMargin=dp(2);advContent.addView(autoLoopBtn,alp);
         TextView an=MonoUi.text(this,"回放结束时会自动检测回环并优化轨迹（保存前）；若未运行，保存时仍会尝试自动优化。关闭后仍可在 WorldDetail 手动回环优化。",9.2f,getColor(R.color.studio_muted),Typeface.DEFAULT);
         an.setLineSpacing(dp(2),1.12f);MonoUi.addTop(this,advContent,an,4);
+        // v29: high-resolution live capture (default ON: highest 4:3 ≤1280×960; fallback logged)
+        hiResBtn=MonoUi.small(this,"高分辨率采集（1280×960，推荐）："+(captureHiResOn()?"已开启":"已关闭"));
+        hiResBtn.setContentDescription("stream_hires_toggle");
+        hiResBtn.setOnClickListener(v->{
+            boolean on=!captureHiResOn();setCaptureHiRes(on);
+            hiResBtn.setText("高分辨率采集（1280×960，推荐）："+(on?"已开启":"已关闭"));
+            toast(on?"已开启高分辨率采集：下次实时采集按 4:3 选最高 ≤1280×960（实际以相机支持为准；更吃 CPU/内存）":"已关闭高分辨率采集：实时采集回到 640×480");
+            AppLog.event("STREAM","hi_res_toggle on="+on);
+        });
+        LinearLayout.LayoutParams hlp=new LinearLayout.LayoutParams(-1,dp(42));hlp.topMargin=dp(4);advContent.addView(hiResBtn,hlp);
+        TextView hnote=MonoUi.text(this,"仅实时相机、下次采集生效；回放固定 752×480。开启后按 4:3 选最高 ≤1280×960（优先 1280×960→960×720→640×480，实际以相机支持为准；fallback 写 LIVE_RES 日志）。关闭=原 640×480；高分辨率更吃 CPU/内存、稠密更慢。",9.2f,getColor(R.color.studio_muted),Typeface.DEFAULT);
+        hnote.setLineSpacing(dp(2),1.12f);MonoUi.addTop(this,advContent,hnote,4);
         // v28: weak-texture live preset (more features / lower thresholds; default ON)
         weakTextureBtn=MonoUi.small(this,"弱纹理增强（更多特征/低阈值，推荐）："+(weakTextureOn()?"已开启":"已关闭"));
         weakTextureBtn.setContentDescription("stream_weak_texture_toggle");
@@ -157,8 +173,22 @@ public final class StreamActivity extends Activity {
             AppLog.event("STREAM","weak_texture_toggle on="+on);
         });
         LinearLayout.LayoutParams wlp=new LinearLayout.LayoutParams(-1,dp(42));wlp.topMargin=dp(4);advContent.addView(weakTextureBtn,wlp);
-        TextView wnote=MonoUi.text(this,"仅实时相机、下次采集生效（回放固定 EuRoC 预设）；默认开启。弱纹理增强=特征 420 / 更低检测阈值 / 更大 KLT 窗口 / 更宽 FB 门限 / 更易初始化；更多关键帧（≤72）与更多特征可缓解白墙/天花板空洞，但不保证无空洞。",9.2f,getColor(R.color.studio_muted),Typeface.DEFAULT);
+        TextView wnote=MonoUi.text(this,"仅实时相机、下次采集生效（回放固定 EuRoC 预设）；默认开启。弱纹理增强=特征 420 / 更低检测阈值 / 更大 KLT 窗口 / 更宽 FB 门限 / 更易初始化；更多关键帧（≤150）与更多特征可缓解白墙/天花板空洞，但不保证无空洞。",9.2f,getColor(R.color.studio_muted),Typeface.DEFAULT);
         wnote.setLineSpacing(dp(2),1.12f);MonoUi.addTop(this,advContent,wnote,4);
+        // v29: on-device dense TSDF resolution (128/160/192; default 160). Applies to next dense run.
+        final Button denseDimBtn=MonoUi.small(this,"稠密 TSDF 分辨率（128/160/192，默认160）："+OnDeviceDenseJob.getMaxDim(this));
+        denseDimBtn.setContentDescription("stream_dense_maxdim_toggle");
+        denseDimBtn.setOnClickListener(v->{
+            int cur=OnDeviceDenseJob.getMaxDim(StreamActivity.this);
+            int nxt=cur==160?128:(cur==128?192:160);
+            OnDeviceDenseJob.setMaxDim(StreamActivity.this,nxt);
+            denseDimBtn.setText("稠密 TSDF 分辨率（128/160/192，默认160）："+nxt);
+            toast("稠密 TSDF 分辨率："+nxt+"（下次生成稠密生效；越高越细但更慢/更耗内存）");
+            AppLog.event("STREAM","dense_maxdim_toggle value="+nxt);
+        });
+        LinearLayout.LayoutParams dlp=new LinearLayout.LayoutParams(-1,dp(42));dlp.topMargin=dp(4);advContent.addView(denseDimBtn,dlp);
+        TextView dnote=MonoUi.text(this,"稠密 TSDF 分辨率：128（快/省内存）→160（默认，更细）→192（最细，最慢、最耗内存，低内存机慎用）。仅影响后续稠密重建；关键帧/语义/3DGS 的全量关键帧不会被改动（稠密输入超过 72 帧时会均匀抽样到 ≤72 帧以控制耗时）。",9.2f,getColor(R.color.studio_muted),Typeface.DEFAULT);
+        dnote.setLineSpacing(dp(2),1.12f);MonoUi.addTop(this,advContent,dnote,4);
         MonoUi.addTop(this,root,UiFlow.collapsible(this,"高级选项",advContent,false),8);
 
         // ---- tech fold: all internal stats + path verdict stay available, hidden by default ----
@@ -176,8 +206,8 @@ public final class StreamActivity extends Activity {
         // ---- honest notes fold (original disclaimer kept; only collapsed, not deleted) ----
         LinearLayout infoContent=new LinearLayout(this);infoContent.setOrientation(LinearLayout.VERTICAL);
         TextView foot=MonoUi.text(this,"仅离线 DEMO/研究模式，不驱动设备；静态场景不保证跟踪。\n相对尺度（非米制）；不是实时高精度建图；回放结束/保存时的自动回环优化不是实时引擎内闭环；数据只保存在本机 App 私有目录。\n"
-                +"封闭小空间/天花板：纯白墙、天花板缺少可跟踪纹理，单目 KLT 容易跟丢或三角化不足，会出现轨迹断开或稠密空洞。IMU 只用于融合预览/栅格（不写入保存的轨迹/关键帧），当前没有 IMU-only 关键帧 fallback。本版用更多关键帧（实时最多 72 张）+ 弱纹理增强（更多特征/低阈值，可选）+ 更易初始化来缓解；不保证封顶、不保证无空洞。请慢速、有重叠地拍，让门/家具/灯具/墙角等有纹理物体入镜，四周拍完再缓慢仰拍天花板。\n"
-                +"实时取景预览为灰度、独立 pump 目标 15fps（不阻塞 SLAM worker）；关键帧仍保存彩色 JPEG（live I420→JPEG）。关键帧为自适应采集，上限 72（达到上限后停止新增，仍可保存）；回放固定前向 stride=3（约 38–40 张）。",9.2f,getColor(R.color.studio_muted),Typeface.DEFAULT);
+                +"封闭小空间/天花板：纯白墙、天花板缺少可跟踪纹理，单目 KLT 容易跟丢或三角化不足，会出现轨迹断开或稠密空洞。IMU 只用于融合预览/栅格（不写入保存的轨迹/关键帧），当前没有 IMU-only 关键帧 fallback。本版用更多关键帧（实时最多 150 张）+ 弱纹理增强（更多特征/低阈值，可选）+ 更易初始化来缓解；不保证封顶、不保证无空洞。请慢速、有重叠地拍，让门/家具/灯具/墙角等有纹理物体入镜，四周拍完再缓慢仰拍天花板。\n"
+                +"实时取景预览为灰度、独立 pump 目标 15fps（高分辨率时按步长降采样到显示宽≤640；不阻塞 SLAM worker）；关键帧仍保存彩色 JPEG（live I420→JPEG，质量90）。关键帧为自适应采集，上限 150（达到上限后停止新增，仍可保存）；回放固定前向 stride=3（约 38–40 张）。稠密默认 TSDF 160、输入关键帧均匀抽样 ≤72（原地图/语义/3DGS 仍用全部关键帧）；高分辨率/更多帧/更高 TSDF 更吃 CPU 与内存。",9.2f,getColor(R.color.studio_muted),Typeface.DEFAULT);
         foot.setLineSpacing(dp(2),1.12f);MonoUi.addTop(this,infoContent,foot,4);
         MonoUi.addTop(this,root,UiFlow.collapsible(this,"说明与限制",infoContent,false),4);
 
@@ -416,9 +446,17 @@ public final class StreamActivity extends Activity {
         st.put("frames_processed",r.frames); st.put("tracking_frames",r.tracked); st.put("trajectory_poses",tr.length()); st.put("keyframes",kf.length());
         st.put("dense_keyframes_captured",r.kfRequested); st.put("dense_keyframes_skipped",DenseKeyframeCapture.skippedCount());
         st.put("kf_limit",r.kfLimit());
-        st.put("kf_policy",r.live?"live_adaptive_v28":"replay_forward_stride3");
+        st.put("kf_policy",r.live?"live_adaptive_v29":"replay_forward_stride3");
         st.put("weak_texture_boost",r.live&&((r.flagsUsed&32)!=0));
-        st.put("live_preview_pump","v28_15fps_decoupled");
+        st.put("live_preview_pump","v29_15fps_decoupled_highres_downsample");
+        st.put("capture_requested_size",r.captureReqW+"x"+r.captureReqH);
+        st.put("capture_size",r.w+"x"+r.h);
+        st.put("capture_hi_res",r.captureHiRes);
+        st.put("capture_supported",r.captureSupported);
+        st.put("capture_hi_res_pref",captureHiResOn());
+        st.put("dense_tsdf_max_dim",OnDeviceDenseJob.getMaxDim(this));
+        st.put("dense_input_frames_max",72);
+        st.put("dense_input_frames_policy","maps<=72 use all; >72 evenly subsample to 72 (original map keeps all KFs)");
         st.put("imu_samples",r.imuCount); st.put("loops",r.loops); st.put("depth_runs",r.depth); st.put("drops",r.drops); st.put("map_points",pts.length()); st.put("objects",0);
         st.put("map_points_kind",r.mapPts.isEmpty()?"no real VO landmarks (<3) -> dense_ondevice ORB/known-pose fallback":"real VO map3d landmarks from MonoSlamEngine.Frame.map3d");
         st.put("note","v23 Stream VIO: real trajectory from tracked frames; map_points = real sparse VO landmarks (Frame.map3d) when available; if <3, dense_ondevice fallback triangulates ORB matches using known VO poses; objects empty; dense mesh generated on-device from captured keyframes (dense_maps/ondevice_<id>)");
@@ -469,6 +507,8 @@ public final class StreamActivity extends Activity {
         Bitmap previewBmp;
         int[] previewPx;
         int previewDispW,previewDispH;
+        int previewStep=1,previewSW,previewSH;   // v29: high-res preview downsample (display width ≤640)
+        int captureReqW=640,captureReqH=480; boolean captureHiRes=false; String captureSupported="";
         boolean previewAttached=false;
         int previewShown=0,previewSkipped=0;
         long previewT0=0,previewLastLog=0;
@@ -502,14 +542,17 @@ public final class StreamActivity extends Activity {
             previewY=new byte[w*h];
             previewSeq=0;previewSeenSeq=0;previewShown=0;previewSkipped=0;
             previewAttached=false;
+            // v29: high-res source (e.g. 1280×960) -> preview is strided to display width ≤640
+            previewStep=Math.max(1,(int)Math.ceil(Math.max(w,h)/640.0));
+            previewSW=Math.max(1,w/previewStep); previewSH=Math.max(1,h/previewStep);
             boolean swap=(orientation==90||orientation==270);
-            previewDispW=swap?h:w;previewDispH=swap?w:h;
+            previewDispW=swap?previewSH:previewSW;previewDispH=swap?previewSW:previewSH;
             try{previewBmp=Bitmap.createBitmap(previewDispW,previewDispH,Bitmap.Config.ARGB_8888);previewPx=new int[previewDispW*previewDispH];}
             catch(Throwable t){Log.w(TAG,"PREVIEW_PUMP alloc failed: "+t);return;}
             previewT0=SystemClock.elapsedRealtime();previewLastLog=previewT0;
             previewPumpRunning=true;
             wsafepost(previewPump,0);
-            Log.i(TAG,"PREVIEW_PUMP start live=1 target_fps=15 size="+w+"x"+h+" display="+previewDispW+"x"+previewDispH+" rotation="+orientation);
+            Log.i(TAG,"PREVIEW_PUMP start live=1 target_fps=15 source="+w+"x"+h+" step="+previewStep+" sample="+previewSW+"x"+previewSH+" display="+previewDispW+"x"+previewDispH+" rotation="+orientation);
         }
         void stopPreviewPump(){
             previewPumpRunning=false;
@@ -518,26 +561,30 @@ public final class StreamActivity extends Activity {
         void wsafepost(Runnable r,long delay){
             try{if(delay<=0)ui.post(r);else ui.postDelayed(r,delay);}catch(Throwable ignored){}
         }
-        void fillPreviewPixels(byte[] y,int[] px,int w,int h,int ori){
+        void fillPreviewPixels(byte[] y,int[] px,int srcW,int srcH,int step,int ori){
+            final int w=Math.max(1,srcW/step), h=Math.max(1,srcH/step);
             if(ori==90){
                 // dest display = h x w; source (x,y) -> dest (h-1-y, x) (clockwise)
                 for(int yy=0;yy<h;yy++){
-                    final int row=yy*w; final int dstX=h-1-yy;
-                    for(int x=0;x<w;x++){int v=y[row+x]&255;px[x*h+dstX]=0xff000000|(v<<16)|(v<<8)|v;}
+                    final int row=(yy*step)*srcW; final int dstX=h-1-yy;
+                    for(int x=0;x<w;x++){int v=y[row+x*step]&255;px[x*h+dstX]=0xff000000|(v<<16)|(v<<8)|v;}
                 }
             }else if(ori==270){
                 // source (x,y) -> dest (y, w-1-x)
                 for(int yy=0;yy<h;yy++){
-                    final int row=yy*w;
-                    for(int x=0;x<w;x++){int v=y[row+x]&255;px[(w-1-x)*h+yy]=0xff000000|(v<<16)|(v<<8)|v;}
+                    final int row=(yy*step)*srcW;
+                    for(int x=0;x<w;x++){int v=y[row+x*step]&255;px[(w-1-x)*h+yy]=0xff000000|(v<<16)|(v<<8)|v;}
                 }
             }else if(ori==180){
                 for(int yy=0;yy<h;yy++){
-                    final int row=yy*w; final int dstRow=(h-1-yy)*w;
-                    for(int x=0;x<w;x++){int v=y[row+x]&255;px[dstRow+(w-1-x)]=0xff000000|(v<<16)|(v<<8)|v;}
+                    final int row=(yy*step)*srcW; final int dstRow=(h-1-yy)*w;
+                    for(int x=0;x<w;x++){int v=y[row+x*step]&255;px[dstRow+(w-1-x)]=0xff000000|(v<<16)|(v<<8)|v;}
                 }
             }else{
-                for(int i=0;i<w*h;i++){int v=y[i]&255;px[i]=0xff000000|(v<<16)|(v<<8)|v;}
+                for(int yy=0;yy<h;yy++){
+                    final int row=(yy*step)*srcW; final int dstRow=yy*w;
+                    for(int x=0;x<w;x++){int v=y[row+x*step]&255;px[dstRow+x]=0xff000000|(v<<16)|(v<<8)|v;}
+                }
             }
         }
         final Runnable previewPump=new Runnable(){
@@ -554,7 +601,7 @@ public final class StreamActivity extends Activity {
                         seq=previewSeq;
                         if(seq!=previewSeenSeq&&previewY!=null&&previewPx!=null&&previewBmp!=null){
                             previewSeenSeq=seq;
-                            fillPreviewPixels(previewY,previewPx,w,h,orientation);
+                            fillPreviewPixels(previewY,previewPx,w,h,previewStep,orientation);
                             try{previewBmp.setPixels(previewPx,0,previewDispW,0,0,previewDispW,previewDispH);}catch(Throwable ignored){}
                             if(!previewAttached){preview.setImageBitmap(previewBmp);previewAttached=true;}
                             preview.setVisibility(View.VISIBLE);
@@ -571,7 +618,7 @@ public final class StreamActivity extends Activity {
                 if(previewShown>0&&(previewShown%60==0||now-previewLastLog>=2000)){
                     previewLastLog=now;
                     double sec=Math.max(0.001,(now-previewT0)/1000.0);
-                    Log.i(TAG,String.format(Locale.US,"PREVIEW_PUMP shown=%d skipped=%d fps=%.1f drops=%d seq=%d",previewShown,previewSkipped,previewShown/sec,drops,previewSeq));
+                    Log.i(TAG,String.format(Locale.US,"PREVIEW_PUMP shown=%d skipped=%d fps=%.1f drops=%d seq=%d source=%dx%d step=%d display=%dx%d",previewShown,previewSkipped,previewShown/sec,drops,previewSeq,w,h,previewStep,previewDispW,previewDispH));
                 }
                 if(previewPumpRunning&&!cancel)wsafepost(this,66);
             }
@@ -599,6 +646,7 @@ public final class StreamActivity extends Activity {
                 " depth="+depth+" loops="+loops+" imu="+imuCount+" drops="+drops+" grid="+gridCalls+
                 " freeMax="+freeMax+" occMax="+obstacleMax+" semantic=0 gyro="+gyroEvents+" accel="+accelEvents+" elapsedMs="+(SystemClock.elapsedRealtime()-begin)+" kfReq="+kfRequested+" kfSkip="+DenseKeyframeCapture.skippedCount();
             s += " kfLimit="+kfLimit()+" weakTexture="+(((flagsUsed&32)!=0)?"on":"off")+" liveFlags="+flagsUsed+" previewPump="+(previewShown>0?previewShown:0);
+            s += " capture="+w+"x"+h+" captureReq="+captureReqW+"x"+captureReqH+" hiRes="+(captureHiRes?1:0)+" previewStep="+previewStep;
             Log.i(TAG,s); AppLog.event("STREAM",s);
         }
         void configure(MonoCalibration c,double[] r,double[] t){
@@ -612,11 +660,12 @@ public final class StreamActivity extends Activity {
             engine=new MonoSlamEngine(w,h,c,live?0:1,flagsUsed);
             handle=createStream(config);begin=SystemClock.elapsedRealtime();
             if(handle==0)throw new IllegalStateException("融合初始化失败");
-            Log.i(TAG,"LIVE_FLAGS v28 live="+(live?1:0)+" weak_texture="+(boost?1:0)+" flags="+flagsUsed+" kfLimit="+kfLimit());
+            Log.i(TAG,"LIVE_FLAGS v29 live="+(live?1:0)+" weak_texture="+(boost?1:0)+" flags="+flagsUsed+" kfLimit="+kfLimit()+" capture="+w+"x"+h+" hiRes="+(captureHiRes?1:0));
         }
         int kfLimit(){return live?LIVE_KF_MAX:REPLAY_KF_LIMIT;}
         void replay()throws Exception{
             w=752;h=480;trusted=true;quality="数据集外参";
+            captureReqW=752;captureReqH=480;captureHiRes=false;captureSupported="replay_fixed_752x480";
             configure(MonoCalibration.forReplay(w,h,458.654,457.296,367.215,248.375,
                 new double[]{-.28340811,.07395907,.00019359,.0000176187114},"MH01","cam0"),
                 new double[]{.014865542982,-.999880929698,.004140296794,.999557249008,.014967213325,.025715529948,-.025774436697,.003756188358,.999660727178},
@@ -728,13 +777,57 @@ public final class StreamActivity extends Activity {
             if(id==null)throw new IOException("未找到后置相机");
             CameraCharacteristics cc=cm.getCameraCharacteristics(id);
             orientation=cc.get(CameraCharacteristics.SENSOR_ORIENTATION);
+            // v29: live 4:3 high-resolution selection (default ON: highest 4:3 ≤1280×960; fallback logged).
+            final boolean wantHi=captureHiResOn();
+            captureHiRes=wantHi; captureReqW=wantHi?1280:640; captureReqH=wantHi?960:480;
+            android.util.Size[] yuvSizes=cc.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP).getOutputSizes(ImageFormat.YUV_420_888);
             android.util.Size size=null;
-            for(android.util.Size z:cc.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP).getOutputSizes(ImageFormat.YUV_420_888)){
-                if(z.getWidth()<320||z.getWidth()>1280||z.getHeight()*4!=z.getWidth()*3)continue;
-                if(size==null||Math.abs(z.getWidth()-640)<Math.abs(size.getWidth()-640))size=z;
+            StringBuilder sup=new StringBuilder();
+            if(yuvSizes!=null){
+                for(android.util.Size z:yuvSizes){
+                    if(z==null)continue;
+                    if(sup.length()>0)sup.append(",");
+                    if(sup.length()<220)sup.append(z.getWidth()).append("x").append(z.getHeight());
+                }
+                if(wantHi){
+                    // v29.1: do NOT put 640×480 in the preferred list, otherwise devices that only expose
+                    // 1024×768 / 1856×1392 (e.g. the API35 AVD) fall back to 640×480 even though a valid
+                    // larger 4:3 YUV size is available. After the two ideal sizes, take the largest 4:3 ≤1280×960.
+                    int[][] pref=new int[][]{{1280,960},{960,720}};
+                    for(int[] pq:pref){
+                        for(android.util.Size z:yuvSizes)if(z!=null&&z.getWidth()==pq[0]&&z.getHeight()==pq[1]){size=z;break;}
+                        if(size!=null)break;
+                    }
+                    if(size==null){ // any other 4:3 ≤1280×960: choose largest area
+                        int bestArea=0;
+                        for(android.util.Size z:yuvSizes){
+                            if(z==null)continue; int zw=z.getWidth(),zh=z.getHeight();
+                            if(zw<320||zw>1280||zh>960||zw*3!=zh*4)continue;
+                            int area=zw*zh; if(area>bestArea){bestArea=area;size=z;}
+                        }
+                    }
+                }
+                if(size==null){ // OFF, or no 4:3 high-res supported -> old closest-to-640×480 4:3 path
+                    for(android.util.Size z:yuvSizes){
+                        if(z==null)continue;
+                        if(z.getWidth()<320||z.getWidth()>1280||z.getHeight()*4!=z.getWidth()*3)continue;
+                        if(size==null||Math.abs(z.getWidth()-640)<Math.abs(size.getWidth()-640))size=z;
+                    }
+                }
+                if(size==null){ // final fallback: any YUV size, closest to 640×480
+                    long best=Long.MAX_VALUE;
+                    for(android.util.Size z:yuvSizes){
+                        if(z==null||z.getWidth()<320)continue;
+                        long d=Math.abs(z.getWidth()-640)*10L+Math.abs(z.getHeight()-480);
+                        if(d<best){best=d;size=z;}
+                    }
+                }
             }
-            if(size==null)throw new IOException("无可用 4:3 YUV 尺寸");
+            if(size==null)throw new IOException("无可用 YUV 尺寸");
             w=size.getWidth();h=size.getHeight(); yBuf=new byte[w*h];
+            captureSupported=sup.toString();
+            Log.i(TAG,"LIVE_RES chosen="+w+"x"+h+" requested="+captureReqW+"x"+captureReqH+" hi_res="+(wantHi?1:0)+" supported="+captureSupported);
+            AppLog.event("STREAM","LIVE_RES chosen="+w+"x"+h+" requested="+captureReqW+"x"+captureReqH+" hi_res="+(wantHi?1:0)+" supported="+captureSupported);
             startPreviewPump();
             boolean clock=Integer.valueOf(CameraCharacteristics.SENSOR_INFO_TIMESTAMP_SOURCE_REALTIME).equals(cc.get(CameraCharacteristics.SENSOR_INFO_TIMESTAMP_SOURCE));
             CalibrationProfileStore.Profile p=new CalibrationProfileStore(StreamActivity.this).evaluate(id).profile;
@@ -885,16 +978,16 @@ public final class StreamActivity extends Activity {
                 if(f.map3d!=null){ int n3=Math.min(f.n3d,f.map3d.length/6); for(int i=0;i<n3;i++){ float[] m=f.map3d; int pid=(int)m[i*6+3]; mapPts.put(pid,new float[]{m[i*6],m[i*6+1],m[i*6+2],pid,m[i*6+4],m[i*6+5]}); } }
                 // v21: capture REAL keyframes only on tracked+poseValid frames (replay: asset source JPEG; live: gray JPEG fallback on capture IO).
                 int stride=live?DenseKeyframeCapture.STRIDE_LIVE:DenseKeyframeCapture.STRIDE_REPLAY;
-                // v28 live adaptive keyframes: first tracked frame immediately; then at least 2 new tracked
-                // frames AND (>=0.22s since last KF OR frame multiple of stride); >=0.65s forces a KF if tracking
-                // advanced; hard cap 72. Replay keeps forward-only stride-3 capture (38–40 KFs).
+                // v29 live adaptive keyframes: first tracked frame immediately; then >=1 new tracked
+                // frame AND (>=0.10s since last KF OR frame multiple of stride); >=0.35s forces a KF if tracking
+                // advanced; hard cap 150. Replay keeps forward-only stride-3 capture (38–40 KFs).
                 boolean kfDue;
                 if(live){
                     boolean capOk=kfRequested<LIVE_KF_MAX;
                     boolean first=(lastKfTracked<0);
                     double kfDt=time-lastKfTime;
-                    boolean due=first||(capOk&&tracked-lastKfTracked>=2&&(kfDt>=0.22||frames%stride==0))
-                            ||(capOk&&kfDt>=0.65&&tracked>lastKfTracked);
+                    boolean due=first||(capOk&&tracked-lastKfTracked>=1&&(kfDt>=0.10||frames%stride==0))
+                            ||(capOk&&kfDt>=0.35&&tracked>lastKfTracked);
                     kfDue=capOk&&due;
                     if(!capOk&&!kfLimitLogged){kfLimitLogged=true;Log.i(TAG,"KF_LIMIT live kfLimit="+LIVE_KF_MAX+" kfRequested="+kfRequested+" tracked="+tracked);}
                 }else{

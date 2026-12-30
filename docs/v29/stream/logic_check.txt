@@ -1,0 +1,24 @@
+﻿v29 high-res preview mapping check (step -> display dims / all dest indices covered)
+640x480 step=1 ori=0 disp=640x480 covered=True
+640x480 step=1 ori=90 disp=480x640 covered=True
+640x480 step=1 ori=180 disp=640x480 covered=True
+640x480 step=1 ori=270 disp=480x640 covered=True
+1280x960 step=2 ori=0 disp=640x480 covered=True
+1280x960 step=2 ori=90 disp=480x640 covered=True
+1280x960 step=2 ori=180 disp=640x480 covered=True
+1280x960 step=2 ori=270 disp=480x640 covered=True
+960x720 step=2 ori=0 disp=480x360 covered=True
+960x720 step=2 ori=90 disp=360x480 covered=True
+960x720 step=2 ori=180 disp=480x360 covered=True
+960x720 step=2 ori=270 disp=360x480 covered=True
+1024x768 step=2 ori=0 disp=512x384 covered=True
+1024x768 step=2 ori=90 disp=384x512 covered=True
+1024x768 step=2 ori=180 disp=512x384 covered=True
+1024x768 step=2 ori=270 disp=384x512 covered=True
+subsample check
+requested=38 used=38 first=0 last=37 unique=True
+requested=72 used=72 first=0 last=71 unique=True
+requested=73 used=72 first=0 last=72 unique=True
+requested=100 used=72 first=0 last=99 unique=True
+requested=150 used=72 first=0 last=149 unique=True
+requested=200 used=72 first=0 last=199 unique=True

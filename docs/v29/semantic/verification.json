@@ -1,0 +1,74 @@
+{
+  "schema": "xunjing.verification.semantic_bedroom.v29",
+  "task": "task-95 / v29-B",
+  "version": "29.0.0",
+  "base_version": "28.0.0/code40 (d3bab0b)",
+  "date": "2026-12-30",
+  "status": "STATIC_PASS_AVD_PENDING",
+  "agent": "sem-bed-v29",
+  "changed_files": [
+    "xunjing/android/app/src/main/java/com/xunjing/slam/SemanticMapEngine.java",
+    "xunjing/android/app/src/main/java/com/xunjing/slam/SemanticMapActivity.java",
+    "docs/v29/semantic/**"
+  ],
+  "not_changed": ["CoreActivity", "InferenceBackend", "StreamActivity", "Dense*", "Gaussian*", "CMake", "build.gradle", "AndroidManifest"],
+  "build_and_avd": "NOT RUN by this agent (per task-95: lead builds x86/arm64 and runs AVD). No gradle/AVD was executed.",
+  "javac": {
+    "log": "docs/v29/semantic/javac_check.log",
+    "cmd": "javac -encoding UTF-8 -source 8 -target 8 -nowarn -cp <android-35/android.jar;R.jar;release classes> -d docs/v29/semantic/out SemanticMapEngine.java SemanticMapActivity.java",
+    "exit": 0,
+    "notes": "existing deprecation notes only"
+  },
+  "host_static_check": {
+    "harness": "docs/v29/semantic/BedroomPriorCheck.java",
+    "log": "docs/v29/semantic/bedroom_prior_check.log",
+    "result": "ALL_PASS",
+    "pass": 66,
+    "fail": 0,
+    "notes": "reflection on private gateRuleFor/buildBedroomPrior/bedroomObjectRank; loads home24 labels; org.json 20240303 jar placed before android.jar (android.jar org.json is stub). Pure Java static; does not execute generate/Android UI.",
+    "covered": [
+      "normalizeScene(null/bedroom/all/ALL/unknown) -> bedroom/all; sceneLabel -> 卧室（推荐）/全部家居",
+      "BEDROOM_ALLOWED_CLASSES length 17 exact order [3,0,17,7,6,2,18,19,20,22,21,23,11,9,10,8,4]; BEDROOM_SUPPRESSED_CLASSES [1,5,12,13,14,15,16]; disjoint and union = 24 COCO home ids",
+      "8 missing classes strings include wardrobe/nightstand/lamp/pillow/blanket/curtain/mirror/desk",
+      "gateRuleFor: bed .20/4px/8%; chair .25/4px/6%; book .30/4px/4%; all bed .30/4px/4%; warehouse .30",
+      "bedroomObjectRank: bed 0, chair 1, other 2",
+      "buildBedroomPrior bedroom: applied=true; allowed 17 in exact priority order bed,chair,book,laptop,tv,potted plant,clock,vase,teddy bear,cup,bottle,bowl,cell phone,remote,keyboard,mouse,dining table; suppressed names couch,toilet,microwave,oven,toaster,sink,refrigerator; gate map 17 (bed .20, chair .25, book .30, no couch); expand map bed 4px+8%, chair 4px+6%, book 4px+4%; unknown_reason suppressed_by_scene / alias not_in_bedroom_prior; missing 8; note mentions wardrobe and 不新增类别; suppressed_detections_ignored=2",
+      "buildBedroomPrior all: applied=false; allowed 24; suppressed 0; gate bed .30",
+      "buildBedroomPrior warehouse: applied=false; allowed 0; suppressed 0; scene_mode warehouse7_ungated"
+    ]
+  },
+  "not_tested_by_agent": [
+    "build (gradle) and APK install/launch",
+    "AVD generation for bedroom/all on map_20261230_042854",
+    "runtime per-class gate (bed 0.20/8%, chair 0.25/6%) on actual detections",
+    "runtime suppressed_by_scene unknown reason / suppressed pixels / object ordering on real detections (EuRoC has 0 detections)",
+    "runtime classes_display legend order/hide + mapView colors + old v28 result load",
+    "warehouse7 v29 regression",
+    "real bedroom accuracy/recall; real phone/arm64",
+    "detector preflight/frame fallback with bedroom suppression",
+    "all 24-class mode A/B after regeneration"
+  ],
+  "metadata_contract": {
+    "top_level_new": ["scene_mode", "scene_applicable", "scene_label", "bedroom_prior", "class_order", "classes_display"],
+    "bedroom_prior_fields": ["applied", "scene_mode", "scene_label", "home24_only", "allowed_classes", "allowed_names", "suppressed_classes", "suppressed_names", "gate_min_score_by_class", "gate_expand_by_class", "gate_default_min_score", "gate_bed_min_score", "gate_bed_expand", "gate_chair_min_score", "gate_chair_expand", "gate_other_allowed_min_score", "gate_other_allowed_expand", "suppressed_detections_ignored", "unknown_reason", "unknown_reason_alias", "missing_from_home24", "recognizable_only", "note"],
+    "detection_gate_new": ["scene_mode", "min_score_by_class", "expand_by_class", "suppressed_detections_ignored", "suppressed_pixels_2d", "suppressed_by_scene_votes", "bedroom_prior_applied"],
+    "unknown_reasons_new": ["suppressed_by_scene"],
+    "params_new": ["scene_mode", "scene_applicable", "bedroom_prior_applied", "bedroom_prior_unknown_reason", "bedroom_allowed_classes", "bedroom_suppressed_classes", "gate_min_score_by_class", "gate_expand_by_class", "gate_bed_min_score", "gate_bed_expand", "gate_chair_min_score", "gate_chair_expand", "gate_suppressed_detections_ignored", "object_order"],
+    "classes": "id-order 0..C-1 retained (SemanticMapView classColors[] indexes by class id); bedroom adds scene_order, suppressed_by_scene/hidden for 7 suppressed; class_order + classes_display carry bedroom priority order; UI legend/technical uses classes_display; old results fallback classes",
+    "warehouse7": "bedroom_prior.applied=false; scene_mode=all; scene_applicable=false; bedroom_prior.scene_mode=warehouse7_ungated; allowed/suppressed empty; no gate/scene suppression; v25 thresholds and class order unchanged"
+  },
+  "prefs": {"name": "xunjing_v29", "key": "semantic_scene", "values": ["bedroom (default)", "all"], "helpers": ["SemanticMapEngine.getScene", "SemanticMapEngine.setScene", "SemanticMapEngine.normalizeScene", "SemanticMapEngine.sceneLabel"]},
+  "api": {"generate_overloads": ["5-arg -> CPU + bedroom", "6-arg backend -> bedroom (v28-compatible)", "7-arg backend+scene (v29)"]},
+  "ui_chips": {"row": "场景（仅家居模型）", "chips": ["卧室（推荐）", "全部家居"], "desc": ["semantic_scene_bedroom", "semantic_scene_all"], "note_desc": "semantic_scene_note", "warehouse": "scene block GONE"},
+  "logs": ["SEMANTIC_SCENE", "SEMANTIC_GATE (scene=..., bedroom_prior=..., unknown_suppressed_by_scene=..., suppressed_detections=...)", "SEMANTIC_MAP_OK (scene=...)", "AppLog SEMANTIC_SCENE / SEMANTIC start (scene=)"],
+  "risks_documented": [
+    "bedroom prior does not add classes: wardrobe/nightstand/lamp/pillow/blanket/curtain/mirror/desk absent; dining table only proxy for desk",
+    "YOLO no detection -> no label; small/occluded may miss; lower bed/chair thresholds may increase bed/chair false positives",
+    "suppressed classes cannot be labeled in bedroom even if truly present; switch 全部家居 to recover 24-class behavior (mis-detection risk returns)",
+    "real bedroom accuracy/recall untested; 3D no GT; not for navigation/safety",
+    "classes is not reordered for compatibility; use class_order/classes_display for bedroom priority display",
+    "detector fallback to ungated keeps bedroom suppression + strict votes; runtime fallback branch not exercised on AVD",
+    "warehouse7 v29 not AVD-regressed by this agent"
+  ],
+  "avd_steps_for_lead": "See README.md section 7: bedroom default generation on map_20261230_042854 (expect 0 objects; SEMANTIC_SCENE allowed=17 suppressed=7 suppressed_detections=0; unknown_rejected_by_detection lower than v28 16262; unknown_suppressed_by_scene / suppressed_pixels_2d may be >0 because EuRoC seg mislabels some suppressed class such as oven even with zero YOLO detections; semantic_map bedroom_prior/class_order/classes_display), switch 全部家居 regenerate (applied=false, 24 allowed, gate .30/4px+4%, unknown_suppressed_by_scene=0), warehouse hides scene block, old v28 result shows legacy scene note, verify colors/point pick/legend order/tech details. Note: in all mode with 0 YOLO detections, objects remain 0 (v27 pre-gate 12 objects do not come back)."
+}

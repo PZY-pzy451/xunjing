@@ -66,6 +66,11 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
     // v28: visible inference-acceleration chips right on this page (sync with Core's selector).
     private Button btnInferCpu, btnInferNnapi, btnInferOrt;
     private TextView inferNote;
+    // v29: home24 scene prior chips (bedroom default / all 24 classes). Warehouse hides them.
+    private Button btnSceneBed, btnSceneAll;
+    private TextView sceneNote;
+    private LinearLayout sceneWrap;
+    private String sceneMode = SemanticMapEngine.SCENE_BEDROOM;
     private SemanticMapView mapView;
     private LinearLayout legendBox, objBox, resultCard, emptyCard;
 
@@ -91,6 +96,7 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
         String argMap = getIntent() == null ? "" : getIntent().getStringExtra(EXTRA_MAP_ID);
         String argWorld = getIntent() == null ? "" : getIntent().getStringExtra(EXTRA_WORLD_ID);
         if (argWorld != null && !argWorld.trim().isEmpty()) worldId = argWorld.trim();
+        sceneMode = SemanticMapEngine.getScene(getApplicationContext());
         try { WorldStore.sync(getApplicationContext()); } catch (Throwable ignored) {}
         rebuildMapList(argMap);
         setContentView(buildUi());
@@ -247,6 +253,25 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
         addFlex(mr, btnModelHome, 1f); addFlex(mr, btnModelWarehouse, 1f);
         MonoUi.addTop(this, flow, mr, 4);
 
+        // v29: bedroom scene prior (home24 only; warehouse hides this whole block and ignores scene).
+        sceneWrap = new LinearLayout(this);
+        sceneWrap.setOrientation(LinearLayout.VERTICAL);
+        MonoUi.addTop(this, sceneWrap, stepTitle("场景（仅家居模型）"), 0);
+        LinearLayout sr = new LinearLayout(this); sr.setOrientation(LinearLayout.HORIZONTAL);
+        btnSceneBed = MonoUi.small(this, "卧室（推荐）");
+        btnSceneAll = MonoUi.small(this, "全部家居");
+        btnSceneBed.setContentDescription("semantic_scene_bedroom");
+        btnSceneAll.setContentDescription("semantic_scene_all");
+        btnSceneBed.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { pickScene(SemanticMapEngine.SCENE_BEDROOM); } });
+        btnSceneAll.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { pickScene(SemanticMapEngine.SCENE_ALL); } });
+        addFlex(sr, btnSceneBed, 1f); addFlex(sr, btnSceneAll, 1f);
+        MonoUi.addTop(this, sceneWrap, sr, 4);
+        sceneNote = MonoUi.text(this, "", 8.7f, getColor(R.color.studio_muted), Typeface.DEFAULT);
+        sceneNote.setLineSpacing(dp(2), 1.14f);
+        sceneNote.setContentDescription("semantic_scene_note");
+        MonoUi.addTop(this, sceneWrap, sceneNote, 4);
+        MonoUi.addTop(this, flow, sceneWrap, 10);
+
         // v28: GPU/NNAPI option directly on the semantic page (same pref as Core tools).
         // CPU = default OpenCV; GPU (NNAPI) = ONNX Runtime + Android NNAPI EP (experimental,
         // auto-fallback to ORT CPU → OpenCV CPU); ORT CPU = comparison. Applies to next generate.
@@ -391,7 +416,7 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
         styleModelChip(btnInferOrt, cur == InferenceBackend.ORT_CPU, !busy);
         if (inferNote != null) {
             inferNote.setText("当前：" + InferenceBackend.label(cur) + "。" + InferenceBackend.noteFor(cur)
-                    + " 与 Core「工具 → 推理加速」同步；切换后下一次生成生效。");
+                    + " 与 Core 首屏「推理加速」同步；切换后下一次生成生效。");
         }
     }
 
@@ -402,6 +427,33 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
         String extra = (v == InferenceBackend.NNAPI) ? "（尝试手机 GPU/NPU；不可用/异常自动回退 CPU；不一定更快，实际看技术详情）" : "";
         toast("推理加速：" + InferenceBackend.label(v) + extra + " · 下次生成生效");
         AppLog.event("SEMANTIC", "infer_backend selected=" + InferenceBackend.key(v) + " next_generate=" + InferenceBackend.key(v));
+    }
+
+    /** v29: refresh scene chips + the visible bedroom/24-class honesty note. */
+    private void refreshSceneChips() {
+        if (sceneWrap == null || btnSceneBed == null) return;
+        boolean home = !SemanticMapEngine.MODEL_WAREHOUSE.equals(modelKey);
+        sceneWrap.setVisibility(home ? View.VISIBLE : View.GONE);
+        boolean bed = !SemanticMapEngine.SCENE_ALL.equals(sceneMode);
+        styleModelChip(btnSceneBed, bed, !busy);
+        styleModelChip(btnSceneAll, !bed, !busy);
+        if (sceneNote != null) {
+            sceneNote.setText(bed
+                    ? "卧室模式：只保留卧室常见类，抑制沙发/马桶/微波炉/烤箱/烤面包机/水槽/冰箱；床检测阈值更低（score≥0.20/外扩8%）、椅子≥0.25/6%。⚠ 模型仅 COCO 24 类：没有衣柜、床头柜、台灯、枕头、被子、窗帘、镜子；书桌无专类（仅 dining table 近似）；YOLO 没检出→不标，小物体/遮挡可能漏；真实卧室精度/召回未测，3D 无 GT，非导航/安全。"
+                    : "全部家居：24 类全部允许、无场景抑制；门控 score≥0.30/4px+4%（v28 行为）。仍可能误检/漏检；真实家居未测，3D 无 GT，非导航/安全。");
+        }
+    }
+
+    private void pickScene(String s) {
+        if (busy) { toast("正在生成，请等本次完成后再切换场景"); return; }
+        String ns = SemanticMapEngine.normalizeScene(s);
+        if (ns.equals(sceneMode)) { toast("场景已是：" + SemanticMapEngine.sceneLabel(ns)); return; }
+        sceneMode = ns;
+        SemanticMapEngine.setScene(getApplicationContext(), ns);
+        refreshSceneChips();
+        boolean has = semanticMap != null;
+        toast("场景：" + SemanticMapEngine.sceneLabel(ns) + " · 下次生成生效" + (has ? "；当前显示仍为旧结果，请重新生成" : ""));
+        AppLog.event("SEMANTIC_SCENE", "ui scene=" + ns + " next_generate=" + ns);
     }
 
     private String buildLimitsText() {
@@ -425,10 +477,14 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
                 + "• 2D 模型只在关键帧推理；3D 点依赖投影+z-buffer+多视票；遮挡/无视角/票不足→unknown；background/unknown 不是空，不可当可通行。\n"
                 + "• home24 是实验/中低（2D mIoU 0.1623，仅 COCO 家庭图）；warehouse7 仅 Isaac 合成域；3D 语义层没有 GT 精度评估。\n"
                 + "• 不是导航/安全/障碍判定依据；不是实时语义 SLAM；不是完整实例标注。\n\n"
-                + "v28 家居模式改进（默认，warehouse7 不适用）：\n"
-                + "• 检测框门控：2D 分割像素只有在同一关键帧存在同类别 YOLOv8n 检测（score≥0.30）且落入该类别检测框（320×240 网格外扩 4px+4% 框尺寸）内才计票；无检测/框外/分数不足的像素不计票（unknown 原因 rejected_by_detection）。显著减少误检，但可能漏检真实物体（宁缺勿滥）；YOLO 为 COCO val2017 家庭 24 类 allowlist（AGPL-3.0），非新采集家庭、非实例分割、仍可能误检；检测器不可用时整轮回退原 ungated 多视投票（detection_gate.fallback=true，不阻断生成）。\n"
+                + "v28 家居检测门控 + 严格阈值（v29 继续保留；warehouse7 不适用）：\n"
+                + "• 检测框门控：2D 分割像素只有在同一关键帧存在同类别 YOLOv8n 检测（v28 统一 score≥0.30；v29 卧室按类阈值见下）且落入该类别检测框（320×240 网格按类外扩见下；全屋 4px+4%）内才计票；无检测/框外/分数不足的像素不计票（unknown 原因 rejected_by_detection）。显著减少误检，但可能漏检真实物体（宁缺勿滥）；YOLO 为 COCO val2017 家庭 24 类 allowlist（AGPL-3.0），非新采集家庭、非实例分割、仍可能误检；检测器不可用时整轮回退原 ungated 多视投票（detection_gate.fallback=true，不阻断生成）。\n"
                 + "• 更严格多视/对象：minVotes 3、minConf 0.40、minShare 0.60；对象最少 60 点且平均支持帧≥2（会过滤小/不稳的假对象，也可能漏掉真实小物体）；warehouse7 保持 v25 阈值。\n"
-                + "• 3D 语义层仍无 GT 精度评估；非导航/安全依据。";
+                + "• 3D 语义层仍无 GT 精度评估；非导航/安全依据。\n\n"
+                + "v29 卧室场景先验（家居模型默认；warehouse7 不套）：\n"
+                + "• 场景：卧室（推荐，默认）只允许 17 类：bed、chair、book、laptop、tv、potted plant、clock、vase、teddy bear、cup、bottle、bowl、cell phone、remote、keyboard、mouse、dining table；抑制 7 类：couch、toilet、microwave、oven、toaster、sink、refrigerator——抑制类像素不计票（unknown=suppressed_by_scene，即 not_in_bedroom_prior）。全部家居=24 类全部允许、无抑制。\n"
+                + "• 卧室门控（按类）：床检测 score≥0.20、框外扩 8%；椅子≥0.25、外扩 6%；其余允许类≥0.30、4px+4%。仍要求同一关键帧存在同类别 YOLOv8n 检测且像素在框内；没检出→不标；床/椅优先排序；对象仍 ≥60 点、平均支持≥2。\n"
+                + "• ⚠ 卧室先验不新增类别：home24 只有 COCO 24 类，没有 wardrobe（衣柜）、nightstand（床头柜）、lamp（台灯）、pillow（枕头）、blanket（被子）、curtain（窗帘）、mirror（镜子）、desk 专类——dining table 仅近似书桌。卧室常见能识别的只有 bed/chair/book/laptop/tv/potted plant/clock/vase/teddy bear/bottle/cup/bowl/cell phone/remote/keyboard/mouse；YOLO 没检出→不会标；小物体/遮挡可能漏；真实卧室精度/召回未测；3D 无 GT；非导航/安全。";
     }
 
     private void refreshUi() {
@@ -441,6 +497,7 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
         styleModelChip(btnModelHome, home, !busy);
         styleModelChip(btnModelWarehouse, !home, !busy);
         refreshInferChips();
+        refreshSceneChips();
         limitsText.setText(buildLimitsText());
 
         if (busy) {
@@ -506,6 +563,32 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
 
     private static String fmtCount(long n) { return String.format(Locale.US, "%,d", n); }
 
+    /** v29: join a JSONArray of names for technical details (null-safe). */
+    private static String joinNames(JSONArray a) {
+        if (a == null || a.length() == 0) return "（无）";
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < a.length(); i++) {
+            if (i > 0) b.append("、");
+            b.append(a.optString(i, ""));
+        }
+        return b.toString();
+    }
+
+    /**
+     * v29: display order for legend/technical details. `classes` stays in class-id order (the map view
+     * indexes colors by class id); new results also carry classes_display (bedroom priority order).
+     * Old results without it fall back to classes (id order).
+     */
+    private JSONArray orderedClasses() {
+        try {
+            if (semanticMap != null) {
+                JSONArray d = semanticMap.optJSONArray("classes_display");
+                if (d != null && d.length() > 0) return d;
+            }
+        } catch (Throwable ignored) {}
+        return classesArr == null ? new JSONArray() : classesArr;
+    }
+
     private void renderSemantic() {
         if (semanticMap == null) { clearView(); refreshUi(); return; }
         JSONObject model = semanticMap.optJSONObject("model");
@@ -528,12 +611,15 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
         if (durationMs > 0) sum.append(" · ").append(String.format(Locale.US, "%.2f", Math.round(durationMs / 10.0) / 100.0)).append(" 秒");
         summaryCoverage.setText(sum.toString());
 
-        // ---- compact class legend chips (2 per row; all counts/pct/obj preserved in chip + 技术详情) ----
+        // ---- compact class legend chips (2 per row; bedroom priority order from classes_display) ----
         legendBox.removeAllViews();
         LinearLayout row = null;
         int shown = 0, zero = 0;
-        for (int i = 0; i < classesArr.length(); i++) {
-            JSONObject o = classesArr.optJSONObject(i); if (o == null) continue;
+        JSONArray dispClasses = orderedClasses();
+        for (int i = 0; i < dispClasses.length(); i++) {
+            JSONObject o = dispClasses.optJSONObject(i); if (o == null) continue;
+            // v29 bedroom: suppressed classes are hidden from the legend (count 0; full list in 技术详情).
+            if (o.optBoolean("hidden", false) || o.optBoolean("suppressed_by_scene", false)) { zero++; continue; }
             int cnt = o.optInt("count", 0);
             if (cnt <= 0) { zero++; continue; }
             int objCount = o.optInt("obj_count", 0);
@@ -563,7 +649,9 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
 
         // ---- object list (kept; wording simplified, data unchanged) ----
         objBox.removeAllViews();
-        objTitle.setText("物体列表 · " + objectsArr.length() + " 个" + (semanticMap.optBoolean("objects_truncated", false) ? "（已截断）" : "") + "（按点数排序）");
+        boolean bedObjOrder = false;
+        try { JSONObject bp0 = semanticMap.optJSONObject("bedroom_prior"); bedObjOrder = bp0 != null && bp0.optBoolean("applied", false); } catch (Throwable ignored) {}
+        objTitle.setText("物体列表 · " + objectsArr.length() + " 个" + (semanticMap.optBoolean("objects_truncated", false) ? "（已截断）" : "") + (bedObjOrder ? "（床/椅优先，其后按点数）" : "（按点数排序）"));
         int lim = Math.min(objectsArr.length(), 40);
         for (int j = 0; j < lim; j++) {
             JSONObject o = objectsArr.optJSONObject(j); if (o == null) continue;
@@ -589,6 +677,27 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
         StringBuilder sb = new StringBuilder();
         sb.append("3D 语义地图 · ").append(ev == null ? 0 : ev.optInt("keyframes_used", 0)).append(" 关键帧 / ").append(ev == null ? 0 : ev.optInt("views", 0)).append(" 视角");
         if (ev != null) sb.append(" · 几何源 ").append(ev.optString("points_source", "?"));
+        // v29 scene / bedroom prior details (honest 24-class limits; per-class gate thresholds).
+        JSONObject bp = semanticMap.optJSONObject("bedroom_prior");
+        String scMode = semanticMap.optString("scene_mode", "");
+        if (bp != null) {
+            sb.append("\n场景：").append(bp.optString("scene_label", scMode)).append("（scene_mode=").append(scMode)
+                    .append(" · applied=").append(bp.optBoolean("applied", false)).append("）");
+            if (bp.optBoolean("applied", false)) {
+                JSONArray an = bp.optJSONArray("allowed_names"), sn = bp.optJSONArray("suppressed_names");
+                sb.append("\n  允许类（").append(an == null ? 0 : an.length()).append("）：").append(joinNames(an));
+                sb.append("\n  抑制类（").append(sn == null ? 0 : sn.length()).append("）：").append(joinNames(sn)).append(" → unknown suppressed_by_scene");
+                sb.append("\n  门控阈值：床 ≥0.20/外扩8%；椅子 ≥0.25/6%；其余允许类 ≥0.30/4px+4%；仍要求同帧同类 YOLOv8n 检测；没检出→不标。对象仍≥60点/平均支持≥2；床/椅优先排序。");
+                sb.append("\n  模型限制：").append(joinNames(bp.optJSONArray("missing_from_home24")));
+                sb.append("\n  可识别仅：").append(joinNames(bp.optJSONArray("recognizable_only")));
+            } else if (semanticMap.optBoolean("scene_applicable", false)) {
+                sb.append("\n  全部家居：24 类全部允许、无场景抑制；门控 score≥0.30/4px+4%；仍可能误检/漏检；真实家居未测。");
+            } else {
+                sb.append("\n  warehouse7：不套卧室先验 / 不套家居 YOLO 门控（保持 v25）。");
+            }
+        } else {
+            sb.append("\n场景：旧结果未记录 scene_mode/bedroom_prior；重新生成后按卧室（默认）或所选场景写入。");
+        }
         // v27: requested vs actual 2D inference backend (and explicit fallback; never silent)
         JSONObject ib = semanticMap.optJSONObject("inference_backend");
         if (ib != null) {
@@ -622,7 +731,8 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
             sb.append("\nunknown 原因：无投影 ").append(rr.optInt("no_projection", 0)).append(" · 遮挡/z-buffer ").append(rr.optInt("occluded_or_zbuffer", 0))
                     .append(" · 背景/低conf ").append(rr.optInt("background_or_low_conf", 0)).append(" · 票不足 ").append(rr.optInt("insufficient_votes", 0))
                     .append(" · 票一致低 ").append(rr.optInt("low_consistency", 0))
-                    .append(" · 检测门控拒绝 ").append(rr.optInt("rejected_by_detection", 0));
+                    .append(" · 检测门控拒绝 ").append(rr.optInt("rejected_by_detection", 0))
+                    .append(" · 场景抑制 ").append(rr.optInt("suppressed_by_scene", 0)).append("（suppressed_by_scene/not_in_bedroom_prior）");
         }
         if (par != null) sb.append("\n参数：minVotes ").append(par.optInt("min_votes", 0)).append(" · minConf ").append(par.optDouble("min_conf_per_view", 0)).append(" · minShare ").append(par.optDouble("min_vote_share", 0)).append(" · minObjPoints ").append(par.optInt("min_object_points", 0)).append(" · minObjMeanSupport ").append(par.optDouble("min_object_mean_support", 0)).append(" · voxel ").append(par.optDouble("cluster_voxel", 0)).append("（模型单位）· z-buffer ").append(par.optInt("z_visibility_rel_tol", 0) == 0 ? "" : "320x240/3x3").append(" · zrel ").append(par.optDouble("z_visibility_rel_tol", 0));
         if (durationMs > 0) sb.append("\n生成耗时 ").append(durationMs).append(" ms");
@@ -646,8 +756,16 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
                     .append(" · det ").append(dg.optDouble("det_ms", 0)).append(" ms")
                     .append(" · 回退 ").append(dg.optBoolean("fallback", false) ? "是" : "否");
             if (!dg.optString("reason", "").isEmpty()) sb.append("（").append(dg.optString("reason", "")).append("）");
-            sb.append("\n  模型：").append(dg.optString("model", "")).append(" · score≥").append(dg.optDouble("min_score", 0))
-                    .append(" · 框外扩 ").append(dg.optInt("expand_px", 0)).append("px+").append(dg.optDouble("expand_frac", 0));
+            sb.append("\n  模型：").append(dg.optString("model", "")).append(" · 默认 score≥").append(dg.optDouble("min_score", 0))
+                    .append(" · 默认框外扩 ").append(dg.optInt("expand_px", 0)).append("px+").append(dg.optDouble("expand_frac", 0))
+                    .append(" · 场景 ").append(dg.optString("scene_mode", ""))
+                    .append(" · 抑制类检测忽略 ").append(dg.optInt("suppressed_detections_ignored", 0))
+                    .append(" · 抑制2D像素 ").append(dg.optInt("suppressed_pixels_2d", 0))
+                    .append(" · 场景抑制票 ").append(dg.optInt("suppressed_by_scene_votes", 0));
+            if (dg.optJSONObject("min_score_by_class") != null && dg.optJSONObject("min_score_by_class").length() > 0) {
+                sb.append("\n  按类阈值：").append(dg.optJSONObject("min_score_by_class").toString());
+                sb.append("\n  按类外扩：").append(dg.optJSONObject("expand_by_class").toString());
+            }
             JSONArray csn = dg.optJSONArray("classes_seen_names");
             if (csn != null) sb.append(" · 检出类 ").append(csn.toString());
             sb.append("\n  ").append(dg.optString("note", ""));
@@ -660,8 +778,9 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
         sb.append("\n3D 点：").append(vertices == null ? "（未找到 semantic_vertices.bin）" : (fmtCount(vertices.n) + " 个（semantic_vertices.bin）"));
         sb.append("\n类别明细（点数 · 占比 · 对象数）：");
         int zeroCls = 0;
-        for (int i = 0; i < classesArr.length(); i++) {
-            JSONObject o = classesArr.optJSONObject(i); if (o == null) continue;
+        JSONArray dispDetail = orderedClasses();
+        for (int i = 0; i < dispDetail.length(); i++) {
+            JSONObject o = dispDetail.optJSONObject(i); if (o == null) continue;
             int cnt = o.optInt("count", 0);
             if (cnt <= 0) { zeroCls++; continue; }
             sb.append("\n  · ").append(o.optString("zh", "")).append(" / ").append(o.optString("en", "")).append(" · ").append(fmtCount(cnt)).append(" 点 · ").append(String.format(Locale.US, "%.2f%%", o.optDouble("pct", 0))).append(" · 对象 ").append(o.optInt("obj_count", 0)).append(" · ").append(o.optString("kind", "thing"));
@@ -739,7 +858,10 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
 
     @Override protected void onResume() {
         super.onResume();
-        if (!busy) { loadExisting(); }
+        if (!busy) {
+            sceneMode = SemanticMapEngine.getScene(getApplicationContext());
+            loadExisting();
+        }
     }
 
     // =====================================================================================
@@ -750,9 +872,10 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
         if (maps.isEmpty()) { toast("没有已保存地图；请先采集建图/保存"); return; }
         final String mapId = currentMapId(); final String model = modelKey; final String wid = worldId;
         final int inferBackend = InferenceBackend.get(getApplicationContext());
+        final String scene = SemanticMapEngine.MODEL_HOME.equals(model) ? sceneMode : SemanticMapEngine.SCENE_ALL;
         busy = true; genPct = 0; lastError = "";
         refreshUi();
-        infoText.setText("生成中…"); AppLog.event("SEMANTIC", "start map=" + mapId + " world=" + wid + " model=" + model + " backend=" + InferenceBackend.key(inferBackend));
+        infoText.setText("生成中…"); AppLog.event("SEMANTIC", "start map=" + mapId + " world=" + wid + " model=" + model + " backend=" + InferenceBackend.key(inferBackend) + " scene=" + scene);
         statusText.setText("准备…");
         new Thread(new Runnable() { @Override public void run() {
             final SemanticMapEngine.Result r = SemanticMapEngine.generate(getApplicationContext(), mapId, wid, model, new SemanticMapEngine.Progress() {
@@ -766,7 +889,7 @@ public final class SemanticMapActivity extends Activity implements SemanticMapVi
                         statusText.setText(stage + (total > 0 ? "  (" + done + "/" + total + ")" : ""));
                     } });
                 }
-            }, inferBackend);
+            }, inferBackend, scene);
             if (destroyed) return;
             runOnUiThread(new Runnable() { @Override public void run() {
                 busy = false; genPct = -1;

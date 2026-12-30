@@ -48,6 +48,7 @@ public final class WorldDetailActivity extends Activity implements World2DView.O
     private Button goalBtn, noteBtn, editNoteBtn, btn3D, btnDense, btnDemoPeople, btnNav, btnLoop;
     private Button btnLoopPost;
     private Button btnSemanticMap;
+    private Button btn3Dgs;
     private final Button[] layerBtns = new Button[7];
     // v26: short layer labels (same seven layers, same defaults; technical names stay in logs/contentDescription)
     private static final String[] LAYER_LABELS = {"轨迹", "稀疏", "稠密", "语义", "人员", "标注", "导航"};
@@ -187,7 +188,11 @@ public final class WorldDetailActivity extends Activity implements World2DView.O
             try { startActivity(new Intent(WorldDetailActivity.this, SemanticMapActivity.class).putExtra("world_id", worldId)); }
             catch (Throwable t) { toast("无法打开语义地图页：" + t); }
         } });
-        addFlex(primaryRow, btn3D, 1.25f); addFlex(primaryRow, btnSemanticMap, 1f);
+        // v29-C: 3DGSx (derived Gaussian-splat view/export) is a primary action beside 3D / semantic.
+        btn3Dgs = MonoUi.pill(this, "3DGSx", false);
+        btn3Dgs.setContentDescription("worlddetail_btn_3dgs");
+        btn3Dgs.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { open3DGSx(); } });
+        addFlex(primaryRow, btn3D, 1.15f); addFlex(primaryRow, btnSemanticMap, 0.95f); addFlex(primaryRow, btn3Dgs, 0.95f);
         MonoUi.addTop(this, c, primaryRow, 7);
 
         // contextual map tools: reset view + generate dense (only when sparse exists and no dense yet)
@@ -1037,6 +1042,26 @@ public final class WorldDetailActivity extends Activity implements World2DView.O
             AppLog.event("WORLD", "open dense3d world=" + worldId + " entry=" + eid);
             startActivity(new Intent(this, Dense3DViewActivity.class).putExtra(Dense3DViewActivity.EXTRA_ENTRY_ID, eid));
         } catch (Throwable t) { toast("无法打开 3D 视图：" + t); }
+    }
+
+    /** v29-C: open 3DGSx derived Gaussian splats for this world's dense output. */
+    private void open3DGSx() {
+        JSONObject dp = layer("dense");
+        String eid = dp == null ? "" : dp.optString("entryId", "");
+        if (eid.isEmpty() || "unavailable".equals(dp.optString("status", "unavailable"))) {
+            toast("暂无稠密可建 3DGSx；请先「生成稠密」");
+            return;
+        }
+        JSONObject sp = layer("sparse");
+        String mid = sp == null ? "" : sp.optString("mapid", "");
+        // prefer the dense entry's ondevice_<mapId> so the builder finds the exact dense dir
+        String eidNorm = GaussianSplatStore.normalizeMapId(eid);
+        if (!eidNorm.isEmpty()) mid = eidNorm;
+        if (mid.isEmpty()) mid = worldId;
+        try {
+            AppLog.event("WORLD", "open 3dgsx world=" + worldId + " map=" + mid + " entry=" + eid);
+            Gaussian3DViewActivity.launch(this, mid, worldId);
+        } catch (Throwable t) { toast("无法打开 3DGSx：" + t); }
     }
 
     private void generateDense() {

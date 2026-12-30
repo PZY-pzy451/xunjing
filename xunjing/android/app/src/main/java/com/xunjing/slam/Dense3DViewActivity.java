@@ -115,10 +115,16 @@ public final class Dense3DViewActivity extends Activity {
         Button btnSem = MonoUi.small(this, "语义地图");
         btnSem.setContentDescription("dense3d_open_semantic");
         btnSem.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { openSemantic(); } });
-        LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        // v29-C: derived Gaussian-splat viewer (3DGSx) next to the existing result actions.
+        Button btnGs = MonoUi.small(this, "3DGSx");
+        btnGs.setContentDescription("dense3d_3dgs");
+        btnGs.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { open3DGSx(); } });
+        LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.15f);
         nextRow.addView(btnWorld, wlp);
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         slp.leftMargin = MonoUi.dp(this, 6); nextRow.addView(btnSem, slp);
+        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.9f);
+        glp.leftMargin = MonoUi.dp(this, 6); nextRow.addView(btnGs, glp);
         MonoUi.addTop(this, top, nextRow, 5);
         root.addView(top, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP));
 
@@ -180,6 +186,16 @@ public final class Dense3DViewActivity extends Activity {
             AppLog.event("DENSE", "viewer open semantic map=" + wid);
             SemanticMapActivity.launch(this, wid, wid);
         } catch (Throwable t) { Toast.makeText(this, "无法打开语义地图：" + t, Toast.LENGTH_SHORT).show(); }
+    }
+
+    /** v29-C: 3DGSx (derived Gaussian splats) shares the same ondevice_<mapId> → world/map mapping as semantic. */
+    private void open3DGSx() {
+        String wid = worldIdFromEntry();
+        if (wid.isEmpty()) { Toast.makeText(this, "仅本机重建的 3D 结果可关联到 3DGSx 入口", Toast.LENGTH_SHORT).show(); return; }
+        try {
+            AppLog.event("DENSE", "viewer open 3dgsx map=" + wid + " world=" + wid);
+            Gaussian3DViewActivity.launch(this, wid, wid);
+        } catch (Throwable t) { Toast.makeText(this, "无法打开 3DGSx：" + t, Toast.LENGTH_SHORT).show(); }
     }
 
     private void setMode(int m) {

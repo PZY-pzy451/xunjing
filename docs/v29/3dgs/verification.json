@@ -1,0 +1,91 @@
+{
+  "schema": "xunjing.verification.v29.3dgs",
+  "feature": "3DGSx v1 — derived Gaussian splats (build/GLES viewer/standard 3DGS PLY export/entries)",
+  "version": "29.0.0",
+  "date": "2026-12-30",
+  "status": "STATIC_HOST_PASS_AVD_PENDING",
+  "honesty": [
+    "DERIVED Gaussian splats from dense mesh/points — NOT trained 3DGS",
+    "No novel-view synthesis, no PSNR/LPIPS",
+    "Isotropic single-scale, heuristic opacity/normal/quaternion",
+    "3DGS PLY field layout follows common convention but NOT tested in gsplat/SuperSplat",
+    "Dense mesh holes/noise/resolution propagate; no hole filling",
+    "AVD rendering/FPS and arm64/real-phone performance not yet verified at time of writing (lead to run); host tests cover parser/sampling/writers only"
+  ],
+  "files": {
+    "new": [
+      "xunjing/android/app/src/main/java/com/xunjing/slam/GaussianSplatStore.java",
+      "xunjing/android/app/src/main/java/com/xunjing/slam/GaussianSplatBuilder.java",
+      "xunjing/android/app/src/main/java/com/xunjing/slam/GaussianGLView.java",
+      "xunjing/android/app/src/main/java/com/xunjing/slam/Gaussian3DViewActivity.java"
+    ],
+    "modified": [
+      "xunjing/android/app/src/main/java/com/xunjing/slam/WorldDetailActivity.java",
+      "xunjing/android/app/src/main/java/com/xunjing/slam/Dense3DViewActivity.java"
+    ],
+    "requires_lead": "AndroidManifest.xml: <activity android:name=\".Gaussian3DViewActivity\" android:exported=\"false\" .../> (not modified by v29-C)"
+  },
+  "activity": {
+    "class": "com.xunjing.slam.Gaussian3DViewActivity",
+    "extras": {"map_id": "EXTRA_MAP_ID", "world_id": "EXTRA_WORLD_ID"},
+    "launcher": "static launch(Context, String mapId, String worldId)",
+    "title": "3DGSx · 高斯泼溅",
+    "info_line": "派生式 3DGSx · {N} 个高斯 · 来源 {dense_mesh.ply|dense_points.ply} · 非训练型3DGS / 无PSNR",
+    "buttons": ["重建 3DGSx (gs3d_rebuild)", "导出/转发 3DGS PLY (gs3d_export_ply)", "重置视角 (gs3d_reset_view)", "自动旋转：开/关 (gs3d_auto_rotate)", "▸ 说明与限制 (gs3d_help_toggle)", "‹ 返回 (gs3d_back)"],
+    "entries": {
+      "WorldDetail": "primary action 3DGSx; contentDescription worlddetail_btn_3dgs; retains 3D 查看/语义地图 callbacks",
+      "Dense3DViewActivity": "top result actions 3DGSx; contentDescription dense3d_3dgs; ondevice_<mapId> → mapId/worldId like semantic; non-ondevice shows toast"
+    },
+    "logs": ["GS3D_BUILD start/geometry/sampled/done/fail", "GS3D_VIEW open/rebuild/no_dense", "GS3D_GL_INIT/UPLOAD/ERROR", "GS3D_FPS", "GS3D_EXPORT", "AppLog GS3D ..."]
+  },
+  "build_formula": {
+    "mesh_target": "min(80000, max(30000, triangles*2))",
+    "points_target": "min(80000, max(30000, points*2))",
+    "avd_map_expected": {"map": "map_20261230_042854", "triangles": 29115, "target": 58230, "expected_gsx_bytes": 3493812, "expected_ply_bytes": 3959640, "note": "body bytes; PLY header adds ~800B; confirm on AVD"},
+    "mesh_sampling": "area-weighted triangle selection; uniform barycentric (w0,w1,w2); pos/RGB/normal barycentric; face-normal fallback; normal zero → (0,0,1)",
+    "scale": "clamp(0.4*sqrt(triArea), 0.0008*diag, 0.022*diag)",
+    "opacity": "0.85 + 0.10*rand (0.85..0.95)",
+    "quaternion": "shortest arc local +Z → normal: (x,y,z,w)=normalize(-ny,nx,0,1+nz); nz≈-1 → (1,0,0,0); GSX x,y,z,w; PLY rot_0..3 = w,x,y,z",
+    "fallback": "dense_points.ply: per-point; scale=0.0022*diag; opacity 0.82..0.90; radial normal; identity quat",
+    "rng": "xorshift64; seed derived from mapId/worldId + constants; stored in meta"
+  },
+  "formats": {
+    "gsx": {"magic": "XGSX", "header": "4B magic + int32 LE version=1 + int32 LE count", "record_bytes": 60, "record_floats": 15, "layout": "x,y,z,nx,ny,nz,r,g,b,opacity,scale,qx,qy,qz,qw (float32 LE; rgb 0..1; quat x,y,z,w)"},
+    "ply": {"format": "binary_little_endian 1.0", "vertex_properties": ["x","y","z","nx","ny","nz","f_dc_0","f_dc_1","f_dc_2","opacity","scale_0","scale_1","scale_2","rot_0","rot_1","rot_2","rot_3"], "bytes_per_vertex": 68, "f_dc": "(rgb/255-0.5)/0.28209479177387814", "opacity": "logit(p)", "scale": "ln(scale) all axes", "rot": "unit quaternion scalar-first w,x,y,z", "f_rest": "omitted", "tested_external": "NONE (not imported in gsplat/SuperSplat)"},
+    "meta": "gaussians_meta.json (count/source/method/stats/limits/not_trained_3dgs=true/no_psnr=true/derived=true/trained=false/ply.tested_in=NONE)"
+  },
+  "passes": [
+    "javac EXIT 0 for 4 new Gaussian*.java + modified WorldDetailActivity/Dense3DViewActivity (JDK21 -source 8 -target 8, android-35 + R.jar + release classes); only deprecation note; see javac_check.log",
+    "host test (real builder via reflection) on out_v24_isaac_midas dense_mesh.ply: V=3908 T=6066 → count=30000 (formula max(30000,12132)); PLY=2,040,817B; GSX=1,800,012B; scale 0.01659..0.07360 mean 0.05620",
+    "host test on out_v24_dav2_fallback dense_mesh.ply: V=11947 T=21881 → count=43762 (formula 43762); PLY=2,976,633B; GSX=2,625,732B; scale 0.04580..0.16873 mean 0.12408",
+    "host test points fallback on out_v24_isaac_midas dense_points.ply: V=3908 T=0 → count=30000; PLY=2,040,817B; GSX=1,800,012B; scale constant 0.04562; source dense_points.ply",
+    "validator PASS on all 3 host outputs: GSX magic/version/count/size; PLY only-vertex element 17 properties in order, body=N*68; all values finite; PLY↔GSX max diffs fdc≈6e-8, logit≈1.2e-7, logscale≈1.2e-7, rot≈1.2e-7, quat |q|-1≈1.9e-7; opacity p∈[0.85,0.95] (fallback p∈[0.82,0.90]); scale log→exp matches; rot scalar-first(w,x,y,z)↔GSX(x,y,z,w)",
+    "GLES2 viewer written: point sprites, gl_PointSize=clamp(2*focalPx*scale/viewZ,1,maxPoint), radial gaussian alpha exp(-r^2*2.8), additive blend SRC_ALPHA/ONE, dark background, VBO 32B/splat, orbit/pinch/double-tap reset/autoRotate/FPS; maxPoint clamps GL_ALIASED_POINT_SIZE_RANGE to ≤96; 58k VBO≈1.86MB",
+    "Activity/entries implemented: background build + progress + elapsed; info/state/counts; rebuild/export share via XunjingFileProvider/fallback path dialog/reset/autoRotate/collapsible help; WorldDetail + Dense3D entries added while keeping original buttons/callbacks; no dense → message, no crash",
+    "All honest metadata/README/UI strings: derived/not trained/no PSNR/no novel view/single-scale heuristic/PLY untested external/dense holes propagate/arm64 untested"
+  ],
+  "not_tested": [
+    "AVD build/render/FPS and screenshot (lead to run; status AVD_PENDING)",
+    "AVD runtime buildMeta JSON write / Android UI flow / export chooser",
+    "physical arm64/MI8SE/API29 runtime",
+    "3DGS PLY import in gsplat/SuperSplat or any external renderer",
+    "novel-view synthesis / PSNR/LPIPS (not implemented by design)",
+    "gpu memory/thermal/long-session at 58k splats (only VBO estimate)",
+    "rendering visual tuning (INTENSITY 0.62/SHARP 2.8/maxPoint 96 are initial constants; lead AVD screenshot may require adjustment)"
+  ],
+  "host_evidence": {
+    "javac": "docs/v29/3dgs/javac_check.log (EXIT 0)",
+    "host_tests": "docs/v29/3dgs/host_test_log.txt",
+    "validator": ["docs/v29/3dgs/host_test/validate_mesh_30k.log PASS", "docs/v29/3dgs/host_test/validate_mesh_large.log PASS", "docs/v29/3dgs/host_test/validate_points_fallback.log PASS"],
+    "validator_script": "docs/v29/3dgs/tools/validate_3dgs_outputs.py",
+    "avd": "PENDING — lead to provide FPS/screenshots/gsx/PLY validation; add under docs/v29/3dgs/avd_evidence.json or main report"
+  },
+  "risks": [
+    "3DGS PLY conventions (rot scalar-first, logit opacity, log scale, no f_rest) follow common 3DGS but external tools untested; tools may reject missing f_rest or expect different conventions",
+    "Single isotropic scale = 0.4*sqrt(tri area) may look like soft point cloud rather than crisp surface; additive blending may saturate or be dim depending on density/angle; no sorting/anisotropy",
+    "AVD GLES point-size limit may clamp splats; point sprite rendering may differ on Adreno/Mali; arm64 not tested",
+    "Dense holes/outliers propagate; ceiling/weak-texture holes remain; derived splats don't fill holes",
+    "Activity always rebuilds on open (3.5–4MB writes); 58k build ~ host sampling speed only; AVD ms unknown",
+    "WorldDetail/Dense3D entry for non-ondevice (builtin/import) has no dense_maps/ondevice dir → no-dense message; only on-device dense supported for 3DGSx in v1"
+  ]
+}

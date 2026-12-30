@@ -269,7 +269,7 @@ public final class DenseMapActivity extends Activity {
         onAutoBtn.setText("保存地图后自动本机生成：" + (auto ? "开" : "关") + "（点此切换）");
         StringBuilder b = new StringBuilder();
         if (!avail) b.append("⚠ 本机重建库不可用：").append(OnDeviceDense.loadErrorText()).append("（仍可用电脑重建包导入）\n");
-        else b.append("本机重建库：").append(OnDeviceDense.friendlyVersion()).append(" · 体素网格 maxDim ").append(OnDeviceDenseJob.MAX_DIM).append("\n");
+        else b.append("本机重建库：").append(OnDeviceDense.friendlyVersion()).append(" · 体素网格 maxDim ").append(OnDeviceDenseJob.getMaxDim(this)).append("\n");
         if (OnDeviceDenseJob.isRunning()) { OnDeviceDenseJob.Snapshot s = OnDeviceDenseJob.snapshot(); b.append("● 正在本机生成：").append(s.stage == null ? "" : s.stage).append("（点上方按钮查看进度）\n"); }
         else { OnDeviceDenseJob.Snapshot s = OnDeviceDenseJob.snapshot(); if (s.state == OnDeviceDenseJob.SUCCESS || s.state == OnDeviceDenseJob.FAILED || s.state == OnDeviceDenseJob.CANCELLED) b.append("上次：").append(OnDeviceDenseJob.stateName(s.state)).append(s.message == null || s.message.isEmpty() ? "" : " · " + s.message).append("\n"); }
         b.append("模型：").append(OnDeviceDenseJob.modelFile(this).isFile() ? "已准备" : "首次生成时自动复制（66.8 MB）");

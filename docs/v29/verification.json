@@ -1,0 +1,58 @@
+{
+  "schema": "xunjing.verification.v29",
+  "version": "29.0.0",
+  "version_code": 41,
+  "date": "2026-12-30",
+  "status": "PASS_WITH_CAVEATS",
+  "pass_count": 21,
+  "fail_count": 0,
+  "builds": {
+    "arm64_apk_bytes": 222581736,
+    "arm64_apk_sha256": "2d645427dce0ce0be0ca8f65de962307b67e4fc5c4c55692754707a412027894",
+    "x86_bench_bytes": 259739169,
+    "x86_bench_sha256": "a10a6ee6c0efe2274c9bc9b0700a6f7e77549cd7ee48245ce08d17d68a7e371d",
+    "ort_libs_retained": true
+  },
+  "passes": [
+    "v29.0.0/code41 built: arm64 222,581,736B sha 2d645427…7894; x86 bench 259,739,169B sha a10a6ee6…371d; ORT libs retained; +~49KB/ABI vs v28",
+    "GPU paths unchanged; user reported GPU normal on physical phone; Core GPU card + semantic chips retained (AVD NNAPI slow caveat remains)",
+    "Live high-resolution selection: pref capture_hi_res default ON; requests 1280x960→960x720→largest 4:3 ≤1280x960→640 fallback; AVD supported 1024x768 → chosen=1024x768 requested=1280x960 (v29.1 fixed earlier 640 fallback); LIVE_RES logged; Stream advanced toggle + dense maxDim toggle visible",
+    "Preview pump high-res downsample: 1024x768 step=2 sample512x384 display384x512; AVD PREVIEW_PUMP fps 13.9→14.4; frames98 drops114; 640×480 path unchanged",
+    "Live keyframes: LIVE_KF_MAX=150; first tracked immediate; tracked gap>=1 && (time>=0.10s || frames%stride==0); force >=0.35s; cap<150; only tracked+poseValid; status 关键帧 K/150; MAX_PENDING 10; live JPEG q90; replay unchanged",
+    "AVD live limitation: toy virtual camera tracked=0, kfReq=0 (640 & 1024x768); live KF/150 & hi-res tracking not exercised; replay kfReq=38 kfLimit=40 flags=19 previewPump=0 capture=752x480 and ONLINE_LOOP loops=4",
+    "Dense configurable maxDim default 160 (pref xunjing_v29/dense_maxdim 128/160/192); Stream advanced cycles; DenseMapActivity getMaxDim(ctx); runtime maxDim passed to native; logs/meta tsdf_max_dim=160",
+    "Dense keyframe subsampling ≤72: >72 evenly subset incl endpoints/only selected images copied/filtered staging; original map untouched; meta requested/used/source; host logic 38/72/73/100/150/200 PASS; AVD 38KF requested=38 used=38 source=all_input (not triggered)",
+    "AVD dense160 (map_20261230_105021, 38KF replay, ORT CPU): DENSE_INPUT_FRAMES 38/38 all_input; ONDEVICE done keyframes=38/38 maxDim=160 V=21468 T=36875 P=21468 ms=18235 depth_ms=3593 tsdf_ms=8208 mc_ms=37 backend=ort_cpu->ort_cpu; vs v28 maxDim128 V16894→21468 (+27%) T29558→36875 (+25%); meta tsdf_max_dim=160",
+    "3DGSx v1 new: GaussianSplatStore/Builder/GLView/3DGSx Activity; WorldDetail primary 3DGSx + Dense3D entry; manifest activity added; derived splats from dense_mesh.ply (normals/RGB/faces) or points fallback; XGSX + standard-field 3DGS PLY + meta (not_trained_3dgs/no_psnr)",
+    "AVD 3DGSx map_042854: 58,230 splats build282ms gsx3,493,812B PLY3,960,457B 60fps; dense160 map_105021: 73,750 splats build260ms gsx4,425,012B PLY5,015,817B GL 59.3–60.1fps VBO2,360,000B; no FATAL/OOM",
+    "3DGS PLY/GSX validation PASS on AVD-pulled 73,750 output: header/count/17 props/body length/finite/cross-check max diff ~1.2e-7; opacity .85–.95 scale .0648–.1474; external gsplat/SuperSplat import NOT tested",
+    "3DGS viewer intensity 0.62→0.30 to reduce additive saturation; AVD replay source grayscale → splats white/gray; real-phone live RGB color unverified",
+    "Semantic bedroom prior: bedroom (default)/all; pref xunjing_v29/semantic_scene; allowed 17 / suppressed 7; per-class gate bed .20/8%, chair .25/6%, other .30/4px+4%; class display bedroom order; all restores 24; warehouse ungated",
+    "AVD semantic bedroom (map_042854 home24 ORT CPU): 0 objects/known0/unknown16980 ms7022; SEMANTIC_SCENE applied=true allowed=17 suppressed=7 suppressed_votes=953 suppressed_detections=0; detections 0/38; pixels_rejected300084; unknown_rejected_by_detection15309; suppressed_by_scene953; suppressed_pixels_2d4687; det_ms3692.9; metadata scene=bedroom applied=true",
+    "AVD semantic all-home: 0 objects ms7275; applied=false allowed24 suppressed0; pixels_rejected301699 suppressed0; scene chips switch; EuRoC detection0 so false objects eliminated but real-bedroom recall NOT validated",
+    "Bedroom UI honest limits: no wardrobe/nightstand/lamp/pillow/blanket/curtain/mirror/desk; recognizable list; YOLO miss→not labeled; small/occluded misses; bed threshold lower may add FP; suppressed classes hidden if truly present (switch all); real bedroom untested; 3D no GT; non-safety",
+    "No FATAL/OOM/Fatal signal in current v29 AVD logcat; 3DGSx, semantic bedroom/all-home, live1024x768, replay+dense160 completed",
+    "Docs/evidence: README_V29, REPORT_V29, docs/012, docs/v29/{stream,semantic,3dgs}, device-run screenshots/logs/meta/gsx/PLY/validator inputs archived"
+  ],
+  "api35_avd": {
+    "device": "sdk_gphone64_x86_64 API35 2GB toy virtual camera; no phone GPU",
+    "live_hi_res": "requested1280x960 chosen1024x768; preview step2 512x384→display384x512; fps13.9–14.4; frames98 tracked0 drops114 kfReq0 kfLimit150",
+    "replay_dense160": "kfReq38 kfLimit40 flags19; maxDim160 38/38 all_input V21468 T36875 ms18235 depth3593 tsdf8208 ORT CPU",
+    "semantic_bedroom": "0 objects/known0/unknown16980 ms7022; allowed17 suppressed7; suppressed_votes953; detections0",
+    "3dgs": "73,750 splats dense160 / 58,230 splats 042854; 60fps; PLY5,015,817B; validator PASS"
+  },
+  "not_tested": [
+    "physical MI8SE/arm64 v29 runtime",
+    "live 1280x960/1024x768 tracking/KLT speed/memory, actual live KF count 150, ceiling coverage, >72KF dense subsample on device",
+    "real bedroom semantic precision/recall; whether YOLO detects bed/chair/book in user bedroom; warehouse7 v29 rerun",
+    "trained 3DGS; novel-view synthesis/PSNR; 3DGS PLY import into gsplat/SuperSplat/nerfstudio; Dense3D→3DGSx button & export share chooser on AVD",
+    "150KF/high-res/TSDF192 OOM/time; fallback branches; DA ORT/NNAPI; route.blocked/near-goal dialog"
+  ],
+  "known_limitations": [
+    "3DGSx v1 is DERIVED Gaussian splats from dense mesh/points — NOT trained 3DGS; no differentiable rasterizer/SH higher/densify/prune; no PSNR; point-sprite additive approximation; PLY standard-field layout NOT verified in external tools; dense holes/noise pass through; AVD replay grayscale → white/gray splats",
+    "High-res 1280x960 not available on AVD; 1024x768 used; real phone LIVE_RES/performance untested; high-res+150KF+TSDF160/192 heavier CPU/RAM/IO; AVD dense160 38KF 18.2s; 150KF untested",
+    "Live adaptive KF/150 & weak-texture preset not exercised on AVD (tracked=0); >72 subsample host logic only; no IMU-only fallback; pure white ceiling still hard; not guaranteed closure",
+    "Bedroom prior adds no classes: no wardrobe/nightstand/lamp/pillow/blanket/curtain/mirror/desk (dining table approximate); YOLO gate may miss small/occluded; loosened bed/chair may add FP; suppressed classes forced hidden; real bedroom untested; EuRoC 0 objects is not accuracy proof",
+    "Warehouse7 not rerun v29; DA ORT untested; fallback branches untested; arm64/MI8SE untested; old limits remain (3D semantic no GT, loop replay-end not realtime engine, ikd gate not full planning, tbc non-metric)"
+  ]
+}

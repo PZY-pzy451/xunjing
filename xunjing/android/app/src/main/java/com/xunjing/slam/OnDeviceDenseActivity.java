@@ -160,12 +160,12 @@ public final class OnDeviceDenseActivity extends Activity implements OnDeviceDen
                 big.setText("正在准备…"); big.setTextColor(getColor(R.color.studio_teal));
                 stageTv.setText(st.isEmpty() ? "准备模型与关键帧…" : st);
                 if (st.contains("模型") && s.modelTotal > 0) stageTv.setText(String.format(Locale.US, "准备深度模型：%.1f / 63.7 MB（仅首次）…", s.modelDone / 1048576.0));
-                detailTv.setText("在地图上：" + s.mapId + "\n关键帧会在后台复制到临时数据集；深度模型只复制一次，以后直接复用。");
+                detailTv.setText("在地图上：" + s.mapId + "\n关键帧会在后台复制到临时数据集；深度模型只复制一次，以后直接复用。\nTSDF 分辨率 " + s.maxDim + "（128/160/192；在 Stream 高级选项切换）" + (s.framesRequested > 0 ? " · 稠密输入 " + s.framesUsed + "/" + s.framesRequested + " 帧（" + s.framesSource + "）" : ""));
                 break;
             case OnDeviceDenseJob.RUNNING:
                 big.setText("正在本机生成…"); big.setTextColor(getColor(R.color.studio_teal));
                 stageTv.setText(st.isEmpty() ? "本机重建中：深度推理 → 对齐 → TSDF → 网格…" : st);
-                detailTv.setText("无需电脑、无需上传。原生引擎在同一进程内运行（MiDaS small → 对齐 → TSDF → Marching Cubes）。\n请保持前台；结果会自动保存并打开 3D。");
+                detailTv.setText("无需电脑、无需上传。原生引擎在同一进程内运行（MiDaS small → 对齐 → TSDF → Marching Cubes）。\nTSDF 分辨率 " + s.maxDim + " · 稠密输入 " + s.framesUsed + "/" + s.framesRequested + " 帧（" + (s.framesSource == null || s.framesSource.isEmpty() ? "…" : s.framesSource) + "；原地图保留全部关键帧）。\n请保持前台；结果会自动保存并打开 3D。");
                 break;
             case OnDeviceDenseJob.REGISTERING:
                 big.setText("正在保存…"); big.setTextColor(getColor(R.color.studio_teal));
@@ -181,6 +181,8 @@ public final class OnDeviceDenseActivity extends Activity implements OnDeviceDen
                 if (r != null) {
                     long ms = r.optLong("ms", 0), dm = r.optLong("depth_ms", 0), am = r.optLong("align_ms", 0), tm = r.optLong("tsdf_ms", 0), mm = r.optLong("mc_ms", 0);
                     d.append("关键帧 ").append(r.optInt("used_frames", r.optInt("keyframes", 0))).append(" 张");
+                    if (s.framesRequested > s.framesUsed) d.append("（输入 ").append(s.framesRequested).append(" 帧，稠密均匀抽样 ").append(s.framesUsed).append(" 帧；原地图保留全部，语义/3DGS 仍用全部）");
+                    d.append(" · TSDF ").append(s.maxDim);
                     if (r.has("voxel_size_units")) d.append(" · voxel ").append(String.format(Locale.US, "%.4f", r.optDouble("voxel_size_units"))).append(" units");
                     d.append("\n真实分阶段：深度 ").append(dm).append(" ms · 对齐 ").append(am).append(" ms · TSDF ").append(tm).append(" ms · 网格 ").append(mm).append(" ms · 总计 ").append(ms > 0 ? ms : elapsed).append(" ms\n");
                 }

@@ -67,6 +67,14 @@
             android:screenOrientation="portrait"
             android:theme="@style/Theme.XunjingStudio" />
 
+        <!-- v29.0.0 3DGSx: derived Gaussian splats from dense mesh/points + GLES splat viewer + PLY export. -->
+        <activity
+            android:name=".Gaussian3DViewActivity"
+            android:exported="false"
+            android:label="3DGSx · 高斯泼溅"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.XunjingStudio" />
+
         <!-- Legacy v1.0 Studio capture/gallery/diagnostics page: no launcher since v24; reachable only via old pages
              (e.g. MonoSlamActivity's legacy card), not from CoreActivity. -->
         <activity

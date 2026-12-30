@@ -34,7 +34,10 @@ public final class OnDeviceDenseJob {
     private static final String TAG = "OnDeviceDenseJob";
     public static final String PREF = "ondevice_prefs";
     public static final String PREF_AUTO = "ondevice_auto";
-    public static final int MAX_DIM = 128;
+    public static final int MAX_DIM = 160;   // v29 default 128→160 (pref xunjing_v29/dense_maxdim: 128/160/192)
+    public static final String V29_PREF = "xunjing_v29";
+    public static final String PREF_MAXDIM = "dense_maxdim";
+    public static final int DENSE_INPUT_MAX_FRAMES = 72;   // v29: >72 KFs -> evenly subsampled for dense input only
     public static final String PREFIX = "ondevice_";
     public static final String EXPECTED_MODEL = "midas_v21_small.onnx";
     public static final long EXPECTED_MODEL_BYTES = 66764249L;
@@ -55,6 +58,8 @@ public final class OnDeviceDenseJob {
     private static volatile String mapId = "", stage = "", error = "", entryId = "", message = "";
     private static volatile long startedAtMs = 0, finishedAtMs = 0;
     private static volatile int modelDone = 0, modelTotal = (int) EXPECTED_MODEL_BYTES, keyframes = 0;
+    private static volatile int maxDimUsed = MAX_DIM, requestedFrames = 0, usedFrames = 0;
+    private static volatile String framesSource = "";
     private static volatile boolean cancelRequested = false, autoOpen = true, stopAutoOpen = false;
     private static volatile JSONObject result = null;
     private static volatile File stageDirRef = null, datasetDirRef = null;
@@ -67,6 +72,21 @@ public final class OnDeviceDenseJob {
     private static SharedPreferences prefs(Context c) { return c.getApplicationContext().getSharedPreferences(PREF, Context.MODE_PRIVATE); }
     public static boolean autoEnabled(Context c) { return prefs(c).getBoolean(PREF_AUTO, true); }
     public static void setAutoEnabled(Context c, boolean on) { prefs(c).edit().putBoolean(PREF_AUTO, on).apply(); AppLog.event("ONDEVICE", "auto after save enabled=" + on); }
+    /** v29 user-selectable dense TSDF resolution: 128 / 160 (default) / 192 (clamped 64..192). */
+    public static int getMaxDim(Context c) {
+        try {
+            int v = c.getApplicationContext().getSharedPreferences(V29_PREF, Context.MODE_PRIVATE).getInt(PREF_MAXDIM, MAX_DIM);
+            if (v != 128 && v != 160 && v != 192) v = MAX_DIM;
+            if (v < 64) v = 64; if (v > 192) v = 192;
+            return v;
+        } catch (Throwable t) { return MAX_DIM; }
+    }
+    public static void setMaxDim(Context c, int v) {
+        if (v != 128 && v != 160 && v != 192) v = MAX_DIM;
+        if (v < 64) v = 64; if (v > 192) v = 192;
+        try { c.getApplicationContext().getSharedPreferences(V29_PREF, Context.MODE_PRIVATE).edit().putInt(PREF_MAXDIM, v).apply(); } catch (Throwable ignored) {}
+        AppLog.event("ONDEVICE", "dense_maxdim set=" + v + " (next run)");
+    }
     public static boolean isAvailable() { return OnDeviceDense.isAvailable(); }
 
     public static File modelFile(Context c) {
@@ -87,6 +107,7 @@ public final class OnDeviceDenseJob {
     public static final class Snapshot {
         public int state; public String mapId = "", stage = "", error = "", entryId = "", message = "", nativeVersion = "", lastSummary = "";
         public long startedAtMs, finishedAtMs; public int modelDone, modelTotal, keyframes;
+        public int maxDim, framesRequested, framesUsed; public String framesSource = "";
         public boolean cancelRequested, canCancel; public JSONObject result;
     }
 
@@ -94,6 +115,7 @@ public final class OnDeviceDenseJob {
         Snapshot s = new Snapshot();
         s.state = state; s.mapId = mapId; s.stage = stage; s.error = error; s.entryId = entryId; s.message = message;
         s.startedAtMs = startedAtMs; s.finishedAtMs = finishedAtMs; s.modelDone = modelDone; s.modelTotal = modelTotal; s.keyframes = keyframes;
+        s.maxDim = maxDimUsed; s.framesRequested = requestedFrames; s.framesUsed = usedFrames; s.framesSource = framesSource == null ? "" : framesSource;
         s.cancelRequested = cancelRequested; s.canCancel = (state == PREPARING || state == RUNNING); s.nativeVersion = nativeVersion; s.lastSummary = lastSummary;
         s.result = result; return s;
     }
@@ -114,7 +136,7 @@ public final class OnDeviceDenseJob {
             Snapshot s = snapshot();
             StringBuilder b = new StringBuilder();
             b.append("native=").append(OnDeviceDense.isAvailable() ? OnDeviceDense.version() : ("unavailable: " + OnDeviceDense.loadErrorText())).append("\n");
-            b.append("auto_after_save=").append(autoEnabled(ctx)).append(" maxDim=").append(MAX_DIM).append("\n");
+            b.append("auto_after_save=").append(autoEnabled(ctx)).append(" maxDim=").append(getMaxDim(ctx)).append(" dense_input_max_frames=").append(DENSE_INPUT_MAX_FRAMES).append("\n");
             b.append("state=").append(stateName(s.state)).append(" map=").append(s.mapId).append(" stage=").append(s.stage).append(" entry=").append(s.entryId).append("\n");
             if (s.error != null && !s.error.isEmpty()) b.append("error=").append(s.error).append("\n");
             if (s.result != null) b.append("result=").append(s.result.toString()).append("\n");
@@ -147,8 +169,9 @@ public final class OnDeviceDenseJob {
             mapId = mid; autoOpen = autoOpenViewer; cancelRequested = false; stopAutoOpen = false;
             result = null; error = ""; entryId = ""; message = ""; finishedAtMs = 0; startedAtMs = SystemClock.elapsedRealtime();
             modelDone = 0; modelTotal = (int) EXPECTED_MODEL_BYTES; keyframes = 0; nativeVersion = OnDeviceDense.version();
+            maxDimUsed = getMaxDim(app); requestedFrames = 0; usedFrames = 0; framesSource = "";
             stage = "准备中…"; state = PREPARING;
-            AppLog.event("ONDEVICE", "start map=" + mid + " autoOpen=" + autoOpenViewer + " maxDim=" + MAX_DIM + " native=" + nativeVersion + " autoAfterSave=" + autoEnabled(app));
+            AppLog.event("ONDEVICE", "start map=" + mid + " autoOpen=" + autoOpenViewer + " maxDim=" + maxDimUsed + " dense_input_max_frames=" + DENSE_INPUT_MAX_FRAMES + " native=" + nativeVersion + " autoAfterSave=" + autoEnabled(app));
             AppLog.metric("ondevice", "PREPARING map=" + mid);
             notifyUi();
         }
@@ -186,6 +209,8 @@ public final class OnDeviceDenseJob {
     // ---------- worker ----------
     private static void runJob(Context app) {
         try {
+            final int maxDim = getMaxDim(app);
+            maxDimUsed = maxDim;
             // 1) model: default MiDaS from APK assets; optional external DA V2 if user provided it.
             final File da = optionalDaModelFile(app);
             final boolean useDa = da.isFile() && da.length() > 16L * 1024 * 1024;
@@ -217,15 +242,39 @@ public final class OnDeviceDenseJob {
             File mapJson = new File(mapDir, "map.json"); File kfJson = new File(mapDir, "dense_keyframes.json");
             if (!mapJson.isFile() || !kfJson.isFile()) { fail("该地图没有关键帧/数据（缺少 map.json 或 dense_keyframes.json）；请先回放或扫描并保存。"); return; }
             copyFile(mapJson, new File(dataset, "map.json"));
-            copyFile(kfJson, new File(dataset, "dense_keyframes.json"));
             File capMeta = new File(mapDir, "dense_capture_meta.json"); if (capMeta.isFile()) copyFile(capMeta, new File(dataset, "dense_capture_meta.json"));
             JSONObject kfj = new JSONObject(MonoMapStore.readText(kfJson));
             JSONArray frames = kfj.optJSONArray("frames"); int nf = frames == null ? 0 : frames.length();
-            keyframes = nf;
             if (nf <= 0) { fail("该地图没有采集到关键帧（dense_keyframes.json frames=0）；请重新回放/扫描并保存后再试。"); return; }
+            // v29: dense input frame cap 72 (even subsample incl. first+last); ORIGINAL map keeps all KFs
+            // (semantic / 3DGS / exports still see the full set). Only the dataset copy is filtered.
+            final boolean subsample = nf > DENSE_INPUT_MAX_FRAMES;
+            ArrayList<Integer> pick = new ArrayList<>();
+            if (!subsample) { for (int i = 0; i < nf; i++) pick.add(i); }
+            else {
+                for (int j = 0; j < DENSE_INPUT_MAX_FRAMES; j++) {
+                    int idx = Math.round(j * (nf - 1) / (float) (DENSE_INPUT_MAX_FRAMES - 1));
+                    if (idx < 0) idx = 0; if (idx >= nf) idx = nf - 1;
+                    if (!pick.contains(idx)) pick.add(idx);
+                }
+            }
+            JSONArray selFrames = new JSONArray();
+            for (int idx : pick) { JSONObject fr = frames.optJSONObject(idx); if (fr != null) selFrames.put(fr); }
+            JSONObject kfOut = new JSONObject(kfj.toString());
+            kfOut.put("frames", selFrames);
+            kfOut.put("keyframe_count", selFrames.length());
+            if (subsample) {
+                kfOut.put("dense_subsample", new JSONObject().put("requested", nf).put("used", selFrames.length())
+                        .put("policy", "even_include_first_last").put("note", "v29 dense input only; source map/dense_keyframes.json untouched; semantic/3DGS use all"));
+            }
+            MonoMapStore.writeJsonAtomic(new File(dataset, "dense_keyframes.json"), kfOut);
+            requestedFrames = nf; usedFrames = selFrames.length();
+            framesSource = subsample ? "72_subsample" : "all_input";
+            keyframes = usedFrames;
+            AppLog.event("ONDEVICE", "DENSE_INPUT_FRAMES requested=" + requestedFrames + " used=" + usedFrames + " source=" + framesSource + " maxFrames=" + DENSE_INPUT_MAX_FRAMES + " map=" + mapId);
             File dstKf = new File(dataset, "keyframes"); dstKf.mkdirs(); int copied = 0;
-            for (int i = 0; i < nf; i++) {
-                JSONObject fr = frames.optJSONObject(i); if (fr == null) continue;
+            for (int i = 0; i < selFrames.length(); i++) {
+                JSONObject fr = selFrames.optJSONObject(i); if (fr == null) continue;
                 String rel = fr.optString("image_rel", ""); String fn = rel.contains("/") ? rel.substring(rel.lastIndexOf('/') + 1) : rel;
                 File src = new File(new File(mapDir, "keyframes"), fn);
                 if (!src.isFile() && !fn.isEmpty()) src = new File(mapDir, rel);
@@ -240,7 +289,7 @@ public final class OnDeviceDenseJob {
             final int requestedBackend = InferenceBackend.get(app);
             final String requestedBackendName = InferenceBackend.key(requestedBackend);
             synchronized (LOCK) { state = RUNNING; stage = "本机重建中：深度推理 → 对齐 → TSDF → 网格…"; AppLog.metric("ondevice", "RUNNING map=" + mapId); notifyUi(); }
-            AppLog.event("ONDEVICE", "native start model=" + modelPath + " dataset=" + dataset.getAbsolutePath() + " keyframes=" + copied + " maxDim=" + MAX_DIM + " requested_backend=" + requestedBackendName + " (" + requestedBackend + ")");
+            AppLog.event("ONDEVICE", "native start model=" + modelPath + " dataset=" + dataset.getAbsolutePath() + " keyframes=" + copied + "/" + nf + " framesSource=" + framesSource + " maxDim=" + maxDim + " requested_backend=" + requestedBackendName + " (" + requestedBackend + ")");
             final File sd = stageDir;
             final AtomicBoolean polling = new AtomicBoolean(true);
             Thread poll = new Thread(new Runnable() { @Override public void run() {
@@ -252,11 +301,11 @@ public final class OnDeviceDenseJob {
             } }, "ondevice-progress");
             poll.setDaemon(true); poll.start();
             String raw = null; Throwable thrown = null; long t0 = SystemClock.elapsedRealtime();
-            try { raw = OnDeviceDense.nativeReconstructBackend(modelPath, dataset.getAbsolutePath(), stageDir.getAbsolutePath(), MAX_DIM, requestedBackend); }
+            try { raw = OnDeviceDense.nativeReconstructBackend(modelPath, dataset.getAbsolutePath(), stageDir.getAbsolutePath(), maxDim, requestedBackend); }
             catch (UnsatisfiedLinkError ule) {
                 // Old libdense_ondevice.so without the 5-arg export: original 4-arg CPU path.
                 AppLog.event("ONDEVICE", "nativeReconstructBackend missing -> legacy CPU path:" + ule);
-                try { raw = OnDeviceDense.nativeReconstruct(modelPath, dataset.getAbsolutePath(), stageDir.getAbsolutePath(), MAX_DIM); }
+                try { raw = OnDeviceDense.nativeReconstruct(modelPath, dataset.getAbsolutePath(), stageDir.getAbsolutePath(), maxDim); }
                 catch (Throwable t) { thrown = t; }
             }
             catch (Throwable t) { thrown = t; }
@@ -304,14 +353,14 @@ public final class OnDeviceDenseJob {
             int V = j.optInt("vertices", meta.optInt("vertices", cnt.optInt("vertices", cnt.optInt("vertex_count", 0))));
             int T = j.optInt("triangles", meta.optInt("triangles", cnt.optInt("triangles", cnt.optInt("triangle_count", 0))));
             int P = j.optInt("points", meta.optInt("points", cnt.optInt("point_cloud_points", cnt.optInt("points", 0))));
-            int used = j.optInt("used_frames", j.optInt("keyframes", meta.optInt("keyframes_used", nf)));
+            int used = j.optInt("used_frames", j.optInt("keyframes", meta.optInt("keyframes_used", usedFrames > 0 ? usedFrames : nf)));
             long nativeTotal = j.optLong("ms", nativeMs);
             String iso = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).format(new Date());
             meta.put("id", finalId);
             meta.put("name", "本机稠密 · " + (mapName.length() > 26 ? mapName.substring(0, 26) : mapName));
             meta.put("ondevice", true); meta.put("source_map_id", mapId);
-            meta.put("source", "本机自动重建（on-device）· 原始地图 " + mapId + " · 关键帧 " + used + " 张");
-            meta.put("method", "on-device C++17: " + (usedDaModel ? "optional Depth Anything V2 small static518 (external model; MiDaS fallback)" : "MiDaS v2.1 small 256") + " depth → per-frame RANSAC scale alignment → optional MV consistency / bilateral / plane snap / floater prune → TSDF fusion → Marching Cubes (libdense_ondevice.so; maxDim=" + MAX_DIM + "); " + OnDeviceDense.version());
+            meta.put("source", "本机自动重建（on-device）· 原始地图 " + mapId + " · 关键帧 " + used + " 张" + (nf > used ? "（输入 " + nf + " 帧，稠密均匀抽样）" : ""));
+            meta.put("method", "on-device C++17: " + (usedDaModel ? "optional Depth Anything V2 small static518 (external model; MiDaS fallback)" : "MiDaS v2.1 small 256") + " depth → per-frame RANSAC scale alignment → optional MV consistency / bilateral / plane snap / floater prune → TSDF fusion → Marching Cubes (libdense_ondevice.so; maxDim=" + maxDim + "); " + OnDeviceDense.version());
             meta.put("model_selection", usedDaModel ? "optional_da_v2_static518_external" : "bundled_midas_v21_small_256");
             meta.put("optional_da_model_used", usedDaModel);
             JSONObject inferBackend = new JSONObject();
@@ -321,6 +370,11 @@ public final class OnDeviceDenseJob {
             inferBackend.put("label", backendLabel);
             meta.put("inference_backend", inferBackend);
             meta.put("keyframes", used); meta.put("keyframes_used", used); meta.put("generated_utc", iso); meta.put("ondevice_ms", nativeTotal);
+            meta.put("tsdf_max_dim", maxDim); meta.put("dense_max_dim", maxDim);
+            meta.put("dense_input_frames_requested", nf); meta.put("dense_input_frames_used", used);
+            meta.put("dense_input_frames_source", nf > used ? "72_subsample" : "all_input");
+            meta.put("dense_input_frames_policy", "even_include_first_last; original map/dense_keyframes.json unchanged; semantic/3DGS use all KFs");
+            meta.put("dense_input_frames_max", DENSE_INPUT_MAX_FRAMES);
             meta.put("device", Build.MANUFACTURER + " " + Build.MODEL + " · Android " + Build.VERSION.RELEASE + " API " + Build.VERSION.SDK_INT);
             meta.put("vertices", V); meta.put("triangles", T); meta.put("points", P);
             cnt.put("vertices", V); cnt.put("triangles", T); cnt.put("point_cloud_points", P); cnt.put("sparse_vo_map_points", cnt.optInt("sparse_vo_map_points", j.optInt("map_points_used", 0)));
@@ -332,7 +386,10 @@ public final class OnDeviceDenseJob {
             MonoMapStore.writeJsonAtomic(mf, meta);
             JSONObject run = new JSONObject();
             run.put("schema", "xunjing.ondevice_run.v1"); run.put("map_id", mapId); run.put("entry_id", finalId); run.put("native", OnDeviceDense.version());
-            run.put("native_raw", j); run.put("registered_utc", iso); run.put("max_dim", MAX_DIM); run.put("keyframe_images_copied", copied);
+            run.put("native_raw", j); run.put("registered_utc", iso); run.put("max_dim", maxDim); run.put("keyframe_images_copied", copied);
+            run.put("dense_input_frames_requested", nf); run.put("dense_input_frames_used", used);
+            run.put("dense_input_frames_source", nf > used ? "72_subsample" : "all_input");
+            run.put("dense_input_frames_max", DENSE_INPUT_MAX_FRAMES);
             run.put("files", files); run.put("device", Build.MANUFACTURER + " " + Build.MODEL + " / Android " + Build.VERSION.RELEASE + " / " + java.util.Arrays.toString(Build.SUPPORTED_ABIS));
             run.put("depth_model_selection", usedDaModel ? "optional_da_v2_static518_external" : "bundled_midas_v21_small_256");
             run.put("inference_backend", new JSONObject(inferBackend.toString()));
@@ -348,8 +405,9 @@ public final class OnDeviceDenseJob {
                 stopAutoOpen = cancelRequested;
                 if (stopAutoOpen) message += "（已请求停止自动打开；结果已保留到稠密地图库）";
                 lastSummary = "SUCCESS map=" + mapId + " entry=" + finalId + " V=" + V + " T=" + T + " P=" + P + " ms=" + nativeTotal
+                        + " maxDim=" + maxDim + " frames=" + used + "/" + nf + " framesSource=" + (nf > used ? "72_subsample" : "all_input")
                         + " backend=" + reqBackend + "->" + actualBackend;
-                AppLog.event("ONDEVICE", "done map=" + mapId + " entry=" + finalId + " keyframes=" + used + "/" + nf + " V=" + V + " T=" + T + " P=" + P + " ms=" + nativeTotal + " depth_ms=" + j.optLong("depth_ms") + " align_ms=" + j.optLong("align_ms") + " tsdf_ms=" + j.optLong("tsdf_ms") + " mc_ms=" + j.optLong("mc_ms") + " files=" + files + " cancelled=" + stopAutoOpen + " backend=" + reqBackend + "->" + actualBackend + " fallback=" + backendFallback + " dir=" + finalDir.getAbsolutePath());
+                AppLog.event("ONDEVICE", "done map=" + mapId + " entry=" + finalId + " keyframes=" + used + "/" + nf + " framesSource=" + (nf > used ? "72_subsample" : "all_input") + " maxDim=" + maxDim + " V=" + V + " T=" + T + " P=" + P + " ms=" + nativeTotal + " depth_ms=" + j.optLong("depth_ms") + " align_ms=" + j.optLong("align_ms") + " tsdf_ms=" + j.optLong("tsdf_ms") + " mc_ms=" + j.optLong("mc_ms") + " files=" + files + " cancelled=" + stopAutoOpen + " backend=" + reqBackend + "->" + actualBackend + " fallback=" + backendFallback + " dir=" + finalDir.getAbsolutePath());
                 AppLog.metric("ondevice", "SUCCESS map=" + mapId + " entry=" + finalId + " · " + V + " 顶点 / " + T + " 三角 / " + P + " 点 · " + String.format(Locale.US, "%.1f", nativeTotal / 1000.0) + " s");
                 cleanup(stageDirRef, datasetDirRef); stageDirRef = null; datasetDirRef = null;
                 notifyUi();
