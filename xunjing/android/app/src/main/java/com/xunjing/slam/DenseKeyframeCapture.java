@@ -71,6 +71,55 @@ public final class DenseKeyframeCapture {
     public static int writtenCount() { return written.get(); }
     public static int failedCount() { return failed.get(); }
     public static int skippedCount() { return skipped.get(); }
+    /** v25.1 online loop: in-flight keyframe JPEG IO count (wait for it before taking a snapshot). */
+    public static int inFlightCount() { return pending.get(); }
+    /** v25.1 online loop: current staging dir (read-only use; copies images for a loop snapshot). */
+    public static File stagingDirForLoop() { synchronized (LOCK) { return stagingDir; } }
+    /**
+     * v25.1 online loop: deep copy of staged keyframe records after waiting (bounded) for pending
+     * image IO to drain. Does NOT mutate records/staging; safe to pass to a snapshot map.
+     */
+    public static JSONArray snapshotFramesForLoop(long waitMs) {
+        long t0 = System.currentTimeMillis();
+        while (pending.get() > 0 && System.currentTimeMillis() - t0 < waitMs) {
+            try { Thread.sleep(40); } catch (InterruptedException ignored) { break; }
+        }
+        synchronized (LOCK) {
+            try { return new JSONArray(records.toString()); } catch (Throwable t) { return new JSONArray(); }
+        }
+    }
+    /**
+     * v25.1 online loop: write corrected Rwc/twc from a snapshot dense_keyframes.json (same frame
+     * numbers) back into the staged records so the eventual saved dense keyframes use the loop-
+     * corrected poses. Other record fields untouched. Returns number of records updated.
+     */
+    public static int applyPoseCorrectionsFromDense(JSONObject dense) {
+        if (dense == null) return 0;
+        JSONArray fs = dense.optJSONArray("frames");
+        if (fs == null) return 0;
+        java.util.HashMap<Integer, JSONObject> byFrame = new java.util.HashMap<>();
+        for (int i = 0; i < fs.length(); i++) {
+            JSONObject o = fs.optJSONObject(i);
+            if (o != null) byFrame.put(o.optInt("frame", -1), o);
+        }
+        int n = 0;
+        synchronized (LOCK) {
+            for (int i = 0; i < records.length(); i++) {
+                JSONObject rec = records.optJSONObject(i);
+                if (rec == null) continue;
+                JSONObject c = byFrame.get(rec.optInt("frame", -2));
+                if (c == null) continue;
+                JSONArray r = c.optJSONArray("Rwc"), t = c.optJSONArray("twc");
+                if (r == null || t == null || r.length() != 9 || t.length() != 3) continue;
+                try {
+                    rec.put("Rwc", new JSONArray(r.toString()));
+                    rec.put("twc", new JSONArray(t.toString()));
+                    n++;
+                } catch (Throwable ignored) {}
+            }
+        }
+        return n;
+    }
 
     /** Called from the VO frame thread (never blocks on JPEG encode/copy — IO is on capture executor). */
     public static void capture(Context ctx, boolean replay, int frameIndex, long tsNs, float[] rwc, float[] twc,

@@ -116,6 +116,7 @@ public final class StreamActivity extends Activity {
         if(r==null || r.tracked==0 || r.traj.isEmpty()){
             toast("无跟踪帧，未保存"); AppLog.event("STREAM","save_dense aborted: no tracked frames tracked="+(r==null?0:r.tracked)+" traj="+(r==null?0:r.traj.size())); return;
         }
+        if(r.onlineLoopBusy){toast("在线回环检测中，请稍候…");return;}
         saveBtn.setEnabled(false); stats.setText("正在保存地图并收尾关键帧…（随后保存时自动回环）");
         AppLog.event("STREAM","save_dense requested tracked="+r.tracked+" kfRequested="+r.kfRequested+" traj="+r.traj.size());
         io.execute(()->{
@@ -139,8 +140,22 @@ public final class StreamActivity extends Activity {
                 // loop closure and never feeds corrected poses back into live tracking.
                 // Preference auto_loop_v25 default ON (toggle on this page). No loops => map untouched.
                 AutoLoopCore.Outcome loopOut=null;
-                try{ loopOut=AutoLoop.runForSavedMap(getApplicationContext(),id); }
-                catch(Throwable t){ Log.e(TAG,"AUTOLOOP wrapper exception",t); AppLog.event("AUTOLOOP","wrapper_exception map="+id+" err="+t); }
+                if(r.onlineLoopApplied&&r.onlineLoopResult!=null){
+                    // v25.1: replay-end online pass already applied corrected poses to Run.traj and
+                    // DenseKeyframeCapture records before save. Do NOT run AutoLoop a second time;
+                    // publish the online loop layer for this final map id instead.
+                    try{
+                        LoopOnline.publishWorldLoop(getApplicationContext(),id,r.onlineLoopResult);
+                        try{ WorldStore.sync(getApplicationContext()); }catch(Throwable ignored){}
+                        loopOut=r.onlineLoopResult.outcome;
+                        Log.i(TAG,"ONLINE_LOOP save_publish map="+id+" loops="+(loopOut==null?0:loopOut.loops)+" auto_loop_skipped=true");
+                        AppLog.event("ONLINE_LOOP","save_publish map="+id+" loops="+(loopOut==null?0:loopOut.loops)+" skipped_save_time_autoloop=true");
+                        AppLog.event("AUTOLOOP","skip map="+id+" reason=already_applied_online_before_save loops="+(loopOut==null?0:loopOut.loops));
+                    }catch(Throwable t){ Log.e(TAG,"ONLINE_LOOP publish exception",t); AppLog.event("ONLINE_LOOP","publish_exception map="+id+" err="+t); }
+                }else{
+                    try{ loopOut=AutoLoop.runForSavedMap(getApplicationContext(),id); }
+                    catch(Throwable t){ Log.e(TAG,"AUTOLOOP wrapper exception",t); AppLog.event("AUTOLOOP","wrapper_exception map="+id+" err="+t); }
+                }
                 final AutoLoopCore.Outcome lo=loopOut;
                 final String loopTag=lo==null?"":(lo.applied?" · 自动回环已应用("+lo.loops+")":(lo.rollback?" · 回环失败已回滚":(lo.skipped?"":(("no_accepted_loops".equals(lo.reason)||"not_optimized".equals(lo.reason))?" · 无可用回环(原图不变)":""))));
                 if(!OnDeviceDense.isAvailable()){
@@ -206,6 +221,23 @@ public final class StreamActivity extends Activity {
         map.put("stats",st);
         map.put("dense",new JSONObject().put("schema","xunjing.dense_capture.v1").put("keyframes_staged",DenseKeyframeCapture.pendingCount()).put("note","v21 Stream tracked-frame keyframes -> finalizeToMap -> OnDeviceDense auto"));
         map.put("notes","v21 Stream save+dense; offline DEMO/research; no GT used; not metric; not navigation. semantic=off on this page.");
+        // v25.1: replay-end online loop already corrected the recorded trajectory + staged
+        // keyframes before save. Mark the map so save-time AutoLoop does not re-apply a second time.
+        if(r.onlineLoopApplied && r.onlineLoopResult!=null){
+            try{
+                JSONObject al=new JSONObject();
+                al.put("applied",true); al.put("online_before_save",true); al.put("source",LoopOnline.SOURCE);
+                if(r.onlineLoopResult.outcome!=null){
+                    al.put("loops",r.onlineLoopResult.outcome.loops);
+                    al.put("corrected_rows",r.onlineLoopResult.outcome.correctedRows);
+                    al.put("cost_before",r.onlineLoopResult.outcome.costBefore);
+                    al.put("cost_after",r.onlineLoopResult.outcome.costAfter);
+                    al.put("runtime_ms",r.onlineLoopResult.outcome.runtimeMs);
+                }
+                al.put("note","回放结束、保存前在线回环已应用到当前记录轨迹/关键帧；保存时 AutoLoop 跳过。非实时引擎内闭环。");
+                map.put("auto_loop",al);
+            }catch(Throwable ignored){}
+        }
         return map;
     }
 
@@ -226,6 +258,10 @@ public final class StreamActivity extends Activity {
         float ax,ay,az;
         long handle,begin;
         String quality="无完整标定";
+        // v25.1 in-capture replay-end online loop state
+        volatile boolean onlineLoopBusy=false;
+        volatile boolean onlineLoopApplied=false;
+        volatile LoopOnline.Result onlineLoopResult;
         MonoSlamEngine engine;
         MonoCalibration cal; String calibId="";
         CameraDevice camera;
@@ -306,7 +342,64 @@ public final class StreamActivity extends Activity {
                 if(!wantPreview)b.recycle();
                 if(i==119)summary("FORWARD");
             }
-            if(!cancel){summary("RETURN");post(()->label.setText("回放完成 · 末段为人工折返"));}
+            if(!cancel){
+                summary("RETURN");
+                onlineLoopBeforeSave();
+                if(!onlineLoopApplied)post(()->label.setText("回放完成 · 末段为人工折返"));
+            }
+        }
+
+        /**
+         * v25.1: after replay ends, BEFORE save — snapshot the current trajectory + staged
+         * keyframe records, run MapLoopPost on the snapshot, and if loops are accepted apply the
+         * corrected poses to the in-memory Run.traj and DenseKeyframeCapture records. The later
+         * save+dense uses these corrected poses; save-time AutoLoop is skipped. NOT real-time /
+         * engine-internal loop closure: live VIO, BA and sparse map_points are not modified.
+         */
+        void onlineLoopBeforeSave(){
+            if(!AutoLoop.isEnabled(StreamActivity.this)){Log.i(TAG,"ONLINE_LOOP skip reason=pref_disabled");return;}
+            if(traj.isEmpty()||DenseKeyframeCapture.writtenCount()<2){Log.i(TAG,"ONLINE_LOOP skip reason=too_few_frames traj="+traj.size()+" written="+DenseKeyframeCapture.writtenCount());return;}
+            onlineLoopBusy=true; onlineLoopApplied=false; onlineLoopResult=null;
+            post(()->{label.setText("回放完成 · 在线回环检测中…（保存前）");saveBtn.setEnabled(false);});
+            try{
+                JSONArray frames=DenseKeyframeCapture.snapshotFramesForLoop(12000);
+                if(frames.length()<2){Log.i(TAG,"ONLINE_LOOP skip reason=no_staged_keyframes");return;}
+                JSONObject map=buildStreamMap(this);
+                LoopOnline.Result res=LoopOnline.runSnapshot(getApplicationContext(),map,frames,"replay_"+System.currentTimeMillis());
+                if(res.applied&&res.correctedMap!=null&&res.correctedDense!=null){
+                    JSONArray ctr=res.correctedMap.optJSONArray("trajectory");
+                    java.util.HashMap<Integer,JSONObject> byFrame=new java.util.HashMap<>();
+                    if(ctr!=null)for(int i=0;i<ctr.length();i++){JSONObject o=ctr.optJSONObject(i);if(o!=null)byFrame.put(o.optInt("frame",-1),o);}
+                    int trajUpd=0;
+                    for(PoseRow p:traj){
+                        JSONObject o=byFrame.get(p.frame); if(o==null)continue;
+                        JSONArray rr=o.optJSONArray("Rwc"),tt=o.optJSONArray("twc");
+                        if(rr==null||tt==null||rr.length()!=9||tt.length()!=3)continue;
+                        for(int k=0;k<9;k++)p.rwc[k]=(float)rr.optDouble(k,p.rwc[k]);
+                        for(int k=0;k<3;k++)p.twc[k]=(float)tt.optDouble(k,p.twc[k]);
+                        trajUpd++;
+                    }
+                    int kfUpd=DenseKeyframeCapture.applyPoseCorrectionsFromDense(res.correctedDense);
+                    if(trajUpd>0){
+                        onlineLoopApplied=true; onlineLoopResult=res;
+                        Log.i(TAG,"ONLINE_LOOP_APPLIED stage=replay_end_before_save loops="+(res.outcome==null?0:res.outcome.loops)+" traj_updated="+trajUpd+" kf_records_updated="+kfUpd+" cost="+(res.outcome==null?0:res.outcome.costBefore)+"->"+(res.outcome==null?0:res.outcome.costAfter));
+                        AppLog.event("ONLINE_LOOP","applied_before_save loops="+(res.outcome==null?0:res.outcome.loops)+" traj_updated="+trajUpd+" kf_records_updated="+kfUpd+" ms="+(res.outcome==null?0:res.outcome.runtimeMs));
+                        summary("ONLINE_LOOP");
+                    }else{Log.w(TAG,"ONLINE_LOOP applied but no trajectory frame matched; revert");}
+                }else{
+                    Log.i(TAG,"ONLINE_LOOP no_apply reason="+res.reason);
+                }
+            }catch(Throwable t){
+                Log.e(TAG,"ONLINE_LOOP exception",t); AppLog.event("ONLINE_LOOP","exception "+t);
+            }finally{
+                onlineLoopBusy=false;
+                post(()->{
+                    saveBtn.setEnabled(true);
+                    if(onlineLoopApplied&&onlineLoopResult!=null&&onlineLoopResult.outcome!=null){
+                        label.setText("回放完成 · 在线回环已应用("+onlineLoopResult.outcome.loops+" loops)；可保存+稠密");
+                    }else if(onlineLoopResult==null||!onlineLoopApplied){label.setText("回放完成 · 末段为人工折返");}
+                });
+            }
         }
         @android.annotation.SuppressLint("MissingPermission")
         void open()throws Exception{

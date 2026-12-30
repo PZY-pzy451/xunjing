@@ -346,7 +346,9 @@ public final class WorldDetailActivity extends Activity implements World2DView.O
             n.append("\n回环层：").append(lp.optString("summary", "回环摘要"));
             if (world.optBoolean("demo", false)) n.append("（离线 DEMO，非当前地图）");
             else if (lp.optBoolean("applied", false)) {
-                if (!lp.optString("summary", "").contains("非实时在线")) n.append("（保存时自动回环已应用；非实时在线）");
+                // v25.1: the summary itself carries timing for both save-time AutoLoop
+                // ("保存时自动回环已应用 … 非实时在线") and replay-end online loop
+                // ("回放结束在线回环已应用 … 非实时引擎内闭环").
             }
             else n.append("（已生成；未应用）");
         }
