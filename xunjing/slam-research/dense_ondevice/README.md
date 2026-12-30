@@ -1,5 +1,7 @@
 # dense_ondevice — v5 全自动 on-device 稠密重建库（task-29 / Android v5.0）
 
+> **2026-12-29 v24-B / dense_ondevice 0.3.0-v24**：RGB 顶点色（input_has_chroma 检查）+ 可选 Depth Anything V2 Small static518（文件名识别；失败回退 MiDaS sibling；99MB/78.7s host 40KF，不默认入 APK）+ 多视一致性（coverage<0.50 自动回退）+ bilateral + RANSAC 平面射线吸附 + 连通域浮片裁剪；`--legacy` 完整复现 v23。host 40KF：新路径15.6s V12135/T22290；v23 legacy 13,129/23,377；Isaac RGB20 10.6s V3908/T6066；MV 53%/32%→回退/86%；详见 [README_V24_DENSE.md](README_V24_DENSE.md) 与 docs/v24/dense。Android AVD/真机 v24 未测。
+
 > **2026-12-29 v23.0.0 / dense_ondevice 0.2.0-v23（热修）**：修复 `map.json has too few map_points (<3)`。当有效 `map_points<3`（v20 Stream旧地图/小扫描）时，新增 **ORB 关键帧匹配 + 已知 VO 位姿两射线三角化** fallback 产生对齐点，再走原 MiDaS→RANSAC→TSDF→MC；`map_points>=3` 路径不变。设备元数据 `map_points_source=fallback_orb_known_pose_triangulation`、`map_points_fallback{used,points,from_map_json,orb_pairs,orb_raw_matches}`。API35 实测 0 map_points 的40关键帧地图成功 V25038/T44591/15059ms；host fallback ok V13129/T23377、normal ok V18341/T32486。需重新打包 `libdense_ondevice.so`（已编 x86_64/arm64-v8a 并部署 jniLibs）。详见 `android/README_V23_DENSE_FALLBACK.md` / 报告37。fallback 无 GT 精度验证、非实时/不是标定修复；arm64 实机/API29 v23 未测。
 
 Android 原生 JNI 库 **`libdense_ondevice.so`**：输入 **v4.0 真实关键帧 bundle**（`dense_keyframes.json` + `map.json` + `keyframes/*.jpg`）和 **MiDaS v2.1 small ONNX**，在**一次同步调用**内完成：

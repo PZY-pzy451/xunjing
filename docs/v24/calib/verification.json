@@ -1,0 +1,39 @@
+{
+  "schema": "xunjing.v24.calib.verification.v1",
+  "date": "2026-12-30",
+  "status": "PASS_WITH_CAVEATS",
+  "pass_count": 10,
+  "fail_count": 0,
+  "passes": [
+    "native charuco_calib target compiled into x86 bench (libcharuco_calib.so); CharucoNative/CharucoCalibEngine/CharucoCalibActivity compile; CoreActivity routes to com.xunjing.slam.CharucoCalibActivity",
+    "host synthetic (OpenCV4.2 + real OnDeviceHandEye.java): 85 frames 1280x960 4:3 distorted ChArUco -> n_used=83, RMS=0.584px, K_est=[1197.80,1197.98,639.28,480.84] vs truth [1200,1200,640,480], D_est=[-0.1174,0.0320,0.0009,-0.0008,0] vs truth [-0.12,0.04,0.0008,-0.0006,0]",
+    "host synthetic hand-eye: R_err=0.248deg, td=13.55ms vs truth 14ms (-0.45ms), td_CI=1ms, split=0.28deg, res median/p90=0.161/0.305deg, pairs=77",
+    "API35 AVD offline demo: CharucoCalibActivity ran native calibration on pushed charuco_demo (85 frames, imu.csv); CHARUCO_DONE verified=true rms=0.2179px used=85 heOk=true td=13.880ms profile=charuco_1_20261229_160852.json store=FULL",
+    "AVD profile: camera_id=1, image_size=[1280,960] (4:3), K=[[1198.94,0,640.38],[0,1199.03,480.78],[0,0,1]], D=[-0.12085,0.04819,0.00085,-0.000668,0], verified=true, demo=true, source=in_app_charuco_v24_demo",
+    "AVD profile extrinsics: convention p_imu=R*p_cam+t, R=R_CI^T (matches truth transpose), t=[0,0,0], translation_estimated=false, timeshift_s=0.013880, rotation_status=estimated_handeye_qc_pass; handeye_diagnostic has R_CI/euler/td/residuals/pairs",
+    "CoreActivity after return: calibration matched camera 1 profile -> 已校准/FULL; CalibrationProfileStore.evaluate('1') matched=1",
+    "StreamActivity live camera open: CALIB evaluate camera=1 state=FULL matched=1; LIVE v24 size=640x480 realtimeClock=true pair=true full=false extOk=true tbcEstimated=false profile=charuco_1_20261229_160852.json td=0.013880454892196931; STREAM camera open same fields -> R/td used as trial basis, not trusted",
+    "AVD live Camera2 path: preview opened camera id=1; 6s capture produced 42 JPEG frames + 642 IMU CSV rows (accel+gyro), meta timestamp_source=1, camera/IMU ns timestamps on the same monotonic clock; stop+calibrate correctly failed on virtual scene with too_few_charuco_images(0) (no ChArUco board in the emulator camera view)",
+    "AVD kept charuco_demo and calibration/charuco_1_20261229_160852.json for follow-up tests; docs/v24/calib has profile, logs, screenshots, host evidence, scripts"
+  ],
+  "not_tested": [
+    "physical Mi8SE / other real phone runtime",
+    "real screen/printed ChArUco capture and real hand-eye motion; real-device QC/td accuracy",
+    "translation t_cam_imu / tbc (not estimated; t=[0,0,0] placeholder)",
+    "metric scale, VIO/SLAM accuracy, navigation",
+    "4:3 live JPEG selection tweak in source (chooseJpegSize) was not rebuilt/installed: last build3 failed at CoreActivity.java:409 while core-v24 was editing (transient); last installed/tested x86 bench was bench-build2 with 16:9 live JPEG selection. Demo path and Stream auto-apply were tested with demo profile (1280x960 4:3) and are unaffected."
+  ],
+  "known_limitations": [
+    "demo profile camera_id=1 and 1280x960 4:3 fixture is for AVD auto-apply verification; profile marks demo=true/source=in_app_charuco_v24_demo; real phone must capture live to get its own camera_id/size",
+    "CoreActivity of the installed bench shows store FULL label '已有内部参数'; translation_estimated=false is in profile; newer CoreActivity code has tbcMissing wording (not in the tested APK)",
+    "StreamActivity quality string 'ChArUco R/td·tbc未标定·试算' is computed but not logged; UI only shows it when tracked>0; AVD tracked=0. Logs prove full=false, extOk=true, tbcEstimated=false.",
+    "OnDeviceHandEye td_ci_ms=0 on AVD synthetic data is a grid artifact, not real-device uncertainty 0",
+    "rotation-only hand-eye; tbc requires other calibration; td sign t_imu=t_cam+td matches OnDeviceHandEye and profile timeshift_s=td_ms/1000"
+  ],
+  "build": {
+    "x86_bench_tested_apk": "xunjing/android/build-logs/v24-calib/xunjing-v24-x86_64-bench.apk",
+    "version": "24.0.0/code33",
+    "last_build_attempt": "bench-build3 exited 1 at :app:compileReleaseJavaWithJavac due to CoreActivity.java:409 syntax error introduced transiently by concurrent core-v24 edit; calib-v24 own Java compiled in bench-build2 and is unchanged except trivial chooseJpegSize 4:3 preference.",
+    "image": "xj_api35_x Android15 x86_64 1080x2340; back camera id=1"
+  }
+}

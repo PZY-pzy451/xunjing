@@ -38,6 +38,11 @@ public final class OnDeviceDenseJob {
     public static final String PREFIX = "ondevice_";
     public static final String EXPECTED_MODEL = "midas_v21_small.onnx";
     public static final long EXPECTED_MODEL_BYTES = 66764249L;
+    /** v24 optional stronger depth model. NOT bundled in the APK (99 MB); if the user
+     *  pushes this file to <external-files>/models/, dense uses it instead of MiDaS.
+     *  Host 40KF: DA V2 static518 ~78.7 s vs MiDaS ~15.6 s; device not validated. */
+    public static final String OPTIONAL_DA_MODEL = "depth_anything_v2_small_static518.onnx";
+    private static volatile boolean usedDaModel = false;
 
     public static final int IDLE = 0, PREPARING = 1, RUNNING = 2, REGISTERING = 3, SUCCESS = 4, FAILED = 5, CANCELLED = 6;
 
@@ -68,6 +73,11 @@ public final class OnDeviceDenseJob {
         File base = c.getApplicationContext().getExternalFilesDir(null);
         if (base == null) base = c.getApplicationContext().getFilesDir();
         return new File(new File(base, "models"), EXPECTED_MODEL);
+    }
+    public static File optionalDaModelFile(Context c) {
+        File base = c.getApplicationContext().getExternalFilesDir(null);
+        if (base == null) base = c.getApplicationContext().getFilesDir();
+        return new File(new File(base, "models"), OPTIONAL_DA_MODEL);
     }
 
     public static void setListener(Listener l) { listener = l; }
@@ -176,9 +186,21 @@ public final class OnDeviceDenseJob {
     // ---------- worker ----------
     private static void runJob(Context app) {
         try {
-            // 1) model: copy from APK assets to external files once
-            final File model = modelFile(app);
-            if (!(model.isFile() && model.length() == EXPECTED_MODEL_BYTES)) {
+            // 1) model: default MiDaS from APK assets; optional external DA V2 if user provided it.
+            final File da = optionalDaModelFile(app);
+            final boolean useDa = da.isFile() && da.length() > 16L * 1024 * 1024;
+            final File model = useDa ? da : modelFile(app);
+            usedDaModel = useDa;
+            if (useDa) {
+                modelTotal = (int) Math.min(Integer.MAX_VALUE, da.length()); modelDone = modelTotal;
+                AppLog.event("ONDEVICE", "depth model = optional DA V2 external " + da.getAbsolutePath() + " bytes=" + da.length() + " (MiDaS fallback sibling expected)");
+                File mid = modelFile(app);
+                if (!(mid.isFile() && mid.length() == EXPECTED_MODEL_BYTES)) {
+                    // ensure the sibling MiDaS fallback model exists in the same models/ dir
+                    setStage("准备 MiDaS 回退模型（66.8 MB，仅需一次）…");
+                    copyModel(app, mid);
+                }
+            } else if (!(model.isFile() && model.length() == EXPECTED_MODEL_BYTES)) {
                 setStage("首次准备深度模型（复制 66.8 MB，仅需一次）…");
                 copyModel(app, model);
             } else { modelDone = modelTotal; }
@@ -259,6 +281,10 @@ public final class OnDeviceDenseJob {
             JSONObject meta = new JSONObject();
             File mf = new File(finalDir, "dense_meta.json");
             try { if (mf.isFile()) meta = new JSONObject(MonoMapStore.readText(mf)); } catch (Throwable ignored) {}
+            // if external DA V2 failed to load and native fell back to MiDaS, do not label the result as DA V2
+            JSONObject dmInfo = meta.optJSONObject("depth_model");
+            if (usedDaModel && (j.optBoolean("model_fallback_used", false) || j.optBoolean("depth_model_fallback_used", false)
+                    || (dmInfo != null && dmInfo.optBoolean("model_fallback_used", false)))) usedDaModel = false;
             JSONObject cnt = meta.optJSONObject("counts"); if (cnt == null) { cnt = new JSONObject(); meta.put("counts", cnt); }
             int V = j.optInt("vertices", meta.optInt("vertices", cnt.optInt("vertices", cnt.optInt("vertex_count", 0))));
             int T = j.optInt("triangles", meta.optInt("triangles", cnt.optInt("triangles", cnt.optInt("triangle_count", 0))));
@@ -270,21 +296,24 @@ public final class OnDeviceDenseJob {
             meta.put("name", "本机稠密 · " + (mapName.length() > 26 ? mapName.substring(0, 26) : mapName));
             meta.put("ondevice", true); meta.put("source_map_id", mapId);
             meta.put("source", "本机自动重建（on-device）· 原始地图 " + mapId + " · 关键帧 " + used + " 张");
-            meta.put("method", "on-device C++17: MiDaS small depth → per-frame RANSAC scale alignment → TSDF fusion → Marching Cubes (libdense_ondevice.so; maxDim=" + MAX_DIM + "); " + OnDeviceDense.version());
+            meta.put("method", "on-device C++17: " + (usedDaModel ? "optional Depth Anything V2 small static518 (external model; MiDaS fallback)" : "MiDaS v2.1 small 256") + " depth → per-frame RANSAC scale alignment → optional MV consistency / bilateral / plane snap / floater prune → TSDF fusion → Marching Cubes (libdense_ondevice.so; maxDim=" + MAX_DIM + "); " + OnDeviceDense.version());
+            meta.put("model_selection", usedDaModel ? "optional_da_v2_static518_external" : "bundled_midas_v21_small_256");
+            meta.put("optional_da_model_used", usedDaModel);
             meta.put("keyframes", used); meta.put("keyframes_used", used); meta.put("generated_utc", iso); meta.put("ondevice_ms", nativeTotal);
             meta.put("device", Build.MANUFACTURER + " " + Build.MODEL + " · Android " + Build.VERSION.RELEASE + " API " + Build.VERSION.SDK_INT);
             meta.put("vertices", V); meta.put("triangles", T); meta.put("points", P);
-            cnt.put("vertices", V); cnt.put("triangles", T); cnt.put("point_cloud_points", P); cnt.put("sparse_vo_map_points", 780);
+            cnt.put("vertices", V); cnt.put("triangles", T); cnt.put("point_cloud_points", P); cnt.put("sparse_vo_map_points", cnt.optInt("sparse_vo_map_points", j.optInt("map_points_used", 0)));
             if (!xmesh.isFile() || xmesh.length() == 0) { meta.put("mesh_file", "dense_mesh.ply"); meta.put("xmesh_file", ""); }
             else { meta.put("xmesh_file", "dense.xmesh"); meta.put("mesh_file", "dense_mesh.ply"); }
             meta.put("points_file", "dense_points.ply");
-            meta.put("note", "本机自动重建（on-device；非电脑、非实时）。单目相对尺度、非米制；灰度；TSDF+MC 原型，有噪声/孔洞/浮片，非水密；无 GT 精度；物理 Mi 8 SE 未测。");
-            meta.put("license_note", "MiDaS v2.1 small: MIT; see assets/mono/depth/LICENSE-MiDaS-MIT.txt");
+            meta.put("note", "本机自动重建（on-device；非电脑、非实时）。单目相对尺度、非米制；有彩色关键帧时顶点RGB，重放EuRoC为灰度；TSDF+MC 原型，有噪声/孔洞/浮片，非水密；后处理/更强模型不改变单目无GT的根本限制；物理 Mi 8 SE 未测。");
+            meta.put("license_note", "MiDaS v2.1 small: MIT; optional Depth Anything V2 small: Apache-2.0 (user-supplied external model); see assets/mono/depth/LICENSE-MiDaS-MIT.txt");
             MonoMapStore.writeJsonAtomic(mf, meta);
             JSONObject run = new JSONObject();
             run.put("schema", "xunjing.ondevice_run.v1"); run.put("map_id", mapId); run.put("entry_id", finalId); run.put("native", OnDeviceDense.version());
             run.put("native_raw", j); run.put("registered_utc", iso); run.put("max_dim", MAX_DIM); run.put("keyframe_images_copied", copied);
             run.put("files", files); run.put("device", Build.MANUFACTURER + " " + Build.MODEL + " / Android " + Build.VERSION.RELEASE + " / " + java.util.Arrays.toString(Build.SUPPORTED_ABIS));
+            run.put("depth_model_selection", usedDaModel ? "optional_da_v2_static518_external" : "bundled_midas_v21_small_256");
             run.put("note", "Produced on-device by libdense_ondevice.so from the real captured keyframes; not the host task26 asset. No GT accuracy claim.");
             MonoMapStore.writeJsonAtomic(new File(finalDir, "ondevice_run.json"), run);
             // v22: mark the World dense layer ready (and refresh its sparse snapshot)

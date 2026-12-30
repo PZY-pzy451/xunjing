@@ -27,6 +27,7 @@ import android.widget.Toast;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -45,6 +46,7 @@ public final class WorldDetailActivity extends Activity implements World2DView.O
     private TextView titleText, statusText, noteText, infoTitle, infoLines, recentEmpty, denseInfoText;
     private LinearLayout infoPanel, recentList, demoRow;
     private Button goalBtn, noteBtn, editNoteBtn, btn3D, btnDense, btnDemoPeople, btnNav, btnLoop;
+    private Button btnLoopPost;
     private final Button[] layerBtns = new Button[7];
     private static final String[] LAYER_LABELS = {"轨迹", "稀疏点", "稠密点", "语义对象", "人员轨迹", "标注目标", "导航DEMO"};
     private boolean showTraj = true, showSparse = true, showDense = true, showObjects = true, showPeople = true, showAnn = true, showNav = true;
@@ -153,6 +155,11 @@ public final class WorldDetailActivity extends Activity implements World2DView.O
         MonoUi.addTop(this, c, arow, 6);
         denseInfoText = MonoUi.text(this, "", 9, getColor(R.color.studio_dim), Typeface.DEFAULT);
         denseInfoText.setLineSpacing(dp(1), 1.12f); MonoUi.addTop(this, c, denseInfoText, 3);
+        // v24: saved-map loop closure + Sim3 + pose graph post-processing (offline only; never writes
+        // the live map or current real-time trajectory). Results go to files/loop_out/<mapid>/.
+        btnLoopPost = MonoUi.small(this, "回环后处理（保存地图·离线实验）");
+        btnLoopPost.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { runMapLoopPost(); } });
+        MonoUi.addTop(this, c, btnLoopPost, 4);
 
         // DEMO bridge buttons
         demoRow = new LinearLayout(this); demoRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -816,6 +823,52 @@ public final class WorldDetailActivity extends Activity implements World2DView.O
             AppLog.event("WORLD", "generate dense world=" + worldId + " map=" + mid);
             startActivity(new Intent(this, OnDeviceDenseActivity.class).putExtra(OnDeviceDenseActivity.EXTRA_MAP_ID, mid).putExtra(OnDeviceDenseActivity.EXTRA_AUTO, true));
         } catch (Throwable t) { toast("无法启动稠密生成：" + t); }
+    }
+
+    /** v24: run MapLoopPost (ORB loops + Sim3 + pose graph) on the SAVED sparse map. Offline only. */
+    private void runMapLoopPost() {
+        if (world == null || world.optBoolean("demo", false)) { toast("回环后处理只用于真实保存地图；DEMO 请用回环 DEMO 页"); return; }
+        JSONObject sp = layer("sparse");
+        final String mid = sp == null ? "" : sp.optString("mapid", "");
+        if (mid.isEmpty()) { toast("没有稀疏地图，无法回环后处理"); return; }
+        final File mapDir = new File(MonoMapStore.mapsDir(getApplicationContext()), mid);
+        final File outDir = new File(getExternalFilesDir(null) == null ? getFilesDir() : getExternalFilesDir(null), "loop_out/" + mid);
+        if (!new File(mapDir, "map.json").isFile() || !new File(mapDir, "dense_keyframes.json").isFile()) {
+            toast("此地图缺少 map.json / dense_keyframes.json，无法回环后处理"); return;
+        }
+        final File kfDir = new File(mapDir, "keyframes");
+        if (!kfDir.isDirectory() || kfDir.list() == null || kfDir.list().length == 0) {
+            toast("此地图没有保存关键帧图片（keyframes/），无法做 ORB 回环；仅支持含关键帧的新地图"); return;
+        }
+        btnLoopPost.setEnabled(false);
+        AppLog.event("WORLD", "maploop start world=" + worldId + " map=" + mid);
+        new Thread(new Runnable() { @Override public void run() {
+            String raw = null; String err = null;
+            try { raw = MapLoopPost.runOnSavedMap(mapDir.getAbsolutePath(), outDir.getAbsolutePath(), MapLoopPost.DEFAULT_MIN_FRAME_GAP); }
+            catch (Throwable t) { err = t.toString(); }
+            final String fraw = raw, ferr = err;
+            runOnUiThread(new Runnable() { @Override public void run() {
+                btnLoopPost.setEnabled(true);
+                JSONObject r = null;
+                try { if (fraw != null) r = new JSONObject(fraw); } catch (Throwable ignored) {}
+                String msg;
+                if (r != null && r.optBoolean("ok", false)) {
+                    msg = "候选 " + r.optInt("candidate_pairs", 0) + " · 验证 " + r.optInt("verified_pairs", 0)
+                            + " · 接受回环 " + r.optInt("accepted_loops", 0) + " · 优化 " + (r.optBoolean("optimized", false) ? "是" : "否（无可用回环）")
+                            + "\ncost " + String.format(Locale.US, "%.6f → %.6f", r.optDouble("cost_before", 0), r.optDouble("cost_after", 0))
+                            + " · GN " + r.optInt("gn_iterations", 0) + " · 修正轨迹行 " + r.optInt("corrected_rows", 0)
+                            + "\n输出（未改当前地图/实时）：\n" + outDir.getAbsolutePath()
+                            + "\n\n仅离线后处理：非在线回环、不自动应用、无 GT/无米制；并非所有前向地图都有回环。";
+                    AppLog.event("WORLD", "maploop done map=" + mid + " loops=" + r.optInt("accepted_loops", 0) + " optimized=" + r.optBoolean("optimized", false));
+                } else {
+                    msg = "回环后处理失败：" + (r != null ? r.optString("error", "unknown") : (ferr != null ? ferr : (fraw == null ? "no result" : fraw.substring(0, Math.min(160, fraw.length())))));
+                    AppLog.event("WORLD", "maploop failed map=" + mid + " " + msg);
+                }
+                try { new AlertDialog.Builder(WorldDetailActivity.this, android.R.style.Theme_Material_Dialog_Alert)
+                        .setTitle("回环后处理（离线实验）").setMessage(msg).setPositiveButton("关闭", null).show(); }
+                catch (Throwable t) { toast(msg); }
+            } });
+        } }, "world-maploop").start();
     }
 
     private void toast(String s) { try { Toast.makeText(this, s, Toast.LENGTH_SHORT).show(); } catch (Throwable ignored) {} }

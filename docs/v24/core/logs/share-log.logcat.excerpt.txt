@@ -1,0 +1,5 @@
+I/AppLog  ( 3553): CORE share_log_package requested
+I/LogExporter( 3553): LOG_ZIP_EXPORTED path=/storage/emulated/0/Android/data/com.xunjing.slam/files/logs/exports/xunjing-logs-20261229_155843.zip bytes=11131
+I/AppLog  ( 3553): CORE log package ready bytes=11131 entries=11
+I/CoreActivity( 3553): CORE_LOG_ZIP_READY bytes=11131 entries=11 path=/storage/emulated/0/Android/data/com.xunjing.slam/files/logs/exports/xunjing-logs-20261229_155843.zip
+I/AppLog  ( 3553): LOG share chooser opened uri=content://com.xunjing.slam.fileprovider/external_files/logs/exports/xunjing-logs-20261229_155843.zip bytes=11131

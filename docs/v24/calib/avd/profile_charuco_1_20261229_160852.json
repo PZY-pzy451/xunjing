@@ -1,0 +1,165 @@
+{
+  "schema": "xunjing.calibration_profile.v1",
+  "profile_id": "charuco_1_20261229_160852",
+  "camera_id": "1",
+  "source": "in_app_charuco_v24_demo",
+  "demo": true,
+  "calibrated_at": "2026-12-29T16:08:52Z",
+  "verified": true,
+  "verification_status": "verified",
+  "verification": {
+    "rms_px": 0.217941253482,
+    "rms_pass_px": 1,
+    "rms_ok": true,
+    "n_images_used": 85,
+    "n_images_total": 85,
+    "timebase_realtime": true,
+    "handeye_qc_ok": true,
+    "verified_rule": "verified = (rms<=1.0px && n_used>=10) AND rotation hand-eye QC (pairs>=30, median<=2deg, p90<=4deg, split<=2deg, td_ci<=12ms, gyro excitation) AND timestamps REALTIME",
+    "reasons": []
+  },
+  "intrinsics": {
+    "K": [
+      [
+        1198.94025747,
+        0,
+        640.382368856
+      ],
+      [
+        0,
+        1199.02615439,
+        480.778713977
+      ],
+      [
+        0,
+        0,
+        1
+      ]
+    ],
+    "D": [
+      -0.120852074111,
+      0.048185930483,
+      8.50108675504E-4,
+      -6.68049355043E-4,
+      0
+    ],
+    "image_size": [
+      1280,
+      960
+    ],
+    "rms_px": 0.217941253482,
+    "n_images": 85,
+    "distortion_model": "plumb_bob (k1,k2,p1,p2,k3)"
+  },
+  "board": {
+    "id": "screen_14x8_25mm",
+    "squares_x": 14,
+    "squares_y": 8,
+    "square_length_m": 0.02500000037252903,
+    "marker_length_m": 0.01875000074505806,
+    "dictionary": "DICT_4X4_100",
+    "legacy_pattern": true,
+    "physical_note": "screen pattern assumed physical 25mm squares; verify on your display \/ use A3 board for best accuracy"
+  },
+  "extrinsics": {
+    "convention": "p_imu = R * p_cam + t",
+    "translation_estimated": false,
+    "translation_status": "not_estimated",
+    "translation_note": "monocular ChArUco + gyro: only rotation R_cam_imu and timestamp offset are observable; t=[0,0,0] is a placeholder, NOT a calibrated lever arm",
+    "t": [
+      0,
+      0,
+      0
+    ],
+    "rotation_estimated": true,
+    "rotation_status": "estimated_handeye_qc_pass",
+    "timeshift_s": 0.013880454892196931,
+    "timeshift_ms": 13.880454892196932,
+    "timeshift_convention": "t_imu = t_cam_stamp + timeshift_s",
+    "td_ci_ms": 0,
+    "residual_median_deg": 0.12510730512748036,
+    "residual_p90_deg": 0.1881143788800413,
+    "split_half_R_diff_deg": 0.4224582244873101,
+    "pairs": 82,
+    "bias_rad_s": [
+      0.005378716550141472,
+      -3.598974747947046E-4,
+      0.009152379428580932
+    ],
+    "qc_passed": true,
+    "R": [
+      [
+        0.05117692890279141,
+        0.9967005562896418,
+        0.0629993892033685
+      ],
+      [
+        -0.9986510832007127,
+        0.050518993547224465,
+        0.011993552977282693
+      ],
+      [
+        0.008771315187702893,
+        -0.0635282014769375,
+        0.9979414971064106
+      ]
+    ],
+    "quaternion_xyzw": [
+      -0.026059730664171266,
+      0.018712078572560516,
+      -0.6885211642818968,
+      0.724506283540113
+    ],
+    "R_source": "transpose(R_cam_imu) from OnDeviceHandEye"
+  },
+  "handeye_diagnostic": {
+    "R_cam_imu": [
+      [
+        0.05117692890279141,
+        -0.9986510832007127,
+        0.008771315187702893
+      ],
+      [
+        0.9967005562896418,
+        0.050518993547224465,
+        -0.0635282014769375
+      ],
+      [
+        0.0629993892033685,
+        0.011993552977282693,
+        0.9979414971064106
+      ]
+    ],
+    "R_imu_cam": [
+      [
+        0.05117692890279141,
+        0.9967005562896418,
+        0.0629993892033685
+      ],
+      [
+        -0.9986510832007127,
+        0.050518993547224465,
+        0.011993552977282693
+      ],
+      [
+        0.008771315187702893,
+        -0.0635282014769375,
+        0.9979414971064106
+      ]
+    ],
+    "euler_xyz_deg": [
+      0.6885642961500025,
+      -3.6119910913464426,
+      87.06065256803433
+    ],
+    "td_ms": 13.880454892196932,
+    "td_ci_ms": 0,
+    "residual_median_deg": 0.12510730512748036,
+    "residual_p90_deg": 0.1881143788800413,
+    "split_half_R_diff_deg": 0.4224582244873101,
+    "pairs": 82,
+    "converged": true,
+    "qc_passed": true,
+    "engine": "com.xunjing.slam.OnDeviceHandEye (rotation-only Java; no t_cam_imu)"
+  }
+}

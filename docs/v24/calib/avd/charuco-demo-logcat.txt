@@ -1,0 +1,48 @@
+--------- beginning of main
+D/audioserver(  439): logFgsApiBegin: FGS Logger Transaction failed, -129
+W/AS.PlaybackActivityMon(  583): No piid assigned for invalid/internal port id 15
+D/AudioFlinger(  439): mixer(0x75ea2e90f8e0) throttle end: throttle time(9)
+D/EGL_emulation( 5378): app_time_stats: avg=163.48ms min=9.70ms max=2287.70ms count=15
+D/nativeloader( 5378): Load /data/app/~~M8xboO0g8KKdTgutvDkD3g==/com.xunjing.slam-_XE13AcU90k2rOaIqGKmFA==/base.apk!/lib/x86_64/libcharuco_calib.so using ns clns-7 from class loader (caller=/data/app/~~M8xboO0g8KKdTgutvDkD3g==/com.xunjing.slam-_XE13AcU90k2rOaIqGKmFA==/base.apk): ok
+D/audioserver(  439): logFgsApiEnd: FGS Logger Transaction failed, -129
+--------- beginning of system
+W/CpuMonitorService(  583): Current CPU frequency (4382284) is greater than maximum CPU frequency (2) for policy ID (0). Skipping CPU frequency policy
+W/CpuMonitorService(  583): Current CPU frequency (4382408) is greater than maximum CPU frequency (2) for policy ID (1). Skipping CPU frequency policy
+W/CpuMonitorService(  583): Current CPU frequency (4382305) is greater than maximum CPU frequency (2) for policy ID (2). Skipping CPU frequency policy
+W/CpuMonitorService(  583): Current CPU frequency (4382312) is greater than maximum CPU frequency (2) for policy ID (3). Skipping CPU frequency policy
+--------- beginning of kernel
+I/logd    (    0): logdr: UID=2000 GID=2000 PID=5491 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+D/android.hardware.audio@7.1-impl.ranchu(  397): threadLoop: entering standby, frames: 4025600
+I/logd    (    0): logdr: UID=2000 GID=2000 PID=5494 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+D/ActivityManager(  583): freezing 1459 com.google.android.gms
+D/ActivityManager(  583): freezing 2710 com.google.android.gms.unstable
+I/logd    (    0): logdr: UID=2000 GID=2000 PID=5497 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+I/BistoHotwordHelper( 1408): (REDACTED) getHotwordActive::active query: %s, watch: %s, devices connected: %s
+I/logd    (    0): logdr: UID=2000 GID=2000 PID=5500 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+I/logd    (    0): logdr: UID=2000 GID=2000 PID=5503 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+I/logd    (    0): logdr: UID=2000 GID=2000 PID=5506 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+I/logd    (    0): logdr: UID=2000 GID=2000 PID=5509 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+I/logd    (    0): logdr: UID=2000 GID=2000 PID=5512 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+D/ActivityManager(  583): freezing 3079 com.android.keychain
+D/ActivityManager(  583): freezing 1009 com.android.settings
+D/ActivityManager(  583): freezing 2618 com.google.android.settings.intelligence
+I/logd    (    0): logdr: UID=2000 GID=2000 PID=5515 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+I/logd    (    0): logdr: UID=2000 GID=2000 PID=5518 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+I/logd    (    0): logdr: UID=2000 GID=2000 PID=5521 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+I/logd    (    0): logdr: UID=2000 GID=2000 PID=5524 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+I/logd    (    0): logdr: UID=2000 GID=2000 PID=5527 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+I/logd    (    0): logdr: UID=2000 GID=2000 PID=5530 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+I/logd    (    0): logdr: UID=2000 GID=2000 PID=5533 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+I/logd    (    0): logdr: UID=2000 GID=2000 PID=5536 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+I/logd    (    0): logdr: UID=2000 GID=2000 PID=5543 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+I/logd    (    0): logdr: UID=2000 GID=2000 PID=5546 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+I/om.xunjing.slam( 5378): Waiting for a blocking GC ProfileSaver
+I/om.xunjing.slam( 5378): WaitForGcToComplete blocked ProfileSaver on Background for 12.550ms
+I/logd    (    0): logdr: UID=2000 GID=2000 PID=5549 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+I/XunjingCalib( 5378): PROFILE scan file=charuco_1_20261229_160852.json camera_id=1 state=FULL profile_id=charuco_1_20261229_160852 reason=
+I/XunjingCalib( 5378): PROFILE scan file=charuco_demo_avd_20261229_160230.json camera_id=demo_avd state=FULL profile_id=charuco_demo_avd_20261229_160230 reason=
+I/XunjingCalib( 5378): CALIB evaluate camera=1 state=FULL matched=1 scanned=2 reason=已匹配档案 charuco_1_20261229_160852：K/D 与相机-IMU 外参均有效；timeshift=0.013880 s
+I/XunjingCharuco( 5378): CHARUCO_DONE verified=true rms=0.217941253482 used=85 heOk=true td=13.880454892196932 profile=/storage/emulated/0/Android/data/com.xunjing.slam/files/calibration/charuco_1_20261229_160852.json store=FULL
+I/XunjingCharuco( 5378): CHARUCO verified verified=true rms=0.217941253482 store=FULL profile=charuco_1_20261229_160852.json
+D/EGL_emulation( 5378): app_time_stats: avg=37492.25ms min=37492.25ms max=37492.25ms count=1
+D/EGL_emulation(  834): app_time_stats: avg=40026.56ms min=40026.56ms max=40026.56ms count=1

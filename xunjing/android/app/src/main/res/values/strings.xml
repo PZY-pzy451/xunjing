@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">寻径 SLAM</string>
+    <string name="core_name">寻径</string>
     <string name="studio_name">寻径·影像实验室</string>
     <string name="mono_name">寻径·单目SLAM</string>
     <string name="mono_library_name">寻径·地图库</string>

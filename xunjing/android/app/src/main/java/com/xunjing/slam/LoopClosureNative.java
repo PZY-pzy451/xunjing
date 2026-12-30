@@ -19,7 +19,17 @@ public final class LoopClosureNative {
     /** Offline demo only: demoDir must contain loop_db.bin/frames.csv/trajectory_tum.txt/calib_used.json. */
     public static native String nativeRunLoopClosure(String demoDir, String outDir);
 
-    /** e.g. "mono_vo_loop_closure 2.2.0-cpp | loop_closure_jni v17.0.0 (offline C++17 JNI)". */
+    /**
+     * v24-C POST-PROCESSING on a SAVED map (not online): mapDir must contain
+     * map.json + dense_keyframes.json + keyframes/.  minFrameGap <= 0 uses 70.
+     * Returns xunjing.maploop.v1 JSON. Writes outDir/{maploop_result.json,
+     * corrected_trajectory_tum.txt, corrected_keyframes.json}.  Not fed back to
+     * live tracking; no GT; arbitrary monocular scale; forward-only maps may
+     * legitimately return 0 accepted loops. Call on a background thread.
+     */
+    public static native String nativeRunMapLoopClosure(String mapDir, String outDir, int minFrameGap);
+
+    /** e.g. "mono_vo_loop_closure 2.2.0-cpp | mono_vo_map_loop 0.1.0-v24 | loop_closure_jni v24.0.0". */
     public static native String nativeVersion();
 
     private LoopClosureNative() {}

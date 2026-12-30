@@ -1,5 +1,7 @@
 # 寻径 Android v0.2.0｜JNI 接入真实 C++ SLAM 引擎（合成闭环）与构建/执行证据
 
+> **2026-12-30 v24.0.0/code33 — 核心聚焦（ChArUco标定 / BA / 回环PoseGraph·Sim3 / Dense v2 / 精简Core）**：APP内 ChArUco 单目+IMU 标定（K/D+R_cam_imu+td；tbc未估）保存 profile，Stream 自动读取应用（API35 实测 `CALIB evaluate camera=1 state=FULL matched=1` + `LIVE v24 ... extOk=true tbcEstimated=false`）；局部 BA(w16/e4/i3) 真实运行（AVD 239帧回放 `local_ba_runs_total=58`）；WorldDetail 新增保存地图**离线回环+Sim3+位姿图**按钮（AVD 95候选→27验证→11回环，cost0.2907→0.0641，2.93s；不回灌实时）；**ikd-Tree 增量索引** standalone host 验证未接主流程；Dense v24 默认 MiDaS256 + RGB + MV一致性(自动回退)+bilateral+RANSAC平面吸附+浮片裁剪（AVD 0 map_points 40KF：V23,140/T42,804/25.46s，prune565→19），可选外部 DA V2 static518（99MB，未入APK/未设备）；CoreActivity 唯一 launcher，仅留标定/采集建图/地图/日志/转发（日志ZIP、结果包ZIP、chooser实测）。详见 [README_V24_CORE.md](README_V24_CORE.md) 与报告38；arm64/Mi8SE、API29 v24、真实拍屏/tbc/米制/新稠密GT未测。
+>
 > **2026-12-29 v23.0.0/code32 — 修 `map.json has too few map_points (<3)`**：稠密原生 `dense_ondevice 0.2.0-v23` 在有效 map_points<3 时用关键帧 ORB+已知 VO 位姿两射线三角化补齐对齐点（不再直接拒绝）；StreamActivity 删除相机中心伪锚点。API35 用 0 map_points 的真实40关键帧地图实测成功：40/40帧、V25038/T44591/15059ms。详见 [README_V23_DENSE_FALLBACK.md](README_V23_DENSE_FALLBACK.md)。  
 > **2026-12-29 v22.0.0/code31 — 统一 World 地图**（未在 README 旧段单列）：`WorldStore` + `WorldMapActivity` + `WorldDetailActivity`；旧 mono/dense 自动配对零拷贝、地图卡七层 chips、点选信息卡/设目标/备注持久化、人员 DEMO 轨迹+最近看到、DEMO 导航/回环；API35 实测，详见 [README_V22_UNIFIED_WORLD.md](README_V22_UNIFIED_WORLD.md)。
 >

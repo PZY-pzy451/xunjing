@@ -1,0 +1,43 @@
+{
+  "status": "verified",
+  "verified": true,
+  "message": "标定通过：RMS 0.218 px \/ 85 帧；手眼QC=通过\n档案：\/storage\/emulated\/0\/Android\/data\/com.xunjing.slam\/files\/calibration\/charuco_1_20261229_160852.json",
+  "qc": {
+    "rms_px": 0.217941253482,
+    "rms_pass_px": 1,
+    "rms_ok": true,
+    "n_used": 85,
+    "min_frames": 10,
+    "timebase_realtime": true,
+    "timestamp_source": 1,
+    "handeye_qc_ok": true,
+    "handeye": {
+      "ok": true,
+      "pairs": 82,
+      "cam_poses": 85,
+      "converged": true,
+      "residual_median_deg": 0.12510730512748036,
+      "residual_p90_deg": 0.1881143788800413,
+      "split_half_R_diff_deg": 0.4224582244873101,
+      "td_ci_ms": 0,
+      "td_ms": 13.880454892196932,
+      "gyro_rate_hz": 199.99999999999946,
+      "gyro_norm_p95_rad_s": 1.5254323167219819,
+      "gyro_active_axes": 3,
+      "gates": {
+        "pairs_min": 30,
+        "residual_median_max_deg": 2,
+        "residual_p90_max_deg": 4,
+        "split_half_max_deg": 2,
+        "td_ci_max_ms": 12,
+        "gyro_rate_min_hz": 20,
+        "gyro_active_axes_min": 2,
+        "gyro_p95_min_rad_s": 0.05
+      }
+    },
+    "translation_estimated": false,
+    "translation_note": "monocular ChArUco+gyro rotation-only; t_cam_imu NOT observable\/estimated"
+  },
+  "profile_file": "\/storage\/emulated\/0\/Android\/data\/com.xunjing.slam\/files\/calibration\/charuco_1_20261229_160852.json",
+  "store_state": "FULL"
+}

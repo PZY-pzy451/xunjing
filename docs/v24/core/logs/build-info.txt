@@ -1,0 +1,18 @@
+v24 CoreActivity build/test evidence (core-v24 / task-82)
+date: 2026-12-29 23:49-23:59 CST
+tested APK: x86_64 bench build from app/build/outputs/apk/release/app-release.apk
+tested APK mtime: 2026-12-29 23:54:25; bytes=197324919; sha256=793b87ac4bf56c400118bbed568894b0e0c7c5be344c1515cc4f4fd61af5a367
+version: 24.0.0-x86_64-bench / code 33 (output-metadata.json)
+device: xj_api35_x AVD Android 15 API35 x86_64 1080x2340
+launcher resolve: com.xunjing.slam/.CoreActivity (only 1 activity found)
+
+build commands:
+  gradle -p xunjing/android --offline --no-daemon --max-workers=1 :app:compileReleaseJavaWithJavac  -> EXIT=0
+  gradle -p xunjing/android --offline --no-daemon --max-workers=1 :app:assembleRelease -PbenchX86 -> EXIT=0
+
+map bundle: map_20261229_110651 / 40 keyframes / dense_recon_bundle.zip bytes=2719454 files=48
+log bundle: xunjing-logs-20261229_155843.zip bytes=11131 entries=11
+share chooser: com.android.intentresolver/.ChooserActivity; content://com.xunjing.slam.fileprovider/external_files/...
+no FATAL EXCEPTION in core sessions (see logs).
+
+NOTE: this AVD SystemUI intermittently clips the status-bar clock at the very top (also on home/old WorldMap/LogDiag). It is not caused by CoreActivity; screenshots may show the clipped clock.

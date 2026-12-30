@@ -1,0 +1,9 @@
+{
+  "schema": "xunjing.ikd_index.test.v1",
+  "engine": "xunjing::slam::map::IKDTree (existing third_party header) + MonoVoIkdIndex wrapper",
+  "scope": "optional/standalone incremental map-point index; NOT wired into MonoVoEngine/Stream/map-loop/ESDF in v24-C",
+  "real_map": {"map_points": 1565, "insert_ms": 0.396395, "query_knn_k8_n200_ms": 11.818164, "exact_vs_bruteforce": true, "validate": true, "active": 1565, "height": 15},
+  "synthetic_incremental": {"initial_points": 8000, "insert_batches_of_250_total_ms": 2.494112, "query_knn_k10_n600_ms": 219.001755, "exact_after_insert": true, "validate_after_insert": true, "erased": 1200, "erase_ms": 1.027467, "inserted_after_erase": 600, "insert_after_erase_ms": 0.171159, "query_knn_k10_n600_after_incremental_ms": 198.528528, "exact_after_incremental": true, "validate_after_incremental": true, "radius_queries": 30, "radius_total_results": 3733, "radius_exact_vs_bruteforce": true},
+  "stats_after_insert": {"active_points": 8000, "stored_nodes": 8000, "deleted_points": 0, "height": 18, "insertions": 8000, "rebuilds": 1066, "rebuilds_balance": 1066, "rebuilds_deleted": 0},
+  "stats_after_incremental": {"active_points": 7400, "stored_nodes": 7782, "deleted_points": 382, "height": 19, "insertions": 8600, "erasures": 1200, "rebuilds": 1896, "rebuilds_balance": 1182, "rebuilds_deleted": 714}
+}

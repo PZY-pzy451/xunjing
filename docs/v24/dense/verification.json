@@ -1,0 +1,49 @@
+{
+  "schema": "xunjing.verification.v24.dense",
+  "version": "24.0.0B",
+  "engine": "dense_ondevice 0.3.0-v24",
+  "date": "2026-12-29",
+  "status": "PASS_HOST_ONLY_WITH_CAVEATS",
+  "pass_count": 12,
+  "fail_count": 0,
+  "passes": [
+    "Host build v24 with OpenCV4.10 (DNN+features2d+calib3d+flann) succeeds; NDK rebuild x86_64+arm64-v8a succeeds; JNI symbols present",
+    "v24 libs deployed to app jniLibs: x86 348864B sha e73fe770…206dd; arm64 313392B sha 01f97d98…7a57; prebuilt same",
+    "Legacy --legacy reproduces v23 exactly on fallback_orb: 40/40 KF, V=13129 T=23377, 7.68s",
+    "Default new path MiDaS on fallback_orb: 15.59s, V=12135 T=22290 (raw 13184/23344), v23 ORB fallback still runs (3046 pts)",
+    "MV consistency on EuRoC fallback: coverage mean 53.1%, used=true; normal_orb coverage 31.95% -> auto fallback used=false; forced --mv-coverage-min 0.90 also auto-fallback (V=12975 T=24247)",
+    "Bilateral + 5 RANSAC planes + ray snap + weighted prune run: fallback snap 6,090,756 px; prune 169->8 comps; meta records planes/prune/mv",
+    "Isaac P0 RGB 20KF MiDaS: input_has_chroma=true, 99.7% vertices non-gray RGB; MV coverage 86.4% used; V=3908 T=6066; 10.64s",
+    "DA V2 static518 (99,004,206B, SHA 96c9bc32…83ff) loads/runs in OpenCV DNN host: EuRoC 40KF 78.66s, V=11947 T=21881, MV coverage 74.0%, planes5",
+    "DA load failure falls back to sibling MiDaS (model_fallback_used=true): bad DA -> Isaac RGB V=3908 T=6066, 12.90s",
+    "MiDaS input 384/512 attempted and failed (fixed 256 ONNX reshape); documented; higher-res path is DA V2 static518 only",
+    "v23 map_points<3 ORB fallback preserved in both legacy and new paths; metadata map_points_source present",
+    "No Android AVD/device test for v24 (explicitly not claimed); JNI API unchanged; no Java modified by dense-v24"
+  ],
+  "host_summary_file": "host_summary.json",
+  "builds": {
+    "x86_lib_bytes": 348864,
+    "x86_lib_sha256": "e73fe77023a7a37dcc49f52cd3bb2d8a97edbe87f5e1df48d3140751eb9206dd",
+    "arm64_lib_bytes": 313392,
+    "arm64_lib_sha256": "01f97d9840247d3fce6844064e51a666913a70c61ba4aca369cb456a76f27a57",
+    "dav2_model_bytes": 99004206,
+    "dav2_model_sha256": "96c9bc32a35f0dc2f50d752c81b0adf951af44e782b41919c061a60d859783ff",
+    "version_string": "xunjing-dense-ondevice 0.3.0-v24 (RGB + optional Depth Anything V2 Small static518 / legacy MiDaS 256 + ORB fallback for <3 sparse points + MV consistency + bilateral + RANSAC plane snap + floater prune; TSDF/MC)"
+  },
+  "not_tested": [
+    "Android AVD / physical device v24 new path (timing, memory/PSS, UI progress, registration) — lead builds APK and must test",
+    "API29",
+    "arm64/Mi8SE runtime",
+    "DA V2 Android load/memory/time (host 78.7s/40KF)",
+    "new GT accuracy for C++ v24 (only historical Python dense_refine reference; not a v24 GT result)",
+    "real live color capture end-to-end (RGB verified on Isaac P0 frames; lead changed StreamActivity live I420 separately)"
+  ],
+  "known_limitations": [
+    "MV/bilateral/RANSAC-plane/prune are post-processing/regularization; not a fix for pose/scale/calibration or systematic depth bias; plane snap is heuristic and can distort non-planar objects; prune can remove real small objects",
+    "MV auto-fallback threshold 0.50 mean coverage; EuRoC fallback used at 53.1%, normal auto-fallback at 32.0%",
+    "DA V2 optional external model only: 99MB, Apache-2.0, host 5x MiDaS time, device untested; not bundled",
+    "MiDaS 384/512 not supported by existing fixed-256 ONNX (reshape failure)",
+    "host maxDim96 vs Android maxDim128; host timings not phone timings",
+    "v24 new path did not get a GT evaluation; old dense_refine Isaac numbers are reference only"
+  ]
+}

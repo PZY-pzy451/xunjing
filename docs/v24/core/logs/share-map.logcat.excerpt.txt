@@ -1,0 +1,8 @@
+I/AppLog  ( 3553): CORE share_latest_map requested
+I/AppLog  ( 3553): CORE export bundle start map=map_20261229_110651 keyframes=40
+I/DenseMapStore( 3553): DENSE_BUNDLE_EXPORTED map=map_20261229_110651 keyframes=40 bytes=2719454 files=48 dir=/storage/emulated/0/Android/data/com.xunjing.slam/files/mono_maps/map_20261229_110651
+I/AppLog  ( 3553): BUNDLE exported map=map_20261229_110651 keyframes=40 bytes=2719454
+I/AppLog  ( 3553): CORE map bundle ready map=map_20261229_110651 bytes=2719454 keyframes=40
+I/CoreActivity( 3553): CORE_MAP_BUNDLE_READY map=map_20261229_110651 bytes=2719454 path=/storage/emulated/0/Android/data/com.xunjing.slam/files/mono_maps/map_20261229_110651/dense_recon_bundle.zip
+I/CoreExporter( 3553): SHARE_CHOOSER file=dense_recon_bundle.zip bytes=2719454 uri=content://com.xunjing.slam.fileprovider/external_files/mono_maps/map_20261229_110651/dense_recon_bundle.zip subject=寻径地图结果包 · EuRoC MH01 离线回放 · 12-29 11:06
+I/AppLog  ( 3553): CORE share chooser opened file=dense_recon_bundle.zip bytes=2719454 uri=content://com.xunjing.slam.fileprovider/external_files/mono_maps/map_20261229_110651/dense_recon_bundle.zip

@@ -1,0 +1,174 @@
+--------- beginning of main
+I/XunjingCamera( 5378): ENUM getCameraIdList=[1]
+D/audioserver(  439): logFgsApiBegin: FGS Logger Transaction failed, -129
+W/AS.PlaybackActivityMon(  583): No piid assigned for invalid/internal port id 15
+D/AudioFlinger(  439): mixer(0x75ea2e90f8e0) throttle end: throttle time(41)
+I/XunjingCamera( 5378): ENUM usable id=1 facing=后置 level=LEVEL_3 maxJpeg=1856x1392 jpegSizes=7 preview=1856x1392 capture=1856x1392 caps=BACKWARD_COMPATIBLE,MANUAL_SENSOR,MANUAL_POST_PROCESSING,CAP_5,CAP_6,PRIVATE_REPROCESSING,YUV_REPROCESSING,RAW,CAP_18,CAP_19,CAP_20 physIds= af=true flash=true
+I/XunjingCamera( 5378): ENUM done ids=1 usable=1 filtered=0 errors=0 elapsedMs=6
+I/XunjingCamera( 5378): ENUM ranked id=1 score=1365.0 recommended=true equiv=35.7 mm
+D/EGL_emulation( 5378): app_time_stats: avg=147.10ms min=9.50ms max=2185.36ms count=16
+D/Camera3-Utils(  500): Set real time priority for thread (tid 557)
+I/CameraService(  500): CameraService::connect call (PID 5378 "com.xunjing.slam", camera ID 1) and Camera API version 2
+I/Camera2ClientBase(  500): Camera 1: Opened. Client: com.xunjing.slam (PID 5378, UID 10209)
+I/CameraDeviceClient(  500): CameraDeviceClient 1: Opened
+I/CameraService(  500): makeClient: Camera2 API, rotationOverride 1
+I/CameraService(  500): onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+W/IPCThreadState(  500): Sending oneway calls to frozen process.
+W/IPCThreadState(  500): Sending oneway calls to frozen process.
+D/FlashlightController(  834): dispatchAvailabilityChanged(false)
+W/IPCThreadState(  500): Sending oneway calls to frozen process.
+W/EmulatedCameraDeviceInfo(  400): InitializeControlDefaults: No available post RAW boost! Setting default!
+E/ScreenDecorationsLog(  834): CutoutView not initialized showCameraProtection
+W/StreamConfigurationMap(  400): StreamConfigurationMap: ANDROID_SCALER_AVAILABLE_STREAM_CONFIGURATIONS missing, maxResolution ? true!
+W/StreamConfigurationMap(  400): StreamConfigurationMap: ANDROID_SCALER_AVAILABLE_MIN_FRAME_DURATIONS missing!, max resolution ? true
+W/StreamConfigurationMap(  400): StreamConfigurationMap: ANDROID_SCALER_AVAILABLE_STALL_DURATIONS missing! maxResolution ? true
+I/AiAiEcho( 1385): Settings changed for uri: content://settings/secure/flashlight_available
+I/AiAiEcho( 1385): Predicting[0]:  [CONTEXT sampling_count=5 ]
+I/AiAiEcho( 1385): EchoTargets: 
+I/AiAiEcho( 1385): Filtered by AiAi flag check: 
+I/AiAiEcho( 1385): [CONTEXT ratelimit_period="10 SECONDS" ]
+I/AiAiEcho( 1385): Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+W/EmulatedCameraDeviceInfo(  400): InitializeControlDefaults: No available post RAW boost! Setting default!
+I/CameraProviderManager(  500): Camera device device@1.1/internal/1 torch status is now NOT_AVAILABLE
+E/EmulatedRequestProcessor(  400): onEvent: unexpected event received type: 33
+E/EmulatedRequestProcessor(  400): onEvent: unexpected event received type: 33
+I/CameraService(  500): onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+I/GCH_CameraDeviceSession(  400): Initialize: measure buffer allocation time: 0 
+E/EmulatedRequestProcessor(  400): onEvent: unexpected event received type: 33
+I/GCH_CameraDeviceSession(  400): Create: Created a device session for camera 1 with 0 physical cameras
+I/AiAiEcho( 1385): #remoteViewsTwiddler: feature disabled.
+I/AiAiEcho( 1385): Predicting[0]:  [CONTEXT sampling_count=5 ]
+I/AiAiEcho( 1385): EchoTargets: 
+I/AiAiEcho( 1385): Filtered by AiAi flag check: 
+I/AiAiEcho( 1385): [CONTEXT ratelimit_period="10 SECONDS" ]
+D/AudioFlinger(  439): mixer(0x75ea2e90f8e0) throttle end: throttle time(20)
+I/AiAiEcho( 1385): Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+I/AiAiEcho( 1385): #remoteViewsTwiddler: feature disabled.
+I/AiAiEcho( 1385): Predicting[0]:  [CONTEXT sampling_count=5 ]
+I/AiAiEcho( 1385): EchoTargets: 
+I/AiAiEcho( 1385): Filtered by AiAi flag check: 
+I/AiAiEcho( 1385): [CONTEXT ratelimit_period="10 SECONDS" ]
+I/AiAiEcho( 1385): Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+I/AiAiEcho( 1385): #remoteViewsTwiddler: feature disabled.
+W/ServiceManagerCppClient(  400): Failed to get isDeclared for android.hardware.thermal.IThermal/default: Status(-1, EX_SECURITY): 'SELinux denied.'
+I/AiAiEcho( 1385): #postPredictionTargets: Sending updates to UISurface media_data_manager with targets# 0 (types=[])
+W/GCH_AidlCameraDeviceSession(  400): Thermal AIDL service is not declared
+E/GCH_AidlCameraDeviceSession(  400): RegisterThermalChangedCallback: thermal was not initialized.
+W/GCH_CameraDeviceSession(  400): SetSessionCallback: Registering thermal callback failed: No such device(-19)
+I/AiAiEcho( 1385): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+D/SsMediaDataProvider(  834): Forwarding Smartspace updates []
+I/AiAiEcho( 1385): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+W/PageIndicator(  834): Total number of pages invalid: 0. Assuming 1 page.
+--------- beginning of kernel
+E/SELinux (    0): avc:  denied  { find } for pid=400 uid=1000 name=android.hardware.thermal.IThermal/default scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:hal_thermal_service:s0 tclass=service_manager permissive=0
+D/SsBaseTemplateCard( 1249): No text view can be set up
+D/SsBaseTemplateCard( 1249): Passed-in item info is null
+D/SsBaseTemplateCard( 1249): Passed-in item info is null
+D/SsBaseTemplateCard( 1249): Passed-in item info is null
+I/SsBaseTemplateCard( 1249): Secondary card pane is null
+--------- beginning of system
+V/CameraService_proxy(  583): Disable Rotate and Crop to avoid conflicts with WM force rotation treatment.
+D/cameraserver(  500): logFgsApiBegin: FGS Logger Transaction failed, -129
+D/Camera3-Utils(  500): Set regular priority for thread (tid 557)
+W/cameraserver(  500): createSurfaceFromGbp: Camera 1 with consumer usage flag: 256: Forcing asynchronous mode forstream
+W/cameraserver(  500): createSurfaceFromGbp: Camera 1: Overriding format 0x1 to IMPLEMENTATION_DEFINED
+D/Camera3-Utils(  500): Set real time priority for thread (tid 557)
+I/GCH_HalUtils(  400): ======== App stream configuration ========
+I/GCH_HalUtils(  400): == stream num: 2, operation_mode:0
+I/GCH_HalUtils(  400): ==== [0]stream_id 0, type 0, format 34, res 1856x1392, usage 256, is_phy 0, phy_cam_id 0, group_id -1
+I/GCH_HalUtils(  400): ==== [1]stream_id 1, type 0, format 33, res 1280x720, usage 3, is_phy 0, phy_cam_id 0, group_id -1
+I/GCH_HalUtils(  400): ======== App stream configuration ========
+I/GCH_ZslSnapshotCaptureSession(  400): IsStreamConfigurationSupported: Software denoised not enabled
+W/GCH_HalUtils(  400): IsStreamHdrplusCompatible: Getting kHdrplusPayloadFrames failed or number <= 0
+D/GCH_RgbirdCaptureSession(  400): IsStreamConfigurationSupported: RgbirdCaptureSession doesn't support 0 physical cameras
+D/GCH_DualIrCaptureSession(  400): IsStreamConfigurationSupported: Only support two IR cameras but there are 0 cameras.
+D/GCH_BasicCaptureSession(  400): IsStreamConfigurationSupported: BasicCaptureSession supports the stream config
+D/GCH_BasicCaptureSession(  400): IsStreamConfigurationSupported: BasicCaptureSession supports the stream config
+I/GCH_ResultDispatcher(  400): [Cam1_ResultDispatcher] ResultDispatcher: SetRealtimeThread OK
+I/StreamBufferCacheManager(  400): Create: Created StreamBufferCacheManager.
+D/Camera3-Device(  500): Set real time priority for request queue thread (tid 6014)
+D/Camera3-Utils(  500): Set regular priority for thread (tid 557)
+I/RefreshRateSelector(  451): Display 4619827259835644672 policy changed
+I/RefreshRateSelector(  451): Previous: {defaultModeId=0, allowGroupSwitching=false, primaryRanges={physical=[0.00 Hz, inf Hz], render=[0.00 Hz, 60.00 Hz]}, appRequestRanges={physical=[0.00 Hz, inf Hz], render=[0.00 Hz, inf Hz]} idleScreenConfig=nullptr}
+I/RefreshRateSelector(  451): Current:  DisplayManagerPolicy{defaultModeId=0, allowGroupSwitching=false, primaryRanges={physical=[60.00 Hz, inf Hz], render=[60.00 Hz, 60.00 Hz]}, appRequestRanges={physical=[60.00 Hz, inf Hz], render=[60.00 Hz, 60.00 Hz]} idleScreenConfig=nullptr}
+I/RefreshRateSelector(  451): 0 mode changes were performed under the previous policy
+D/DisplayModeController(  451): setDesiredMode 4619827259835644672 {mode={fps=60.00 Hz, modePtr={id=0, vsyncRate=60.00 Hz, peakRefreshRate=60.00 Hz}}, emitEvent=true, force=false}
+D/audioserver(  439): logFgsApiEnd: FGS Logger Transaction failed, -129
+I/GCH_AidlCameraDeviceSession(  400): ProcessBatchCaptureResult: First frame done
+D/EGL_emulation(  834): app_time_stats: avg=27001.30ms min=27001.30ms max=27001.30ms count=1
+D/EGL_emulation( 5378): app_time_stats: avg=49.61ms min=10.50ms max=218.07ms count=19
+D/EGL_emulation( 5378): app_time_stats: avg=39.14ms min=11.90ms max=67.13ms count=26
+D/android.hardware.audio@7.1-impl.ranchu(  397): threadLoop: entering standby, frames: 4773056
+D/EGL_emulation( 5378): app_time_stats: avg=42.32ms min=14.29ms max=67.50ms count=24
+D/EGL_emulation(  834): app_time_stats: avg=220.15ms min=2.00ms max=3047.30ms count=15
+D/EGL_emulation( 5378): app_time_stats: avg=38.03ms min=16.70ms max=57.00ms count=26
+D/EGL_emulation( 5378): app_time_stats: avg=40.88ms min=17.56ms max=69.85ms count=25
+D/ActivityManager(  583): freezing 1459 com.google.android.gms
+W/BpBinder( 6024): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+W/ProcessState( 6024): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+I/hwservicemanager(  187): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+I/Gralloc4( 6024): mapper 4.x is not supported
+I/servicemanager(    0): Caller(pid=6024,uid=2000,sid=u:r:shell:s0) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+D/EGL_emulation( 5378): app_time_stats: avg=43.93ms min=18.76ms max=63.33ms count=23
+I/logd    (    0): logdr: UID=2000 GID=2000 PID=6026 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+D/audioserver(  439): logFgsApiBegin: FGS Logger Transaction failed, -129
+I/XunjingImu( 5378): CSV start file=/storage/emulated/0/Android/data/com.xunjing.slam/files/charuco_sessions/session_20261229_161238/imu_20261229_161238.csv
+I/XunjingCharuco( 5378): LIVE_CAPTURE_START dir=/storage/emulated/0/Android/data/com.xunjing.slam/files/charuco_sessions/session_20261229_161238 imuCsv=imu_20261229_161238.csv
+W/AS.PlaybackActivityMon(  583): No piid assigned for invalid/internal port id 15
+D/AudioFlinger(  439): mixer(0x75ea2e90f8e0) throttle end: throttle time(6)
+D/AudioFlinger(  439): mixer(0x75ea2e90f8e0) throttle end: throttle time(21)
+D/audioserver(  439): logFgsApiEnd: FGS Logger Transaction failed, -129
+D/EGL_emulation( 5378): app_time_stats: avg=34.96ms min=6.78ms max=65.64ms count=27
+D/EGL_emulation( 5378): app_time_stats: avg=41.06ms min=8.74ms max=70.24ms count=24
+D/EGL_emulation( 5378): app_time_stats: avg=40.51ms min=4.95ms max=82.29ms count=25
+D/android.hardware.audio@7.1-impl.ranchu(  397): threadLoop: entering standby, frames: 4922112
+D/EGL_emulation( 5378): app_time_stats: avg=34.73ms min=3.24ms max=61.98ms count=26
+D/EGL_emulation( 5378): app_time_stats: avg=39.15ms min=3.59ms max=82.58ms count=25
+D/EGL_emulation( 5378): app_time_stats: avg=38.78ms min=3.78ms max=82.50ms count=25
+W/BpBinder( 6038): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+W/ProcessState( 6038): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+I/hwservicemanager(  187): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+I/Gralloc4( 6038): mapper 4.x is not supported
+I/servicemanager(    0): Caller(pid=6038,uid=2000,sid=u:r:shell:s0) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+I/XunjingImu( 5378): CSV stop file=/storage/emulated/0/Android/data/com.xunjing.slam/files/charuco_sessions/session_20261229_161238/imu_20261229_161238.csv rows=642 accel=321 gyro=321 error=
+I/XunjingCharuco( 5378): LIVE_CAPTURE_STOP frames=42 imuRows=642 imuCsv=imu_20261229_161238.csv
+D/audioserver(  439): logFgsApiBegin: FGS Logger Transaction failed, -129
+W/AS.PlaybackActivityMon(  583): No piid assigned for invalid/internal port id 15
+D/AudioFlinger(  439): mixer(0x75ea2e90f8e0) throttle end: throttle time(9)
+W/MessageQueue( 5378): Handler (android.os.Handler) {2e40803} sending message to a Handler on a dead thread
+W/MessageQueue( 5378): java.lang.IllegalStateException: Handler (android.os.Handler) {2e40803} sending message to a Handler on a dead thread
+W/MessageQueue( 5378): 	at android.os.MessageQueue.enqueueMessage(MessageQueue.java:600)
+W/MessageQueue( 5378): 	at android.os.Handler.enqueueMessage(Handler.java:787)
+W/MessageQueue( 5378): 	at android.os.Handler.sendMessageAtTime(Handler.java:736)
+W/MessageQueue( 5378): 	at android.os.Handler.sendMessageDelayed(Handler.java:706)
+W/MessageQueue( 5378): 	at android.os.Handler.post(Handler.java:436)
+W/MessageQueue( 5378): 	at android.hardware.camera2.impl.CameraDeviceImpl$CameraHandlerExecutor.execute(CameraDeviceImpl.java:2501)
+W/MessageQueue( 5378): 	at android.hardware.camera2.impl.CallbackProxies$SessionStateCallbackProxy.onClosed(CallbackProxies.java:104)
+W/MessageQueue( 5378): 	at android.hardware.camera2.impl.CameraCaptureSessionImpl.close(CameraCaptureSessionImpl.java:588)
+W/MessageQueue( 5378): 	at android.hardware.camera2.impl.CameraCaptureSessionImpl.finalize(CameraCaptureSessionImpl.java:894)
+W/MessageQueue( 5378): 	at java.lang.Daemons$FinalizerDaemon.doFinalize(Daemons.java:370)
+W/MessageQueue( 5378): 	at java.lang.Daemons$FinalizerDaemon.processReference(Daemons.java:350)
+W/MessageQueue( 5378): 	at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:322)
+W/MessageQueue( 5378): 	at java.lang.Daemons$Daemon.run(Daemons.java:131)
+W/MessageQueue( 5378): 	at java.lang.Thread.run(Thread.java:1012)
+D/audioserver(  439): logFgsApiEnd: FGS Logger Transaction failed, -129
+I/XunjingCharuco( 5378): CHARUCO intrinsics_failed ChArUco 内参标定失败: too_few_charuco_images(0) (可用帧 0/42)
+D/EGL_emulation( 5378): app_time_stats: avg=37.72ms min=5.43ms max=80.33ms count=26
+D/EGL_emulation( 5378): app_time_stats: avg=39.79ms min=10.64ms max=62.95ms count=25
+D/EGL_emulation( 5378): app_time_stats: avg=42.89ms min=18.87ms max=72.21ms count=24
+D/android.hardware.audio@7.1-impl.ranchu(  397): threadLoop: entering standby, frames: 5072256
+D/EGL_emulation( 5378): app_time_stats: avg=41.43ms min=6.66ms max=72.22ms count=24
+D/EGL_emulation(  834): app_time_stats: avg=634.09ms min=4.44ms max=3424.46ms count=6
+W/InputManager-JNI(  583): Input channel object '70843c7 Toast (client)' was disposed without first being removed with the input manager!
+W/NotificationService(  583): Toast already killed. pkg=com.xunjing.slam token=android.os.BinderProxy@ad9b560
+D/EGL_emulation( 5378): app_time_stats: avg=39.10ms min=11.99ms max=64.80ms count=26
+D/EGL_emulation( 5378): app_time_stats: avg=40.57ms min=16.88ms max=61.57ms count=24
+D/EGL_emulation( 5378): app_time_stats: avg=39.40ms min=12.55ms max=63.08ms count=26
+D/EGL_emulation( 5378): app_time_stats: avg=44.55ms min=28.32ms max=64.32ms count=23
+D/EGL_emulation( 5378): app_time_stats: avg=40.97ms min=15.46ms max=68.39ms count=25
+D/EGL_emulation( 5378): app_time_stats: avg=43.13ms min=15.99ms max=67.75ms count=24
+W/BpBinder( 6053): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+W/ProcessState( 6053): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+I/hwservicemanager(  187): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+I/Gralloc4( 6053): mapper 4.x is not supported
+I/servicemanager(    0): Caller(pid=6053,uid=2000,sid=u:r:shell:s0) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.

@@ -98,8 +98,8 @@ public final class Dense3DViewActivity extends Activity {
         fpsText = MonoUi.mono(this, "GLES -- FPS", 10, getColor(R.color.studio_teal)); fpsText.setVisibility(View.GONE); tr.addView(fpsText);
         top.addView(tr);
         String truthStr = entry.onDevice
-                ? "本机自动重建（on-device，非电脑）· 灰度 · 相对尺度（非米制）· 有噪声/孔洞。\n不是实时建图，也不是 780 点稀疏地图。"
-                : "电脑离线重建的真实场景 · 灰度 · 相对尺度（非米制）· 有噪声/孔洞。\n不是手机实时生成，也不是 780 点稀疏地图。";
+                ? "本机自动重建（on-device，非电脑）· 有颜色关键帧为彩色，重放EuRoC为灰度 · 相对尺度（非米制）· 有噪声/孔洞。\n不是实时建图，也不是高精度地图；实体模式更易辨认，线框模式会透视全部三角边。"
+                : "电脑离线重建的真实场景 · 相对尺度（非米制）· 有噪声/孔洞。\n不是手机实时生成，也不是高精度地图。";
         TextView truth = MonoUi.text(this, truthStr, 9.5f, getColor(R.color.studio_muted), Typeface.DEFAULT);
         truth.setLineSpacing(MonoUi.dp(this, 1), 1.1f); MonoUi.addTop(this, top, truth, 3);
         root.addView(top, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP));

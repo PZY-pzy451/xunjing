@@ -1,0 +1,63 @@
+{
+  "schema": "xunjing.v24.maploop.eval.v1",
+  "real40": {
+    "method": "posthoc evaluation only; GT never read by map-loop algorithm",
+    "gt": "EuRoC MH01 state_groundtruth_estimate0/data.csv (body position)",
+    "rows_total": 120,
+    "gt_overlap_rows": 98,
+    "original": {
+      "rmse_mm": 16.13,
+      "median_mm": 12.828,
+      "max_mm": 29.017,
+      "sim3_scale": 0.157536
+    },
+    "corrected": {
+      "rmse_mm": 14.011,
+      "median_mm": 11.746,
+      "max_mm": 26.397,
+      "sim3_scale": 0.157321
+    },
+    "mean_correction_units": 0.079084,
+    "caveat": "EuRoC GT body vs camera centre lever arm not modelled; posthoc Sim3 alignment per trajectory; this is a small forward 120-frame EuRoC clip, not a real-world warehouse loop/ATE claim."
+  },
+  "synthetic_revisit": {
+    "revisit_same_scale": {
+      "synthetic": true,
+      "true_scale_ratio_for_seg1_to_ref0": 1.0,
+      "estimated_segment_scale_to_ref0": {
+        "0": 1,
+        "1": 0.9855971976
+      },
+      "loops": 40,
+      "cross_loops": 40,
+      "same_seg_loops": 0,
+      "cost_before": 7.624285349,
+      "cost_after": 0.249206148,
+      "return_center_err_original_mean": 0.0,
+      "return_center_err_original_max": 0.0,
+      "return_center_err_corrected_mean": 0.11086,
+      "return_center_err_corrected_max": 0.27529,
+      "forward_unchanged": true,
+      "caveat": "synthetic revisit fixture (reversed real image/pose); not a real loop/ATE claim. scale error/PnP bias remain; correction is NOT claimed to improve all poses."
+    },
+    "revisit_scale_1p10": {
+      "synthetic": true,
+      "true_scale_ratio_for_seg1_to_ref0": 0.909091,
+      "estimated_segment_scale_to_ref0": {
+        "0": 1,
+        "1": 0.8959974524
+      },
+      "loops": 40,
+      "cross_loops": 40,
+      "same_seg_loops": 0,
+      "cost_before": 7.624285349,
+      "cost_after": 0.249206148,
+      "return_center_err_original_mean": 0.09039,
+      "return_center_err_original_max": 0.18953,
+      "return_center_err_corrected_mean": 0.11086,
+      "return_center_err_corrected_max": 0.27529,
+      "forward_unchanged": true,
+      "caveat": "synthetic revisit fixture (reversed real image/pose); not a real loop/ATE claim. scale error/PnP bias remain; correction is NOT claimed to improve all poses."
+    }
+  }
+}

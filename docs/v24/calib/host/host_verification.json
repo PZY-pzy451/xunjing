@@ -1,0 +1,81 @@
+{
+  "schema": "xunjing.v24.charuco_host_verification.v1",
+  "host_opencv": "4.2.0",
+  "note": "synthetic distorted ChArUco views + synthetic IMU; estimator never reads truth.json; host test uses same core.cpp + real OnDeviceHandEye.java",
+  "calibration": {
+    "ok": true,
+    "n_images": 85,
+    "n_used": 83,
+    "rms_px": 0.583655692997,
+    "K_est": [
+      [
+        1197.79676111,
+        0.0,
+        639.283912011
+      ],
+      [
+        0.0,
+        1197.98165884,
+        480.844431754
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "K_truth": [
+      [
+        1200.0,
+        0.0,
+        640.0
+      ],
+      [
+        0.0,
+        1200.0,
+        480.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "K_abs_err_px": {
+      "fx": -2.203238889999966,
+      "fy": -2.018341160000091,
+      "cx": -0.716087989000016,
+      "cy": 0.844431754000027
+    },
+    "D_est": [
+      -0.117449195751,
+      0.0319694582935,
+      0.000886169921699,
+      -0.000845075476379,
+      0
+    ],
+    "D_truth": [
+      -0.12,
+      0.04,
+      0.0008,
+      -0.0006,
+      0.0
+    ],
+    "board": "14x8 25/18.75mm DICT_4X4_100 legacy(4.2 pattern)"
+  },
+  "handeye": {
+    "ok": true,
+    "pairs": 77,
+    "n_cam_poses": 83,
+    "R_err_deg": 0.24771824939899528,
+    "td_est_ms": 13.548011921140292,
+    "td_truth_ms": 14,
+    "td_err_ms": -0.45198807885970815,
+    "td_ci_ms": 1,
+    "residual_median_deg": 0.16080391845809894,
+    "residual_p90_deg": 0.30509066056278084,
+    "split_half_R_diff_deg": 0.28161537270750175,
+    "converged": true
+  },
+  "note_for_truth": "generated 4:3 1280x960 frames/IMU; truth used for host comparison only"
+}

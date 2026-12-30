@@ -1,0 +1,364 @@
+--------- beginning of main
+I/AppLog  ( 5378): CORE open_stream
+D/audioserver(  439): logFgsApiBegin: FGS Logger Transaction failed, -129
+W/AS.PlaybackActivityMon(  583): No piid assigned for invalid/internal port id 15
+--------- beginning of system
+W/OptProp (  583): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_USER_ASPECT_RATIO_OVERRIDE
+W/OptProp (  583): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_USER_ASPECT_RATIO_FULLSCREEN_OVERRIDE
+W/OptProp (  583): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_ORIENTATION_OVERRIDE
+D/AudioFlinger(  439): mixer(0x75ea2e90f8e0) throttle end: throttle time(34)
+V/GrammaticalInflectionUtils(  583): AttributionSource: AttributionSource { uid = 10209, packageName = null, attributionTag = null, token = android.os.Binder@727c775, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+W/OptProp (  583): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_RESIZEABLE_ACTIVITY_OVERRIDES
+W/OptProp (  583): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_MIN_ASPECT_RATIO_OVERRIDE
+I/ActivityTaskManager(  583): START u0 {cmp=com.xunjing.slam/.StreamActivity} with LAUNCH_MULTIPLE from uid 10209 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+V/WindowManagerShell(  834): Transition requested (#55): android.os.BinderProxy@4812d7 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=131 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.xunjing.slam/.CoreActivity } baseActivity=ComponentInfo{com.xunjing.slam/com.xunjing.slam.CoreActivity} topActivity=ComponentInfo{com.xunjing.slam/com.xunjing.slam.StreamActivity} origActivity=null realActivity=ComponentInfo{com.xunjing.slam/com.xunjing.slam.CoreActivity} numActivities=2 lastActiveTime=1205728 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@db7b7c4} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{6cf26ad com.xunjing.slam.StreamActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2340 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 55 }
+W/OptProp (  583): Cannot read opt property android.window.PROPERTY_COMPAT_ENABLE_FAKE_FOCUS
+I/BpBinder(  451): onLastStrongRef automatically unlinking death recipients: 
+D/nativeloader( 5378): Load /data/app/~~M8xboO0g8KKdTgutvDkD3g==/com.xunjing.slam-_XE13AcU90k2rOaIqGKmFA==/base.apk!/lib/x86_64/libmono_slam.so using ns clns-7 from class loader (caller=/data/app/~~M8xboO0g8KKdTgutvDkD3g==/com.xunjing.slam-_XE13AcU90k2rOaIqGKmFA==/base.apk): ok
+I/AppLog  ( 5378): STREAM open v24.0.0-x86_64-bench code=33 semantic=off
+D/CoreBackPreview(  583): Window{608b5a0 u0 com.xunjing.slam/com.xunjing.slam.StreamActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@9f0d51e, mPriority=0, mIsAnimationCallback=false}
+I/ActivityTaskManager(  583): Displayed com.xunjing.slam/.StreamActivity for user 0: +124ms
+V/WindowManager(  583): Sent Transition (#55) createdAt=12-29 16:09:11.990 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=131 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.xunjing.slam/.CoreActivity } baseActivity=ComponentInfo{com.xunjing.slam/com.xunjing.slam.CoreActivity} topActivity=ComponentInfo{com.xunjing.slam/com.xunjing.slam.StreamActivity} origActivity=null realActivity=ComponentInfo{com.xunjing.slam/com.xunjing.slam.CoreActivity} numActivities=2 lastActiveTime=1205728 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{8dfd2f7 Task{59fc21 #131 type=standard A=10209:com.xunjing.slam}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{eb04691 com.xunjing.slam.StreamActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2340 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 55 }
+V/WindowManager(  583):     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+V/WindowManager(  583):     info={id=55 t=OPEN f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point(0, 0)] c=[
+V/WindowManager(  583):         {null m=OPEN f=FILLS_TASK leash=Surface(name=ActivityRecord{fe92a34 u0 com.xunjing.slam/.StreamActivity)/@0x9dbcf1b sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2340) d=-1->0 r=-1->0:-1 bc=ff303030 component=com.xunjing.slam/.StreamActivity},
+V/WindowManager(  583):         {null m=TO_BACK f=FILLS_TASK leash=Surface(name=ActivityRecord{c436a88 u0 com.xunjing.slam/.CoreActivity)/@0xd198f38 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0 bc=ff303030 component=com.xunjing.slam/.CoreActivity}
+V/WindowManager(  583):     ]}
+V/WindowManagerShell(  834): onTransitionReady(transaction=2503965936292)
+V/WindowManagerShell(  834): onTransitionReady (#55) android.os.BinderProxy@4812d7: {id=55 t=OPEN f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point(0, 0)] c=[{null m=OPEN f=FILLS_TASK leash=Surface(name=ActivityRecord{fe92a34 u0 com.xunjing.slam/.StreamActivity)/@0xaca5de2 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2340) d=-1->0 r=-1->0:-1 bc=ff303030 component=com.xunjing.slam/.StreamActivity},{null m=TO_BACK f=FILLS_TASK leash=Surface(name=ActivityRecord{c436a88 u0 com.xunjing.slam/.CoreActivity)/@0xf910573 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0 bc=ff303030 component=com.xunjing.slam/.CoreActivity}]}
+V/WindowManagerShell(  834): Playing animation for (#55) android.os.BinderProxy@4812d7@0
+V/WindowManagerShell(  834):  try handler com.android.wm.shell.transition.DefaultMixedHandler@75165e4
+V/WindowManagerShell(  834):  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@d0c0a4d
+V/WindowManagerShell(  834):  try handler com.android.wm.shell.pip.PipTransition@dd20902
+V/WindowManagerShell(  834):  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@ab8a213
+V/WindowManagerShell(  834):  try handler com.android.wm.shell.recents.RecentsTransitionHandler@11bfe49
+V/ShellRecents(  834): RecentsTransitionHandler.startAnimation: no controller found
+V/WindowManagerShell(  834):  try handler com.android.wm.shell.splitscreen.StageCoordinator@5dbb34e
+V/WindowManagerShell(  834):  try handler com.android.wm.shell.transition.RemoteTransitionHandler@b814c6f
+W/UserManagerService(  583): Requested status bar icon for non-badged user 0
+V/WindowManagerShell(  834): Transition doesn't have explicit remote, search filters for match for {id=55 t=OPEN f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point(0, 0)] c=[{null m=OPEN f=FILLS_TASK leash=Surface(name=ActivityRecord{fe92a34 u0 com.xunjing.slam/.StreamActivity)/@0xaca5de2 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2340) d=-1->0 r=-1->0:-1 bc=ff303030 component=com.xunjing.slam/.StreamActivity},{null m=TO_BACK f=FILLS_TASK leash=Surface(name=ActivityRecord{c436a88 u0 com.xunjing.slam/.CoreActivity)/@0xf910573 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0 bc=ff303030 component=com.xunjing.slam/.CoreActivity}]}
+W/ndroid.systemui(  834): Missing inline cache for void com.android.wm.shell.transition.Transitions.processReadyQueue(com.android.wm.shell.transition.Transitions$Track)
+V/WindowManagerShell(  834):  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=undefined independent=true modes=[OPEN,TO_FRONT] flags=IN_TASK_WITH_EMBEDDED_ACTIVITY mustBeTask=false order=ANY topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} launchCookie=null},{atype=undefined independent=true modes=[CLOSE,TO_BACK] flags=IN_TASK_WITH_EMBEDDED_ACTIVITY mustBeTask=false order=ANY topActivity=null launchCookie=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@deb6b1d, appThread = android.app.IApplicationThread$Stub$Proxy@d4da192, debugName = OverlaySwipeBack }}
+V/WindowManagerShell(  834):  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@a347763, appThread = android.app.IApplicationThread$Stub$Proxy@e492f60, debugName = LauncherToDream }}
+V/WindowManagerShell(  834):  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} launchCookie=null},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@5d89c19, appThread = android.app.IApplicationThread$Stub$Proxy@12044de, debugName = QuickstepLaunchHome }}
+V/WindowManagerShell(  834):  Delegate animation for (#55) to null
+V/WindowManagerShell(  834):  try handler com.android.wm.shell.transition.DefaultTransitionHandler@7305a67
+W/ndroid.systemui(  834): Missing inline cache for void com.android.wm.shell.transition.Transitions.processReadyQueue(com.android.wm.shell.transition.Transitions$Track)
+V/WindowManagerShell(  834): start default transition animation, info = {id=55 t=OPEN f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point(0, 0)] c=[{null m=OPEN f=FILLS_TASK leash=Surface(name=ActivityRecord{fe92a34 u0 com.xunjing.slam/.StreamActivity)/@0xaca5de2 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2340) d=-1->0 r=-1->0:-1 bc=ff303030 component=com.xunjing.slam/.StreamActivity},{null m=TO_BACK f=FILLS_TASK leash=Surface(name=ActivityRecord{c436a88 u0 com.xunjing.slam/.CoreActivity)/@0xf910573 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0 bc=ff303030 component=com.xunjing.slam/.CoreActivity}]}
+V/WindowManagerShell(  834): loadAnimation: anim=android.view.animation.AnimationSet@b6c85cf animAttr=0x5 type=OPEN isEntrance=false
+V/WindowManagerShell(  834): loadAnimation: anim=android.view.animation.AnimationSet@b0a9be1 animAttr=0x4 type=OPEN isEntrance=true
+D/audioserver(  439): logFgsApiEnd: FGS Logger Transaction failed, -129
+V/WindowManagerShell(  834):  animated by com.android.wm.shell.transition.DefaultTransitionHandler@7305a67
+W/Looper  (  834): Slow dispatch took 65ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$ExternalSyntheticLambda0@ab4151d m=0
+W/Looper  (  834): Slow delivery took 59ms wmshell.main h=android.os.Handler c=null m=1
+I/ImeTracker(  583): com.xunjing.slam:232715d7: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+I/ImeTracker(  583): com.xunjing.slam:232715d7: onCancelled at PHASE_SERVER_SHOULD_HIDE
+I/GoogleInputMethodService( 1312): GoogleInputMethodService.onFinishInput():3157 
+I/GoogleInputMethodService( 1312): GoogleInputMethodService.updateDeviceLockedStatus():2248 repeatCheckTimes = 0, locked = false
+I/GoogleInputMethodService( 1312): GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=com.xunjing.slam, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+I/GoogleInputMethodService( 1312): GoogleInputMethodService.updateDeviceLockedStatus():2248 repeatCheckTimes = 1, locked = false
+I/AndroidIME( 1312): InputBundleManager.loadActiveInputBundleId():450 loadActiveInputBundleId: und-Latn-x-password, password
+W/PackageConfigPersister(  583): App-specific configuration not found for packageName: com.xunjing.slam and userId: 0
+W/Looper  (  834): Drained
+V/WindowManagerShell(  834): Transition animation finished (aborted=false), notifying core (#55) android.os.BinderProxy@4812d7@0
+V/WindowManager(  583): Finish Transition (#55): created at 12-29 16:09:11.990 collect-started=0.116ms request-sent=6.991ms started=12.331ms ready=18.39ms sent=113.334ms finished=655.844ms
+D/VRI[CoreActivity]( 5378): visibilityChanged oldVisibility=true newVisibility=false
+V/WindowManagerShell(  834): Track 0 became idle
+V/WindowManagerShell(  834): All active transition animations finished
+W/UserManagerService(  583): Requested status bar icon for non-badged user 0
+W/UserManagerService(  583): Requested status bar icon for non-badged user 0
+D/EGL_emulation( 5378): app_time_stats: avg=528.53ms min=12.20ms max=1381.43ms count=3
+I/UsageStatsService(  583): User[0] Flushing usage stats to disk
+E/TaskPersister(  583): File error accessing recents directory (directory doesn't exist?).
+D/android.hardware.audio@7.1-impl.ranchu(  397): threadLoop: entering standby, frames: 4174656
+W/CpuMonitorService(  583): Current CPU frequency (1816378) is greater than maximum CPU frequency (2) for policy ID (2). Skipping CPU frequency policy
+D/AndroidRuntime( 5619): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 5619): Using default boot image
+I/AndroidRuntime( 5619): Leaving lock profiling enabled
+I/app_process( 5619): Core platform API reporting enabled, enforcing=false
+I/app_process( 5619): Using CollectorTypeCMC GC.
+D/nativeloader( 5619): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+D/nativeloader( 5619): Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+D/app_process( 5619): u_setTimeZoneFilesDirectory("/apex/com.android.tzdata/etc/tz/versioned/8/icu") succeeded. 
+D/app_process( 5619): I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt75l.dat
+D/nativeloader( 5619): Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+D/nativeloader( 5619): Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+W/app_process( 5619): Unexpected CPU variant for x86: x86_64.
+W/app_process( 5619): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+W/app_process( 5619): ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]} | PCL[])
+W/app_process( 5619): ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*2496447986]#PCL[/system/framework/android.test.base.jar*724373495]} | PCL[/system/framework/android.test.runner.jar*2496447986])
+D/nativeloader( 5619): Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+D/AndroidRuntime( 5619): Calling main entry com.android.commands.uiautomator.Launcher
+D/UiAutomationConnection( 5619): Created on user UserHandle{0}
+I/UiAutomation( 5619): Initialized for user 0 on display 0
+W/UiAutomation( 5619): Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+D/AccessibilityManagerService(  583): changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+I/UiAutomationManager(  583): Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation, flags=0x0) when called by user 0
+W/MagnificationConnectionManager(  583): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+I/AiAiEcho( 1385): Settings changed for uri: content://settings/secure/accessibility_enabled
+I/AiAiEcho( 1385): Predicting[0]:  [CONTEXT sampling_count=5 ]
+I/AiAiEcho( 1385): EchoTargets: 
+I/AiAiEcho( 1385): Filtered by AiAi flag check: 
+I/AiAiEcho( 1385): [CONTEXT ratelimit_period="10 SECONDS" ]
+I/AiAiEcho( 1385): Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+I/AiAiEcho( 1385): #remoteViewsTwiddler: feature disabled.
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+I/AiAiEcho( 1385): Predicting[0]:  [CONTEXT sampling_count=5 ]
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+I/AiAiEcho( 1385): EchoTargets: 
+I/AiAiEcho( 1385): Filtered by AiAi flag check: 
+I/AiAiEcho( 1385): [CONTEXT ratelimit_period="10 SECONDS" ]
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+I/AiAiEcho( 1385): Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+I/AiAiEcho( 1385): #remoteViewsTwiddler: feature disabled.
+V/UiAutomation( 5619): Init UiAutomation@c58d67b[id=45, displayId=0, flags=0]
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+I/AiAiEcho( 1385): Predicting[0]:  [CONTEXT sampling_count=5 ]
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+I/AiAiEcho( 1385): EchoTargets: 
+I/AiAiEcho( 1385): Filtered by AiAi flag check: 
+I/AiAiEcho( 1385): [CONTEXT ratelimit_period="10 SECONDS" ]
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+I/AiAiEcho( 1385): Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+I/AiAiEcho( 1385): #remoteViewsTwiddler: feature disabled.
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+I/AiAiEcho( 1385): #postPredictionTargets: Sending updates to UISurface media_data_manager with targets# 0 (types=[])
+W/MagnificationConnectionManager(  583): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+I/AiAiEcho( 1385): Settings changed for uri: content://settings/secure/accessibility_enabled
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+I/AiAiEcho( 1385): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+I/AiAiEcho( 1385): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+I/AiAiEcho( 1385): Predicting[0]:  [CONTEXT sampling_count=5 ]
+I/AiAiEcho( 1385): EchoTargets: 
+I/AiAiEcho( 1385): Filtered by AiAi flag check: 
+I/AiAiEcho( 1385): [CONTEXT ratelimit_period="10 SECONDS" ]
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+I/AiAiEcho( 1385): Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+I/AiAiEcho( 1385): #remoteViewsTwiddler: feature disabled.
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+I/AiAiEcho( 1385): Predicting[0]:  [CONTEXT sampling_count=5 ]
+I/AiAiEcho( 1385): EchoTargets: 
+I/AiAiEcho( 1385): Filtered by AiAi flag check: 
+I/AiAiEcho( 1385): [CONTEXT ratelimit_period="10 SECONDS" ]
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+I/AiAiEcho( 1385): Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+I/AiAiEcho( 1385): #remoteViewsTwiddler: feature disabled.
+I/AiAiEcho( 1385): Predicting[0]:  [CONTEXT sampling_count=5 ]
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+I/AiAiEcho( 1385): EchoTargets: 
+I/AiAiEcho( 1385): Filtered by AiAi flag check: 
+I/AiAiEcho( 1385): [CONTEXT ratelimit_period="10 SECONDS" ]
+I/AiAiEcho( 1385): Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+I/AiAiEcho( 1385): #remoteViewsTwiddler: feature disabled.
+D/BatterySaverPolicy(  583): accessibility changed to true, updating policy.
+I/AiAiEcho( 1385): #postPredictionTargets: Sending updates to UISurface media_data_manager with targets# 0 (types=[])
+I/AiAiEcho( 1385): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+D/SsMediaDataProvider(  834): Forwarding Smartspace updates []
+I/AiAiEcho( 1385): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+D/SsBaseTemplateCard( 1249): No text view can be set up
+W/PageIndicator(  834): Total number of pages invalid: 0. Assuming 1 page.
+W/PageIndicator(  834): Total number of pages invalid: 0. Assuming 1 page.
+D/SsMediaDataProvider(  834): Forwarding Smartspace updates []
+D/SsBaseTemplateCard( 1249): Passed-in item info is null
+D/SsBaseTemplateCard( 1249): Passed-in item info is null
+D/SsBaseTemplateCard( 1249): Passed-in item info is null
+I/SsBaseTemplateCard( 1249): Secondary card pane is null
+D/SsBaseTemplateCard( 1249): No text view can be set up
+D/SsBaseTemplateCard( 1249): Passed-in item info is null
+D/SsBaseTemplateCard( 1249): Passed-in item info is null
+D/SsBaseTemplateCard( 1249): Passed-in item info is null
+I/SsBaseTemplateCard( 1249): Secondary card pane is null
+W/MediaProvider( 1373): isAppCloneUserPair for user 0: false
+W/AccessibilityNodeInfoDumper( 5619): Fetch time: 28ms
+I/AiAiEcho( 1385): Settings changed for uri: content://settings/secure/accessibility_enabled
+W/MagnificationConnectionManager(  583): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+I/AiAiEcho( 1385): Predicting[0]:  [CONTEXT sampling_count=5 ]
+I/AiAiEcho( 1385): EchoTargets: 
+I/AiAiEcho( 1385): Filtered by AiAi flag check: 
+I/AiAiEcho( 1385): [CONTEXT ratelimit_period="10 SECONDS" ]
+I/AiAiEcho( 1385): Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+D/AccessibilityManagerService(  583): restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+I/AiAiEcho( 1385): #remoteViewsTwiddler: feature disabled.
+I/AiAiEcho( 1385): Predicting[0]:  [CONTEXT sampling_count=5 ]
+I/AiAiEcho( 1385): EchoTargets: 
+I/AiAiEcho( 1385): Filtered by AiAi flag check: 
+I/AiAiEcho( 1385): [CONTEXT ratelimit_period="10 SECONDS" ]
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+D/AndroidRuntime( 5619): Shutting down VM
+I/AiAiEcho( 1385): Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+I/AiAiEcho( 1385): #remoteViewsTwiddler: feature disabled.
+I/AiAiEcho( 1385): Predicting[0]:  [CONTEXT sampling_count=5 ]
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+I/AiAiEcho( 1385): EchoTargets: 
+I/AiAiEcho( 1385): Filtered by AiAi flag check: 
+I/AiAiEcho( 1385): [CONTEXT ratelimit_period="10 SECONDS" ]
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+I/AiAiEcho( 1385): Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+I/AiAiEcho( 1385): #remoteViewsTwiddler: feature disabled.
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+I/AiAiEcho( 1385): #postPredictionTargets: Sending updates to UISurface media_data_manager with targets# 0 (types=[])
+I/AiAiEcho( 1385): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+I/AiAiEcho( 1385): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+W/IPCThreadState(  583): Sending oneway calls to frozen process.
+D/SsBaseTemplateCard( 1249): No text view can be set up
+D/SsBaseTemplateCard( 1249): Passed-in item info is null
+D/BatterySaverPolicy(  583): accessibility changed to false, updating policy.
+D/SsBaseTemplateCard( 1249): Passed-in item info is null
+D/SsBaseTemplateCard( 1249): Passed-in item info is null
+I/SsBaseTemplateCard( 1249): Secondary card pane is null
+D/SsMediaDataProvider(  834): Forwarding Smartspace updates []
+W/PageIndicator(  834): Total number of pages invalid: 0. Assuming 1 page.
+I/NetworkScheduler.Stats( 1085): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 1211 [CONTEXT service_id=218 ]
+I/NetworkScheduler.Stats( 1085): Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 22 uptime_millis: 22 exec_start_elapsed_seconds: 1211 [CONTEXT service_id=218 ]
+D/ActivityManager(  583): freezing 1332 com.google.android.apps.wellbeing
+D/AutofillManager( 5378): Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+I/AppLog  ( 5378): STREAM stop requested active=false
+D/audioserver(  439): logFgsApiBegin: FGS Logger Transaction failed, -129
+W/AS.PlaybackActivityMon(  583): No piid assigned for invalid/internal port id 15
+D/CompatChangeReporter( 5378): Compat change id reported: 312399441; UID 10209; state: ENABLED
+D/AudioFlinger(  439): mixer(0x75ea2e90f8e0) throttle end: throttle time(29)
+I/DenseCapture( 5378): DENSE_CAPTURE_BEGIN source=live stride=6 staging=/data/user/0/com.xunjing.slam/cache/dense_capture
+I/AppLog  ( 5378): STREAM start live semantic=off kfBegin=true
+I/CameraManagerGlobal( 5378): Connecting to camera service
+D/EGL_emulation( 5378): app_time_stats: avg=263.40ms min=4.99ms max=4296.56ms count=17
+I/XunjingCalib( 5378): PROFILE scan file=charuco_1_20261229_160852.json camera_id=1 state=FULL profile_id=charuco_1_20261229_160852 reason=
+I/XunjingCalib( 5378): PROFILE scan file=charuco_demo_avd_20261229_160230.json camera_id=demo_avd state=FULL profile_id=charuco_demo_avd_20261229_160230 reason=
+I/XunjingCalib( 5378): CALIB evaluate camera=1 state=FULL matched=1 scanned=2 reason=已匹配档案 charuco_1_20261229_160852：K/D 与相机-IMU 外参均有效；timeshift=0.013880 s
+I/MonoSlamNative( 5378): ENGINE_CREATED w=640 h=480 fx=599.470 fy=599.513 cx=320.191 cy=240.389 dist_n=5 preset=0 slamFlags=19 (ba=1 reloc=1)
+I/MonoSlamNative( 5378): SLAMV2_CONFIG ba=1 (w16/e4/i3) reloc=1 (orb600/try5/db20/every8) mono_vo=xunjing_mono_vo 2.1.0 (pure monocular, no IMU, OpenCV-only; BA + ORB reloc + map persistence)
+I/MonoSlamEngine( 5378): ENGINE_CREATED {"engine":"xunjing_mono_vo 2.1.0 (pure monocular, no IMU, OpenCV-only; BA + ORB reloc + map persistence)","api":"2.1.0","width":640,"height":480,"fx":599.470129,"fy":599.513077,"cx":320.191184,"cy":240.389357,"dist_n":5,"pose_convention":"T_wc camera->world: p_world=R_wc*p_cam+t_wc","world_frame":"first initialized camera frame; scale arbitrary (first two-view baseline=1 relative unit)","imu_used":false,"threading":"single-threaded synchronous","preset_mode":0,"target_features":300,"klt_win":21,"klt_levels":3,"max_new_features":120,"pnp_ransac_iterations":150,"init_min_median_disparity_px":9.0,"init_min_points":30,"max_lost_frames":5,"max_output_features":600,"max_output_map_points":12000}
+I/XJ21    ( 5378): LIVE v24 size=640x480 realtimeClock=true pair=true full=false extOk=true tbcEstimated=false profile=charuco_1_20261229_160852.json td=0.013880454892196931 semantic=off
+I/AppLog  ( 5378): STREAM camera open size=640x480 pair=true full=false extOk=true tbcEstimated=false profile=charuco_1_20261229_160852.json td=0.013880454892196931 semantic=off
+D/Camera3-Utils(  500): Set real time priority for thread (tid 5294)
+I/CameraService(  500): CameraService::connect call (PID 5378 "com.xunjing.slam", camera ID 1) and Camera API version 2
+I/Camera2ClientBase(  500): Camera 1: Opened. Client: com.xunjing.slam (PID 5378, UID 10209)
+I/CameraDeviceClient(  500): CameraDeviceClient 1: Opened
+I/CameraService(  500): makeClient: Camera2 API, rotationOverride 1
+I/CameraService(  500): onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+W/IPCThreadState(  500): Sending oneway calls to frozen process.
+W/IPCThreadState(  500): Sending oneway calls to frozen process.
+W/IPCThreadState(  500): Sending oneway calls to frozen process.
+D/FlashlightController(  834): dispatchAvailabilityChanged(false)
+E/ScreenDecorationsLog(  834): CutoutView not initialized showCameraProtection
+W/EmulatedCameraDeviceInfo(  400): InitializeControlDefaults: No available post RAW boost! Setting default!
+W/StreamConfigurationMap(  400): StreamConfigurationMap: ANDROID_SCALER_AVAILABLE_STREAM_CONFIGURATIONS missing, maxResolution ? true!
+W/StreamConfigurationMap(  400): StreamConfigurationMap: ANDROID_SCALER_AVAILABLE_MIN_FRAME_DURATIONS missing!, max resolution ? true
+W/StreamConfigurationMap(  400): StreamConfigurationMap: ANDROID_SCALER_AVAILABLE_STALL_DURATIONS missing! maxResolution ? true
+I/AiAiEcho( 1385): Settings changed for uri: content://settings/secure/flashlight_available
+I/AiAiEcho( 1385): Predicting[0]:  [CONTEXT sampling_count=5 ]
+I/AiAiEcho( 1385): EchoTargets: 
+I/AiAiEcho( 1385): Filtered by AiAi flag check: 
+I/AiAiEcho( 1385): [CONTEXT ratelimit_period="10 SECONDS" ]
+I/AiAiEcho( 1385): Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+I/AiAiEcho( 1385): #remoteViewsTwiddler: feature disabled.
+W/EmulatedCameraDeviceInfo(  400): InitializeControlDefaults: No available post RAW boost! Setting default!
+I/AiAiEcho( 1385): Predicting[0]:  [CONTEXT sampling_count=5 ]
+E/EmulatedRequestProcessor(  400): onEvent: unexpected event received type: 33
+I/AiAiEcho( 1385): EchoTargets: 
+I/AiAiEcho( 1385): Filtered by AiAi flag check: 
+I/AiAiEcho( 1385): [CONTEXT ratelimit_period="10 SECONDS" ]
+E/EmulatedRequestProcessor(  400): onEvent: unexpected event received type: 33
+I/AiAiEcho( 1385): Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+E/EmulatedRequestProcessor(  400): onEvent: unexpected event received type: 33
+I/AiAiEcho( 1385): #remoteViewsTwiddler: feature disabled.
+I/AiAiEcho( 1385): Predicting[0]:  [CONTEXT sampling_count=5 ]
+I/AiAiEcho( 1385): EchoTargets: 
+I/AiAiEcho( 1385): Filtered by AiAi flag check: 
+I/AiAiEcho( 1385): [CONTEXT ratelimit_period="10 SECONDS" ]
+I/CameraProviderManager(  500): Camera device device@1.1/internal/1 torch status is now NOT_AVAILABLE
+I/AiAiEcho( 1385): Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+I/CameraService(  500): onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+I/AiAiEcho( 1385): #remoteViewsTwiddler: feature disabled.
+I/GCH_CameraDeviceSession(  400): Initialize: measure buffer allocation time: 0 
+I/AiAiEcho( 1385): #postPredictionTargets: Sending updates to UISurface media_data_manager with targets# 0 (types=[])
+I/AiAiEcho( 1385): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+I/AiAiEcho( 1385): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+I/GCH_CameraDeviceSession(  400): Create: Created a device session for camera 1 with 0 physical cameras
+D/SsBaseTemplateCard( 1249): No text view can be set up
+D/SsBaseTemplateCard( 1249): Passed-in item info is null
+D/SsBaseTemplateCard( 1249): Passed-in item info is null
+D/SsBaseTemplateCard( 1249): Passed-in item info is null
+I/SsBaseTemplateCard( 1249): Secondary card pane is null
+D/SsMediaDataProvider(  834): Forwarding Smartspace updates []
+W/PageIndicator(  834): Total number of pages invalid: 0. Assuming 1 page.
+W/ServiceManagerCppClient(  400): Failed to get isDeclared for android.hardware.thermal.IThermal/default: Status(-1, EX_SECURITY): 'SELinux denied.'
+W/GCH_AidlCameraDeviceSession(  400): Thermal AIDL service is not declared
+E/GCH_AidlCameraDeviceSession(  400): RegisterThermalChangedCallback: thermal was not initialized.
+W/GCH_CameraDeviceSession(  400): SetSessionCallback: Registering thermal callback failed: No such device(-19)
+--------- beginning of kernel
+E/SELinux (    0): avc:  denied  { find } for pid=400 uid=1000 name=android.hardware.thermal.IThermal/default scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:hal_thermal_service:s0 tclass=service_manager permissive=0
+V/CameraService_proxy(  583): Disable Rotate and Crop to avoid conflicts with WM force rotation treatment.
+D/cameraserver(  500): logFgsApiBegin: FGS Logger Transaction failed, -129
+D/Camera3-Utils(  500): Set regular priority for thread (tid 5294)
+D/Camera3-Utils(  500): Set real time priority for thread (tid 5294)
+I/GCH_HalUtils(  400): ======== App stream configuration ========
+I/GCH_HalUtils(  400): == stream num: 1, operation_mode:0
+I/GCH_HalUtils(  400): ==== [0]stream_id 0, type 0, format 35, res 640x480, usage 3, is_phy 0, phy_cam_id 0, group_id -1
+I/GCH_HalUtils(  400): ======== App stream configuration ========
+I/GCH_ZslSnapshotCaptureSession(  400): IsStreamConfigurationSupported: Software denoised not enabled
+W/GCH_HalUtils(  400): IsStreamHdrplusCompatible: Getting kHdrplusPayloadFrames failed or number <= 0
+D/GCH_RgbirdCaptureSession(  400): IsStreamConfigurationSupported: RgbirdCaptureSession doesn't support 0 physical cameras
+D/GCH_DualIrCaptureSession(  400): IsStreamConfigurationSupported: Only support two IR cameras but there are 0 cameras.
+D/GCH_BasicCaptureSession(  400): IsStreamConfigurationSupported: BasicCaptureSession supports the stream config
+D/GCH_BasicCaptureSession(  400): IsStreamConfigurationSupported: BasicCaptureSession supports the stream config
+I/GCH_ResultDispatcher(  400): [Cam1_ResultDispatcher] ResultDispatcher: SetRealtimeThread OK
+I/StreamBufferCacheManager(  400): Create: Created StreamBufferCacheManager.
+D/Camera3-Device(  500): Set real time priority for request queue thread (tid 5653)
+D/Camera3-Utils(  500): Set regular priority for thread (tid 5294)
+I/RefreshRateSelector(  451): Display 4619827259835644672 policy changed
+I/RefreshRateSelector(  451): Previous: {defaultModeId=0, allowGroupSwitching=false, primaryRanges={physical=[0.00 Hz, inf Hz], render=[0.00 Hz, 60.00 Hz]}, appRequestRanges={physical=[0.00 Hz, inf Hz], render=[0.00 Hz, inf Hz]} idleScreenConfig=nullptr}
+I/RefreshRateSelector(  451): Current:  DisplayManagerPolicy{defaultModeId=0, allowGroupSwitching=false, primaryRanges={physical=[60.00 Hz, inf Hz], render=[60.00 Hz, 60.00 Hz]}, appRequestRanges={physical=[60.00 Hz, inf Hz], render=[60.00 Hz, 60.00 Hz]} idleScreenConfig=nullptr}
+I/RefreshRateSelector(  451): 0 mode changes were performed under the previous policy
+D/DisplayModeController(  451): setDesiredMode 4619827259835644672 {mode={fps=60.00 Hz, modePtr={id=0, vsyncRate=60.00 Hz, peakRefreshRate=60.00 Hz}}, emitEvent=true, force=false}
+I/GCH_AidlCameraDeviceSession(  400): ProcessBatchCaptureResult: First frame done
+D/audioserver(  439): logFgsApiEnd: FGS Logger Transaction failed, -129
+D/EGL_emulation(  834): app_time_stats: avg=18433.75ms min=18433.75ms max=18433.75ms count=1
+D/EGL_emulation( 5378): app_time_stats: avg=287.29ms min=30.65ms max=532.44ms count=4
+I/XJ21    ( 5378): CAMERA frames=30 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=23 grid=0 freeMax=0 occMax=0 semantic=0 gyro=217 accel=218 elapsedMs=2202 kfReq=0 kfSkip=0
+I/AppLog  ( 5378): STREAM CAMERA frames=30 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=23 grid=0 freeMax=0 occMax=0 semantic=0 gyro=217 accel=218 elapsedMs=2202 kfReq=0 kfSkip=0
+D/EGL_emulation( 5378): app_time_stats: avg=361.83ms min=317.06ms max=436.24ms count=3
+D/android.hardware.audio@7.1-impl.ranchu(  397): threadLoop: entering standby, frames: 4324800
+I/BistoHotwordHelper( 1408): (REDACTED) getHotwordActive::active query: %s, watch: %s, devices connected: %s
+D/EGL_emulation( 5378): app_time_stats: avg=366.75ms min=316.31ms max=418.01ms count=3
+D/EGL_emulation(  834): app_time_stats: avg=105.32ms min=1.70ms max=3008.78ms count=30
+I/XJ21    ( 5378): CAMERA frames=60 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=44 grid=0 freeMax=0 occMax=0 semantic=0 gyro=391 accel=392 elapsedMs=3945 kfReq=0 kfSkip=0
+I/AppLog  ( 5378): STREAM CAMERA frames=60 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=44 grid=0 freeMax=0 occMax=0 semantic=0 gyro=391 accel=392 elapsedMs=3945 kfReq=0 kfSkip=0
+D/EGL_emulation( 5378): app_time_stats: avg=349.71ms min=299.92ms max=414.43ms count=3
+I/XJ21    ( 5378): CAMERA frames=90 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=61 grid=0 freeMax=0 occMax=0 semantic=0 gyro=553 accel=554 elapsedMs=5563 kfReq=0 kfSkip=0
+I/AppLog  ( 5378): STREAM CAMERA frames=90 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=61 grid=0 freeMax=0 occMax=0 semantic=0 gyro=553 accel=554 elapsedMs=5563 kfReq=0 kfSkip=0
+D/EGL_emulation( 5378): app_time_stats: avg=303.94ms min=232.47ms max=382.97ms count=4
+I/GmscoreIpa( 1459): Starting mediastore instant index [CONTEXT service_id=255 ]
+D/EGL_emulation( 5378): app_time_stats: avg=341.28ms min=264.92ms max=414.85ms count=4
+I/XJ21    ( 5378): CAMERA frames=120 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=83 grid=0 freeMax=0 occMax=0 semantic=0 gyro=730 accel=730 elapsedMs=7325 kfReq=0 kfSkip=0
+I/AppLog  ( 5378): STREAM CAMERA frames=120 tracked=0 ready=0 fused=0 depth=0 loops=0 imu=0 drops=83 grid=0 freeMax=0 occMax=0 semantic=0 gyro=730 accel=730 elapsedMs=7325 kfReq=0 kfSkip=0

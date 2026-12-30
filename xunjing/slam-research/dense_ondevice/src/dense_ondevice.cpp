@@ -21,6 +21,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cctype>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
@@ -31,7 +32,10 @@
 #include <iomanip>
 #include <iostream>
 #include <limits>
+#include <map>
+#include <numeric>
 #include <random>
+#include <set>
 #include <sstream>
 #include <string>
 #include <unordered_map>
@@ -462,21 +466,34 @@ bool projectWorld(const Frame& f, double X, double Y, double Z, double* u, doubl
 }
 
 // ---------------------------------------------------------------------------
-// MiDaS v2.1 small 256 inference (same preprocessing as task-25 depth_cli).
+// Depth model runner: MiDaS v2.1 small (256, legacy/default) and Depth Anything
+// V2 Small static518 (optional stronger model).  Both use ImageNet norm and
+// output relative inverse depth; v24 selects the model by the ONNX filename.
 // ---------------------------------------------------------------------------
+enum class DepthKind { MIDAS, DAV2 };
+static DepthKind depthKindFromPath(const std::string& p) {
+  std::string s = p;
+  for (char& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+  if (s.find("depth_anything") != std::string::npos || s.find("dav2") != std::string::npos ||
+      s.find("dpt_") != std::string::npos) return DepthKind::DAV2;
+  return DepthKind::MIDAS;
+}
+
 class MidasRunner {
  public:
-  bool load(const std::string& modelPath, std::string* err) {
+  bool load(const std::string& modelPath, DepthKind kind, std::string* err) {
+    kind_ = kind;
+    in_size_ = (kind == DepthKind::DAV2) ? 518 : 256;
     try {
       cv::setNumThreads(1);
       net_ = cv::dnn::readNetFromONNX(modelPath);
       net_.setPreferableBackend(cv::dnn::DNN_BACKEND_OPENCV);
       net_.setPreferableTarget(cv::dnn::DNN_TARGET_CPU);
     } catch (const std::exception& e) {
-      *err = std::string("MiDaS load failed (") + e.what() + "): " + modelPath;
+      *err = std::string("depth model load failed (") + e.what() + "): " + modelPath;
       return false;
     } catch (...) {
-      *err = "MiDaS load failed: " + modelPath;
+      *err = "depth model load failed: " + modelPath;
       return false;
     }
     return true;
@@ -500,13 +517,13 @@ class MidasRunner {
       net_.setInput(blob);
       cv::Mat out = net_.forward();
       if (inferMs) *inferMs = msSince(t0);
-      if (out.empty() || out.type() != CV_32F) { *err = "MiDaS returned empty/non-float output"; return false; }
+      if (out.empty() || out.type() != CV_32F) { *err = "depth model returned empty/non-float output"; return false; }
       cv::Mat dispMat;
       if (out.dims == 3) out.reshape(1, out.size[1]).copyTo(dispMat);
       else dispMat = out.reshape(1, 1);
-      if (dispMat.rows != in_size_ && dispMat.cols != in_size_) { *err = "MiDaS unexpected output shape"; return false; }
+      if (dispMat.rows != in_size_ && dispMat.cols != in_size_) { *err = "depth model unexpected output shape"; return false; }
       if (dispMat.rows == 1) dispMat = dispMat.reshape(1, in_size_);
-      if (dispMat.cols != in_size_ || dispMat.rows != in_size_) { *err = "MiDaS output not 256x256"; return false; }
+      if (dispMat.cols != in_size_ || dispMat.rows != in_size_) { *err = "depth model output not NxN"; return false; }
       cv::Mat disp_up;
       cv::resize(dispMat, disp_up, cv::Size(W, H), 0, 0, cv::INTER_LINEAR);
       zrel->resize(static_cast<std::size_t>(W) * H);
@@ -518,15 +535,17 @@ class MidasRunner {
       }
       return true;
     } catch (const std::exception& e) {
-      *err = std::string("MiDaS inference failed: ") + e.what();
+      *err = std::string("depth model inference failed: ") + e.what();
       return false;
     }
   }
   int inputSize() const { return in_size_; }
+  DepthKind kind() const { return kind_; }
 
  private:
   cv::dnn::Net net_;
   int in_size_ = 256;
+  DepthKind kind_ = DepthKind::MIDAS;
   const double mean_[3] = {0.485, 0.456, 0.406};
   const double stdv_[3] = {0.229, 0.224, 0.225};
 };
@@ -1062,9 +1081,443 @@ struct AlignSummary {
   double a_min = 1e30, a_max = -1e30, b_min = 1e30, b_max = -1e30;
 };
 
+struct FrameAlign {
+  Frame frame;
+  AlignResult al;
+  bool used = false;
+};
+
+// v24: multi-view consistency, bilateral, RANSAC-plane snapping, floater prune.
+struct MVStats {
+  bool requested = false, used = false, fallback = false;
+  double coverage_mean = 0, coverage_min = 0, coverage_max = 0;
+  double support_mean = 0, conflict_mean = 0;
+  int frames_valid = 0, masks = 0;
+  std::string reason;
+};
+
+struct Plane {
+  double n[3] = {0, 0, 1};
+  double d = 0;
+  int inliers = 0;
+};
+
+struct PlaneStats {
+  bool requested = false;
+  int found = 0;
+  double med_depth = 0, thr = 0, max_disp = 0;
+  long long points = 0, snapped_pixels = 0;
+};
+
+struct PruneStats {
+  bool enabled = false;
+  int min_tris = 0, comps_before = 0, comps_after = 0, removed_comps = 0;
+  int v_before = 0, t_before = 0, v_after = 0, t_after = 0;
+  bool kept_largest_fallback = false;
+};
+
+static inline bool maskAt(const std::vector<unsigned char>* mask, int mw, int mh, int u, int v, int step) {
+  if (!mask || mask->empty()) return true;
+  const int mu = std::min(mw - 1, std::max(0, u / step));
+  const int mv = std::min(mh - 1, std::max(0, v / step));
+  return (*mask)[static_cast<std::size_t>(mv) * mw + mu] != 0;
+}
+
+// Depth-domain edge-aware bilateral.  sigmaColor is relative to median valid
+// depth (VO units are arbitrary, so absolute metre sigmas are not portable).
+void bilateralDepth(const std::vector<float>& in, int W, int H,
+                    const std::vector<unsigned char>* mask, int mw, int mh, int mstep,
+                    float sigma_rel, float* med_out, std::vector<float>* out) {
+  std::vector<float> sample;
+  sample.reserve(static_cast<std::size_t>(W / 4 + 1) * (H / 4 + 1));
+  for (int v = 0; v < H; v += 4)
+    for (int u = 0; u < W; u += 4) {
+      const float d = in[static_cast<std::size_t>(v) * W + u];
+      if (d > 0.05f && std::isfinite(d) && maskAt(mask, mw, mh, u, v, mstep)) sample.push_back(d);
+    }
+  double med = 0.0;
+  if (!sample.empty()) {
+    std::nth_element(sample.begin(), sample.begin() + sample.size() / 2, sample.end());
+    med = sample[sample.size() / 2];
+  }
+  if (med_out) *med_out = static_cast<float>(med);
+  out->assign(static_cast<std::size_t>(W) * H, 0.0f);
+  if (med <= 0.0) return;
+  const float sc = std::max(1e-3f, sigma_rel * static_cast<float>(med));
+  const float ss2 = 2.0f * 2.0f;  // window radius 2, sigmaSpace=2
+  for (int v = 0; v < H; ++v)
+    for (int u = 0; u < W; ++u) {
+      const std::size_t idx = static_cast<std::size_t>(v) * W + u;
+      const float d0 = in[idx];
+      if (!(d0 > 0.05f) || !std::isfinite(d0) || !maskAt(mask, mw, mh, u, v, mstep)) continue;
+      double sw = 0.0, sv = 0.0;
+      for (int dv = -2; dv <= 2; ++dv) {
+        const int vv = v + dv;
+        if (vv < 0 || vv >= H) continue;
+        for (int du = -2; du <= 2; ++du) {
+          const int uu = u + du;
+          if (uu < 0 || uu >= W) continue;
+          const float dn = in[static_cast<std::size_t>(vv) * W + uu];
+          if (!(dn > 0.05f) || !std::isfinite(dn) || !maskAt(mask, mw, mh, uu, vv, mstep)) continue;
+          const double diff = (static_cast<double>(dn) - d0) / sc;
+          const double w = std::exp(-(du * du + dv * dv) / ss2 - diff * diff);
+          sw += w; sv += w * dn;
+        }
+      }
+      if (sw > 1e-9) (*out)[idx] = static_cast<float>(sv / sw);
+      else (*out)[idx] = d0;
+    }
+}
+
+// Multi-view depth + RGB consistency mask (dense_refine rules ported to VO
+// units): support = relative depth error <=12% and mean |RGB diff| <=45;
+// conflict = relative depth error >25%; occluded repr. ignored; keep when
+// support>=2 and support>=conflict.  Masks are computed at half resolution
+// (step=2).  If mean coverage of valid depth < coverage_min the whole stage is
+// auto-disabled (EuRoC-style low-overlap guard) and marked in meta.
+void computeMVMasks(const std::vector<FrameAlign>& fa, const std::string& tmpDir,
+                    int W, int H, float coverage_min,
+                    std::vector<std::vector<unsigned char>>* masks,
+                    int* mask_w, int* mask_h, MVStats* st) {
+  st->requested = true;
+  const int sw = (W + 1) / 2, sh = (H + 1) / 2;
+  *mask_w = sw; *mask_h = sh;
+  masks->assign(fa.size(), {});
+  const int gaps[6] = {-4, -2, -1, 1, 2, 4};
+  std::vector<double> covs, sups, cons;
+  double cov_sum = 0; int cov_n = 0;
+  for (std::size_t i = 0; i < fa.size(); ++i) {
+    if (!fa[i].used) continue;
+    const Frame& fr = fa[i].frame;
+    std::ifstream din(joinPath(tmpDir, "d_" + std::to_string(fr.frame) + ".f32"), std::ios::binary);
+    std::vector<float> d(static_cast<std::size_t>(W) * H);
+    if (!din || !din.read(reinterpret_cast<char*>(d.data()), static_cast<std::streamsize>(d.size() * sizeof(float)))) continue;
+    cv::Mat img = cv::imread(fr.image_path, cv::IMREAD_COLOR);
+    if (img.empty()) continue;
+    if (img.cols != W || img.rows != H) cv::resize(img, img, cv::Size(W, H), 0, 0, cv::INTER_LINEAR);
+    struct S { double wx, wy, wz; int u, v; };
+    std::vector<S> samples;
+    samples.reserve(static_cast<std::size_t>(sw) * sh);
+    std::vector<int> sampleIndex(static_cast<std::size_t>(sw) * sh, -1);
+    for (int v = 0; v < H; v += 2)
+      for (int u = 0; u < W; u += 2) {
+        const float z = d[static_cast<std::size_t>(v) * W + u];
+        if (!(z > 0.05f) || !std::isfinite(z)) continue;
+        double xr, yr;
+        undistortRay(fr.K, fr.cx, fr.cy, fr.D, u, v, &xr, &yr);
+        const double xc = xr * z, yc = yr * z;
+        S s;
+        s.wx = fr.R[0] * xc + fr.R[1] * yc + fr.R[2] * z + fr.t[0];
+        s.wy = fr.R[3] * xc + fr.R[4] * yc + fr.R[5] * z + fr.t[1];
+        s.wz = fr.R[6] * xc + fr.R[7] * yc + fr.R[8] * z + fr.t[2];
+        s.u = u; s.v = v;
+        sampleIndex[static_cast<std::size_t>(v / 2) * sw + u / 2] = static_cast<int>(samples.size());
+        samples.push_back(s);
+      }
+    std::vector<unsigned char> support(samples.size(), 0), conflict(samples.size(), 0), visible(samples.size(), 0);
+    for (int gap : gaps) {
+      const int j = static_cast<int>(i) + gap;
+      if (j < 0 || j >= static_cast<int>(fa.size()) || !fa[j].used) continue;
+      const Frame& fj = fa[j].frame;
+      std::ifstream djn(joinPath(tmpDir, "d_" + std::to_string(fj.frame) + ".f32"), std::ios::binary);
+      std::vector<float> dj(static_cast<std::size_t>(W) * H);
+      if (!djn || !djn.read(reinterpret_cast<char*>(dj.data()), static_cast<std::streamsize>(dj.size() * sizeof(float)))) continue;
+      cv::Mat imgj = cv::imread(fj.image_path, cv::IMREAD_COLOR);
+      if (imgj.empty()) continue;
+      if (imgj.cols != W || imgj.rows != H) cv::resize(imgj, imgj, cv::Size(W, H), 0, 0, cv::INTER_LINEAR);
+      for (std::size_t q = 0; q < samples.size(); ++q) {
+        const S& s = samples[q];
+        double uj, vj, zj;
+        if (!projectWorld(fj, s.wx, s.wy, s.wz, &uj, &vj, &zj)) continue;
+        const int ui = static_cast<int>(std::lround(uj)), vi = static_cast<int>(std::lround(vj));
+        if (ui < 0 || ui >= W || vi < 0 || vi >= H || zj > 40.0) continue;
+        const float dnj = dj[static_cast<std::size_t>(vi) * W + ui];
+        if (!(dnj > 0.05f) || !std::isfinite(dnj)) continue;
+        // relative occlusion guard; VO scale is arbitrary so avoid metre constants
+        if (zj > static_cast<double>(dnj) * 1.15 + 0.05) continue;
+        ++visible[q];
+        const double rel = std::abs(zj - dnj) / std::max<double>(zj, 0.05);
+        if (rel > 0.25) { ++conflict[q]; continue; }
+        const cv::Vec3b a = img.at<cv::Vec3b>(s.v, s.u), b = imgj.at<cv::Vec3b>(vi, ui);
+        const double photo = (std::abs(int(a[0]) - int(b[0])) + std::abs(int(a[1]) - int(b[1])) + std::abs(int(a[2]) - int(b[2]))) / 3.0;
+        if (rel <= 0.12 && photo <= 45.0) ++support[q];
+      }
+    }
+    std::vector<unsigned char> m(static_cast<std::size_t>(sw) * sh, 0);
+    int valid = 0, kept = 0, sup_sum = 0, con_sum = 0;
+    for (std::size_t q = 0; q < samples.size(); ++q) {
+      const bool keep = support[q] >= 2 && support[q] >= conflict[q];
+      m[static_cast<std::size_t>(samples[q].v / 2) * sw + samples[q].u / 2] = keep ? 1 : 0;
+      ++valid; if (keep) ++kept;
+      sup_sum += support[q]; con_sum += conflict[q];
+    }
+    (*masks)[i] = std::move(m);
+    ++st->masks;
+    const double cov = valid ? double(kept) / valid : 0.0;
+    cov_sum += cov; ++cov_n;
+    covs.push_back(cov);
+    if (valid) { sups.push_back(double(sup_sum) / valid); cons.push_back(double(con_sum) / valid); }
+  }
+  st->frames_valid = cov_n;
+  if (cov_n == 0) { st->fallback = true; st->used = false; st->reason = "no valid aligned depths / masks"; return; }
+  st->coverage_mean = cov_sum / cov_n;
+  st->coverage_min = *std::min_element(covs.begin(), covs.end());
+  st->coverage_max = *std::max_element(covs.begin(), covs.end());
+  if (!sups.empty()) {
+    st->support_mean = std::accumulate(sups.begin(), sups.end(), 0.0) / sups.size();
+    st->conflict_mean = std::accumulate(cons.begin(), cons.end(), 0.0) / cons.size();
+  }
+  if (cov_n < 3) { st->fallback = true; st->used = false; st->reason = "fewer than 3 frames with MV masks"; return; }
+  if (st->coverage_mean < coverage_min) {
+    st->fallback = true; st->used = false;
+    st->reason = "mean coverage " + std::to_string(st->coverage_mean) + " < " + std::to_string(coverage_min) + "; MV auto-disabled";
+    for (auto& m : *masks) m.clear();
+    return;
+  }
+  st->used = true;
+  st->reason = "multi-view depth+photo consistency enabled";
+}
+
+bool collectPlanePoints(const std::vector<FrameAlign>& fa, const std::string& tmpDir,
+                        const std::vector<std::vector<unsigned char>>& masks,
+                        int mw, int mh, bool masks_used, int W, int H,
+                        std::vector<std::array<double, 3>>* pts, std::vector<float>* zs) {
+  pts->clear(); zs->clear();
+  for (std::size_t i = 0; i < fa.size(); i += 2) {
+    if (!fa[i].used) continue;
+    const Frame& fr = fa[i].frame;
+    std::ifstream din(joinPath(tmpDir, "d_" + std::to_string(fr.frame) + ".f32"), std::ios::binary);
+    std::vector<float> d(static_cast<std::size_t>(W) * H);
+    if (!din || !din.read(reinterpret_cast<char*>(d.data()), static_cast<std::streamsize>(d.size() * sizeof(float)))) continue;
+    const std::vector<unsigned char>* mp = masks_used && i < masks.size() && !masks[i].empty() ? &masks[i] : nullptr;
+    for (int v = 0; v < H; v += 4)
+      for (int u = 0; u < W; u += 4) {
+        const float z = d[static_cast<std::size_t>(v) * W + u];
+        if (!(z > 0.05f) || !std::isfinite(z) || !maskAt(mp, mw, mh, u, v, 2)) continue;
+        double xr, yr;
+        undistortRay(fr.K, fr.cx, fr.cy, fr.D, u, v, &xr, &yr);
+        const double xc = xr * z, yc = yr * z;
+        pts->push_back({fr.R[0] * xc + fr.R[1] * yc + fr.R[2] * z + fr.t[0],
+                        fr.R[3] * xc + fr.R[4] * yc + fr.R[5] * z + fr.t[1],
+                        fr.R[6] * xc + fr.R[7] * yc + fr.R[8] * z + fr.t[2]});
+        zs->push_back(z);
+      }
+  }
+  return pts->size() >= 100;
+}
+
+void ransacPlanes(std::vector<std::array<double, 3>> pts, int max_planes, double thr,
+                  std::mt19937& rng, std::vector<Plane>* out) {
+  out->clear();
+  if (pts.size() > 30000) {
+    std::shuffle(pts.begin(), pts.end(), rng);
+    pts.resize(30000);
+  }
+  std::vector<unsigned char> alive(pts.size(), 1);
+  for (int pi = 0; pi < max_planes; ++pi) {
+    int alive_n = 0; for (unsigned char a : alive) alive_n += a ? 1 : 0;
+    if (alive_n < 200) break;
+    double best = -1; cv::Vec3d bn(0, 0, 1); double bd = 0;
+    const int iters = 500;
+    for (int it = 0; it < iters; ++it) {
+      int ia[3]; int got = 0;
+      for (int tries = 0; tries < 40 && got < 3; ++tries) {
+        std::size_t k = rng() % pts.size();
+        if (!alive[k]) continue;
+        bool dup = false; for (int q = 0; q < got; ++q) if (ia[q] == static_cast<int>(k)) dup = true;
+        if (!dup) ia[got++] = static_cast<int>(k);
+      }
+      if (got < 3) break;
+      cv::Vec3d a(pts[ia[0]][0], pts[ia[0]][1], pts[ia[0]][2]);
+      cv::Vec3d b(pts[ia[1]][0], pts[ia[1]][1], pts[ia[1]][2]);
+      cv::Vec3d c(pts[ia[2]][0], pts[ia[2]][1], pts[ia[2]][2]);
+      cv::Vec3d n = (b - a).cross(c - a);
+      const double ln = cv::norm(n);
+      if (ln < 1e-7) continue;
+      n /= ln; const double d = -n.dot(a);
+      int cnt = 0;
+      for (std::size_t q = 0; q < pts.size(); ++q) {
+        if (!alive[q]) continue;
+        const cv::Vec3d p(pts[q][0], pts[q][1], pts[q][2]);
+        if (std::abs(n.dot(p) + d) <= thr) ++cnt;
+      }
+      if (cnt > best) { best = cnt; bn = n; bd = d; }
+    }
+    if (best < std::max<double>(200, 0.01 * pts.size())) break;
+    // refine with covariance eigen (smallest eigenvector = normal)
+    cv::Vec3d mean(0, 0, 0); int cnt = 0;
+    for (std::size_t q = 0; q < pts.size(); ++q) {
+      if (!alive[q]) continue;
+      const cv::Vec3d p(pts[q][0], pts[q][1], pts[q][2]);
+      if (std::abs(bn.dot(p) + bd) <= thr) { mean += p; ++cnt; }
+    }
+    if (cnt < 50) break;
+    mean *= (1.0 / cnt);
+    cv::Mat cov = cv::Mat::zeros(3, 3, CV_64F);
+    for (std::size_t q = 0; q < pts.size(); ++q) {
+      if (!alive[q]) continue;
+      const cv::Vec3d p(pts[q][0], pts[q][1], pts[q][2]);
+      if (std::abs(bn.dot(p) + bd) > thr) continue;
+      const cv::Vec3d e = p - mean;
+      for (int r = 0; r < 3; ++r) for (int c = 0; c < 3; ++c) cov.at<double>(r, c) += e[r] * e[c];
+    }
+    cv::Mat evals, evecs;
+    if (!cv::eigen(cov, evals, evecs)) break;
+    cv::Vec3d n(evecs.at<double>(2, 0), evecs.at<double>(2, 1), evecs.at<double>(2, 2));
+    const double ln = cv::norm(n);
+    if (ln < 1e-9) break;
+    n /= ln;
+    const double d = -n.dot(mean);
+    cnt = 0;
+    for (std::size_t q = 0; q < pts.size(); ++q) {
+      if (!alive[q]) continue;
+      const cv::Vec3d p(pts[q][0], pts[q][1], pts[q][2]);
+      if (std::abs(n.dot(p) + d) <= thr) ++cnt;
+    }
+    if (cnt < std::max<double>(200, 0.01 * pts.size())) break;
+    Plane pl; pl.n[0] = n[0]; pl.n[1] = n[1]; pl.n[2] = n[2]; pl.d = d; pl.inliers = cnt;
+    out->push_back(pl);
+    for (std::size_t q = 0; q < pts.size(); ++q) {
+      if (!alive[q]) continue;
+      const cv::Vec3d p(pts[q][0], pts[q][1], pts[q][2]);
+      if (std::abs(n.dot(p) + d) <= thr) alive[q] = 0;
+    }
+  }
+}
+
+// Snap a pixel's world point along its camera ray onto the nearest RANSAC plane
+// when the point is within thr and the ray displacement is <= max_disp.
+bool snapDepthToPlanes(const Frame& fr, std::vector<float>* depth, int W, int H,
+                       const std::vector<unsigned char>* mask, int mw, int mh,
+                       const std::vector<Plane>& planes, double thr, double max_disp,
+                       long long* snapped) {
+  if (planes.empty()) return false;
+  bool any = false;
+  for (int v = 0; v < H; ++v)
+    for (int u = 0; u < W; ++u) {
+      const std::size_t idx = static_cast<std::size_t>(v) * W + u;
+      const float d0 = (*depth)[idx];
+      if (!(d0 > 0.05f) || !std::isfinite(d0) || !maskAt(mask, mw, mh, u, v, 2)) continue;
+      double xr, yr;
+      undistortRay(fr.K, fr.cx, fr.cy, fr.D, u, v, &xr, &yr);
+      const cv::Vec3d dir(fr.R[0] * xr + fr.R[1] * yr + fr.R[2],
+                          fr.R[3] * xr + fr.R[4] * yr + fr.R[5],
+                          fr.R[6] * xr + fr.R[7] * yr + fr.R[8]);
+      const cv::Vec3d C(fr.t[0], fr.t[1], fr.t[2]);
+      const cv::Vec3d P = C + dir * d0;
+      double bestDist = 1e30, bestLam = 0;
+      for (const auto& pl : planes) {
+        const cv::Vec3d n(pl.n[0], pl.n[1], pl.n[2]);
+        const double dist = std::abs(n.dot(P) + pl.d);
+        if (dist > thr || dist >= bestDist) continue;
+        const double den = n.dot(dir);
+        if (std::abs(den) < 1e-9) continue;
+        const double lam = -(n.dot(C) + pl.d) / den;
+        if (!(lam > 0.05) || lam > 40.0) continue;
+        if (std::abs(lam - d0) * cv::norm(dir) > max_disp) continue;
+        bestDist = dist; bestLam = lam;
+      }
+      if (bestLam > 0.0) { (*depth)[idx] = static_cast<float>(bestLam); ++(*snapped); any = true; }
+    }
+  return any;
+}
+
+void recomputeMeshManifold(Mesh* m, MeshStats* ms);
+
+// Connected-component floater pruning.  Drops components whose triangle count
+// is below min_tris; if that would remove every component, keeps the largest.
+void pruneSmallComponents(Mesh* m, MeshStats* ms, int min_tris, PruneStats* ps) {
+  ps->enabled = true; ps->min_tris = min_tris;
+  ps->comps_before = 0; ps->comps_after = 0; ps->removed_comps = 0;
+  ps->v_before = static_cast<int>(m->px.size()); ps->t_before = static_cast<int>(m->indices.size() / 3);
+  ps->v_after = ps->v_before; ps->t_after = ps->t_before;
+  const int V = static_cast<int>(m->px.size());
+  if (V == 0 || m->indices.size() < 3) return;
+  std::vector<std::vector<int>> adj(V);
+  for (std::size_t t = 0; t + 2 < m->indices.size(); t += 3) {
+    int a = static_cast<int>(m->indices[t]), b = static_cast<int>(m->indices[t + 1]), c = static_cast<int>(m->indices[t + 2]);
+    adj[a].push_back(b); adj[b].push_back(a); adj[b].push_back(c); adj[c].push_back(b); adj[c].push_back(a); adj[a].push_back(c);
+  }
+  std::vector<int> comp(V, -1);
+  std::vector<int> compTris;
+  for (int s = 0; s < V; ++s) {
+    if (comp[s] >= 0) continue;
+    const int cid = static_cast<int>(compTris.size());
+    compTris.push_back(0);
+    std::vector<int> stack = {s}; comp[s] = cid;
+    while (!stack.empty()) {
+      int x = stack.back(); stack.pop_back();
+      for (int y : adj[x]) if (comp[y] < 0) { comp[y] = cid; stack.push_back(y); }
+    }
+    ++ps->comps_before;
+  }
+  for (std::size_t t = 0; t + 2 < m->indices.size(); t += 3) {
+    const int cid = comp[static_cast<int>(m->indices[t])];
+    if (cid >= 0) ++compTris[cid];
+  }
+  std::vector<unsigned char> keep(compTris.size(), 0);
+  int maxTri = -1, maxCid = -1, kept = 0;
+  for (std::size_t c = 0; c < compTris.size(); ++c) {
+    if (compTris[c] >= min_tris) { keep[c] = 1; ++kept; }
+    if (compTris[c] > maxTri) { maxTri = compTris[c]; maxCid = static_cast<int>(c); }
+  }
+  if (kept == 0 && maxCid >= 0) { keep[maxCid] = 1; ps->kept_largest_fallback = true; }
+  std::vector<int> remap(V, -1); int nv = 0;
+  for (int v = 0; v < V; ++v) if (comp[v] >= 0 && keep[comp[v]]) remap[v] = nv++;
+  Mesh o;
+  o.px.reserve(nv); o.py.reserve(nv); o.pz.reserve(nv);
+  o.nx.reserve(nv); o.ny.reserve(nv); o.nz.reserve(nv);
+  o.cr.reserve(nv); o.cg.reserve(nv); o.cb.reserve(nv);
+  for (int v = 0; v < V; ++v) if (remap[v] >= 0) {
+    o.px.push_back(m->px[v]); o.py.push_back(m->py[v]); o.pz.push_back(m->pz[v]);
+    o.nx.push_back(m->nx[v]); o.ny.push_back(m->ny[v]); o.nz.push_back(m->nz[v]);
+    o.cr.push_back(m->cr[v]); o.cg.push_back(m->cg[v]); o.cb.push_back(m->cb[v]);
+  }
+  for (std::size_t t = 0; t + 2 < m->indices.size(); t += 3) {
+    int a = static_cast<int>(m->indices[t]), b = static_cast<int>(m->indices[t + 1]), c = static_cast<int>(m->indices[t + 2]);
+    if (remap[a] < 0 || remap[b] < 0 || remap[c] < 0) continue;
+    o.indices.push_back(static_cast<std::uint32_t>(remap[a]));
+    o.indices.push_back(static_cast<std::uint32_t>(remap[b]));
+    o.indices.push_back(static_cast<std::uint32_t>(remap[c]));
+  }
+  *m = std::move(o);
+  ps->v_after = static_cast<int>(m->px.size()); ps->t_after = static_cast<int>(m->indices.size() / 3);
+  ps->comps_after = 0;
+  for (std::size_t c = 0; c < keep.size(); ++c) if (keep[c]) ++ps->comps_after;
+  ps->removed_comps = ps->comps_before - ps->comps_after;
+  ms->vertices = m->px.size(); ms->triangles = m->indices.size() / 3;
+  if (!m->px.empty()) {
+    ms->bounds_min[0] = ms->bounds_min[1] = ms->bounds_min[2] = 1e30;
+    ms->bounds_max[0] = ms->bounds_max[1] = ms->bounds_max[2] = -1e30;
+    for (std::size_t i = 0; i < m->px.size(); ++i) {
+      ms->bounds_min[0] = std::min(ms->bounds_min[0], double(m->px[i])); ms->bounds_max[0] = std::max(ms->bounds_max[0], double(m->px[i]));
+      ms->bounds_min[1] = std::min(ms->bounds_min[1], double(m->py[i])); ms->bounds_max[1] = std::max(ms->bounds_max[1], double(m->py[i]));
+      ms->bounds_min[2] = std::min(ms->bounds_min[2], double(m->pz[i])); ms->bounds_max[2] = std::max(ms->bounds_max[2], double(m->pz[i]));
+    }
+  }
+  recomputeMeshManifold(m, ms);
+}
+
+void recomputeMeshManifold(Mesh* m, MeshStats* ms) {
+  std::map<std::pair<int, int>, int> edges;
+  for (std::size_t t = 0; t + 2 < m->indices.size(); t += 3) {
+    int v[3] = {static_cast<int>(m->indices[t]), static_cast<int>(m->indices[t + 1]), static_cast<int>(m->indices[t + 2])};
+    for (int e = 0; e < 3; ++e) {
+      int a = v[e], b = v[(e + 1) % 3];
+      if (a > b) std::swap(a, b);
+      ++edges[{a, b}];
+    }
+  }
+  ms->boundary_edges = 0; ms->nonmanifold_edges = 0;
+  for (const auto& kv : edges) {
+    if (kv.second == 1) ++ms->boundary_edges;
+    else if (kv.second > 2) ++ms->nonmanifold_edges;
+  }
+}
+
 }  // namespace
 
-const char* versionString() { return "xunjing-dense-ondevice 0.2.0-v23 (task-29 + ORB/known-pose fallback for <3 sparse map points; MiDaS v2.1 small 256 / RANSAC align / TSDF / table-free MC)"; }
+const char* versionString() { return "xunjing-dense-ondevice 0.3.0-v24 (RGB + optional Depth Anything V2 Small static518 / legacy MiDaS 256 + ORB fallback for <3 sparse points + MV consistency + bilateral + RANSAC plane snap + floater prune; TSDF/MC)"; }
 
 Result reconstruct(const std::string& model_path, const std::string& dataset_dir,
                    const std::string& out_dir, const Options& options) {
@@ -1095,14 +1548,28 @@ Result reconstruct(const std::string& model_path, const std::string& dataset_dir
   const std::string id = !options.asset_id.empty() ? options.asset_id : ("ondevice_" + sanitizeId(bundle.map_id));
   R.id = id;
   MidasRunner midas;
-  if (!midas.load(model_path, &err)) return fail(err);
+  DepthKind depth_kind = depthKindFromPath(model_path);
+  std::string loaded_model_path = model_path;
+  bool model_fallback_used = false;
+  if (!midas.load(model_path, depth_kind, &err)) {
+    // Old-model fallback is explicit: only when an optional DA V2 was requested
+    // but failed, try the legacy MiDaS sibling.  Never silently upgrade MiDaS.
+    bool fell = false;
+    if (depth_kind == DepthKind::DAV2) {
+      const std::size_t slash = model_path.find_last_of("/\\");
+      const std::string dir = slash == std::string::npos ? std::string(".") : model_path.substr(0, slash);
+      const std::string alt = joinPath(dir, "midas_v21_small.onnx");
+      if (fileExists(alt) && midas.load(alt, DepthKind::MIDAS, &err)) {
+        loaded_model_path = alt; depth_kind = DepthKind::MIDAS; model_fallback_used = true; fell = true;
+      }
+    }
+    if (!fell) return fail(err);
+  }
+  const std::string depth_model_name = depth_kind == DepthKind::DAV2 ? "Depth Anything V2 Small static518" : "MiDaS v2.1 small 256";
+  const std::string depth_model_file = loaded_model_path.substr(loaded_model_path.find_last_of("/\\") == std::string::npos ? 0 : loaded_model_path.find_last_of("/\\") + 1);
+  bool input_has_chroma = false, color_checked = false;
 
   // ---------------- pass 1: MiDaS + alignment + ROI samples + aligned depth temp ----------------
-  struct FrameAlign {
-    Frame frame;
-    AlignResult al;
-    bool used = false;
-  };
   std::vector<FrameAlign> fa;
   fa.reserve(bundle.frames.size());
   const std::string tmpDir = joinPath(out_dir, ".od_depth_tmp");
@@ -1119,6 +1586,14 @@ Result reconstruct(const std::string& model_path, const std::string& dataset_dir
     if (img.empty()) return fail("cannot decode keyframe image: " + fr.image_path);
     if (img.cols != bundle.width || img.rows != bundle.height) {
       cv::resize(img, img, cv::Size(bundle.width, bundle.height), 0, 0, cv::INTER_LINEAR);
+    }
+    if (!color_checked) {
+      color_checked = true;
+      for (int v = 0; v < img.rows; v += 8)
+        for (int u = 0; u < img.cols; u += 8) {
+          const cv::Vec3b p = img.at<cv::Vec3b>(v, u);
+          if (p[0] != p[1] || p[1] != p[2]) { input_has_chroma = true; break; }
+        }
     }
     std::vector<float> zrel;
     double inferMs = 0;
@@ -1161,19 +1636,6 @@ Result reconstruct(const std::string& model_path, const std::string& dataset_dir
       if (!tf) return fail("cannot write temp depth: " + tmpPath);
       tf.write(reinterpret_cast<const char*>(ad.data()), static_cast<std::streamsize>(ad.size() * sizeof(float)));
       if (!tf) return fail("short write temp depth: " + tmpPath);
-      // ROI samples from aligned depth (every 4 px), backprojected through inverse radtan.
-      for (int v = 0; v < bundle.height; v += 4)
-        for (int u = 0; u < bundle.width; u += 4) {
-          const float z = ad[static_cast<std::size_t>(v) * bundle.width + u];
-          if (!(z > 0.05)) continue;
-          double xr, yr;
-          undistortRay(fr.K, fr.cx, fr.cy, fr.D, u, v, &xr, &yr);
-          const double xc = xr * z, yc = yr * z, zc = z;
-          const double X = fr.R[0] * xc + fr.R[1] * yc + fr.R[2] * zc + fr.t[0];
-          const double Y = fr.R[3] * xc + fr.R[4] * yc + fr.R[5] * zc + fr.t[1];
-          const double Z = fr.R[6] * xc + fr.R[7] * yc + fr.R[8] * zc + fr.t[2];
-          xs.push_back(static_cast<float>(X)); ys.push_back(static_cast<float>(Y)); zs.push_back(static_cast<float>(Z));
-        }
     }
     fa.push_back(std::move(f));
   }
@@ -1184,7 +1646,52 @@ Result reconstruct(const std::string& model_path, const std::string& dataset_dir
   R.depth_ms = toIntMs(depthMs);
   R.align_ms = toIntMs(alignMs);
   if (usedFrames < 3) return fail("too few keyframes with valid depth alignment (" + std::to_string(usedFrames) + "/" + std::to_string(R.keyframes) + ")");
+
+  // ---------------- v24 multi-view consistency (before ROI & TSDF) ----------------
+  MVStats mv;
+  std::vector<std::vector<unsigned char>> mvMasks;
+  int maskW = 0, maskH = 0;
+  const auto tmv0 = Clock::now();
+  if (options.mv) computeMVMasks(fa, tmpDir, bundle.width, bundle.height, options.mv_coverage_min, &mvMasks, &maskW, &maskH, &mv);
+  const double mvMs = msSince(tmv0);
+  std::fprintf(stderr, "[dense] mv requested=%d used=%d fallback=%d coverage=%.3f support=%.2f conflict=%.2f masks=%d\n",
+               mv.requested ? 1 : 0, mv.used ? 1 : 0, mv.fallback ? 1 : 0, mv.coverage_mean, mv.support_mean, mv.conflict_mean, mv.masks);
+
+  // ---------------- ROI samples: masked (+ optional bilateral) depth, every 4 px ----------------
+  std::vector<float> sampleZ;
+  for (std::size_t idx = 0; idx < fa.size(); ++idx) {
+    if (!fa[idx].used) continue;
+    const Frame& fr = fa[idx].frame;
+    std::ifstream din(joinPath(tmpDir, "d_" + std::to_string(fr.frame) + ".f32"), std::ios::binary);
+    std::vector<float> raw(static_cast<std::size_t>(bundle.width) * bundle.height);
+    if (!din || !din.read(reinterpret_cast<char*>(raw.data()), static_cast<std::streamsize>(raw.size() * sizeof(float)))) continue;
+    const std::vector<unsigned char>* mp = mv.used && idx < mvMasks.size() && !mvMasks[idx].empty() ? &mvMasks[idx] : nullptr;
+    std::vector<float> filt;
+    if (options.bilateral) bilateralDepth(raw, bundle.width, bundle.height, mp, maskW, maskH, 2, 0.08f, nullptr, &filt);
+    else {
+      filt = raw;
+      if (mp) for (int v = 0; v < bundle.height; ++v) for (int u = 0; u < bundle.width; ++u)
+        if (!maskAt(mp, maskW, maskH, u, v, 2)) filt[static_cast<std::size_t>(v) * bundle.width + u] = 0.0f;
+    }
+    for (int v = 0; v < bundle.height; v += 4)
+      for (int u = 0; u < bundle.width; u += 4) {
+        const float z = filt[static_cast<std::size_t>(v) * bundle.width + u];
+        if (!(z > 0.05f) || !std::isfinite(z)) continue;
+        double xr, yr;
+        undistortRay(fr.K, fr.cx, fr.cy, fr.D, u, v, &xr, &yr);
+        const double xc = xr * z, yc = yr * z;
+        xs.push_back(static_cast<float>(fr.R[0] * xc + fr.R[1] * yc + fr.R[2] * z + fr.t[0]));
+        ys.push_back(static_cast<float>(fr.R[3] * xc + fr.R[4] * yc + fr.R[5] * z + fr.t[1]));
+        zs.push_back(static_cast<float>(fr.R[6] * xc + fr.R[7] * yc + fr.R[8] * z + fr.t[2]));
+        sampleZ.push_back(z);
+      }
+  }
   if (xs.size() < 100) return fail("too few valid aligned depth samples for ROI (" + std::to_string(xs.size()) + ")");
+  double medianDepth = 0.0;
+  if (!sampleZ.empty()) {
+    std::nth_element(sampleZ.begin(), sampleZ.begin() + sampleZ.size() / 2, sampleZ.end());
+    medianDepth = sampleZ[sampleZ.size() / 2];
+  }
 
   // ---------------- ROI: 1-99 percentile + 4% margin ----------------
   double roiMin[3], roiMax[3];
@@ -1206,6 +1713,30 @@ Result reconstruct(const std::string& model_path, const std::string& dataset_dir
     (void)tp;
   }
 
+  // ---------------- v24 RANSAC planes (on masked aligned world points) ----------------
+  PlaneStats pl;
+  pl.requested = options.planes;
+  std::vector<Plane> planes;
+  const auto tpl0 = Clock::now();
+  if (options.planes && medianDepth > 0.0) {
+    pl.med_depth = medianDepth;
+    pl.thr = std::max(1e-4, options.plane_thr_rel * medianDepth);
+    pl.max_disp = std::max(1e-4, options.plane_disp_rel * medianDepth);
+    std::vector<std::array<double, 3>> planePts;
+    std::vector<float> planeZ;
+    if (collectPlanePoints(fa, tmpDir, mvMasks, maskW, maskH, mv.used, bundle.width, bundle.height, &planePts, &planeZ)) {
+      pl.points = static_cast<long long>(planePts.size());
+      std::mt19937 prng(20261229u);
+      ransacPlanes(planePts, std::max(0, std::min(8, options.max_planes)), pl.thr, prng, &planes);
+      pl.found = static_cast<int>(planes.size());
+      for (const auto& q : planes)
+        std::fprintf(stderr, "[dense] plane n=(%.3f,%.3f,%.3f) d=%.3f inliers=%d\n", q.n[0], q.n[1], q.n[2], q.d, q.inliers);
+    }
+  }
+  const double planeMs = msSince(tpl0);
+  std::fprintf(stderr, "[dense] rgb=%d model=%s input=%d planes=%d (thr=%.4f) med_depth=%.3f\n",
+               input_has_chroma ? 1 : 0, depth_model_name.c_str(), midas.inputSize(), pl.found, pl.thr, medianDepth);
+
   // ---------------- TSDF volume allocation ----------------
   double ext[3] = {roiMax[0] - roiMin[0], roiMax[1] - roiMin[1], roiMax[2] - roiMin[2]};
   const double maxExt = std::max({ext[0], ext[1], ext[2]});
@@ -1226,6 +1757,7 @@ Result reconstruct(const std::string& model_path, const std::string& dataset_dir
   const double trunc = truncVoxels * voxel;
   double fusionMsSum = 0;
   std::vector<float> depth(static_cast<std::size_t>(bundle.width) * bundle.height);
+  long long validPixelsRefined = 0;
   for (std::size_t idx = 0; idx < fa.size(); ++idx) {
     const FrameAlign& f = fa[idx];
     if (!f.used) continue;
@@ -1242,6 +1774,22 @@ Result reconstruct(const std::string& model_path, const std::string& dataset_dir
     cv::Mat rgb;
     cv::cvtColor(bgr, rgb, cv::COLOR_BGR2RGB);
     const Frame& fr = f.frame;
+    // v24: apply MV mask + bilateral + plane ray-snap, then fuse the refined depth.
+    const std::vector<unsigned char>* mp = mv.used && idx < mvMasks.size() && !mvMasks[idx].empty() ? &mvMasks[idx] : nullptr;
+    std::vector<float> workDepth;
+    if (options.bilateral) {
+      bilateralDepth(depth, bundle.width, bundle.height, mp, maskW, maskH, 2, 0.08f, nullptr, &workDepth);
+    } else {
+      workDepth = depth;
+      if (mp) for (int v = 0; v < bundle.height; ++v) for (int u = 0; u < bundle.width; ++u)
+        if (!maskAt(mp, maskW, maskH, u, v, 2)) workDepth[static_cast<std::size_t>(v) * bundle.width + u] = 0.0f;
+    }
+    if (options.planes && !planes.empty()) {
+      long long snappedHere = 0;
+      snapDepthToPlanes(fr, &workDepth, bundle.width, bundle.height, nullptr, 0, 0, planes, pl.thr, pl.max_disp, &snappedHere);
+      pl.snapped_pixels += snappedHere;
+    }
+    for (float z : workDepth) if (z > 0.05f && std::isfinite(z)) ++validPixelsRefined;
     const double ox = V.origin[0], oy = V.origin[1], oz = V.origin[2], vx = V.voxel;
     const int nx = V.nx, ny = V.ny, nz = V.nz;
     for (int k = 0; k < nz; ++k) {
@@ -1256,7 +1804,7 @@ Result reconstruct(const std::string& model_path, const std::string& dataset_dir
           if (zc > depthMax) continue;
           const int ui = static_cast<int>(std::lround(u)), vi = static_cast<int>(std::lround(v));
           if (ui < 0 || ui >= bundle.width || vi < 0 || vi >= bundle.height) continue;
-          const float d = depth[static_cast<std::size_t>(vi) * bundle.width + ui];
+          const float d = workDepth[static_cast<std::size_t>(vi) * bundle.width + ui];
           if (!(d > 0.0f) || !std::isfinite(d) || d > depthMax) continue;
           const double sdf = double(d) - zc;
           if (sdf < -trunc) continue;
@@ -1291,7 +1839,7 @@ Result reconstruct(const std::string& model_path, const std::string& dataset_dir
       fs.tsdf_max = std::max(fs.tsdf_max, double(V.tsdf[i]));
     }
   }
-  fs.depth_pixels_valid = validPixels;
+  fs.depth_pixels_valid = validPixelsRefined > 0 ? validPixelsRefined : validPixels;
   fs.depth_pixels_total = totalPixels;
   if (fs.observed_voxels == 0) return fail("TSDF observed 0 voxels (check alignment/ROI/depth)");
 
@@ -1302,6 +1850,13 @@ Result reconstruct(const std::string& model_path, const std::string& dataset_dir
   extractSurface(minWeight, V, &mesh, &ms);
   R.mc_ms = toIntMs(ms.mc_ms);
   if (mesh.px.empty() || mesh.indices.size() < 3) return fail("Marching Cubes produced an empty mesh");
+  PruneStats ps;
+  const auto tpr0 = Clock::now();
+  if (options.prune && options.prune_min_tris > 0) pruneSmallComponents(&mesh, &ms, options.prune_min_tris, &ps);
+  const double pruneMs = msSince(tpr0);
+  std::fprintf(stderr, "[dense] prune enabled=%d comps %d->%d removed=%d verts %d->%d tris %d->%d\n",
+               ps.enabled ? 1 : 0, ps.comps_before, ps.comps_after, ps.removed_comps, ps.v_before, ps.v_after, ps.t_before, ps.t_after);
+  if (mesh.px.empty() || mesh.indices.size() < 3) return fail("mesh empty after floater pruning");
   for (int a = 0; a < 3; ++a) { R.bounds_min[a] = ms.bounds_min[a]; R.bounds_max[a] = ms.bounds_max[a]; }
   R.vertices = static_cast<int>(mesh.px.size());
   R.triangles = static_cast<int>(mesh.indices.size() / 3);
@@ -1367,11 +1922,11 @@ Result reconstruct(const std::string& model_path, const std::string& dataset_dir
   m << "{\n";
   m << "  \"schema\": \"xunjing.dense_recon.meta.v1\",\n  \"schema_version\": \"1.0\",\n";
   m << "  \"id\": " << jstr(id) << ",\n  \"asset_id\": " << jstr(id) << ",\n  \"name\": " << jstr(name) << ",\n";
-  m << "  \"source\": \"on-device v5 (Android native libdense_ondevice.so): v4.0 real keyframe bundle + MiDaS v2.1 small + per-frame VO RANSAC alignment + TSDF + table-free Marching Cubes\",\n";
-  m << "  \"depth_source\": \"on-device MiDaS v2.1 small 256 ONNX (OpenCV DNN CPU) -> per-frame RANSAC linear/scale alignment to VO map points\",\n";
+  m << "  \"source\": \"on-device v24 (Android native libdense_ondevice.so): v4.0 real keyframe bundle + RGB-aware depth model + per-frame VO RANSAC alignment + v24 MV/bilateral/plane/prune + TSDF + table-free Marching Cubes\",\n";
+  m << "  \"depth_source\": " << jstr("on-device " + depth_model_name + " ONNX (OpenCV DNN CPU, input " + std::to_string(midas.inputSize()) + ") -> per-frame RANSAC linear/scale alignment to VO map points") << ",\n";
   m << "  \"license_note\": \"Research prototype; EuRoC data per its license; MiDaS v2.1 small model MIT; model not bundled in this output directory\",\n";
-  m << "  \"note\": \"computed on-device (native C++17 JNI); VO relative units; grayscale EuRoC; monocular depth is not GT; TSDF+MC fragments/holes expected\",\n";
-  m << "  \"method\": \"on-device C++17: MiDaS v2.1 small (OpenCV 4.10 DNN, 256x256) -> per-frame RANSAC linear (scale fallback) depth alignment to VO map points -> TSDF volumetric fusion (truncation 4 voxels, weight cap 64) -> table-free Marching Cubes (edge crossings + face contour loops, gradient-oriented smooth normals)\",\n";
+  m << "  \"note\": \"computed on-device (native C++17 JNI); VO relative units; RGB images are read with IMREAD_COLOR and vertex RGB comes from the source images (grayscale inputs give R=G=B); monocular depth is not GT; TSDF+MC fragments/holes expected\",\n";
+  m << "  \"method\": " << jstr("on-device C++17: " + depth_model_name + " (input " + std::to_string(midas.inputSize()) + ") -> per-frame RANSAC linear (scale fallback) depth alignment to VO map points -> v24 MV consistency (auto fallback if coverage low) -> bilateral + RANSAC-plane ray snap -> TSDF volumetric fusion (truncation 4 voxels, weight cap 64) -> table-free Marching Cubes -> connected-component floater pruning") << ",\n";
   m << "  \"ondevice\": true,\n";
   m << "  \"units\": \"VO world relative_unit (monocular arbitrary scale; NOT metres)\",\n  \"gravity_aligned\": false,\n  \"metric\": false,\n";
   m << "  \"intrinsics\": {\"width\": " << bundle.width << ", \"height\": " << bundle.height << ", \"fx\": " << jnum(bundle.fx)
@@ -1397,7 +1952,7 @@ Result reconstruct(const std::string& model_path, const std::string& dataset_dir
      << "], \"voxel_corner_note\": \"grid corner (i,j,k) = origin + (i,j,k)*voxel_size\"},\n";
   m << "  \"bounds_min\": [" << jnum(ms.bounds_min[0]) << "," << jnum(ms.bounds_min[1]) << "," << jnum(ms.bounds_min[2]) << "],\n";
   m << "  \"bounds_max\": [" << jnum(ms.bounds_max[0]) << "," << jnum(ms.bounds_max[1]) << "," << jnum(ms.bounds_max[2]) << "],\n";
-  m << "  \"colour\": {\"type\": \"RGB uint8 per vertex\", \"note\": \"EuRoC cam0 frames are grayscale; R=G=B from the grayscale image. RGB pipeline accepts colour frames.\"},\n";
+  m << "  \"colour\": {\"type\": \"RGB uint8 per vertex\", \"rgb_input\": true, \"input_has_chroma\": " << (input_has_chroma ? "true" : "false") << ", \"note\": \"imread COLOR; vertex RGB is averaged from source RGB per TSDF voxel. Grayscale inputs (EuRoC) yield R=G=B; colour inputs (e.g. Isaac P0/live) keep real colour.\"},\n";
   m << "  \"mesh_file\": \"dense_mesh.ply\", \"points_file\": \"dense_points.ply\", \"xmesh_file\": \"dense.xmesh\",\n";
   m << "  \"xmesh\": {\"magic\": \"XMSH\", \"version\": 1, \"header_bytes\": 64, \"vertex_count\": " << xl.vertex_count << ", \"triangle_count\": " << xl.triangle_count
      << ", \"pos_offset\": " << xl.pos_offset << ", \"normal_offset\": " << xl.normal_offset << ", \"color_offset\": " << xl.color_offset
@@ -1407,7 +1962,7 @@ Result reconstruct(const std::string& model_path, const std::string& dataset_dir
      << jnum(double(fs.observed_voxels) / double(totalVox)) << ", \"tsdf_min\": " << jnum(fs.tsdf_min) << ", \"tsdf_max\": " << jnum(fs.tsdf_max)
      << ", \"depth_pixels_valid_fraction\": " << jnum(double(validPixels) / std::max<long long>(1, totalPixels)) << ", \"total_sdf_update_tests\": " << fs.total_updates << "},\n";
   m << "  \"manifold\": {\"boundary_edges\": " << ms.boundary_edges << ", \"nonmanifold_edges\": " << ms.nonmanifold_edges << "},\n";
-  m << "  \"timings_ms\": {\"depth_inference\": " << toIntMs(depthMs) << ", \"depth_alignment\": " << toIntMs(alignMs) << ", \"tsdf_fusion\": " << toIntMs(fusionMsSum)
+  m << "  \"timings_ms\": {\"depth_inference\": " << toIntMs(depthMs) << ", \"depth_alignment\": " << toIntMs(alignMs) << ", \"mv_consistency\": " << toIntMs(mvMs) << ", \"plane_ransac\": " << toIntMs(planeMs) << ", \"prune\": " << toIntMs(pruneMs) << ", \"tsdf_fusion\": " << toIntMs(fusionMsSum)
      << ", \"tsdf_mean_frame\": " << jnum(fusionMsSum / std::max(1, usedFrames)) << ", \"marching_cubes\": " << jnum(ms.mc_ms) << ", \"export\": " << exportMs
      << ", \"total\": " << totalMs << "},\n";
   m << "  \"memory_estimate_mb\": {\"volume_arrays\": " << jnum(double(totalVox) * 20.0 / (1024.0 * 1024.0))
@@ -1416,9 +1971,40 @@ Result reconstruct(const std::string& model_path, const std::string& dataset_dir
      << ", \"mean_inlier_ratio\": " << jnum(as.mean_inlier) << ", \"median_inlier_ratio\": " << jnum(as.median_inlier)
      << ", \"median_of_median_rel_error\": " << jnum(as.median_err) << ", \"max_median_rel_error\": " << jnum(as.max_median_err)
      << ", \"linear_frames\": " << as.linear_frames << ", \"scale_frames\": " << as.scale_frames << ", \"invalid_frames\": " << as.invalid_frames << "}},\n";
-  m << "  \"depth_model\": {\"name\": \"MiDaS v2.1 small 256\", \"onnx_file\": \"midas_v21_small.onnx\", \"input_size\": 256, \"preprocess\": \"BGR->RGB, resize INTER_CUBIC 256x256, /255, ImageNet mean [0.485,0.456,0.406] std [0.229,0.224,0.225], NCHW float32\", \"output\": \"raw relative inverse depth 256x256 -> upsample INTER_LINEAR to frame -> z_rel=1/max(disp,1e-3); higher=farther; arbitrary per-frame scale\", \"runtime\": \"OpenCV 4.10 DNN CPU, 1 thread, one frame at a time\"},\n";
+  m << "  \"depth_model\": {\"name\": " << jstr(depth_model_name) << ", \"kind\": " << jstr(depth_kind == DepthKind::DAV2 ? "dav2_static518" : "midas_v21_small")
+     << ", \"onnx_file\": " << jstr(depth_model_file) << ", \"input_size\": " << midas.inputSize()
+     << ", \"preprocess\": \"BGR->RGB, resize INTER_CUBIC NxN, /255, ImageNet mean [0.485,0.456,0.406] std [0.229,0.224,0.225], NCHW float32\", \"output\": \"raw relative inverse depth NxN -> upsample INTER_LINEAR to frame -> z_rel=1/max(disp,1e-3); higher=farther; arbitrary per-frame scale\", \"runtime\": \"OpenCV 4.10 DNN CPU, 1 thread, one frame at a time\", \"model_fallback_used\": " << (model_fallback_used ? "true" : "false") << ", \"requested_model_path\": " << jstr(model_path) << ", \"loaded_model_path\": " << jstr(loaded_model_path) << "},\n";
+  m << "  \"v24\": {\"rgb_input\": true, \"input_has_chroma\": " << (input_has_chroma ? "true" : "false")
+     << ", \"legacy_midas256_available\": true, \"higher_midas_input_384_512\": \"tested host 2026-12-29: MiDaS v2.1 small ONNX is fixed 256; --input 384/512 fail reshape (computeShapeByReshapeMask). DA V2 static518 is the higher-res/stronger path.\"},\n";
+  m << "  \"mv_consistency\": {\"requested\": " << (mv.requested ? "true" : "false") << ", \"used\": " << (mv.used ? "true" : "false")
+     << ", \"fallback\": " << (mv.fallback ? "true" : "false") << ", \"auto_fallback\": " << (mv.fallback ? "true" : "false")
+     << ", \"coverage_min_threshold\": " << jnum(options.mv_coverage_min) << ", \"coverage_mean\": " << jnum(mv.coverage_mean)
+     << ", \"coverage_min\": " << jnum(mv.coverage_min) << ", \"coverage_max\": " << jnum(mv.coverage_max)
+     << ", \"support_mean\": " << jnum(mv.support_mean) << ", \"conflict_mean\": " << jnum(mv.conflict_mean)
+     << ", \"masks\": " << mv.masks << ", \"frames_valid\": " << mv.frames_valid << ", \"mask_subsample\": 2, \"mask_grid\": [" << maskW << "," << maskH << "]"
+     << ", \"gaps\": [-4,-2,-1,1,2,4], \"rules\": \"depth rel<=0.12 & mean|RGB diff|<=45 -> support; rel>0.25 -> conflict; occluded (rel>1.15+0.05) ignored; keep support>=2 && support>=conflict; MEAN coverage below threshold auto-disables MV\""
+     << ", \"reason\": " << jstr(mv.reason) << "},\n";
+  m << "  \"bilateral\": {\"enabled\": " << (options.bilateral ? "true" : "false") << ", \"applied\": " << (options.bilateral ? "true" : "false")
+     << ", \"window_radius\": 2, \"sigma_space\": 2.0, \"sigma_color_rel\": 0.08, \"note\": \"depth-domain edge-aware bilateral with sigmaColor=0.08*median depth; VO units relative; applied in ROI sampling and TSDF pass\"},\n";
+  m << "  \"planes\": {\"enabled\": " << (options.planes ? "true" : "false") << ", \"requested\": " << (pl.requested ? "true" : "false")
+     << ", \"found\": " << pl.found << ", \"point_samples\": " << pl.points << ", \"median_depth\": " << jnum(pl.med_depth)
+     << ", \"thr\": " << jnum(pl.thr) << ", \"max_disp\": " << jnum(pl.max_disp) << ", \"thr_rel\": " << jnum(options.plane_thr_rel)
+     << ", \"disp_rel\": " << jnum(options.plane_disp_rel) << ", \"snapped_pixels\": " << pl.snapped_pixels << ", \"planes\": [";
+  for (std::size_t i = 0; i < planes.size(); ++i) {
+    if (i) m << ",";
+    m << "{\"n\":[" << jnum(planes[i].n[0]) << "," << jnum(planes[i].n[1]) << "," << jnum(planes[i].n[2]) << "],\"d\":" << jnum(planes[i].d) << ",\"inliers\":" << planes[i].inliers << "}";
+  }
+  m << "], \"note\": \"RANSAC planes on masked aligned depth world points; per-pixel ray snap to nearest plane if |dist|<=thr and displacement<=max_disp; no GT; no gravity assumption\"},\n";
+  m << "  \"prune\": {\"enabled\": " << (ps.enabled ? "true" : "false") << ", \"min_triangles\": " << ps.min_tris
+     << ", \"components_before\": " << ps.comps_before << ", \"components_after\": " << ps.comps_after << ", \"removed_components\": " << ps.removed_comps
+     << ", \"vertices_before\": " << ps.v_before << ", \"triangles_before\": " << ps.t_before
+     << ", \"vertices_after\": " << ps.v_after << ", \"triangles_after\": " << ps.t_after
+     << ", \"kept_largest_fallback\": " << (ps.kept_largest_fallback ? "true" : "false") << "},\n";
+  m << "  \"vertices_raw_before_prune\": " << ps.v_before << ", \"triangles_raw_before_prune\": " << ps.t_before << ",\n";
+  m << "  \"readability\": {\"note\": \"MV/bilateral/plane/prune are post-processing/regularization on monocular MiDaS/DA depth; they can improve readability/topology but do not fix scale/pose/calibration and are not a claim of metric accuracy\"},\n";
+  m << "  \"v23_map_points_fallback\": {\"preserved\": true, \"used\": " << (bundle.map_points_fallback ? "true" : "false") << ", \"map_points_source\": " << jstr(bundle.map_points_fallback ? "fallback_orb_known_pose_triangulation" : "map.json") << "},\n";
   m << "  \"generated_utc\": " << jstr(nowUtc()) << ",\n";
-  m << "  \"limitations\": [\"monocular relative scale; no metric/gravity/GT truth\", \"on-device MiDaS depth + sparse VO alignment; per-frame scale params can be unstable\", \"TSDF+MC on monocular depth shows holes/fragments/floaters; not watertight\", \"EuRoC cam0 is grayscale; vertex RGB is grayscale\", \"not validated on physical Android device by cpp-core; host 37KF end-to-end + NDK build only\", \"no loop closure/pose optimization applied\"]\n";
+  m << "  \"limitations\": [\"monocular relative scale; no metric/gravity/GT truth\", \"on-device depth model (MiDaS 256 or optional DA V2 518) + sparse VO alignment; per-frame scale params can be unstable\", \"MV/bilateral/RANSAC-plane/prune are post-processing/regularization; they can improve readability/topology but cannot fix pose/scale/calibration or systematic depth bias\", \"TSDF+MC on monocular depth shows holes/fragments/floaters; not watertight\", \"EuRoC cam0 is grayscale -> R=G=B; RGB captures keep real colour\", \"host tested on EuRoC 40KF and Isaac P0 RGB; Android x86/arm64 build only unless stated in artifacts\", \"no loop closure/pose optimization applied\"]\n";
   m << "}\n";
   if (!writeTextFile(joinPath(out_dir, "dense_meta.json"), m.str())) return fail("write dense_meta.json failed");
 
@@ -1440,7 +2026,14 @@ Result reconstruct(const std::string& model_path, const std::string& dataset_dir
      << ", \"map_points_fallback\": " << (bundle.map_points_fallback ? "true" : "false")
      << ", \"map_points_used\": " << bundle.map_points.size()
      << ", \"files\": [\"dense.xmesh\", \"dense_mesh.ply\", \"dense_points.ply\", \"dense_meta.json\", \"depth_alignment.json\", \"ondevice_result.json\"]"
-     << ", \"depth_model\": \"MiDaS v2.1 small 256\", \"ondevice\": true, \"stage\": \"done\"}\n";
+     << ", \"depth_model\": " << jstr(depth_model_name) << ", \"depth_input\": " << midas.inputSize()
+     << ", \"rgb_input\": true, \"input_has_chroma\": " << (input_has_chroma ? "true" : "false")
+     << ", \"mv_used\": " << (mv.used ? "true" : "false") << ", \"mv_fallback\": " << (mv.fallback ? "true" : "false")
+     << ", \"mv_coverage_mean\": " << jnum(mv.coverage_mean) << ", \"planes_found\": " << pl.found
+     << ", \"snapped_pixels\": " << pl.snapped_pixels << ", \"pruned_components\": " << ps.removed_comps
+     << ", \"vertices_raw_before_prune\": " << ps.v_before << ", \"triangles_raw_before_prune\": " << ps.t_before
+     << ", \"model_fallback_used\": " << (model_fallback_used ? "true" : "false")
+     << ", \"ondevice\": true, \"stage\": \"done\"}\n";
   writeTextFile(joinPath(out_dir, "ondevice_result.json"), rj.str());
   // remove temp depth files
   for (const auto& f : fa) {
@@ -1464,6 +2057,8 @@ int main(int argc, char** argv) {
   std::string model, dataset, out = "out";
   int maxDim = 128;
   bool obj = false;
+  bool legacy = false;
+  Options o;
   for (int i = 1; i < argc; ++i) {
     std::string a = argv[i];
     auto need = [&](int n) { if (i + n >= argc) { std::cerr << "missing value for " << a << "\n"; std::exit(2); } };
@@ -1472,6 +2067,16 @@ int main(int argc, char** argv) {
     else if (a == "--out") { need(1); out = argv[++i]; }
     else if (a == "--max-dim") { need(1); maxDim = std::atoi(argv[++i]); }
     else if (a == "--obj") { obj = true; }
+    else if (a == "--legacy") { legacy = true; }
+    else if (a == "--no-mv") { o.mv = false; }
+    else if (a == "--no-bilateral") { o.bilateral = false; }
+    else if (a == "--no-planes") { o.planes = false; }
+    else if (a == "--no-prune") { o.prune = false; }
+    else if (a == "--mv-coverage-min") { need(1); o.mv_coverage_min = static_cast<float>(std::atof(argv[++i])); }
+    else if (a == "--max-planes") { need(1); o.max_planes = std::atoi(argv[++i]); }
+    else if (a == "--prune-min-tris") { need(1); o.prune_min_tris = std::atoi(argv[++i]); }
+    else if (a == "--plane-thr-rel") { need(1); o.plane_thr_rel = static_cast<float>(std::atof(argv[++i])); }
+    else if (a == "--plane-disp-rel") { need(1); o.plane_disp_rel = static_cast<float>(std::atof(argv[++i])); }
     else if (a == "--version") { std::cout << versionString() << "\n"; return 0; }
     else { std::cerr << "unknown arg " << a << "\n"; return 2; }
   }
@@ -1479,7 +2084,8 @@ int main(int argc, char** argv) {
     std::cerr << "usage: dense_ondevice_cli --model midas.onnx --dataset <v4 bundle dir> --out <dir> [--max-dim 128] [--obj]\n";
     return 2;
   }
-  Options o; o.max_dim = maxDim; o.write_obj = obj;
+  o.max_dim = maxDim; o.write_obj = obj;
+  if (legacy) { o.mv = false; o.bilateral = false; o.planes = false; o.prune = false; }
   Result r = reconstruct(model, dataset, out, o);
   if (r.ok) {
     std::cout << "{\"ok\":true,\"ms\":" << r.total_ms << ",\"depth_ms\":" << r.depth_ms << ",\"align_ms\":" << r.align_ms

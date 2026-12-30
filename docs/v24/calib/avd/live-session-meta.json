@@ -1,0 +1,198 @@
+{
+  "schema": "xunjing.charuco_session.v1",
+  "demo": false,
+  "created_at": "2026-12-29T16:12:45Z",
+  "board": {
+    "squares_x": 14,
+    "squares_y": 8,
+    "square_length_m": 0.02500000037252903,
+    "marker_length_m": 0.01875000074505806,
+    "dictionary": "DICT_4X4_100",
+    "legacy_pattern": true
+  },
+  "camera": {
+    "id": "1",
+    "width": 1280,
+    "height": 720,
+    "preview_width": 1856,
+    "preview_height": 1392,
+    "timestamp_source": 1,
+    "facing": "back\/recommended",
+    "capture_requests": 44
+  },
+  "imu_csv": "imu_20261229_161238.csv",
+  "imu_rows": 642,
+  "imu_first_timestamp_ns": 1412563778200,
+  "imu_last_timestamp_ns": 1418953937600,
+  "frames": [
+    {
+      "file": "frames\/frame_000.jpg",
+      "timestamp_ns": 1412871509860
+    },
+    {
+      "file": "frames\/frame_001.jpg",
+      "timestamp_ns": 1412981945660
+    },
+    {
+      "file": "frames\/frame_002.jpg",
+      "timestamp_ns": 1413123331260
+    },
+    {
+      "file": "frames\/frame_003.jpg",
+      "timestamp_ns": 1413279202160
+    },
+    {
+      "file": "frames\/frame_004.jpg",
+      "timestamp_ns": 1413433506360
+    },
+    {
+      "file": "frames\/frame_005.jpg",
+      "timestamp_ns": 1413587297760
+    },
+    {
+      "file": "frames\/frame_006.jpg",
+      "timestamp_ns": 1413712890160
+    },
+    {
+      "file": "frames\/frame_007.jpg",
+      "timestamp_ns": 1413881802960
+    },
+    {
+      "file": "frames\/frame_008.jpg",
+      "timestamp_ns": 1414030809360
+    },
+    {
+      "file": "frames\/frame_009.jpg",
+      "timestamp_ns": 1414144733560
+    },
+    {
+      "file": "frames\/frame_010.jpg",
+      "timestamp_ns": 1414316571560
+    },
+    {
+      "file": "frames\/frame_011.jpg",
+      "timestamp_ns": 1414486041760
+    },
+    {
+      "file": "frames\/frame_012.jpg",
+      "timestamp_ns": 1414610652760
+    },
+    {
+      "file": "frames\/frame_013.jpg",
+      "timestamp_ns": 1414759904360
+    },
+    {
+      "file": "frames\/frame_014.jpg",
+      "timestamp_ns": 1414875010360
+    },
+    {
+      "file": "frames\/frame_015.jpg",
+      "timestamp_ns": 1415039303060
+    },
+    {
+      "file": "frames\/frame_016.jpg",
+      "timestamp_ns": 1415195082960
+    },
+    {
+      "file": "frames\/frame_017.jpg",
+      "timestamp_ns": 1415350421060
+    },
+    {
+      "file": "frames\/frame_018.jpg",
+      "timestamp_ns": 1415474567160
+    },
+    {
+      "file": "frames\/frame_019.jpg",
+      "timestamp_ns": 1415648007760
+    },
+    {
+      "file": "frames\/frame_020.jpg",
+      "timestamp_ns": 1415806134260
+    },
+    {
+      "file": "frames\/frame_021.jpg",
+      "timestamp_ns": 1415929583360
+    },
+    {
+      "file": "frames\/frame_022.jpg",
+      "timestamp_ns": 1416081387160
+    },
+    {
+      "file": "frames\/frame_023.jpg",
+      "timestamp_ns": 1416202673760
+    },
+    {
+      "file": "frames\/frame_024.jpg",
+      "timestamp_ns": 1416355990960
+    },
+    {
+      "file": "frames\/frame_025.jpg",
+      "timestamp_ns": 1416510260560
+    },
+    {
+      "file": "frames\/frame_026.jpg",
+      "timestamp_ns": 1416659432060
+    },
+    {
+      "file": "frames\/frame_027.jpg",
+      "timestamp_ns": 1416804501060
+    },
+    {
+      "file": "frames\/frame_028.jpg",
+      "timestamp_ns": 1416959921260
+    },
+    {
+      "file": "frames\/frame_029.jpg",
+      "timestamp_ns": 1417103856060
+    },
+    {
+      "file": "frames\/frame_030.jpg",
+      "timestamp_ns": 1417255227860
+    },
+    {
+      "file": "frames\/frame_031.jpg",
+      "timestamp_ns": 1417415213060
+    },
+    {
+      "file": "frames\/frame_032.jpg",
+      "timestamp_ns": 1417583247860
+    },
+    {
+      "file": "frames\/frame_033.jpg",
+      "timestamp_ns": 1417737989560
+    },
+    {
+      "file": "frames\/frame_034.jpg",
+      "timestamp_ns": 1417861250860
+    },
+    {
+      "file": "frames\/frame_035.jpg",
+      "timestamp_ns": 1418015926760
+    },
+    {
+      "file": "frames\/frame_036.jpg",
+      "timestamp_ns": 1418139369860
+    },
+    {
+      "file": "frames\/frame_037.jpg",
+      "timestamp_ns": 1418300978560
+    },
+    {
+      "file": "frames\/frame_038.jpg",
+      "timestamp_ns": 1418467025160
+    },
+    {
+      "file": "frames\/frame_039.jpg",
+      "timestamp_ns": 1418591747360
+    },
+    {
+      "file": "frames\/frame_040.jpg",
+      "timestamp_ns": 1418748123560
+    },
+    {
+      "file": "frames\/frame_041.jpg",
+      "timestamp_ns": 1418892380860
+    }
+  ],
+  "note": "Camera2 JPEG Image.getTimestamp() (SENSOR_TIMESTAMP domain) + ImuCapture SensorEvent.timestamp; both ns same monotonic clock; timestamp_source from CameraCharacteristics; no truth\/GT used."
+}

@@ -20,6 +20,17 @@ struct Options {
   int max_frames = 0;      // 0 = all keyframes; >0 = limit (debug / low-memory)
   std::string asset_id;    // optional override of ondevice_<map_id>
   std::string name;        // optional display name
+  // v24 readability/consistency options (defaults = v24 new path; all can be
+  // disabled to reproduce the v23 legacy path byte-for-byte except metadata).
+  bool mv = true;             // multi-view depth/photo consistency mask (auto fallback if coverage low)
+  float mv_coverage_min = 0.50f;
+  bool bilateral = true;      // edge-aware depth-domain bilateral filter
+  bool planes = true;         // normal/RANSAC plane detection + ray snap to planes
+  int max_planes = 5;
+  float plane_thr_rel = 0.03f;   // plane inlier band relative to median scene depth
+  float plane_disp_rel = 0.14f;  // max ray-snap displacement relative to median scene depth
+  bool prune = true;          // connected-component floater pruning on the mesh
+  int prune_min_tris = 50;    // drop components with fewer triangles
 };
 
 struct Result {

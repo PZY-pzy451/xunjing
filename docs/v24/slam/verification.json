@@ -1,0 +1,40 @@
+{
+  "schema": "xunjing.v24c.verification.v1",
+  "task": "task-81",
+  "date": "2026-12-29",
+  "status": "PASS_WITH_CAVEATS",
+  "pass_count": 12,
+  "fail_count": 0,
+  "passes": [
+    "Stream flags=19 audit: StreamActivity uses MonoSlamEngine(...,19); makeConfig sets enable_local_ba=true w16/e4/i3 and enable_relocalization=true (ORB600/try5/DB20/every8), online_feedback bit16; bits 4/8 (which disable BA) are both 0; no later override in path",
+    "BA engine audit: mono_vo_engine.cpp tracking branch pushes BA frames and calls runLocalBa() every ba_every_n_frames; per-frame fields and totals are emitted to SlamStatsJson; StreamActivity logs STATS on engine close",
+    "Host BA audit (flags-19-like w16/e4/i3): 600 EuRoC frames -> local_ba_enabled=true, local_ba_runs=136, total 1158.586ms, mean 8.519ms, pose_frames=585",
+    "Host BA audit (heavier w24/e2/i4): 300 frames -> 143 runs, total 3622.07ms, mean 25.33ms; demonstrates actual BA execution at non-light config",
+    "Saved-map postprocess real40: 40 KFs/120 traj rows; candidate95, revisit-gate rejected41, verified22, accepted10, optimized, nodes40/odom39/loop10, GN8, cost 0.149034624->0.031855222, runtime ~1.46s host",
+    "External GT (not used by algorithm): real40 EuRoC MH01 overlap 98/120 rows; posthoc Sim3 ATE RMSE 16.130->14.011mm (-13.1%), median 12.828->11.746mm; caveat small forward clip/body-vs-camera/Sim3 posthoc",
+    "Pitfall found & fixed: adjacent-KF local seeds gave 16 forward-overlap constraints and worsened GT 16.13->18.24mm; local_neighbor_kf_gap=6 (~18 frames baseline) + spatial revisit gate gives 10 true revisits and improves GT",
+    "Synthetic cross-segment revisit fixtures (labelled synthetic, NOT a real loop claim): 40 cross loops; same-scale estimated seg1->ref0 scale 0.985597 vs 1.0; scale1.10 -> 0.895997 vs 0.909091 (~1.4% low); cost 7.624285->0.249206; forward unchanged; corrected return pose error NOT improved vs synthetic GT (0.111 mean) -> no cross-seg accuracy claim",
+    "JNI/Java facade added: LoopClosureNative.nativeRunMapLoopClosure(mapDir,outDir,minFrameGap) and new MapLoopPost.runOnSavedMap(...); outputs maploop_result.json/corrected_trajectory_tum.txt/corrected_keyframes.json; NDK clang++ x86_64 -fsyntax-only exit0",
+    "Honest scope embedded: online_loop_closure=false, auto_applied_to_live=false, gt_used=false in result; not called from MonoVoEngine/Stream; forward-only no-revisit maps may return 0 loops/corrected=original",
+    "ikd-Tree optional wrapper MonoVoIkdIndex (header-only over existing ikd_tree.hpp): real1565 pts insert0.396ms, kNN k8 200q 11.818ms exact; synthetic8000 incremental insert2.494ms, 600q k10 219.0ms exact, erase1200 + insert600 exact, radius 30 queries 3733 results exact, validate true; NOT wired into main flow",
+    "Working-tree scope kept: no edits by this subtask to CMakeLists.txt, StreamActivity.java, AndroidManifest.xml, build.gradle, dense_ondevice; no APK rebuild/commit/push done by this subtask (lead integrates)"
+  ],
+  "not_tested": [
+    "Android APK rebuild / runtime execution of the new JNI on AVD or device (lead integrates; JNI only syntax-checked with NDK clang x86_64)",
+    "AVD Stream runtime STATS capture of local_ba_runs_total>0 (AVD in use by lead; host equivalent w16/e4/i3 gives 136 runs/600f)",
+    "arm64 device execution; Android timing/memory of map loop and ikd wrapper",
+    "Cross-segment Sim3 accuracy beyond synthetic fixture; corrected poses did not improve synthetic GT (scale ~1.4% low)",
+    "Online loop closure / feeding corrections back to live tracking (explicitly not implemented)",
+    "ikd-Tree integration into MonoVoEngine/Stream/ESDF (standalone header + host test only)",
+    "Pose-graph accuracy on real warehouse loop sequences (only EuRoC 40KF clip available; small forward clip)",
+    "BA+online_feedback simultaneous runtime interaction (host CLI lacks feedback bit; AVD needed)"
+  ],
+  "known_limitations": [
+    "Posthoc saved-map pipeline only; no GT used by algorithm; monocular arbitrary scale; Sim3 is relative estimated scale not metric calibration",
+    "Same-segment loop gating uses trajectory path/direct steps; tuned on EuRoC 40KF; may need per-dataset parameters",
+    "Loop PnP translation observability is sensitive to local seed baseline; adjacent-KF seeds were harmful (documented)",
+    "radiusSearch uses exact kNN(all)+filter (reference; not an optimized radius pruner)",
+    "ikd wrapper not thread-safe; ikd ids != map point ids; random insert caused high rebuild count (1066 for 8000 pts @alpha0.75)",
+    "No AVD runtime of new JNI/APK from this subagent; no arm64; no device timing"
+  ]
+}

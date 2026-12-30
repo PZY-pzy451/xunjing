@@ -286,7 +286,7 @@ public final class StreamActivity extends Activity {
                 b.getPixels(pixBuf,0,w,0,0,w,h);
                 for(int k=0;k<grayBuf.length;k++)grayBuf[k]=(byte)pixBuf[k];
                 boolean wantPreview=(i<2||(i+1)%6==0||i==119||i==238);
-                process(grayBuf,stamp,wantPreview?b:null,source);
+                process(grayBuf,stamp,wantPreview?b:null,source,null,null);
                 if(!wantPreview)b.recycle();
                 if(i==119)summary("FORWARD");
             }
@@ -323,12 +323,20 @@ public final class StreamActivity extends Activity {
                     && p.imageSize!=null && p.imageSize.length==2 && p.imageSize[0]>0 && p.imageSize[1]>0
                     && p.imageSize[0]*h==p.imageSize[1]*w;
             if(matched && p.D.length<=5)cal=MonoCalibration.streamProfile(p,w,h);
-            boolean full=matched && p.D.length<=5 && p.validExtrinsics() && p.hasTimeshift && Math.abs(p.timeshiftS)<.1
+            // v24: a ChArUco profile may calibrate K/D + camera-IMU rotation R + time offset td
+            // while translation t_bc is still unknown (marked translation_estimated=false).
+            // Such a profile is applied as the tight-coupling *basis* (K/D/R/td), but trusted
+            // stays false so routes/nav cannot treat it as a fully calibrated metric VIO.
+            JSONObject exRaw=p==null?null:p.raw.optJSONObject("extrinsics");
+            boolean translationEstimated=exRaw==null||exRaw.optBoolean("translation_estimated",true);
+            boolean extOk=matched && p.D.length<=5 && p.validExtrinsics() && p.hasTimeshift && Math.abs(p.timeshiftS)<.1
                     && p.raw.optJSONObject("extrinsics")!=null
                     && "p_imu = R * p_cam + t".equals(p.raw.getJSONObject("extrinsics").optString("convention"));
-            if(full){
+            boolean full=extOk && translationEstimated;
+            if(extOk){
                 for(int i=0;i<9;i++)r[i]=p.R[i/3][i%3];
-                t=p.t.clone();shift=p.timeshiftS;
+                shift=p.timeshiftS;
+                if(translationEstimated)t=p.t.clone(); else t=new double[3];
             }
             sensors=getSystemService(SensorManager.class);
             thread=new HandlerThread("v21-sensors");thread.start(); Handler callbacks=new Handler(thread.getLooper());
@@ -338,10 +346,10 @@ public final class StreamActivity extends Activity {
                 if(s==null||!sensors.registerListener(this,s,5000,callbacks))pair=false;
             }
             trusted=full&&pair&&clock;
-            quality=!pair?"缺 IMU":!clock?"时基未知":!full?"R/t/时差未验证":"已导入完整档案";
+            quality=!pair?"缺 IMU":!clock?"时基未知":!extOk?"R/时差未验证":!translationEstimated?"ChArUco R/td·tbc未标定·试算":!full?"R/t/时差未验证":"已导入完整档案";
             configure(cal,r,t);
-            Log.i(TAG,"LIVE v21 size="+w+"x"+h+" realtimeClock="+clock+" pair="+pair+" full="+full+" td="+shift+" semantic=off");
-            AppLog.event("STREAM","camera open size="+w+"x"+h+" pair="+pair+" full="+full+" semantic=off");
+            Log.i(TAG,"LIVE v24 size="+w+"x"+h+" realtimeClock="+clock+" pair="+pair+" full="+full+" extOk="+extOk+" tbcEstimated="+translationEstimated+" profile="+(p==null?"none":p.fileName)+" td="+shift+" semantic=off");
+            AppLog.event("STREAM","camera open size="+w+"x"+h+" pair="+pair+" full="+full+" extOk="+extOk+" tbcEstimated="+translationEstimated+" profile="+(p==null?"none":p.fileName)+" td="+shift+" semantic=off");
             reader=ImageReader.newInstance(w,h,ImageFormat.YUV_420_888,4);
             reader.setOnImageAvailableListener(src->{
                 if(cancel)return;
@@ -355,6 +363,22 @@ public final class StreamActivity extends Activity {
                         int base=start+yy*rs;
                         for(int x=0;x<cols;x++)y[yy*cols+x]=yp.getBuffer().get(base+x*ps);
                     }
+                    // v24: also copy U/V planes (I420) so live keyframes can be saved as TRUE RGB
+                    // instead of grayscale (dense RGB / 3DGS / semantic need colour). Planes are
+                    // copied only; JPEG encode happens on the capture IO thread at keyframe cadence.
+                    byte[] u4=null,v4=null;
+                    try{
+                        Image.Plane up=im.getPlanes()[1], vp=im.getPlanes()[2];
+                        u4=new byte[(w/2)*(h/2)]; v4=new byte[u4.length];
+                        int uRow=up.getRowStride(), uPix=up.getPixelStride();
+                        int vRow=vp.getRowStride(), vPix=vp.getPixelStride();
+                        for(int yy=0;yy<h/2;yy++){
+                            int ub=up.getBuffer().position()+yy*uRow;
+                            int vb=vp.getBuffer().position()+yy*vRow;
+                            for(int x=0;x<w/2;x++){u4[yy*(w/2)+x]=up.getBuffer().get(ub+x*uPix);v4[yy*(w/2)+x]=vp.getBuffer().get(vb+x*vPix);}
+                        }
+                    }catch(Throwable te){u4=null;v4=null;}
+                    final byte[] fu=u4,fv=v4;
                     long stamp=im.getTimestamp();
                     worker.execute(()->{
                         try{
@@ -363,7 +387,7 @@ public final class StreamActivity extends Activity {
                             long until=SystemClock.elapsedRealtime()+28;
                             while(!cancel && lastGyro<target+.002 && SystemClock.elapsedRealtime()<until)SystemClock.sleep(2);
                             // v21: no semantic, no per-frame int[]/RGB/ARGB bitmap; preview+grid built only on due frames inside process().
-                            process(y,target,null,0);
+                            process(y,target,null,0,fu,fv);
                         }catch(Exception e){fail(e);}finally{busy.set(false);}
                     });
                 }catch(Exception e){if(!cancel)fail(e);}
@@ -409,7 +433,7 @@ public final class StreamActivity extends Activity {
                 }
             }
         }
-        void process(byte[] gray,double time,Bitmap previewBitmap,int replayIndex)throws Exception{
+        void process(byte[] gray,double time,Bitmap previewBitmap,int replayIndex,byte[] uPlane,byte[] vPlane)throws Exception{
             MonoSlamEngine.Frame f=engine.process(gray,Math.round(time*1e9));
             frames++;
             if(f.segmentId!=segment){
@@ -428,7 +452,16 @@ public final class StreamActivity extends Activity {
                 boolean kfDue = live ? (frames%stride==0) : (frames<=120 && (frames-1)%stride==0);
                 if(kfDue){
                     kfRequested++;
-                    if(live)DenseKeyframeCapture.capture(StreamActivity.this,false,frames,Math.round(time*1e9),f.Rwc,f.twc,gray,null,w,h,cal.fx,cal.fy,cal.cx,cal.cy,cal.dist,calibId,null);
+                    if(live){
+                        byte[] i420=null;
+                        if(uPlane!=null&&vPlane!=null&&uPlane.length==w*h/4&&vPlane.length==w*h/4){
+                            i420=new byte[w*h*3/2];
+                            System.arraycopy(gray,0,i420,0,w*h);
+                            System.arraycopy(uPlane,0,i420,w*h,w*h/4);
+                            System.arraycopy(vPlane,0,i420,w*h+w*h/4,w*h/4);
+                        }
+                        DenseKeyframeCapture.capture(StreamActivity.this,false,frames,Math.round(time*1e9),f.Rwc,f.twc,gray,i420,w,h,cal.fx,cal.fy,cal.cx,cal.cy,cal.dist,calibId,null);
+                    }
                     else DenseKeyframeCapture.capture(StreamActivity.this,true,replayIndex,Math.round(time*1e9),f.Rwc,f.twc,null,null,w,h,cal.fx,cal.fy,cal.cx,cal.cy,cal.dist,calibId,null);
                 }
                 double[] batch;

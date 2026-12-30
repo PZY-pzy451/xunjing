@@ -22,6 +22,7 @@
 #include <vector>
 
 #include "mono_vo_loop_closure.h"
+#include "mono_vo_map_loop.h"
 
 namespace {
 
@@ -240,8 +241,60 @@ Java_com_xunjing_slam_LoopClosureNative_nativeRunLoopClosure(JNIEnv* env, jclass
 }
 
 JNIEXPORT jstring JNICALL
+Java_com_xunjing_slam_LoopClosureNative_nativeRunMapLoopClosure(JNIEnv* env, jclass,
+                                                               jstring jMapDir, jstring jOutDir,
+                                                               jint jMinFrameGap) {
+    // v24-C: POST-PROCESSING on a saved map directory
+    // (map.json + dense_keyframes.json + keyframes/).  NOT online, NOT fed back
+    // into live tracking.  Writes outDir/{maploop_result.json,
+    // corrected_trajectory_tum.txt, corrected_keyframes.json}; returns the
+    // result JSON.  Defaults: replay a single saved map; no GT; arbitrary scale.
+    const std::string mapDir = jstr(env, jMapDir);
+    const std::string outDir = jstr(env, jOutDir);
+    const auto t0 = std::chrono::steady_clock::now();
+    auto elapsedMs = [&]() -> double {
+        return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+    };
+    xunjing::mono_vo::MonoVoMapLoopOptions opt;
+    if (jMinFrameGap > 0) opt.min_frame_gap = static_cast<int>(jMinFrameGap);
+    xunjing::mono_vo::MonoVoMapLoopResult res;
+    std::string err;
+    bool ok = false;
+    try {
+        ok = xunjing::mono_vo::monoVoRunMapLoopPostprocess(mapDir, outDir, opt, &res, &err);
+    } catch (const std::exception& e) {
+        err = std::string("C++ exception: ") + e.what(); ok = false;
+    } catch (...) {
+        err = "unknown C++ exception"; ok = false;
+    }
+    if (err.empty() && !res.error.empty()) err = res.error;
+    if (ok && res.ok) {
+        const std::string js = readText(res.out_json);
+        if (!js.empty()) {
+            __android_log_print(ANDROID_LOG_INFO, kTag,
+                                "MAPLOOP_JNI ok kfs=%d cand=%d verified=%d loops=%d opt=%d cost=%.5f->%.5f runtime_ms=%.1f (posthoc saved map only)",
+                                res.keyframes, res.candidate_pairs, res.verified_pairs, res.accepted_loops,
+                                res.optimized ? 1 : 0, res.graph_cost_before, res.graph_cost_after, res.runtime_ms);
+            return env->NewStringUTF(js.c_str());
+        }
+        err = "maploop_result.json missing after success";
+        ok = false;
+    }
+    std::ostringstream o;
+    o << "{\"ok\":false,\"schema\":\"xunjing.maploop.v1\",\"error\":\"" << jsonEscape(err.empty() ? "map loop failed" : err)
+      << "\",\"mode\":\"posthoc_saved_map_only\",\"online_loop_closure\":false,\"auto_applied_to_live\":false"
+      << ",\"map_dir\":\"" << jsonEscape(mapDir) << "\",\"out_dir\":\"" << jsonEscape(outDir)
+      << "\",\"wall_ms\":" << fnum(elapsedMs()) << "}";
+    const std::string js = o.str();
+    __android_log_print(ANDROID_LOG_WARN, kTag, "MAPLOOP_JNI fail %s", js.c_str());
+    return env->NewStringUTF(js.c_str());
+}
+
+JNIEXPORT jstring JNICALL
 Java_com_xunjing_slam_LoopClosureNative_nativeVersion(JNIEnv* env, jclass) {
-    const std::string v = std::string("mono_vo_loop_closure ") + xunjing::mono_vo::monoVoLoopClosureVersion() + " | loop_closure_jni v17.0.0 (offline C++17 JNI)";
+    const std::string v = std::string("mono_vo_loop_closure ") + xunjing::mono_vo::monoVoLoopClosureVersion()
+        + " | " + xunjing::mono_vo::monoVoMapLoopVersion()
+        + " | loop_closure_jni v24.0.0 (offline/posthoc C++17 JNI)";
     return env->NewStringUTF(v.c_str());
 }
 

@@ -1,0 +1,67 @@
+{
+  "schema": "xunjing.verification.v24",
+  "version": "24.0.0",
+  "version_code": 33,
+  "date": "2026-12-30",
+  "status": "PASS_WITH_CAVEATS",
+  "pass_count": 18,
+  "fail_count": 0,
+  "passes": [
+    "Build: x86_64 bench 197,505,140B sha d9dc800f…5058b and arm64 163,116,607B sha 602cdda6…1076c; versionName 24.0.0/code33; each only target ABI; libs charuco_calib, mono_slam, dense_ondevice 0.3.0-v24 embedded",
+    "Calibration host: 85 distorted synthetic 1280×960 frames+td14ms -> used83 RMS0.584px K≈1197.80/1197.98/639.28/480.84 (truth1200/1200/640/480), R_err0.248°, td13.55ms, pairs77",
+    "Calibration API35 AVD: charuco_demo 85/85 RMS0.2179px td13.880ms pairs82 store=FULL; profile camera_id=1 image_size1280×960 K≈1198.94…, R=R_CI^T, t=0 placeholder, translation_estimated=false",
+    "Core→Stream auto-apply on final bench: CALIB evaluate camera=1 state=FULL matched=1 + LIVE v24 640x480 full=false extOk=true tbcEstimated=false profile=charuco_1_20261229_160852.json td=0.013880",
+    "Core calibration status: selected profile for actual back camera id=1, shows R/td已标 · tbc未标 (not full calibrated); tbc not claimed",
+    "Local BA audit: Stream flags=19 => enable_local_ba w16/e4/i3 + reloc + feedback, not disabled by bit8/4; host EuRoC600: local_ba_runs=136, total1158.586ms",
+    "API35 AVD Stream replay final bench: SLAMV2_CONFIG ba=1 (w16/e4/i3); STATS local_ba_runs_total=58 local_ba_ms_total=342.562; RETURN frames=239 tracked=235 fused=199 loops=11",
+    "Loop host real40 EuRoC clip: 95 candidates→22 verified→10 accepted; cost 0.149035→0.031855; external GT posthoc Sim3 ATE 16.130→14.011mm (-13.1%, small clip caveat)",
+    "API35 AVD loop postprocess final bench (WorldDetail map_fb1): MAPLOOP_JNI kfs=40 cand=95 verified=27 loops=11 opt=1 cost 0.29070→0.06408 runtime2928.1ms; dialog shows accepted11/corrected120; output files/loop_out/map_fb1",
+    "Loop is posthoc only: online_loop_closure=false auto_applied_to_live=false; not fed to live tracking/does not overwrite current map",
+    "ikd-Tree standalone index host: real1565 map points insert0.396ms, kNN k8×200q 11.818ms exact; synthetic8000 incremental insert2.494ms, erase/insert exact, validate=true; NOT integrated into main flow",
+    "Dense v24 host: legacy reproduces v23 V13129/T23377; new default MiDaS256+MV(53.1% used)+5 planes+bilateral+prune V12135/T22290 15.59s; normal MV31.95% auto-fallback V18840/T34553; Isaac RGB20 chroma=true 99.7% vertices non-gray",
+    "Dense DA V2 static518 host: 78.66s, V11947/T21881, 5 planes; bad DA→sibling MiDaS fallback model_fallback_used=true; DA optional external model (99MB) not bundled/not device tested",
+    "API35 AVD dense v24 final bench on map_fb1 (0 map_points, 40 real KFs): 40/40 frames, V23140/T42804/P23140, 25,464ms (depth11165/align861/tsdf6515/mc38); v23 ORB fallback 3046 pts used (from_json0)",
+    "API35 AVD dense v24 metadata: MV used coverage53.25%, 5 RANSAC planes snapped 6,277,887 px, prune 565→19 components, V27345→23140; auto 3D opened; no FATAL/OOM",
+    "Core is only MAIN/LAUNCHER: resolve-activity→CoreActivity, 1 found; MonoSlama no launcher; Core routes calibration/Stream/WorldMap/LogDiag/compat all opened",
+    "Core export: log zip 11,131B/11 entries; map bundle dense_recon_bundle.zip 2,719,454B/48 files (keyframes+JSON, NOT dense mesh); chooser opened via FileProvider; no QQ/WeChat installed in AVD (not actually sent)",
+    "No FATAL/OOM on final v24 AVD runs (dense, loop, Stream replay, live profile auto-apply); old v23 artifacts untouched"
+  ],
+  "api35_avd": {
+    "name": "xj_api35_x Android15 x86_64 1080x2340 2048MB",
+    "installed_bench_sha256": "d9dc800fd70c2275a32922a872eabb1942a5b36a84548e79305b0b957b35058b",
+    "calib_demo_profile": "charuco_1_20261229_160852.json (camera_id=1, image_size 1280x960, translation_estimated=false)",
+    "dense_map": "map_fb1 (real 40KF EuRoC replay, map_points=[] cleared; v23 fallback 3046 pts)",
+    "dense_result": "40/40, V23140 T42804 P23140, 25464ms, MV used 53.25%, planes5, prune565→19",
+    "loop_result": "cand95 verified27 accepted11 opt1 cost0.290697→0.064080 GN8 rows120 runtime2928.1ms",
+    "ba_result": "SLAMV2_CONFIG ba=1(w16/e4/i3); STATS local_ba_runs_total=58 local_ba_ms_total=342.562 over 239 replay frames"
+  },
+  "builds": {
+    "arm64_apk_bytes": 163116607,
+    "arm64_apk_sha256": "602cdda6efa939a04761a4477908aaa38483fcc9026b514d5d9472a8b7b1076c",
+    "x86_bench_bytes": 197505140,
+    "x86_bench_sha256": "d9dc800fd70c2275a32922a872eabb1942a5b36a84548e79305b0b957b35058b",
+    "dav2_model_bytes": 99004206,
+    "dav2_model_sha256": "96c9bc32a35f0dc2f50d752c81b0adf951af44e782b41919c061a60d859783ff"
+  },
+  "not_tested": [
+    "arm64 / physical MI 8 SE runtime (APK cross-compiled only)",
+    "API29 v24 (only API35 x86 AVD)",
+    "real ChArUco screen/printed board capture, real hand-eye motion, camera-IMU time sync on real device",
+    "t_bc lever-arm / metric scale / VIO accuracy",
+    "DA V2 on Android (host only); higher-resolution MiDaS 384/512 unsupported (fixed 256 ONNX)",
+    "online loop closure / automatic correction applied to live map",
+    "ikd-Tree integration into MonoVoEngine/Stream/ESDF",
+    "GT accuracy of dense v24 new path (MV/bilateral/plane/prune); old dense_refine reference only",
+    "real color live end-to-end dense on phone; PSS/thermal/long-run",
+    "QQ/WeChat actual send; API29; arm64"
+  ],
+  "known_limitations": [
+    "tbc not estimated (t=0 placeholder); ChArUco R/td profile is tight-coupling basis with trusted=false, NOT full metric VIO",
+    "loop + Sim3/PG is saved-map offline post-processing only; host GT result is a 120-frame forward clip, not a warehouse/online/metric ATE claim",
+    "ikd-Tree wrapper standalone host-tested only; not thread-safe; not wired",
+    "dense v24 postprocessing is heuristic: plane snap can distort non-planar objects, prune can remove small objects; MV auto-fallback threshold 50% (AVD 53.25 used, normal host 31.95 fallback)",
+    "DA V2 optional external only, 99MB, 5x MiDaS time host; not bundled/tested on device",
+    "Core removes entry points not legacy classes; old More reachable through compat link",
+    "AVD dense new path 25.46s vs host15.6s; not a phone/mi8se timing claim"
+  ]
+}

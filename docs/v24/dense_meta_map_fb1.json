@@ -1,0 +1,344 @@
+{
+  "schema": "xunjing.dense_recon.meta.v1",
+  "schema_version": "1.0",
+  "id": "ondevice_map_fb1",
+  "asset_id": "ondevice_map_fb1",
+  "name": "本机稠密 · v24 dense test (map_points",
+  "source": "本机自动重建（on-device）· 原始地图 map_fb1 · 关键帧 40 张",
+  "depth_source": "on-device MiDaS v2.1 small 256 ONNX (OpenCV DNN CPU, input 256) -> per-frame RANSAC linear\/scale alignment to VO map points",
+  "license_note": "MiDaS v2.1 small: MIT; optional Depth Anything V2 small: Apache-2.0 (user-supplied external model); see assets\/mono\/depth\/LICENSE-MiDaS-MIT.txt",
+  "note": "本机自动重建（on-device；非电脑、非实时）。单目相对尺度、非米制；有彩色关键帧时顶点RGB，重放EuRoC为灰度；TSDF+MC 原型，有噪声\/孔洞\/浮片，非水密；后处理\/更强模型不改变单目无GT的根本限制；物理 Mi 8 SE 未测。",
+  "method": "on-device C++17: MiDaS v2.1 small 256 depth → per-frame RANSAC scale alignment → optional MV consistency \/ bilateral \/ plane snap \/ floater prune → TSDF fusion → Marching Cubes (libdense_ondevice.so; maxDim=128); xunjing-dense-ondevice 0.3.0-v24 (RGB + optional Depth Anything V2 Small static518 \/ legacy MiDaS 256 + ORB fallback for <3 sparse points + MV consistency + bilateral + RANSAC plane snap + floater prune; TSDF\/MC)",
+  "ondevice": true,
+  "units": "VO world relative_unit (monocular arbitrary scale; NOT metres)",
+  "gravity_aligned": false,
+  "metric": false,
+  "intrinsics": {
+    "width": 752,
+    "height": 480,
+    "fx": 458.654,
+    "fy": 457.296,
+    "cx": 367.215,
+    "cy": 248.375,
+    "distortion": "raw image + raw depth kept in distorted EuRoC radtan pixel grid; projection uses K,D per keyframe; ROI backprojection inverts radtan"
+  },
+  "keyframes": 40,
+  "keyframes_used": 40,
+  "keyframe_count": 40,
+  "frame_ids": [
+    0,
+    3,
+    6,
+    9,
+    12,
+    15,
+    18,
+    21,
+    24,
+    27,
+    30,
+    33,
+    36,
+    39,
+    42,
+    45,
+    48,
+    51,
+    54,
+    57,
+    60,
+    63,
+    66,
+    69,
+    72,
+    75,
+    78,
+    81,
+    84,
+    87,
+    90,
+    93,
+    96,
+    99,
+    102,
+    105,
+    108,
+    111,
+    114,
+    117
+  ],
+  "vertices": 23140,
+  "triangles": 42804,
+  "points": 23140,
+  "counts": {
+    "sparse_vo_map_points": 3046,
+    "vertices": 23140,
+    "triangles": 42804,
+    "point_cloud_points": 23140,
+    "sign_change_cells": 23253
+  },
+  "map_points_source": "fallback_orb_known_pose_triangulation",
+  "map_points_fallback": {
+    "used": true,
+    "points": 3046,
+    "from_map_json": 0,
+    "orb_pairs": 11,
+    "orb_raw_matches": 4681,
+    "note": "v23: when map.json has <3 points, ORB matches of keyframe pairs are triangulated with the known VO relative poses (same relative units); fallback is logged, not GT-validated, and may be weaker than map-point alignment"
+  },
+  "voxel_size_units": 0.36742499,
+  "truncation_units": 1.4697,
+  "min_weight": 3,
+  "depth_max_units": 40,
+  "grid": {
+    "nx": 128,
+    "ny": 81,
+    "nz": 64,
+    "origin": [
+      -19.464035,
+      -16.515668,
+      12.17448
+    ],
+    "roi_min": [
+      -19.464035,
+      -16.515668,
+      12.17448
+    ],
+    "roi_max": [
+      27.198939,
+      13.06188,
+      35.46829
+    ],
+    "voxel_corner_note": "grid corner (i,j,k) = origin + (i,j,k)*voxel_size"
+  },
+  "bounds_min": [
+    -19.464035,
+    -16.515669,
+    13.85037
+  ],
+  "bounds_max": [
+    27.198938,
+    12.878331,
+    35.322254
+  ],
+  "colour": {
+    "type": "RGB uint8 per vertex",
+    "rgb_input": true,
+    "input_has_chroma": false,
+    "note": "imread COLOR; vertex RGB is averaged from source RGB per TSDF voxel. Grayscale inputs (EuRoC) yield R=G=B; colour inputs (e.g. Isaac P0\/live) keep real colour."
+  },
+  "mesh_file": "dense_mesh.ply",
+  "points_file": "dense_points.ply",
+  "xmesh_file": "dense.xmesh",
+  "xmesh": {
+    "magic": "XMSH",
+    "version": 1,
+    "header_bytes": 64,
+    "vertex_count": 23140,
+    "triangle_count": 42804,
+    "pos_offset": 64,
+    "normal_offset": 277744,
+    "color_offset": 347164,
+    "index_offset": 439724,
+    "flags": 15,
+    "total_bytes": 953372,
+    "normals": "int8 xyz, decode \/127.0",
+    "colors": "RGBA8",
+    "indices": "uint32, 0-based"
+  },
+  "tsdf_stats": {
+    "total_voxels": 663552,
+    "observed_voxels": 236249,
+    "observed_fraction": 0.3560369,
+    "tsdf_min": -0.99994743,
+    "tsdf_max": 1,
+    "depth_pixels_valid_fraction": 0.98010978,
+    "total_sdf_update_tests": 2781296
+  },
+  "manifold": {
+    "boundary_edges": 4164,
+    "nonmanifold_edges": 46
+  },
+  "timings_ms": {
+    "depth_inference": 11165,
+    "depth_alignment": 861,
+    "mv_consistency": 2924,
+    "plane_ransac": 311,
+    "prune": 28,
+    "tsdf_fusion": 6515,
+    "tsdf_mean_frame": 162.87223,
+    "marching_cubes": 37.8647,
+    "export": 10,
+    "total": 25464
+  },
+  "memory_estimate_mb": {
+    "volume_arrays": 12.65625,
+    "note": "tsdf 4B + weight 4B + color sums 12B per voxel; excludes DNN net, image\/depth buffers, mesh; peak host RSS measured separately"
+  },
+  "depth_alignment": {
+    "report_file": "depth_alignment.json",
+    "global_model": "per_frame_linear_or_scale_ransac",
+    "summary": {
+      "valid_frames": 40,
+      "mean_inlier_ratio": 0.60854007,
+      "median_inlier_ratio": 0.59657218,
+      "median_of_median_rel_error": 0.075584377,
+      "max_median_rel_error": 0.084814211,
+      "linear_frames": 40,
+      "scale_frames": 0,
+      "invalid_frames": 0
+    }
+  },
+  "depth_model": {
+    "name": "MiDaS v2.1 small 256",
+    "kind": "midas_v21_small",
+    "onnx_file": "midas_v21_small.onnx",
+    "input_size": 256,
+    "preprocess": "BGR->RGB, resize INTER_CUBIC NxN, \/255, ImageNet mean [0.485,0.456,0.406] std [0.229,0.224,0.225], NCHW float32",
+    "output": "raw relative inverse depth NxN -> upsample INTER_LINEAR to frame -> z_rel=1\/max(disp,1e-3); higher=farther; arbitrary per-frame scale",
+    "runtime": "OpenCV 4.10 DNN CPU, 1 thread, one frame at a time",
+    "model_fallback_used": false,
+    "requested_model_path": "\/storage\/emulated\/0\/Android\/data\/com.xunjing.slam\/files\/models\/midas_v21_small.onnx",
+    "loaded_model_path": "\/storage\/emulated\/0\/Android\/data\/com.xunjing.slam\/files\/models\/midas_v21_small.onnx"
+  },
+  "v24": {
+    "rgb_input": true,
+    "input_has_chroma": false,
+    "legacy_midas256_available": true,
+    "higher_midas_input_384_512": "tested host 2026-12-29: MiDaS v2.1 small ONNX is fixed 256; --input 384\/512 fail reshape (computeShapeByReshapeMask). DA V2 static518 is the higher-res\/stronger path."
+  },
+  "mv_consistency": {
+    "requested": true,
+    "used": true,
+    "fallback": false,
+    "auto_fallback": false,
+    "coverage_min_threshold": 0.5,
+    "coverage_mean": 0.53245101,
+    "coverage_min": 0.22130621,
+    "coverage_max": 0.82406915,
+    "support_mean": 2.0361486,
+    "conflict_mean": 0.70549771,
+    "masks": 40,
+    "frames_valid": 40,
+    "mask_subsample": 2,
+    "mask_grid": [
+      376,
+      240
+    ],
+    "gaps": [
+      -4,
+      -2,
+      -1,
+      1,
+      2,
+      4
+    ],
+    "rules": "depth rel<=0.12 & mean|RGB diff|<=45 -> support; rel>0.25 -> conflict; occluded (rel>1.15+0.05) ignored; keep support>=2 && support>=conflict; MEAN coverage below threshold auto-disables MV",
+    "reason": "multi-view depth+photo consistency enabled"
+  },
+  "bilateral": {
+    "enabled": true,
+    "applied": true,
+    "window_radius": 2,
+    "sigma_space": 2,
+    "sigma_color_rel": 0.08,
+    "note": "depth-domain edge-aware bilateral with sigmaColor=0.08*median depth; VO units relative; applied in ROI sampling and TSDF pass"
+  },
+  "planes": {
+    "enabled": true,
+    "requested": true,
+    "found": 5,
+    "point_samples": 245906,
+    "median_depth": 18.036381,
+    "thr": 0.54109141,
+    "max_disp": 2.5250933,
+    "thr_rel": 0.029999999,
+    "disp_rel": 0.14,
+    "snapped_pixels": 6277887,
+    "planes": [
+      {
+        "n": [
+          -0.051939871,
+          0.24119345,
+          0.96908615
+        ],
+        "d": -17.450871,
+        "inliers": 9653
+      },
+      {
+        "n": [
+          -0.083377006,
+          0.47267378,
+          0.87728432
+        ],
+        "d": -16.203898,
+        "inliers": 5994
+      },
+      {
+        "n": [
+          -0.077316279,
+          0.46840925,
+          0.88012213
+        ],
+        "d": -15.255639,
+        "inliers": 4182
+      },
+      {
+        "n": [
+          -0.076914164,
+          0.48170636,
+          0.87295085
+        ],
+        "d": -17.126014,
+        "inliers": 3520
+      },
+      {
+        "n": [
+          0.073544288,
+          0.14998836,
+          0.98594864
+        ],
+        "d": -16.531631,
+        "inliers": 1896
+      }
+    ],
+    "note": "RANSAC planes on masked aligned depth world points; per-pixel ray snap to nearest plane if |dist|<=thr and displacement<=max_disp; no GT; no gravity assumption"
+  },
+  "prune": {
+    "enabled": true,
+    "min_triangles": 50,
+    "components_before": 565,
+    "components_after": 19,
+    "removed_components": 546,
+    "vertices_before": 27345,
+    "triangles_before": 47863,
+    "vertices_after": 23140,
+    "triangles_after": 42804,
+    "kept_largest_fallback": false
+  },
+  "vertices_raw_before_prune": 27345,
+  "triangles_raw_before_prune": 47863,
+  "readability": {
+    "note": "MV\/bilateral\/plane\/prune are post-processing\/regularization on monocular MiDaS\/DA depth; they can improve readability\/topology but do not fix scale\/pose\/calibration and are not a claim of metric accuracy"
+  },
+  "v23_map_points_fallback": {
+    "preserved": true,
+    "used": true,
+    "map_points_source": "fallback_orb_known_pose_triangulation"
+  },
+  "generated_utc": "2026-12-29T16:20:09Z",
+  "limitations": [
+    "monocular relative scale; no metric\/gravity\/GT truth",
+    "on-device depth model (MiDaS 256 or optional DA V2 518) + sparse VO alignment; per-frame scale params can be unstable",
+    "MV\/bilateral\/RANSAC-plane\/prune are post-processing\/regularization; they can improve readability\/topology but cannot fix pose\/scale\/calibration or systematic depth bias",
+    "TSDF+MC on monocular depth shows holes\/fragments\/floaters; not watertight",
+    "EuRoC cam0 is grayscale -> R=G=B; RGB captures keep real colour",
+    "host tested on EuRoC 40KF and Isaac P0 RGB; Android x86\/arm64 build only unless stated in artifacts",
+    "no loop closure\/pose optimization applied"
+  ],
+  "source_map_id": "map_fb1",
+  "model_selection": "bundled_midas_v21_small_256",
+  "optional_da_model_used": false,
+  "ondevice_ms": 25464,
+  "device": "Google sdk_gphone64_x86_64 · Android 15 API 35"
+}

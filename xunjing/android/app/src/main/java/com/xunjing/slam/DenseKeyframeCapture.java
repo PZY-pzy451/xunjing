@@ -95,6 +95,7 @@ public final class DenseKeyframeCapture {
             rec.put("ts_ns", tsNs);
             rec.put("utc_ms", System.currentTimeMillis());
             rec.put("source", replay ? "euroc_replay" : "live_camera");
+            rec.put("colour_input", replay ? "euroc_source" : (i420 != null ? "i420_yuv_colour" : "gray_fallback"));
             rec.put("image_rel", "keyframes/" + fileName);
             rec.put("image", "keyframes/" + fileName);
             rec.put("width", w); rec.put("height", h);

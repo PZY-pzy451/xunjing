@@ -1,0 +1,6 @@
+12-29 15:54:48.865  3553  3553 I AppLog  : CORE open charuco calibration
+12-29 15:54:48.870   583  1723 I ActivityTaskManager: START u0 {cmp=com.xunjing.slam/.CharucoCalibActivity} with LAUNCH_MULTIPLE from uid 10209 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:55:04.103  3553  3553 I AppLog  : CORE open_compat_mono_scan
+12-29 15:55:04.108   583  1731 I ActivityTaskManager: START u0 {cmp=com.xunjing.slam/.MonoSlamActivity} with LAUNCH_MULTIPLE from uid 10209 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:55:23.299  3553  3553 I AppLog  : CORE open_stream
+12-29 15:55:23.306   583  1697 I ActivityTaskManager: START u0 {cmp=com.xunjing.slam/.StreamActivity} with LAUNCH_MULTIPLE from uid 10209 (BAL_ALLOW_VISIBLE_WINDOW) result code=0

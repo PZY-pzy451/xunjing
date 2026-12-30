@@ -2,7 +2,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!--
-      v1.0.0 "寻径·影像实验室" (StudioActivity) is the default MAIN/LAUNCHER.
+      v24.0.0: CoreActivity is the ONLY MAIN/LAUNCHER. It exposes just calibration (ChArUco
+      mono+IMU), capture/mapping (StreamActivity VIO+IMU), maps/results (WorldMapActivity),
+      log/diagnostics (LogDiagActivity), latest result bundle forwarding and log package
+      forwarding. All legacy activities are kept for source/binary compatibility, but they
+      are not linked from CoreActivity (only a small "兼容：单目扫描" link opens the old
+      MonoSlamActivity path). MonoSlamActivity no longer has a MAIN/LAUNCHER intent-filter.
+
       Only two permissions are declared:
         * CAMERA: runtime permission for Camera2 preview + JPEG capture.
         * HIGH_SAMPLING_RATE_SENSORS: normal (install-time) permission, needed only above
@@ -11,8 +17,8 @@
       body-sensor or activity-recognition permissions. Photos/sidecars/CSV/manifest/ZIP live
       under app-specific external files (no storage permission); sharing uses a self-written
       read-only provider with per-Intent URI grants.
-      Old entry points remain exported as secondary: CaptureActivity (v0.4 classic capture)
-      and MainActivity (v0.3 SLAM / feature VO / synthetic IESKF).
+      Legacy entry points remain declared as components (some still exported for old explicit
+      intents), but they are no longer reachable from the Core main page; see docs/v24/core.
     -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS" />
@@ -28,24 +34,15 @@
         android:hardwareAccelerated="true"
         android:largeHeap="true"
         android:icon="@mipmap/ic_launcher"
-        android:label="@string/mono_name"
+        android:label="@string/core_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.XunjingSlam">
 
-        <!-- v1.0.0 default launcher: dark "寻径·影像实验室" capture / gallery / diagnostics studio. -->
+        <!-- v24.0.0 only MAIN/LAUNCHER: slim Core home (calibration / capture+mapping / maps / logs / forwarding). -->
         <activity
-            android:name=".StudioActivity"
+            android:name=".CoreActivity"
             android:exported="true"
-            android:label="@string/studio_name"
-            android:screenOrientation="portrait"
-            android:theme="@style/Theme.XunjingStudio" />
-
-        <!-- v2.0.0 default launcher: pure-monocular SLAM home (no IMU in main flow).
-             v1.0 Studio capture/gallery is kept as the "标定与采集" card entry. -->
-        <activity
-            android:name=".MonoSlamActivity"
-            android:exported="true"
-            android:label="@string/mono_name"
+            android:label="@string/core_name"
             android:screenOrientation="portrait"
             android:theme="@style/Theme.XunjingStudio">
             <intent-filter>
@@ -53,6 +50,32 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- v24.0.0 ChArUco mono+IMU calibration (class supplied by calib-v24; declared here so CoreActivity can route to it). -->
+        <activity
+            android:name=".CharucoCalibActivity"
+            android:exported="false"
+            android:label="ChArUco 标定（单目 + IMU）"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.XunjingStudio" />
+
+        <!-- Legacy v1.0 Studio capture/gallery/diagnostics page: no launcher since v24; reachable only via old pages
+             (e.g. MonoSlamActivity's legacy card), not from CoreActivity. -->
+        <activity
+            android:name=".StudioActivity"
+            android:exported="true"
+            android:label="@string/studio_name"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.XunjingStudio" />
+
+        <!-- Legacy pure-monocular SLAM home. v24: NO MAIN/LAUNCHER intent-filter (CoreActivity is the only launcher).
+             Kept as a component so CoreActivity's small "兼容：单目扫描" link can still open it. -->
+        <activity
+            android:name=".MonoSlamActivity"
+            android:exported="true"
+            android:label="@string/mono_name"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.XunjingStudio" />
 
         <activity
             android:name=".MonoMapLibraryActivity"
@@ -167,14 +190,16 @@
             android:screenOrientation="portrait"
             android:theme="@style/Theme.XunjingStudio" />
 
-        <!-- v0.4.0 classic capture (light UI, manual IMU CSV); exported secondary. -->
+        <!-- Legacy v0.4.0 classic capture (light UI, manual IMU CSV); kept exported for old explicit intents,
+             not reachable from CoreActivity. -->
         <activity
             android:name=".CaptureActivity"
             android:exported="true"
             android:label="@string/app_name"
             android:screenOrientation="portrait" />
 
-        <!-- v0.3.0 SLAM entry (feature VO + synthetic IESKF); exported secondary. -->
+        <!-- Legacy v0.3.0 SLAM entry (feature VO + synthetic IESKF); kept exported for old explicit intents,
+             not reachable from CoreActivity. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"

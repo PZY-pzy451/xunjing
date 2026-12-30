@@ -186,6 +186,39 @@ set_target_properties(mono_slam PROPERTIES
     OUTPUT_NAME "mono_slam")
 
 # ---------------------------------------------------------------------------
+# v24-A libcharuco_calib.so: in-app ChArUco monocular intrinsics + per-frame
+# board pose (OpenCV 4.10 objdetect/aruco + calib3d).  Rotation-only hand-eye
+# and profile writing live in CharucoCalibActivity.java (OnDeviceHandEye).
+# New target only; no existing target/flag is modified.
+# ---------------------------------------------------------------------------
+add_library(charuco_calib SHARED
+    charuco_core.cpp
+    charuco_jni.cpp)
+
+target_include_directories(charuco_calib SYSTEM PRIVATE
+    ${XUNJING_OPENCV_SDK}/jni/include)
+target_compile_features(charuco_calib PRIVATE cxx_std_17)
+target_compile_definitions(charuco_calib PRIVATE
+    XUNJING_VERSION="${XUNJING_VERSION}"
+    XUNJING_OPENCV_VERSION="${XUNJING_OPENCV_VERSION}")
+target_compile_options(charuco_calib PRIVATE
+    -O2 -ffunction-sections -fdata-sections
+    -Wall -Wextra -Wno-unused-parameter -Wno-unused-variable -Wno-unused-function -Wno-sign-compare)
+target_link_libraries(charuco_calib PRIVATE
+    "${XUNJING_OPENCV_LIB}"
+    log)
+target_link_options(charuco_calib PRIVATE
+    -Wl,--gc-sections
+    -Wl,-z,max-page-size=16384
+    -Wl,--build-id=sha1
+    -Wl,--exclude-libs,ALL
+    -Wl,--strip-all)
+set_target_properties(charuco_calib PROPERTIES
+    CXX_VISIBILITY_PRESET hidden
+    VISIBILITY_INLINES_HIDDEN ON
+    OUTPUT_NAME "charuco_calib")
+
+# ---------------------------------------------------------------------------
 # Optional workstation-side unit test for the C++ metadata layer.
 # Off during the Android build; does not require JNI/OpenCV/the engines.
 # ---------------------------------------------------------------------------
